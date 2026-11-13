@@ -3,6 +3,10 @@
   --bg: #ffffff;
   --fg: #111111;
   --muted: #666666;
+  --up: #15803d;
+  --down: #b91c1c;
+  --grid: rgba(0, 0, 0, 0.045);
+  --bg-opacity: 0.32;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -10,6 +14,10 @@
     --bg: #0b0b0c;
     --fg: #f2f2f2;
     --muted: #9a9a9a;
+    --up: #4ade80;
+    --down: #f87171;
+    --grid: rgba(255, 255, 255, 0.05);
+    --bg-opacity: 0.3;
   }
 }
 
@@ -32,6 +40,8 @@ body {
 }
 
 main {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -53,4 +63,87 @@ p {
   margin: 0.75rem 0 0;
   font-size: clamp(1.125rem, 3vw, 1.5rem);
   color: var(--muted);
+}
+
+/* Background: ledger grid + drifting money diffs */
+.money-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  /* Keep the centre clear so the heading stays readable. */
+  -webkit-mask-image: radial-gradient(
+    ellipse 42% 30% at 50% 50%,
+    transparent 0%,
+    transparent 40%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 42% 30% at 50% 50%,
+    transparent 0%,
+    transparent 40%,
+    #000 100%
+  );
+}
+
+.money-bg span {
+  position: absolute;
+  top: 0;
+  /* Keep long labels inside the viewport on narrow screens. */
+  left: min(var(--x), calc(100% - 9ch));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.money-bg .up {
+  color: var(--up);
+}
+
+.money-bg .down {
+  color: var(--down);
+}
+
+@keyframes drift {
+  0% {
+    transform: translateY(105vh);
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: var(--bg-opacity);
+  }
+  100% {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+}
+
+/* Fewer, smaller numbers on phones. */
+@media (max-width: 600px) {
+  .money-bg span:nth-child(even) {
+    display: none;
+  }
+
+  .money-bg span {
+    font-size: 0.85em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .money-bg span {
+    top: var(--y);
+    animation: none;
+    opacity: var(--bg-opacity);
+  }
 }
