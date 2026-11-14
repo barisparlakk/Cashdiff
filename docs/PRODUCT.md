@@ -58,7 +58,7 @@ Instructions:
 
 Prices: store as integer minor units (kuruş) plus currency; convert to USDC at a fixed/configured rate for the hackathon.
 
-### 2. Price agent (TypeScript, Node 20) — `agent/`
+### 2. Price agent (TypeScript, Node 22) — `agent/`
 
 - Scheduled fetch of each tracked product URL (GitHub Actions cron or Supabase scheduled function, every ~8h).
 - **Parse schema.org `Product`/`Offer` JSON-LD first** (price, currency, availability, seller). **LLM extraction only as fallback**, returning strict JSON.
