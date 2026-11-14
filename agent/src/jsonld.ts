@@ -1,0 +1,94 @@
+// Extract a product's price from schema.org Product/Offer JSON-LD.
+import { toKurus } from './price.js';
+
+export type ExtractedPrice = {
+  price: number; // kuruş
+  currency: string;
+  inStock: boolean | null;
+  seller: string | null;
+  title: string | null;
+};
+
+type Json = Record<string, any>;
+
+const LD_SCRIPT = /<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+
+export function extractJsonLd(html: string): ExtractedPrice | null {
+  for (const block of ldBlocks(html)) {
+    for (const node of flatten(block)) {
+      if (!isType(node, 'Product')) continue;
+      const found = fromProduct(node);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function* ldBlocks(html: string): Generator<unknown> {
+  for (const m of html.matchAll(LD_SCRIPT)) {
+    const text = m[1].trim();
+    try {
+      yield JSON.parse(text);
+    } catch {
+      // Some stores (Vatan) put raw tabs/newlines inside JSON strings, which is invalid JSON.
+      // Outside strings those characters are just whitespace, so replacing them with spaces is safe.
+      try {
+        yield JSON.parse(text.replace(/[\u0000-\u001F]/g, ' '));
+      } catch {
+        // Still malformed: skip it, other blocks may still work.
+      }
+    }
+  }
+}
+
+/** Every object in the block, depth-first, so nested Products are found too
+ *  (e.g. MediaMarkt wraps it: {"@type":"BuyAction","object":{"@type":"Product",...}}). */
+function flatten(value: unknown, depth = 0): Json[] {
+  if (depth > 8) return [];
+  if (Array.isArray(value)) return value.flatMap((v) => flatten(v, depth + 1));
+  if (value && typeof value === 'object') {
+    const obj = value as Json;
+    return [obj, ...Object.values(obj).flatMap((v) => flatten(v, depth + 1))];
+  }
+  return [];
+}
+
+function isType(node: Json, type: string): boolean {
+  return ([] as unknown[]).concat(node['@type'] ?? []).some((t) => t === type || t === `https://schema.org/${type}`);
+}
+
+function fromProduct(product: Json): ExtractedPrice | null {
+  for (const offer of ([] as Json[]).concat(product.offers ?? [])) {
+    if (!offer || typeof offer !== 'object') continue;
+    const raw = isType(offer, 'AggregateOffer') ? offer.lowPrice ?? offer.price : offer.price ?? offer.priceSpecification?.price;
+    const price = toKurus(raw);
+    if (price === null) continue;
+    return {
+      price,
+      currency: String(offer.priceCurrency ?? offer.priceSpecification?.priceCurrency ?? 'TRY').toUpperCase(),
+      inStock: availability(offer.availability),
+      seller: typeof offer.seller?.name === 'string' ? decodeEntities(offer.seller.name) : null,
+      title: typeof product.name === 'string' ? decodeEntities(product.name) : null,
+    };
+  }
+  return null;
+}
+
+function availability(value: unknown): boolean | null {
+  if (typeof value !== 'string') return null;
+  if (/(InStock|LimitedAvailability|OnlineOnly|InStoreOnly)$/i.test(value)) return true;
+  if (/(OutOfStock|SoldOut|Discontinued|PreOrder|BackOrder)$/i.test(value)) return false;
+  return null;
+}
+
+export function decodeEntities(s: string): string {
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .trim();
+}

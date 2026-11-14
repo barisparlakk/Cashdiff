@@ -1,0 +1,100 @@
+# Tracked products. Columns: store,category,url (URLs are normalized on load).
+# Built with `npm run discover` on 2026-11-14, then reviewed by hand. Lines starting with # are skipped.
+store,category,url
+mediamarkt,akilli-saat,https://www.mediamarkt.com.tr/tr/product/_apple-watch-se-3-gps-cellular-midnight-aluminium-case-with-midnight-sport-band-sm-mep94tua-40-mm-akilli-saat-siyah-168935402.html
+mediamarkt,akilli-saat,https://www.mediamarkt.com.tr/tr/product/_garmin-forerunner-570-akilli-saat-sari-180708915.html
+mediamarkt,akilli-saat,https://www.mediamarkt.com.tr/tr/product/_ktc-ktools-akilli-saat-lacivert-175993827.html
+mediamarkt,akilli-saat,https://www.mediamarkt.com.tr/tr/product/_xiaomi-redmi-watch-6-active-akilli-saat-siyah-182740939.html
+mediamarkt,kulaklik,https://www.mediamarkt.com.tr/tr/product/_oraimo-otw-325-tr-tws-bluetooth-kulak-ici-kulaklik-siyah-188027781.html
+mediamarkt,kulaklik,https://www.mediamarkt.com.tr/tr/product/_oraimo-otw-325-tr-tws-bluetooth-kulak-ici-kulaklik-turuncu-188027562.html
+mediamarkt,kulaklik,https://www.mediamarkt.com.tr/tr/product/_qcy-buds-ipx4-35-saat-ultra-uzun-pil-omru-dusuk-gecikme-006s-ai-bluetooth-kulak-ici-kulaklik-beyaz-174423611.html
+mediamarkt,kulaklik,https://www.mediamarkt.com.tr/tr/product/_qcy-melobuds-n50-anc-ht12-6-mikrofonlu-54-bluetooth-kupe-kulaklik-siyah-170010970.html
+mediamarkt,laptop,https://www.mediamarkt.com.tr/tr/product/_dell-alienware-16x-aurora-rtx5070-2k-wqxga-240hz-3ms-wva-intel-core-ultra-9-275hx-32-gb-ram-1-tb-ssd-16-inc-windows-11-home-gaming-laptop-siyah-165439200.html
+mediamarkt,laptop,https://www.mediamarkt.com.tr/tr/product/_dell-pro-16-plus-pb16250-bto105-pb16250-ubu-fhd-ultra-7-255u-64-gb-ram-512-gb-ssd-grafik-karti-bulunmuyor-16-inc-ubuntu-laptop-gri-163640960.html
+mediamarkt,laptop,https://www.mediamarkt.com.tr/tr/product/_lenovo-v15-gen4-40-gb-512-gb-ssd-fhd-83a1003ntxw07weblegelsin-canta-intel-core-i7-1355u-40-gb-ram-512-gb-ssd-156-inc-freedos-laptop-siyah-165523070.html
+mediamarkt,laptop,https://www.mediamarkt.com.tr/tr/product/_msi-katana-15-hx-b14wfk-817xtr-qhd-165hz-i7-14650hx-16-gb-ram-1-tb-ssd-geforce-rtxtm-5060-156-inc-freedos-gaming-laptop-siyah-163641023.html
+mediamarkt,oyun,https://www.mediamarkt.com.tr/tr/product/_cd-projekt-cyberpunk-2077-ultimate-edition-ps5-oyun-playstation-5-ps5-oyun-174756308.html
+mediamarkt,oyun,https://www.mediamarkt.com.tr/tr/product/_seagate-stlv5000200-gamedrive-playstation-icin-5-tb-harici-hard-disk-beyaz-144831496.html
+mediamarkt,oyun,https://www.mediamarkt.com.tr/tr/product/_sony-dualsense-ps5-oyun-kolu-volkanik-kirmizi-153634380.html
+mediamarkt,oyun,https://www.mediamarkt.com.tr/tr/product/_sony-playstation-5-slim-digital-edition-1-tb-1-kol-ithalatci-garantili-oyun-konsolu-beyaz-165964286.html
+mediamarkt,tablet,https://www.mediamarkt.com.tr/tr/product/_apple-ipad-a16-wi-fi-md4a4tua-11-inc-128-gb-tablet-mavi-166015109.html
+mediamarkt,tablet,https://www.mediamarkt.com.tr/tr/product/_huawei-m-pencil-package-3nesil-tablet-kalemi-beyaz-172689191.html
+mediamarkt,tablet,https://www.mediamarkt.com.tr/tr/product/_lenovo-lenovo-tab-k12-121-inc-25k-ips-8gb-ram-128gb-hafiza-luna-gri-tablet-zagj0116tr-121-inc-8-gb-128-gb-tablet-grey-170737280.html
+mediamarkt,telefon,https://www.mediamarkt.com.tr/tr/product/_apple-iphone-13-pro-128-gb-akilli-telefon-graphite-146314788.html
+mediamarkt,telefon,https://www.mediamarkt.com.tr/tr/product/_apple-iphone-17-pro-max-512-gb-apple-turkiye-garantili-turuncu-166347622.html
+mediamarkt,telefon,https://www.mediamarkt.com.tr/tr/product/_tecno-camon-40-pro-12-gb-256-gb-akilli-telefon-siyah-164276230.html
+mediamarkt,telefon,https://www.mediamarkt.com.tr/tr/product/_xiaomi-redmi-15c-8-gb-256-gb-akilli-telefon-siyah-164309016.html
+mediamarkt,televizyon,https://www.mediamarkt.com.tr/tr/product/_fury-canakli-canaksiz-wi-fili-uydu-alicisi-tv-aski-aparati-hediyeli-19-inc-48-cm-full-hd-tv-183040745.html
+mediamarkt,televizyon,https://www.mediamarkt.com.tr/tr/product/_lg-oled77c54la-webos-evo-77-inc-195-cm-dahili-uydu-alicili-4k-uhd-smart-tv-tv-162658766.html
+mediamarkt,televizyon,https://www.mediamarkt.com.tr/tr/product/_samsung-75du7100-75-inc-190-cm-dahili-uydu-alicili-4k-uhd-tv-168979957.html
+mediamarkt,televizyon,https://www.mediamarkt.com.tr/tr/product/_samsung-qe55q7faauxtk-online-ss5-55-inc-138-cm-dahili-uydu-alicili-4k-uhd-smart-tv-qled-tv-173775961.html
+vatan,akilli-saat,https://www.vatanbilgisayar.com/apple-watch-se-3-gps-40mm-starlight-aluminum-case-with-sand-sport-band-s-m.html
+vatan,akilli-saat,https://www.vatanbilgisayar.com/bilicra-b-sport-go-akilli-saat-yesil.html
+vatan,akilli-saat,https://www.vatanbilgisayar.com/bilicra-b-sport-go-mavi.html
+vatan,akilli-saat,https://www.vatanbilgisayar.com/honor-chocie-watch-2i-akilli-saat-beyaz.html
+vatan,akilli-saat,https://www.vatanbilgisayar.com/honor-chocie-watch-2i.html
+vatan,akilli-saat,https://www.vatanbilgisayar.com/huawei-watch-gt6-41-mm-altin.html
+vatan,akilli-saat,https://www.vatanbilgisayar.com/huawei-watch-gt6-pro-46mm-siyah.html
+vatan,kahve-makinesi,https://www.vatanbilgisayar.com/delonghi-magnifica-evo-next-ecam310-80-sb-tam-otomatik-espresso-makinesi.html
+vatan,kahve-makinesi,https://www.vatanbilgisayar.com/grundig-tcm7061d-turk-kahvesi-makinesi.html
+vatan,kahve-makinesi,https://www.vatanbilgisayar.com/grundig-tkm-1551-s-turk-kahve-makinesi.html
+vatan,kahve-makinesi,https://www.vatanbilgisayar.com/philips-ca6700-10-espresso-makinesi-kirec-cozucusu.html
+vatan,kahve-makinesi,https://www.vatanbilgisayar.com/philips-ca6704-60-kahve-yagi-sokucu-tabletler.html
+vatan,kahve-makinesi,https://www.vatanbilgisayar.com/philips-hda150-60-turk-kahvesi-makinesi-siyah-bakir.html
+vatan,kahve-makinesi,https://www.vatanbilgisayar.com/tchibo-filtre-kahve-kagidi-80-li-buyuk-boy.html
+vatan,laptop,https://www.vatanbilgisayar.com/acer-aspire-go-16-1-nesil-core-5-120u-8gb-512gb-ssd-16inc-w11.html
+vatan,laptop,https://www.vatanbilgisayar.com/asus-tuf-gaming-f16-2-nesil-core-5-210h-rtx3050-6gb-8gb-512gb-16inc-w11.html
+vatan,laptop,https://www.vatanbilgisayar.com/asus-vivobook-15-1-nesil-core-5-315-16gb-512gb-ssd-15-6inc-w11.html
+vatan,laptop,https://www.vatanbilgisayar.com/asus-vivobook-go-15-7-nesil-ryzen-5-7520u-8gb-512gb-ssd-15-6inc-w11-156451.html
+vatan,laptop,https://www.vatanbilgisayar.com/lenovo-ideapad-slim-3-13-nesil-core-i5-13420h-16gb-512gb-ssd-16inc-w11.html
+vatan,laptop,https://www.vatanbilgisayar.com/lenovo-ideapad-slim-3-13-nesil-core-i5-13420h-8gb-512gb-ssd-16inc-w11.html
+vatan,laptop,https://www.vatanbilgisayar.com/lenovo-ideapad-slim-3-13-nesil-core-i7-13620h-16gb-512gb-ssd-15-3inc-w11-160508.html
+vatan,monitor,https://www.vatanbilgisayar.com/asus-23-8-tuf-gaming-vg249q5r-0-3ms-200hz-full-hd-ips-gaming-monitor.html
+vatan,monitor,https://www.vatanbilgisayar.com/asus-27-tuf-gaming-vg27aqe5a-0-3ms-165hz-qhd-ips-gaming-monitor.html
+vatan,monitor,https://www.vatanbilgisayar.com/lg-27-ultragear-27g610a-b-1ms-200hz-qhd-ips-gaming-monitor.html
+vatan,monitor,https://www.vatanbilgisayar.com/msi-g255f-fhd-24-5-180hz-1ms-mprt-a-sync-oyuncu-monitor.html
+vatan,monitor,https://www.vatanbilgisayar.com/samsung-24-odyssey-g3-1ms-180hz-full-hd-freesync-gaming-monitor.html
+vatan,monitor,https://www.vatanbilgisayar.com/samsung-27-odyssey-g5-1ms-200hz-2k-ips-gaming-monitor.html
+vatan,monitor,https://www.vatanbilgisayar.com/samsung-43-ls43fm700uuxuf-4ms-60hz-4k-smart-monitor.html
+vatan,oyun,https://www.vatanbilgisayar.com/sony-playstation-5-slim-digital-surum-oyun-konsolu-154947.html
+vatan,oyun,https://www.vatanbilgisayar.com/sony-playstation-5-slim-digital-surum-oyun-konsolu-wolverine-bundle.html
+vatan,oyun,https://www.vatanbilgisayar.com/sony-playstation-5-slim-oyun-konsolu-dualsense-bundle-155469.html
+vatan,robot-supurge,https://www.vatanbilgisayar.com/dreame-l40-ultra-robot-supurge-beyaz.html
+vatan,robot-supurge,https://www.vatanbilgisayar.com/roborock-q-revo-curv2-pro-robot-supurge.html
+vatan,robot-supurge,https://www.vatanbilgisayar.com/roborock-q-revo-l-pro-beyaz-robot-supurge.html
+vatan,robot-supurge,https://www.vatanbilgisayar.com/roborock-qrevo-2-pro-robot-supurge.html
+vatan,robot-supurge,https://www.vatanbilgisayar.com/roborock-qrevo-edge-2-robot-supurge.html
+vatan,robot-supurge,https://www.vatanbilgisayar.com/roborock-s9-beyaz-robot-supurge.html
+vatan,robot-supurge,https://www.vatanbilgisayar.com/roborock-saros-20-sonic-siyah-robot-supurge.html
+vatan,tablet,https://www.vatanbilgisayar.com/casper-pad-m10-pro-2-2ghz-8gb-128gb-12-2-2-4k-android-tablet.html
+vatan,tablet,https://www.vatanbilgisayar.com/casper-via-s50-2ghz-4gb-128gb-11-fhd-android-tablet.html
+vatan,tablet,https://www.vatanbilgisayar.com/honor-pad-10-2-63ghz-8gb-256gb-12-1-inc-android-tablet.html
+vatan,tablet,https://www.vatanbilgisayar.com/honor-pad-x9a-2-8ghz-8gb-128gb-11-5-android-tablet-155076.html
+vatan,tablet,https://www.vatanbilgisayar.com/lenovo-idea-tab-2-0ghz-8gb-128gb-11inch-2-5k-android-tablet.html
+vatan,tablet,https://www.vatanbilgisayar.com/lenovo-idea-tab-pro-android-tablet.html
+vatan,tablet,https://www.vatanbilgisayar.com/lenovo-tab-m10-1-8ghz-4gb-128gb-10-1inch-android-tablet.html
+vatan,telefon,https://www.vatanbilgisayar.com/iphone-15-128-gb-akilli-telefon-mavi.html
+vatan,telefon,https://www.vatanbilgisayar.com/iphone-15-akilli-telefon.html
+vatan,telefon,https://www.vatanbilgisayar.com/iphone-16-akilli-telefon.html
+vatan,telefon,https://www.vatanbilgisayar.com/iphone-17-pro-max-akilli-telefon-turuncu.html
+vatan,telefon,https://www.vatanbilgisayar.com/iphone-17-pro-max-akilli-telefon.html
+vatan,telefon,https://www.vatanbilgisayar.com/iphone-18-pro-256-gb-akilli-telefon-burgonya.html
+vatan,telefon,https://www.vatanbilgisayar.com/samsung-galaxy-a27-5g-8-256-gb-akilli-telefon.html
+vatan,televizyon,https://www.vatanbilgisayar.com/lg-oled65c64-65-inc-165-cm-4k-oled-evo-smart-tv-ai-sihirli-kumanda-webos26-uydul.html
+vatan,televizyon,https://www.vatanbilgisayar.com/onvo-32vq80f2ha-32inc-82-cm-hd-ready-whaleos-android-smart-qled-tv.html
+vatan,televizyon,https://www.vatanbilgisayar.com/onvo-40vq80f2fa-40inc-102-cm-fhd-whaleos-android-smart-qled-tv.html
+vatan,televizyon,https://www.vatanbilgisayar.com/onvo-43vq80f2fa-43inc-109-cm-fhd-whaleos-android-qled-tv.html
+vatan,televizyon,https://www.vatanbilgisayar.com/tcl-50c6k-50inc-139-cm-qd-miniled-4k-uhd-google-tv-uydu-alicili.html
+vatan,televizyon,https://www.vatanbilgisayar.com/tcl-65c6k-65inc-164-cm-4k-uhd-google-miniled-tv-uydu-alicili.html
+vatan,televizyon,https://www.vatanbilgisayar.com/tcl-75c6k-75inc-189-cm-4k-uhd-google-miniled-tv-uydu-alicili.html
+# Amazon: HTML-only prices. Enable with the LLM fallback (Mon Nov 16).
+# amazon,elektronik,https://www.amazon.com.tr/dp/B01CG0TO76
+# amazon,elektronik,https://www.amazon.com.tr/dp/B089QXTQND
+# amazon,elektronik,https://www.amazon.com.tr/dp/B089R22Q5Z
+# amazon,elektronik,https://www.amazon.com.tr/dp/B0CS9SW937
+# amazon,elektronik,https://www.amazon.com.tr/dp/B0DZ7SP4SH
+# amazon,elektronik,https://www.amazon.com.tr/dp/B0FCMTJSYJ
+# amazon,elektronik,https://www.amazon.com.tr/dp/B0FTZ7W6ML
+# amazon,elektronik,https://www.amazon.com.tr/dp/B0GPY1RHF4
+# amazon,elektronik,https://www.amazon.com.tr/dp/B0GTS3V34Q
+# amazon,elektronik,https://www.amazon.com.tr/dp/B0H6BV171H
