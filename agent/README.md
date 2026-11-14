@@ -16,7 +16,23 @@ npm run collect          # same, but reads env vars from the environment (used b
 npm run collect -- --limit 5
 ```
 
-In production it runs on GitHub Actions every 8h (`.github/workflows/collect.yml`), using the repo secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. You can also start it by hand from the Actions tab.
+## Scheduled runs (Mac LaunchAgent)
+
+Vatan and MediaMarkt return 403 to GitHub Actions (data-center IPs), so the 8h schedule runs on a Mac instead. It uses a dedicated clone outside Desktop/Documents, because iCloud stalls `node_modules` and macOS blocks background jobs from reading those folders.
+
+```bash
+git clone https://github.com/barisparlakk/Cashdiff.git ~/cashdiff-collector
+cp <your checkout>/agent/.env ~/cashdiff-collector/agent/.env
+~/cashdiff-collector/agent/scripts/install-launchagent.sh
+```
+
+- It runs at 00:17, 08:17 and 16:17. If the Mac is asleep, launchd runs it once on wake.
+- Each run does `git pull --ff-only` first, so changes merged to `main` (for example `products.csv`) are picked up automatically.
+- Log: `~/Library/Logs/cashdiff-collector.log`
+- Run now: `launchctl kickstart gui/$(id -u)/com.cashdiff.collector`
+- Uninstall: `~/cashdiff-collector/agent/scripts/install-launchagent.sh --remove`
+
+The GitHub workflow (`.github/workflows/collect.yml`) is now manual-only, which is useful for testing tests and code on CI. A run there fails when no prices are collected.
 
 ## How it works
 

@@ -138,6 +138,8 @@ A devnet keypair. The public key is stored in `Pool.agent` and listed here: `AGE
 
 We don't try to get past bot protection.
 
+**From data-center IPs, even Vatan and MediaMarkt return 403** (GitHub Actions run, Nov 14: 0/86). So the collector runs from a Mac (`agent/README.md`, "Scheduled runs"). It also means that **server-side code on Vercel or Supabase Edge Functions can't fetch store pages.** §5's "fetch the product page right away" at policy creation has to go through the Mac agent (or use its latest observation) for real stores. The demo store is unaffected.
+
 ## Open questions
 
 1. **Hepsiburada and Trendyol.** The agent can't read them, so it can't co-sign purchase prices or attest drops there. Options:
