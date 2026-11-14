@@ -107,6 +107,12 @@ async function main() {
     console.log(`${store.padEnd(12)} ${String(s.ok).padStart(3)} ${String(s.failed).padStart(7)}  ${String(rate).padStart(6)}%`);
   }
   console.log(`total        ${String(stats.ok).padStart(3)} ${String(stats.failed).padStart(7)}`);
+
+  // A run where nothing worked (e.g. every store blocks this IP) should show up as a failed job.
+  if (stats.total > 0 && stats.ok === 0) {
+    console.error('\nNo prices collected in this run.');
+    process.exitCode = 1;
+  }
 }
 
 main().catch((e) => {
