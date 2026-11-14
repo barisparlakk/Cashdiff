@@ -11,7 +11,8 @@ cd agent
 npm install
 npm test                 # unit tests (normalize, price parsing, JSON-LD on real fixtures)
 npm run collect:dry      # no Supabase needed: writes data/observations.jsonl
-npm run collect          # writes to Supabase (needs .env, see .env.example)
+npm run collect:local    # writes to Supabase using agent/.env (copy .env.example)
+npm run collect          # same, but reads env vars from the environment (used by CI)
 npm run collect -- --limit 5
 ```
 

@@ -11,7 +11,8 @@
     "collect:dry": "tsx src/collect.ts --dry-run",
     "test": "tsx --test src/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "discover": "tsx src/discover.ts"
+    "discover": "tsx src/discover.ts",
+    "collect:local": "tsx --env-file=.env src/collect.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
