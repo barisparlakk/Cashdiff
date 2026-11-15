@@ -53,7 +53,7 @@ Instructions:
 - `initialize_pool`, `deposit` / `withdraw` (LP)
 - `create_policy` — **requires agent co-signature** with the agent's observed price at purchase time (prevents users inflating purchase price). Must enforce exposure limit: `outstanding_exposure + cap <= reserves * max_ratio`.
 - `submit_attestation` — agent-signed.
-- `claim` — verifies two attestations for the policy's product, both after policy start and before expiry, ≥24h apart, both below purchase price; pays `min(purchase_price - attested_price, cap)`; marks policy paid. Should be callable by anyone (permissionless) since validity is checked on-chain.
+- `claim` — verifies two attestations for the policy's product, both after policy start and before expiry, ≥24h apart, both below purchase price; pays `min(purchase_price - attested_price, cap)`; marks policy paid. Signed by the agent or the policy's user (not anyone: a third party could settle a policy early on a tiny dip; see `docs/INTERFACES.md` §4).
 - `expire_policy` — releases exposure after expiry.
 
 Prices: store as integer minor units (kuruş) plus currency; convert to USDC at a fixed/configured rate for the hackathon.
@@ -121,7 +121,7 @@ docs/         this file and other docs
 |---|---|
 | Fake/inflated purchase price | Agent co-signs policy with its own observed price |
 | Agent is single point of trust | Attestations stored on-chain, `claim()` verifies them; disclose single trusted feed honestly |
-| Buy → claim → return | Pay only after the store's return window / after affiliate commission is confirmed |
+| Buy → claim → return | The agent holds back its `claim` until the store's return window has passed / the affiliate commission is confirmed. Known limit: this isn't enforced on-chain (`docs/INTERFACES.md` §4) |
 | Adverse selection (insuring items about to go on sale) | Blackout or reduced caps around known sale events; flagged in pitch |
 | Correlated drops (Black Friday) draining pool | Exposure limit in `create_policy`; low caps ($5 during beta) |
 | Flash/fake listings | 24h rule (two attestations ≥24h apart), first-party/seller checks |
