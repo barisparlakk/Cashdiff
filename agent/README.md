@@ -54,5 +54,6 @@ Failures are logged to `fetch_failures` with a stage (`robots` / `http` / `parse
 | Amazon.com.tr | Commented out in `products.csv` until the LLM fallback lands |
 | Trendyol | Parser works, but Cloudflare blocks server-side requests from the agent |
 | Hepsiburada, n11, Teknosa | Blocked by bot protection; extension only |
+| Demo store (`demo-store/`) | Ours. `localhost` and `127.0.0.1` are recognized; set `DEMO_STORE_HOST` for the deployed host |
 
 We never try to get around bot protection.

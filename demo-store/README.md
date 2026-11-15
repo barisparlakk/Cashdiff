@@ -1,0 +1,40 @@
+# demo-store/
+
+A store we control, for the live demo: six products, a checkout with no payment, order confirmation pages, and an admin **price slider** to drop a price on stage. Turkish UI, clearly marked as a demo (it never asks for payment details).
+
+## Run
+
+```bash
+cd demo-store
+cp .env.example .env.local   # set ADMIN_PASSWORD
+npm install
+npm run dev                  # http://localhost:3001
+```
+
+Without Supabase settings, data lives in `.data/store.json`. Delete that file to start over.
+
+## Pages
+
+| Path | What |
+|---|---|
+| `/` | Catalog. `?aff=cashdiff` is carried through to checkout and saved on the order |
+| `/products/<slug>` | Product page with schema.org `Product`/`Offer` JSON-LD, the same shape real stores use, so `agent/` reads it with its normal parser |
+| `/orders/<order_no>` | Confirmation page with schema.org `Order` JSON-LD and `data-cashdiff-*` attributes (order no, product URL, price in kuruş). **This is what the extension detects** |
+| `/admin` | Price slider (10 TL steps, 30–120% of the starting price), reset all prices, mark orders returned. Password: `ADMIN_PASSWORD` |
+| `/robots.txt` | Allows everything except `/admin` and `/api/` |
+
+Prices are integer kuruş (`docs/INTERFACES.md` §1). Checkout always uses the price from the database, never one sent by the browser.
+
+## Deploy (Vercel)
+
+1. New Vercel project from this repo with **Root Directory** `demo-store`.
+2. Apply `supabase/migrations/20261115000000_demo_store.sql` in the Supabase SQL editor.
+3. Environment variables (Production + Preview): `ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. All server-only. Mark the last two as **Sensitive**.
+4. Set `DEMO_STORE_HOST=<the deployment's host>` in `agent/.env` so the agent treats it as the demo store.
+
+Products seed themselves on first visit.
+
+## Coming next
+
+- Sat Nov 21: mock affiliate network (`sale_pending` → `confirmed` / `reversed` webhooks, 4% commission).
+- For the demo, the agent polls demo products often, and the pool's attestation gap is lowered (§4).

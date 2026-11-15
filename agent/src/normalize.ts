@@ -4,11 +4,15 @@ import { createHash } from 'node:crypto';
 
 export function normalizeUrl(input: string): string {
   const url = new URL(input.trim());
-  url.protocol = 'https:';
+  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  if (!local) {
+    // Local demo store keeps http and its port; real stores are always https on the default port.
+    url.protocol = 'https:';
+    url.port = '';
+  }
   url.hostname = url.hostname.toLowerCase();
   url.hash = '';
   url.search = '';
-  url.port = '';
 
   let path = url.pathname;
 
@@ -21,7 +25,7 @@ export function normalizeUrl(input: string): string {
   }
 
   if (path.length > 1 && path.endsWith('/')) path = path.replace(/\/+$/, '');
-  return `https://${url.hostname}${path}`;
+  return `${url.protocol}//${url.host}${path}`;
 }
 
 /** sha256(utf8(normalizedUrl)) as 64 lowercase hex chars. */
