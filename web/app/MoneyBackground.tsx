@@ -41,7 +41,7 @@ export default function MoneyBackground() {
           className={item.up ? "up" : "down"}
           style={
             {
-              fontSize: `${item.size}rem`,
+              "--size": item.size,
               animationDuration: `${item.duration}s`,
               animationDelay: `${item.delay}s`,
               "--x": `${item.left}%`,
