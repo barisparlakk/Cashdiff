@@ -223,7 +223,7 @@ A devnet keypair (generated Nov 15). The public key is stored in `Pool.agent`:
 
 `AGENT_PUBKEY = 41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9eS`
 
-**Until Selim runs `AGENT_PUBKEY=41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9eS anchor run setup-devnet --provider.cluster devnet`, `Pool.agent` is still his admin wallet.** Set it before any real attestations (rotating the key later invalidates existing ones, §3). The agent also needs devnet SOL for fees and attestation rent. The secret key lives only in `agent/.env` on the agent's Mac (`AGENT_SECRET_KEY`, base58). It isn't in GitHub secrets, because the collector doesn't run there.
+It was set in `Pool.agent` on devnet on Nov 15 (`program/devnet.json`). To change it, Selim runs `AGENT_PUBKEY=<key> anchor run setup-devnet --provider.cluster devnet`; do that before any real attestations (rotating the key later invalidates existing ones, §3). The agent also needs devnet SOL for fees and attestation rent. The secret key lives only in `agent/.env` on the agent's Mac (`AGENT_SECRET_KEY`, base58). It isn't in GitHub secrets, because the collector doesn't run there.
 
 ## Store support (probed Sat Nov 14)
 
