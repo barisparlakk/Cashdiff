@@ -2,7 +2,7 @@
 
 > Shared contracts between folders. **This file wins over code**: change it here first (in a PR the other person skims), then change the code.
 >
-> Status: **DRAFT v0 (Sat Nov 14)**. Sections marked *Proposed* are waiting on review by the other owner.
+> Status: **DRAFT v1 (Sun Nov 15)**. Sections marked *Proposed* are waiting on review by the other owner.
 
 ## 1. Units
 
@@ -31,34 +31,113 @@ Payout: `payout_usdc = min((purchase_price - attested_price) * 1_000_000 / kurus
 
 The reference implementation is `agent/src/normalize.ts`, with test vectors in `agent/src/normalize.test.ts`. The program never computes the hash; it only stores and compares the 32 bytes. So there's only one implementation, and the web app and extension import or copy it.
 
-## 3. On-chain accounts — *Selim proposes*
+## 3. On-chain program — *Proposed (Selim), Barış reviews*
 
-Selim fills in the structs. What the agent and backend need from them:
+Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact reference: `program/idl/cashdiff.json`, with TypeScript types in `program/idl/cashdiff.ts`. Addresses are in §8.
 
-- **Pool:** `agent: Pubkey` (the attester key), `usdc_mint`, `vault`, `kurus_per_usdc: u64`, `max_exposure_ratio_bps: u16`, `reserves`, `outstanding_exposure`.
-- **Policy:** `user: Pubkey` (wallet that gets paid), `product_hash: [u8; 32]`, `purchase_price: u64` (kuruş), `start_ts`, `expiry_ts` (= start + 30d), `cap_usdc: u64`, `status`. Address is a PDA, e.g. seeds `["policy", user, order_ref_hash]`, so the same order can't be insured twice.
-- **PriceAttestation:** `product_hash`, `price: u64`, `observed_ts: i64`. Address is a PDA with seeds `["attestation", product_hash, observed_ts.to_le_bytes()]`.
+### Accounts (PDAs)
 
-## 4. Attestations — *Proposed (Barış), needs Selim*
+| Account | Seeds | Purpose |
+|---|---|---|
+| `Pool` | `["pool"]` | The single pool: config and accounting |
+| Vault (SPL token account) | `["vault", pool]` | Holds the pool's USDC. Its authority is the `Pool` PDA |
+| `LpPosition` | `["lp", pool, owner]` | One per liquidity provider |
+| `Policy` | `["policy", order_ref_hash]` | One per protected purchase, so an order can't be protected twice, by any wallet |
+| `PriceAttestation` | `["attestation", product_hash, observed_ts as i64 LE bytes]` | One agent-signed price observation |
+
+`order_ref_hash` is the 32 raw bytes of `sha256(store + ":" + order_id)` (§6).
+
+**`Pool`**
+
+| Field | Type | Notes |
+|---|---|---|
+| `admin` | `Pubkey` | Can change the config |
+| `agent` | `Pubkey` | The attester key (§9) |
+| `usdc_mint`, `vault` | `Pubkey` | |
+| `currency` | `[u8; 3]` | `TRY`. Can't change after setup |
+| `kurus_per_usdc` | `u64` | Fixed rate (§1) |
+| `cap_usdc` | `u64` | Max payout for each new policy. Beta: `5_000_000` |
+| `policy_duration_secs` | `i64` | 30 days = `2_592_000` |
+| `min_attestation_gap_secs` | `i64` | The 24h rule = `86_400`. Lowered for the live demo |
+| `claim_grace_secs` | `i64` | How long after expiry a policy can still be claimed before anyone may expire it |
+| `max_exposure_ratio_bps` | `u16` | `outstanding_exposure <= reserves * max_exposure_ratio_bps / 10_000` |
+| `total_shares` | `u64` | LP shares outstanding |
+| `reserves` | `u64` | USDC the pool owns (tracked, not read from the vault) |
+| `outstanding_exposure` | `u64` | Sum of `cap_usdc` over active policies |
+| `total_paid`, `policy_count` | `u64` | Stats for the pool page |
+
+**`Policy`**
+
+| Field | Type | Notes |
+|---|---|---|
+| `user` | `Pubkey` | Wallet that gets paid. Not a signer |
+| `product_hash`, `order_ref_hash` | `[u8; 32]` | |
+| `purchase_price` | `u64` | Kuruş, **as observed by the agent** |
+| `currency` | `[u8; 3]` | Copied from the pool |
+| `cap_usdc` | `u64` | Copied from the pool at creation |
+| `premium` | `u64` | Always 0 for now |
+| `start_ts`, `expiry_ts` | `i64` | `start_ts` is the chain time at creation; `expiry_ts = start_ts + policy_duration_secs` |
+| `min_attestation_gap_secs` | `i64` | Copied from the pool at creation, so lowering the pool value for a demo doesn't affect existing policies |
+| `status` | enum | `Active`, `Paid`, `Expired` |
+| `payout_usdc` | `u64` | 0 until paid |
+
+**`PriceAttestation`**: `agent: Pubkey`, `product_hash: [u8; 32]`, `price: u64` (kuruş), `currency: [u8; 3]`, `observed_ts: i64`.
+
+### Instructions
+
+| Instruction | Signers | Args | Rules |
+|---|---|---|---|
+| `initialize_pool` | admin | `PoolParams` | Only the program's upgrade authority. The mint must have 6 decimals |
+| `update_pool` | admin | `PoolParams` | Changes the agent key, rate, cap, windows and ratio. Existing policies keep their cap, expiry and attestation gap |
+| `deposit` | LP | `amount` | Mints shares at the current share price (1:1 when the pool is empty) |
+| `withdraw` | LP | `shares` | Fails if the remaining reserves would break the exposure limit |
+| `contribute` | anyone | `amount` | Adds USDC **without** minting shares. This is where confirmed affiliate commissions go |
+| `create_policy` | **agent** (+ `payer`, normally the agent) | `user, product_hash, order_ref_hash, purchase_price` | Fails with `ExposureLimit` if `outstanding_exposure + cap_usdc` breaks the limit (the backend's `503`). A repeated order fails because the policy account already exists (the backend's `409`, see the notes) |
+| `submit_attestation` | **agent** | `product_hash, price, observed_ts` | `observed_ts` must be within `[chain_now - 3600, chain_now + 60]`, so submit right after observing |
+| `claim` | **agent** or the policy's `user` (`claimer`) | none | Accounts: `claimer`, `vault`, `policy`, `attestation_a` (earlier), `attestation_b` (later), `user_token`. Rules in §4 |
+| `expire_policy` | anyone | none | After `expiry_ts + claim_grace_secs`: status becomes `Expired` and the exposure is released |
+| `close_attestation` | **agent** | none | Closes an attestation and returns its rent to the agent. Also how stale attestations are removed (§4) |
+
+`PoolParams` = `agent, currency, kurus_per_usdc, cap_usdc, policy_duration_secs, min_attestation_gap_secs, claim_grace_secs, max_exposure_ratio_bps`.
+
+### Notes for the agent
+
+- `claim` pays into `user_token`, a USDC token account owned by `policy.user`. It must already exist, so put an idempotent "create associated token account" instruction before `claim` in the same transaction.
+- `deposit`, `withdraw`, `contribute` and `claim` need the `vault` account passed explicitly (PDA `["vault", pool]`, also stored in `Pool.vault`). The Anchor client fills in `pool`, the policy and attestation PDAs on creation, and the token and system programs by itself.
+- A duplicate order or attestation doesn't fail with a named program error: the System Program rejects the `init` ("already in use", custom error `0x0`). Check the PDA with `getAccountInfo` before sending. For orders, also check `policies.order_ref_hash` in Supabase first.
+- Each attestation is a new account (about 0.0015 SOL of rent). Call `close_attestation` once no active policy needs it, and when the price recovers (§4).
+- If the agent key is rotated with `update_pool`, attestations signed by the old key stop counting and can't be carried over: the PDA is already taken, and once the new key closes it only observations under 1h old can be submitted again. Set the final agent key before creating real attestations.
+- Events: `PolicyCreated`, `AttestationSubmitted`, `ClaimPaid`, `PolicyExpired`, `PoolFunded` (deposit or contribute), `PoolWithdrawn`. Their fields are in the IDL.
+- Error names the backend may want to map: `UnauthorizedAgent`, `UnauthorizedClaimer`, `ExposureLimit`, `BadObservedTs`, `AttestationMismatch`, `AttestationOutsideWindow`, `AttestationGapTooShort`, `NoPriceDrop`, `PolicyNotActive`, `PolicyNotExpired`.
+
+## 4. Attestations — *Agreed; implemented in `program/` (Selim, Nov 15)*
 
 **Recommendation:** the agent key is a **required `Signer`** on `submit_attestation` and `create_policy`, and the program checks `signer == pool.agent`. No ed25519 signature-verify instruction is needed, which keeps the program simple.
 
 - `submit_attestation(product_hash, price, observed_ts)`: the agent signs and pays. Called only for **below-purchase-price observations of products with active policies** (not every observation), to keep fees and accounts small.
-- `claim(policy, attestation_a, attestation_b)` is permissionless and checks:
+- `claim(policy, attestation_a, attestation_b)` is signed by the **agent or the policy's user** and checks:
   - Both attestations have `product_hash == policy.product_hash`.
   - `policy.start_ts < a.observed_ts < b.observed_ts <= policy.expiry_ts`.
-  - `b.observed_ts - a.observed_ts >= MIN_GAP` (86_400; configurable so the demo can use e.g. 60s).
+  - `b.observed_ts - a.observed_ts >= MIN_GAP`. `MIN_GAP` is the policy's own `min_attestation_gap_secs`, copied from the pool config at creation (86_400; the admin lowers the pool value for the demo, e.g. to 60, **before** creating the demo policy).
   - Both prices are `< policy.purchase_price`.
   - It pays based on the **higher** of the two prices (the conservative choice).
+  - Both attestations carry the pool's currency and were signed by the **current** `pool.agent`.
+  - The policy is still `Active`. A claim stays possible after `expiry_ts` (with attestations from inside the window) until someone calls `expire_policy`, which only works after `expiry_ts + claim_grace_secs`.
 
-## 5. Policy creation — *Proposed (Barış), needs Selim*
+**Changed from the first draft (Selim, Nov 15; Barış to confirm):** `claim` is no longer open to anyone. If it were, a third party (for example a liquidity provider) could settle a policy early on a tiny dip, using any valid pair, which closes the policy before the real drop pays out. The agent normally claims with the best valid pair; the user can also claim for themselves if the agent is down.
+
+**Agent rule: close stale attestations.** The program can't see what the price did between two attestations. When an observation is at or above an active policy's purchase price, the agent must `close_attestation` the earlier below-price attestations for that product before submitting any new one. Otherwise two unrelated short dips could be paired into a claim although the price never stayed down for 24h.
+
+**Not enforced on-chain:** `claim` doesn't wait for the store's return window or for `affiliate_events.status = confirmed`. If that rule matters, the agent has to hold back its `claim` call (the user could still self-claim). Attestations are per product, so one pair makes every active policy on that product claimable.
+
+## 5. Policy creation — *Agreed; on-chain part implemented (Selim, Nov 15)*
 
 **Recommendation:** the **agent creates the policy** (agent signs and pays the fee). `user` is a plain pubkey field, not a signer. That way the user never sees a wallet pop-up inside the extension, and the wallet only matters for receiving the payout.
 
 Flow:
 1. The extension sends `POST /functions/v1/create-policy` (a Supabase Edge Function in `supabase/`).
 2. The backend fetches the product page right away (agent fetcher). It accepts the purchase only if the observed price is within ±2% of the claimed price. The policy uses the **agent's observed price**, not the user's number.
-3. The backend calls `create_policy` on devnet and saves the row in `policies`.
+3. The backend calls `create_policy` on devnet and saves the row in `policies`. On-chain, `start_ts` is the chain time of this call (not `purchased_at`), and `expires_at` = `expiry_ts`.
 
 Request (JSON, `Authorization: Bearer <supabase access token>`):
 ```json
@@ -116,13 +195,21 @@ The migration is in `supabase/migrations/`. Summary:
 - Supabase Auth with a magic link (email). Note: the email lives in `auth.users`, which is Supabase's table, not ours. Sign-in with a Solana wallet would avoid email entirely, but it takes more work; it's a stretch.
 - The web app sets the session. The extension gets it through `chrome.runtime.sendMessage` from `web/` (`externally_connectable`, limited to our domain), stores it in `chrome.storage.session`, and refreshes it with the Supabase client.
 
-## 8. Devnet USDC
+## 8. Devnet addresses
 
-One test mint for both of us, 6 decimals, mint authority = a team keypair (in `.env`, not in the repo). The mint address goes here once Selim creates it: `USDC_MINT = TBD`.
+`PROGRAM_ID = F4hYmbfuoiiu7JHu5Tn7E3EZyeqUbnFianqK92rRosJb`
+
+The pool, vault, test USDC mint and current agent key are written to the committed `program/devnet.json` by `anchor run setup-devnet --provider.cluster devnet`.
+
+One test mint for both of us, 6 decimals. Its mint authority is Selim's admin wallet (also the program's upgrade authority and pool admin), so ask Selim for test USDC. `USDC_MINT = 71bjK78Ev17vVR9v5sBKC4MGGFvLXqCRrhhNAtL7Lf6Y`
+
+`POOL = 6Ax4w8VTuXi8tzZs8i613fsRYKnwTx6XM6gZtM8Pcs15` · `VAULT = 3c4ibbh5HSMAgVr1v2JHJFZui18WqMmjL6LLbvvggrpA`
+
+Pool config on devnet: `kurus_per_usdc = 4800`, `cap_usdc = 5_000_000`, 30-day policies, 24h gap, 24h claim grace, `max_exposure_ratio_bps = 5000`, 500 test USDC of reserves.
 
 ## 9. Agent key
 
-A devnet keypair. The public key is stored in `Pool.agent` and listed here: `AGENT_PUBKEY = TBD`. The secret key lives only in `agent/.env` and GitHub Actions secrets (`AGENT_SECRET_KEY`, base58).
+A devnet keypair. The public key is stored in `Pool.agent` and listed here: `AGENT_PUBKEY = TBD`. **Until Barış sends his public key, `Pool.agent` is Selim's admin wallet as a placeholder.** Selim sets the real one with `AGENT_PUBKEY=<key> anchor run setup-devnet --provider.cluster devnet`. The secret key lives only in `agent/.env` and GitHub Actions secrets (`AGENT_SECRET_KEY`, base58).
 
 ## Store support (probed Sat Nov 14)
 
@@ -150,4 +237,5 @@ We don't try to get past bot protection.
    **Recommendation: (a) for the hackathon, (c) after.** The demo store is unaffected.
 2. **Trendyol seller check.** JSON-LD has no `seller`, and Trendyol is a marketplace where many sellers list the same product. The seller check has to read the page's own seller data (Mon).
 3. **Fixed TRY→USDC rate value.** Pick it on deploy day.
-4. Is `MIN_GAP` a Pool config value (easy demo) or a constant?
+4. ~~Is `MIN_GAP` a Pool config value (easy demo) or a constant?~~ **Resolved:** it's the pool config value `min_attestation_gap_secs`, copied into each policy at creation (§3).
+5. **Who signs `create_policy` in the backend?** §5 has the Supabase Edge Function call it, but §9 keeps the agent key only in `agent/.env` and GitHub Actions, and Edge Functions can't fetch real store pages. Either the agent key also becomes an Edge Function secret (simplest; synchronous `201`), or the function writes a `pending` row and the Mac agent signs. Barış to decide.

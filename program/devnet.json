@@ -1,0 +1,12 @@
+{
+  "cluster": "devnet",
+  "programId": "F4hYmbfuoiiu7JHu5Tn7E3EZyeqUbnFianqK92rRosJb",
+  "pool": "6Ax4w8VTuXi8tzZs8i613fsRYKnwTx6XM6gZtM8Pcs15",
+  "vault": "3c4ibbh5HSMAgVr1v2JHJFZui18WqMmjL6LLbvvggrpA",
+  "usdcMint": "71bjK78Ev17vVR9v5sBKC4MGGFvLXqCRrhhNAtL7Lf6Y",
+  "admin": "8ue7s5sKbv8L12VmvMiUYfYtwZjRtNTHrMYKhQNqN5Cf",
+  "agent": "8ue7s5sKbv8L12VmvMiUYfYtwZjRtNTHrMYKhQNqN5Cf",
+  "kurusPerUsdc": 4800,
+  "capUsdc": 5000000,
+  "maxExposureRatioBps": 5000
+}

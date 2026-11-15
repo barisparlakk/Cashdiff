@@ -1,21 +1,34 @@
+/* Brand: navy, yellow, white, black (docs/PRODUCT.md, "Brand"). */
 :root {
   color-scheme: light dark;
+  --navy: #0b1f3a;
+  --yellow: #f5c518;
   --bg: #ffffff;
-  --fg: #111111;
-  --muted: #666666;
+  --fg: #0b1f3a;
+  --muted: #4a5a70;
+  --accent: var(--yellow);
+  --accent-hover: #ffd84a;
+  --accent-fg: var(--navy);
+  --line: rgba(11, 31, 58, 0.16);
+  --panel: rgba(255, 255, 255, 0.9);
   --up: #15803d;
   --down: #b91c1c;
-  --grid: rgba(0, 0, 0, 0.045);
+  --error: #b91c1c;
+  --grid: rgba(11, 31, 58, 0.05);
   --bg-opacity: 0.32;
+  --font-brand: var(--font-outfit), system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b0b0c;
-    --fg: #f2f2f2;
-    --muted: #9a9a9a;
+    --bg: #0b1f3a;
+    --fg: #ffffff;
+    --muted: #a9b6c8;
+    --line: rgba(255, 255, 255, 0.18);
+    --panel: rgba(255, 255, 255, 0.06);
     --up: #4ade80;
     --down: #f87171;
+    --error: #fca5a5;
     --grid: rgba(255, 255, 255, 0.05);
     --bg-opacity: 0.3;
   }
@@ -39,6 +52,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Yellow on white is too faint for a focus ring, so use navy in light mode. */
+@media (prefers-color-scheme: light) {
+  :focus-visible {
+    outline-color: var(--navy);
+  }
+}
+
 main {
   position: relative;
   z-index: 1;
@@ -48,21 +73,58 @@ main {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: 1.5rem 1rem;
   text-align: center;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(2.5rem, 8vw, 4.5rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: clamp(3rem, 11vw, 5.5rem);
+  line-height: 1;
 }
 
 p {
   margin: 0.75rem 0 0;
-  font-size: clamp(1.125rem, 3vw, 1.5rem);
+  font-size: clamp(1.05rem, 2.6vw, 1.3rem);
   color: var(--muted);
+  max-width: 34rem;
+}
+
+/* Wordmark: lowercase "cashdıff"; the ı's dot is a triangle that has dropped. */
+.wordmark {
+  display: inline-block;
+  font-family: var(--font-brand);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+
+.drop-i {
+  position: relative;
+  display: inline-block;
+}
+
+.drop-i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.13em;
+  transform: translateX(-50%);
+  border-left: 0.085em solid transparent;
+  border-right: 0.085em solid transparent;
+  border-top: 0.13em solid var(--accent);
+}
+
+.slogan {
+  margin-top: 1rem;
+  font-family: var(--font-brand);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 4.5vw, 2rem);
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.22em;
 }
 
 /* Background: ledger grid + drifting money diffs */
@@ -75,17 +137,17 @@ p {
   background-image: linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 48px 48px;
-  /* Keep the centre clear so the heading stays readable. */
+  /* Keep the centre clear so the content stays readable. */
   -webkit-mask-image: radial-gradient(
-    ellipse 42% 30% at 50% 50%,
+    ellipse 46% 44% at 50% 50%,
     transparent 0%,
-    transparent 40%,
+    transparent 70%,
     #000 100%
   );
   mask-image: radial-gradient(
-    ellipse 42% 30% at 50% 50%,
+    ellipse 46% 44% at 50% 50%,
     transparent 0%,
-    transparent 40%,
+    transparent 70%,
     #000 100%
   );
 }
@@ -96,6 +158,7 @@ p {
   /* Keep long labels inside the viewport on narrow screens. */
   left: min(var(--x), calc(100% - 9ch));
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: calc(var(--size, 1) * 1rem);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
   white-space: nowrap;
@@ -129,14 +192,20 @@ p {
   }
 }
 
-/* Fewer, smaller numbers on phones. */
+/* Phones: the content fills the width, so keep numbers to the top and bottom bands,
+   and show fewer, smaller ones. */
 @media (max-width: 600px) {
+  .money-bg {
+    -webkit-mask-image: linear-gradient(#000 0%, transparent 14%, transparent 86%, #000 100%);
+    mask-image: linear-gradient(#000 0%, transparent 14%, transparent 86%, #000 100%);
+  }
+
   .money-bg span:nth-child(even) {
     display: none;
   }
 
   .money-bg span {
-    font-size: 0.85em;
+    font-size: calc(var(--size, 1) * 0.85rem);
   }
 }
 
@@ -145,5 +214,246 @@ p {
     top: var(--y);
     animation: none;
     opacity: var(--bg-opacity);
+  }
+}
+
+/* Waitlist */
+.waitlist {
+  width: 100%;
+  max-width: 460px;
+  margin-top: 2rem;
+  text-align: left;
+}
+
+.waitlist-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.waitlist input[type="email"] {
+  flex: 1;
+  min-width: 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.waitlist input[type="email"]::placeholder {
+  color: var(--muted);
+}
+
+.waitlist button {
+  padding: 0.8rem 1.1rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.waitlist button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.waitlist button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.consent {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.consent input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--navy);
+}
+
+.error {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--error);
+}
+
+.waitlist-done {
+  margin-top: 2rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--up);
+}
+
+.waitlist-done:focus {
+  outline: none;
+}
+
+.app-link {
+  margin-top: 1.75rem;
+  padding: 0.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.app-link:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 480px) {
+  .waitlist-row {
+    flex-direction: column;
+  }
+}
+
+/* App (devnet dashboard) */
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.app-header .spacer {
+  flex: 1;
+}
+
+.wordmark-link {
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Wallet button: brand colours and a size that fits a 375px header. */
+.wallet-placeholder {
+  display: inline-block;
+  width: 9rem;
+  height: 40px;
+}
+
+.app-header .wallet-adapter-button {
+  height: 40px;
+  line-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.app-header .wallet-adapter-button-trigger:not([disabled]) {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.app-header .wallet-adapter-button-trigger:not([disabled]):hover {
+  background-color: var(--accent-hover);
+}
+
+.app-header .wallet-adapter-button-start-icon,
+.app-header .wallet-adapter-button-start-icon img {
+  width: 20px;
+  height: 20px;
+}
+
+.app-body {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.panel {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.panel.center {
+  text-align: center;
+}
+
+.panel.center p {
+  margin-inline: auto;
+}
+
+.panel h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-brand);
+  font-size: 1.15rem;
+}
+
+.panel p {
+  font-size: 0.95rem;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.stats span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.stats b {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+  .app-header {
+    padding-inline: 0.75rem;
+  }
+
+  .wordmark-link {
+    font-size: 1.3rem;
   }
 }

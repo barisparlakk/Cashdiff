@@ -1,0 +1,524 @@
+import * as anchor from "@coral-xyz/anchor";
+import { BN, Program } from "@coral-xyz/anchor";
+import { Keypair, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import {
+  createMint,
+  getAccount,
+  getOrCreateAssociatedTokenAccount,
+  mintTo,
+} from "@solana/spl-token";
+import { expect } from "chai";
+import { Cashdiff } from "../target/types/cashdiff";
+import { expectFail, orderRefHash, productHash, sleep, TRY, USDC } from "./helpers";
+
+const BPF_UPGRADEABLE_LOADER = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
+
+describe("cashdiff", () => {
+  const provider = anchor.AnchorProvider.env();
+  anchor.setProvider(provider);
+  const program = anchor.workspace.Cashdiff as Program<Cashdiff>;
+  const conn = provider.connection;
+  const admin = (provider.wallet as anchor.Wallet).payer;
+
+  const agent = Keypair.generate();
+  const lp2 = Keypair.generate();
+  const user = Keypair.generate(); // receives payouts; never signs
+  const mallory = Keypair.generate();
+
+  const pda = (...seeds: (Buffer | Uint8Array)[]) =>
+    PublicKey.findProgramAddressSync(seeds, program.programId)[0];
+  const pool = pda(Buffer.from("pool"));
+  const vault = pda(Buffer.from("vault"), pool.toBuffer());
+  const programData = PublicKey.findProgramAddressSync(
+    [program.programId.toBuffer()],
+    BPF_UPGRADEABLE_LOADER,
+  )[0];
+
+  const HEADPHONES = "https://www.vatanbilgisayar.com/kulaklik-x.html?utm=1";
+  const KEYBOARD = "https://demo.cashdiff.com/products/klavye/";
+  const MOUSE = "https://demo.cashdiff.com/products/mouse";
+  const LAMP = "https://demo.cashdiff.com/products/lamba";
+
+  let mint: PublicKey;
+  let adminToken: PublicKey;
+  let lp2Token: PublicKey;
+  let userToken: PublicKey;
+
+  // 1 USDC = 40.00 TL. The 24h rule is 2 seconds here.
+  const params = (over: Record<string, unknown> = {}) => ({
+    agent: agent.publicKey,
+    currency: TRY,
+    kurusPerUsdc: new BN(4_000),
+    capUsdc: new BN(USDC(5)),
+    policyDurationSecs: new BN(30 * 24 * 3600),
+    minAttestationGapSecs: new BN(2),
+    claimGraceSecs: new BN(24 * 3600),
+    maxExposureRatioBps: 5_000,
+    ...over,
+  });
+
+  const updatePool = (over: Record<string, unknown> = {}, signer = admin) =>
+    program.methods
+      .updatePool(params(over))
+      .accountsPartial({ admin: signer.publicKey, pool })
+      .signers([signer])
+      .rpc();
+
+  const policyPda = (store: string, orderId: string) =>
+    pda(Buffer.from("policy"), Buffer.from(orderRefHash(store, orderId)));
+
+  const attestationPda = (url: string, observedTs: number) => {
+    const ts = Buffer.alloc(8);
+    ts.writeBigInt64LE(BigInt(observedTs));
+    return pda(Buffer.from("attestation"), Buffer.from(productHash(url)), ts);
+  };
+
+  const createPolicy = async (
+    url: string,
+    store: string,
+    orderId: string,
+    price: number,
+    signer = agent,
+  ) => {
+    await program.methods
+      .createPolicy(user.publicKey, productHash(url), orderRefHash(store, orderId), new BN(price))
+      .accountsPartial({ pool, agent: signer.publicKey, payer: signer.publicKey })
+      .signers([signer])
+      .rpc();
+    return policyPda(store, orderId);
+  };
+
+  const attest = async (url: string, price: number, observedTs: number, signer = agent) => {
+    await program.methods
+      .submitAttestation(productHash(url), new BN(price), new BN(observedTs))
+      .accountsPartial({ pool, agent: signer.publicKey })
+      .signers([signer])
+      .rpc();
+    return attestationPda(url, observedTs);
+  };
+
+  const claim = (
+    policy: PublicKey,
+    attestationA: PublicKey,
+    attestationB: PublicKey,
+    claimer = agent,
+    payTo?: PublicKey,
+  ) =>
+    program.methods
+      .claim()
+      .accountsPartial({
+        claimer: claimer.publicKey,
+        pool,
+        vault,
+        policy,
+        attestationA,
+        attestationB,
+        userToken: payTo ?? userToken,
+      })
+      .signers([claimer])
+      .rpc();
+
+  const expire = (policy: PublicKey) =>
+    program.methods.expirePolicy().accountsPartial({ pool, policy }).rpc();
+
+  const poolState = () => program.account.pool.fetch(pool);
+  const policyState = (p: PublicKey) => program.account.policy.fetch(p);
+  const balance = async (ata: PublicKey) => Number((await getAccount(conn, ata)).amount);
+  const chainNow = async () => (await conn.getBlockTime(await conn.getSlot("confirmed")))!;
+
+  before(async () => {
+    for (const kp of [agent, lp2, mallory]) {
+      const sig = await conn.requestAirdrop(kp.publicKey, 2 * LAMPORTS_PER_SOL);
+      await conn.confirmTransaction(sig, "confirmed");
+    }
+    mint = await createMint(conn, admin, admin.publicKey, null, 6);
+    const ata = async (owner: PublicKey) =>
+      (await getOrCreateAssociatedTokenAccount(conn, admin, mint, owner)).address;
+    adminToken = await ata(admin.publicKey);
+    lp2Token = await ata(lp2.publicKey);
+    userToken = await ata(user.publicKey);
+    await mintTo(conn, admin, mint, adminToken, admin, USDC(1_000));
+    await mintTo(conn, admin, mint, lp2Token, admin, USDC(100));
+  });
+
+  describe("pool", () => {
+    const initAccounts = (signer: PublicKey, usdcMint: PublicKey) => ({
+      admin: signer,
+      pool,
+      usdcMint,
+      vault,
+      program: program.programId,
+      programData,
+    });
+
+    it("can only be initialized by the upgrade authority", async () => {
+      await expectFail(
+        program.methods
+          .initializePool(params())
+          .accountsPartial(initAccounts(mallory.publicKey, mint))
+          .signers([mallory])
+          .rpc(),
+        "NotUpgradeAuthority",
+      );
+    });
+
+    it("rejects a mint that doesn't have 6 decimals", async () => {
+      const badMint = await createMint(conn, admin, admin.publicKey, null, 9);
+      await expectFail(
+        program.methods
+          .initializePool(params())
+          .accountsPartial(initAccounts(admin.publicKey, badMint))
+          .rpc(),
+        "BadMintDecimals",
+      );
+    });
+
+    it("rejects invalid params", async () => {
+      await expectFail(
+        program.methods
+          .initializePool(params({ kurusPerUsdc: new BN(0) }))
+          .accountsPartial(initAccounts(admin.publicKey, mint))
+          .rpc(),
+        "InvalidParams",
+      );
+    });
+
+    it("initializes once", async () => {
+      await program.methods
+        .initializePool(params())
+        .accountsPartial(initAccounts(admin.publicKey, mint))
+        .rpc();
+      await expectFail(
+        program.methods
+          .initializePool(params())
+          .accountsPartial(initAccounts(admin.publicKey, mint))
+          .rpc(),
+        "already in use",
+      );
+      const p = await poolState();
+      expect(p.admin.toBase58()).to.eq(admin.publicKey.toBase58());
+      expect(p.agent.toBase58()).to.eq(agent.publicKey.toBase58());
+      expect(p.usdcMint.toBase58()).to.eq(mint.toBase58());
+      expect(p.vault.toBase58()).to.eq(vault.toBase58());
+      expect(p.kurusPerUsdc.toNumber()).to.eq(4_000);
+      expect(p.reserves.toNumber()).to.eq(0);
+    });
+
+    it("rejects updates from non-admins and currency changes", async () => {
+      await expectFail(updatePool({}, mallory), "ConstraintHasOne");
+      await expectFail(updatePool({ currency: [...Buffer.from("USD")] }), "CurrencyChange");
+      await expectFail(updatePool({ maxExposureRatioBps: 10_001 }), "InvalidParams");
+    });
+
+    it("deposits 1:1 when empty, withdraws by shares", async () => {
+      await program.methods
+        .deposit(new BN(USDC(100)))
+        .accountsPartial({ depositor: admin.publicKey, pool, vault, depositorToken: adminToken })
+        .rpc();
+      let p = await poolState();
+      expect(p.totalShares.toNumber()).to.eq(USDC(100));
+      expect(p.reserves.toNumber()).to.eq(USDC(100));
+
+      await program.methods
+        .withdraw(new BN(USDC(10)))
+        .accountsPartial({ owner: admin.publicKey, pool, vault, ownerToken: adminToken })
+        .rpc();
+      p = await poolState();
+      expect(p.totalShares.toNumber()).to.eq(USDC(90));
+      expect(p.reserves.toNumber()).to.eq(USDC(90));
+      expect(await balance(vault)).to.eq(USDC(90));
+    });
+
+    it("contribute raises reserves without shares, so later LPs get fewer shares", async () => {
+      await program.methods
+        .contribute(new BN(USDC(10)))
+        .accountsPartial({ contributor: admin.publicKey, pool, vault, contributorToken: adminToken })
+        .rpc();
+      let p = await poolState();
+      expect(p.reserves.toNumber()).to.eq(USDC(100));
+      expect(p.totalShares.toNumber()).to.eq(USDC(90));
+
+      // 10 USDC buys 10 * 90 / 100 = 9 shares now.
+      await program.methods
+        .deposit(new BN(USDC(10)))
+        .accountsPartial({ depositor: lp2.publicKey, pool, vault, depositorToken: lp2Token })
+        .signers([lp2])
+        .rpc();
+      const position = pda(Buffer.from("lp"), pool.toBuffer(), lp2.publicKey.toBuffer());
+      expect((await program.account.lpPosition.fetch(position)).shares.toNumber()).to.eq(USDC(9));
+      p = await poolState();
+      expect(p.reserves.toNumber()).to.eq(USDC(110));
+      expect(await balance(vault)).to.eq(USDC(110));
+    });
+
+    it("rejects zero amounts and withdrawing more shares than owned", async () => {
+      await expectFail(
+        program.methods
+          .deposit(new BN(0))
+          .accountsPartial({ depositor: admin.publicKey, pool, vault, depositorToken: adminToken })
+          .rpc(),
+        "ZeroAmount",
+      );
+      await expectFail(
+        program.methods
+          .withdraw(new BN(0))
+          .accountsPartial({ owner: admin.publicKey, pool, vault, ownerToken: adminToken })
+          .rpc(),
+        "ZeroAmount",
+      );
+      await expectFail(
+        program.methods
+          .contribute(new BN(0))
+          .accountsPartial({ contributor: admin.publicKey, pool, vault, contributorToken: adminToken })
+          .rpc(),
+        "ZeroAmount",
+      );
+      // 1 micro-USDC buys 0.9 shares at the current price, which rounds down to none.
+      await expectFail(
+        program.methods
+          .deposit(new BN(1))
+          .accountsPartial({ depositor: lp2.publicKey, pool, vault, depositorToken: lp2Token })
+          .signers([lp2])
+          .rpc(),
+        "ZeroShares",
+      );
+      await expectFail(
+        program.methods
+          .withdraw(new BN(USDC(10)))
+          .accountsPartial({ owner: lp2.publicKey, pool, vault, ownerToken: lp2Token })
+          .signers([lp2])
+          .rpc(),
+        "InsufficientShares",
+      );
+    });
+  });
+
+  describe("policies and claims", () => {
+    let policy1: PublicKey;
+    let start1: number;
+
+    it("only the agent can create policies", async () => {
+      await expectFail(
+        createPolicy(HEADPHONES, "vatan", "order-1", 240_000, mallory),
+        "UnauthorizedAgent",
+      );
+      await expectFail(createPolicy(HEADPHONES, "vatan", "order-0", 0), "ZeroAmount");
+    });
+
+    it("creates a policy signed by the agent", async () => {
+      policy1 = await createPolicy(HEADPHONES, "vatan", "order-1", 240_000); // 2,400 TL
+      const pol = await policyState(policy1);
+      start1 = pol.startTs.toNumber();
+      expect(pol.user.toBase58()).to.eq(user.publicKey.toBase58());
+      expect(pol.productHash).to.deep.eq(productHash(HEADPHONES));
+      expect(pol.purchasePrice.toNumber()).to.eq(240_000);
+      expect(pol.capUsdc.toNumber()).to.eq(USDC(5));
+      expect(pol.expiryTs.toNumber()).to.eq(start1 + 30 * 24 * 3600);
+      expect(pol.minAttestationGapSecs.toNumber()).to.eq(2);
+      expect(pol.status).to.deep.eq({ active: {} });
+      const p = await poolState();
+      expect(p.outstandingExposure.toNumber()).to.eq(USDC(5));
+      expect(p.policyCount.toNumber()).to.eq(1);
+    });
+
+    it("rejects a second policy for the same order", async () => {
+      await expectFail(createPolicy(HEADPHONES, "vatan", "order-1", 240_000), "already in use");
+    });
+
+    it("enforces the exposure limit on new policies", async () => {
+      await updatePool({ maxExposureRatioBps: 1 });
+      await expectFail(createPolicy(HEADPHONES, "vatan", "order-x", 240_000), "ExposureLimit");
+      await updatePool();
+    });
+
+    it("blocks withdrawals that would break the exposure limit", async () => {
+      // Exposure is 5 USDC. At 10% the pool must keep 50 USDC, so withdrawing
+      // all 90 admin shares (100 of 110 USDC) must fail.
+      await updatePool({ maxExposureRatioBps: 1_000 });
+      await expectFail(
+        program.methods
+          .withdraw(new BN(USDC(90)))
+          .accountsPartial({ owner: admin.publicKey, pool, vault, ownerToken: adminToken })
+          .rpc(),
+        "ExposureLimit",
+      );
+      await updatePool();
+    });
+
+    it("only the agent can attest, and observed_ts must be recent", async () => {
+      await expectFail(attest(HEADPHONES, 215_000, start1 + 1, mallory), "UnauthorizedAgent");
+      await expectFail(attest(HEADPHONES, 0, start1 + 1), "ZeroAmount");
+      // Allowed window: [now - 3600, now + 60].
+      const now = await chainNow();
+      await expectFail(attest(HEADPHONES, 215_000, now + 120), "BadObservedTs");
+      await expectFail(attest(HEADPHONES, 215_000, now - 3_700), "BadObservedTs");
+    });
+
+    let a1: PublicKey, a2: PublicKey, a3: PublicKey;
+    let aBefore: PublicKey, aNoDrop: PublicKey, aOther: PublicKey;
+
+    it("stores attestations", async () => {
+      aBefore = await attest(HEADPHONES, 215_000, start1 - 5); // before the policy started
+      a1 = await attest(HEADPHONES, 215_000, start1 + 1); // 2,150 TL
+      a2 = await attest(HEADPHONES, 215_000, start1 + 2);
+      a3 = await attest(HEADPHONES, 215_000, start1 + 3);
+      aNoDrop = await attest(HEADPHONES, 240_000, start1 + 4);
+      aOther = await attest(KEYBOARD, 10_000, start1 + 5); // different product
+      const a = await program.account.priceAttestation.fetch(a1);
+      expect(a.agent.toBase58()).to.eq(agent.publicKey.toBase58());
+      expect(a.price.toNumber()).to.eq(215_000);
+      expect(a.currency).to.deep.eq(TRY);
+      expect(a.observedTs.toNumber()).to.eq(start1 + 1);
+    });
+
+    it("rejects claims that break the rules", async () => {
+      await expectFail(claim(policy1, a1, a2), "AttestationGapTooShort"); // 1s < 2s
+      await expectFail(claim(policy1, a3, a1), "AttestationGapTooShort"); // wrong order
+      await expectFail(claim(policy1, a1, a1), "AttestationGapTooShort"); // same one twice
+      await expectFail(claim(policy1, aBefore, a3), "AttestationOutsideWindow");
+      await expectFail(claim(policy1, a1, aNoDrop), "NoPriceDrop");
+      await expectFail(claim(policy1, a1, aOther), "AttestationMismatch");
+    });
+
+    it("rejects a payout to someone else's token account", async () => {
+      await expectFail(claim(policy1, a1, a3, agent, lp2Token), "ConstraintTokenOwner");
+    });
+
+    it("lets only the agent or the policy's user claim", async () => {
+      await expectFail(claim(policy1, a1, a3, mallory), "UnauthorizedClaimer");
+    });
+
+    it("rejects attestations signed by a replaced agent", async () => {
+      await updatePool({ agent: mallory.publicKey });
+      await expectFail(claim(policy1, a1, a3, user), "AttestationMismatch");
+      await updatePool();
+    });
+
+    it("pays min(difference, cap) to the user and closes the policy", async () => {
+      const before = await poolState();
+      await claim(policy1, a1, a3); // signed by the agent
+      // 250 TL drop / 40 TL per USDC = 6.25 USDC, capped at 5 USDC.
+      expect(await balance(userToken)).to.eq(USDC(5));
+      const pol = await policyState(policy1);
+      expect(pol.status).to.deep.eq({ paid: {} });
+      expect(pol.payoutUsdc.toNumber()).to.eq(USDC(5));
+      const p = await poolState();
+      expect(p.reserves.toNumber()).to.eq(before.reserves.toNumber() - USDC(5));
+      expect(p.outstandingExposure.toNumber()).to.eq(0);
+      expect(p.totalPaid.toNumber()).to.eq(USDC(5));
+      expect(await balance(vault)).to.eq(p.reserves.toNumber());
+    });
+
+    it("can't be claimed twice", async () => {
+      await expectFail(claim(policy1, a1, a3), "PolicyNotActive");
+    });
+
+    it("pays the exact converted difference below the cap", async () => {
+      const policy2 = await createPolicy(KEYBOARD, "demo", "order-2", 50_000); // 500 TL
+      const start = (await policyState(policy2)).startTs.toNumber();
+      const a = await attest(KEYBOARD, 49_000, start + 10);
+      const b = await attest(KEYBOARD, 48_000, start + 12);
+      const before = await balance(userToken);
+      await claim(policy2, a, b, user); // the user can claim for themselves
+      // Pays on the higher of the two lower prices: 490 TL. 10 TL / 40 = 0.25 USDC.
+      expect((await balance(userToken)) - before).to.eq(USDC(0.25));
+    });
+
+    it("lets only the agent close an attestation and reclaim its rent", async () => {
+      await expectFail(
+        program.methods
+          .closeAttestation()
+          .accountsPartial({ pool, agent: mallory.publicKey, attestation: a2 })
+          .signers([mallory])
+          .rpc(),
+        "UnauthorizedAgent",
+      );
+      const before = await conn.getBalance(agent.publicKey);
+      await program.methods
+        .closeAttestation()
+        .accountsPartial({ pool, agent: agent.publicKey, attestation: a2 })
+        .signers([agent])
+        .rpc();
+      expect(await conn.getAccountInfo(a2)).to.eq(null);
+      expect(await conn.getBalance(agent.publicKey)).to.be.greaterThan(before);
+    });
+
+    it("withdraws at the current share price after contributions and payouts", async () => {
+      // Reserves are 110 - 5 - 0.25 = 104.75 USDC for 99,000,000 shares.
+      let p = await poolState();
+      expect(p.reserves.toNumber()).to.eq(104_750_000);
+      expect(p.totalShares.toNumber()).to.eq(99_000_000);
+      const before = await balance(lp2Token);
+      await program.methods
+        .withdraw(new BN(9_000_000))
+        .accountsPartial({ owner: lp2.publicKey, pool, vault, ownerToken: lp2Token })
+        .signers([lp2])
+        .rpc();
+      // 9,000,000 * 104,750,000 / 99,000,000 = 9,522,727.27, rounded down.
+      expect((await balance(lp2Token)) - before).to.eq(9_522_727);
+      p = await poolState();
+      expect(p.reserves.toNumber()).to.eq(95_227_273);
+      expect(p.totalShares.toNumber()).to.eq(90_000_000);
+      expect(await balance(vault)).to.eq(p.reserves.toNumber());
+    });
+
+    it("keeps a policy's cap and gap when the pool config changes later", async () => {
+      const pol = await createPolicy(HEADPHONES, "vatan", "order-cap", 240_000);
+      const start = (await policyState(pol)).startTs.toNumber();
+      await updatePool({ capUsdc: new BN(USDC(1)), minAttestationGapSecs: new BN(1) });
+      const a = await attest(HEADPHONES, 215_000, start + 1);
+      const b1 = await attest(HEADPHONES, 215_000, start + 2);
+      const b2 = await attest(HEADPHONES, 215_000, start + 3);
+      // The pool gap is now 1s, but this policy was created with 2s.
+      await expectFail(claim(pol, a, b1), "AttestationGapTooShort");
+      const exposureBefore = (await poolState()).outstandingExposure.toNumber();
+      const before = await balance(userToken);
+      await claim(pol, a, b2);
+      expect((await balance(userToken)) - before).to.eq(USDC(5)); // not the new 1 USDC cap
+      expect((await poolState()).outstandingExposure.toNumber()).to.eq(exposureBefore - USDC(5));
+      await updatePool();
+    });
+  });
+
+  describe("expiry", () => {
+    it("can't expire a policy inside its window or grace period", async () => {
+      const pol = await createPolicy(MOUSE, "demo", "order-3", 100_000);
+      await expectFail(expire(pol), "PolicyNotExpired");
+    });
+
+    it("can still be claimed, and not expired, during the grace period", async () => {
+      await updatePool({ policyDurationSecs: new BN(3), claimGraceSecs: new BN(3_600) });
+      const pol = await createPolicy(LAMP, "demo", "order-5", 100_000);
+      const start = (await policyState(pol)).startTs.toNumber();
+      const a = await attest(LAMP, 90_000, start + 1);
+      const b = await attest(LAMP, 90_000, start + 3);
+      while ((await chainNow()) <= start + 3) await sleep(500);
+      await expectFail(expire(pol), "PolicyNotExpired");
+      const before = await balance(userToken);
+      await claim(pol, a, b);
+      // 100 TL drop / 40 TL per USDC = 2.5 USDC.
+      expect((await balance(userToken)) - before).to.eq(USDC(2.5));
+      await updatePool();
+    });
+
+    it("expires after the window plus grace, and releases exposure", async () => {
+      await updatePool({ policyDurationSecs: new BN(1), claimGraceSecs: new BN(1) });
+      const pol = await createPolicy(MOUSE, "demo", "order-4", 100_000);
+      const start = (await policyState(pol)).startTs.toNumber();
+      const a = await attest(MOUSE, 90_000, start + 1);
+      const exposureBefore = (await poolState()).outstandingExposure.toNumber();
+
+      // Wait until the chain clock is past expiry (start + 1) plus grace (1s).
+      while ((await chainNow()) <= start + 2) await sleep(500);
+      const late = await attest(MOUSE, 90_000, await chainNow());
+      await expectFail(claim(pol, a, late), "AttestationOutsideWindow");
+
+      await expire(pol);
+      expect((await policyState(pol)).status).to.deep.eq({ expired: {} });
+      expect((await poolState()).outstandingExposure.toNumber()).to.eq(exposureBefore - USDC(5));
+      await expectFail(expire(pol), "PolicyNotActive");
+      await expectFail(claim(pol, a, late), "PolicyNotActive");
+      await updatePool();
+    });
+  });
+});
