@@ -1,5 +1,7 @@
 # demo-store/
 
+**Live: https://cashdiff-demo-store.vercel.app** (admin password: in the team password manager, not in the repo).
+
 A store we control, for the live demo: six products, a checkout with no payment, order confirmation pages, and an admin **price slider** to drop a price on stage. Turkish UI, clearly marked as a demo (it never asks for payment details).
 
 ## Run

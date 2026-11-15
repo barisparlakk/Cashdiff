@@ -234,6 +234,7 @@ It was set in `Pool.agent` on devnet on Nov 15 (`program/devnet.json`). To chang
 | Trendyol | ✗ 403 for the agent (Cloudflare blocks Node's HTTP client; curl got 200) | JSON-LD `Product.offers` (parser works) | Not collected. See open question 1. |
 | Amazon.com.tr | ✓ 200 | HTML only, no JSON-LD | Mon (LLM fallback) |
 | Hepsiburada | ✗ 403 (Akamai bot protection) | — | Extension only |
+| Demo store (ours) | ✓ `https://cashdiff-demo-store.vercel.app` | JSON-LD `Product.offers`; order pages have JSON-LD `Order` + `data-cashdiff-*` | Agent (`DEMO_STORE_HOST`) and extension |
 | n11 | ✗ 403 (Cloudflare) | — | Extension only |
 | Teknosa | ✗ 403 (Cloudflare challenge) | — | Extension only |
 
