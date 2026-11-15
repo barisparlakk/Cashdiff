@@ -21,7 +21,7 @@ Payout: `payout_usdc = min((purchase_price - attested_price) * 1_000_000 / kurus
 `product_hash = sha256(utf8(normalized_url))`, giving 32 bytes. It's hex in Postgres (`products.product_hash`) and `[u8; 32]` on-chain.
 
 `normalizeUrl(url)`:
-1. Parse it. Force `https:`, lowercase the host, keep the `www.` as the store serves it.
+1. Parse it. Force `https:` and drop any port, lowercase the host, keep the `www.` as the store serves it. **Exception:** `localhost` and `127.0.0.1` (the demo store in development) keep their scheme and port, e.g. `http://localhost:3001/products/x`.
 2. Remove the fragment and **all** query parameters.
 3. Remove the trailing `/` (except for the root).
 4. Store-specific canonical paths:

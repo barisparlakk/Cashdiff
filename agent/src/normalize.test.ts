@@ -19,6 +19,11 @@ const cases: [string, string][] = [
   ['http://WWW.VatanBilgisayar.com/fx-991es-bilimsel-hesap-makinesi.html', 'https://www.vatanbilgisayar.com/fx-991es-bilimsel-hesap-makinesi.html'],
   ['https://demo.cashdiff.com/products/kulaklik-x/', 'https://demo.cashdiff.com/products/kulaklik-x'],
   ['https://demo.cashdiff.com/', 'https://demo.cashdiff.com/'],
+  ['https://www.trendyol.com:443/apple/x-p-1', 'https://www.trendyol.com/apple/x-p-1'],
+  ['http://shop.example.com:8080/a', 'https://shop.example.com/a'],
+  // Local demo store keeps http and its port.
+  ['http://localhost:3001/products/aurora-anc-kablosuz-kulaklik?aff=cashdiff', 'http://localhost:3001/products/aurora-anc-kablosuz-kulaklik'],
+  ['http://127.0.0.1:3001/products/r5-robot-supurge/', 'http://127.0.0.1:3001/products/r5-robot-supurge'],
 ];
 
 test('normalizeUrl', () => {
