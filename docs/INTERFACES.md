@@ -130,14 +130,19 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 
 **Not enforced on-chain:** `claim` doesn't wait for the store's return window or for `affiliate_events.status = confirmed`. If that rule matters, the agent has to hold back its `claim` call (the user could still self-claim). Attestations are per product, so one pair makes every active policy on that product claimable.
 
-## 5. Policy creation — *Agreed; on-chain part implemented (Selim, Nov 15)*
+## 5. Policy creation — *Agreed (Nov 15): the Mac agent signs. On-chain part implemented (Selim)*
 
 **Recommendation:** the **agent creates the policy** (agent signs and pays the fee). `user` is a plain pubkey field, not a signer. That way the user never sees a wallet pop-up inside the extension, and the wallet only matters for receiving the payout.
 
+**Who signs (decided by Barış, Nov 15):** only the agent on Barış's Mac holds the agent key and signs `create_policy`. Edge Functions can't fetch real store pages (§ Store support), so they can't check the price. The Edge Function only records a request.
+
 Flow:
-1. The extension sends `POST /functions/v1/create-policy` (a Supabase Edge Function in `supabase/`).
-2. The backend fetches the product page right away (agent fetcher). It accepts the purchase only if the observed price is within ±2% of the claimed price. The policy uses the **agent's observed price**, not the user's number.
-3. The backend calls `create_policy` on devnet and saves the row in `policies`. On-chain, `start_ts` is the chain time of this call (not `purchased_at`), and `expires_at` = `expiry_ts`.
+1. The extension sends `POST /functions/v1/create-policy` (a Supabase Edge Function in `supabase/`). The function checks auth, the input and the store, rejects a duplicate order, and inserts a `policy_requests` row with `status = 'pending'`. It answers `202` straight away.
+2. The **policy worker** (part of `agent/`, running on the Mac) picks up pending requests within about 30s. It fetches the product page and accepts the purchase only if the observed price is within ±2% of the claimed price. The policy uses the **agent's observed price**, not the user's number.
+3. The worker calls `create_policy` on devnet, inserts the `policies` row, and sets the request to `accepted` (with `policy_id`), or to `rejected` with a `reason`. On-chain, `start_ts` is the chain time of this call (not `purchased_at`), and `expires_at` = `expiry_ts`.
+4. The extension and web app watch the request row (Supabase Realtime, or polling) to show "Protected" or the rejection reason.
+
+If the Mac is offline, requests stay `pending` and are processed when it's back. For the live demo the Mac is on stage, and the demo store is ours.
 
 Request (JSON, `Authorization: Bearer <supabase access token>`):
 ```json
@@ -150,19 +155,23 @@ Request (JSON, `Authorization: Bearer <supabase access token>`):
   "purchased_at": "2026-11-20T14:03:00Z"
 }
 ```
-Response `201`:
+Response `202`:
+```json
+{ "request_id": "uuid", "status": "pending" }
+```
+Synchronous errors: `400` bad input · `401` not signed in · `404` unsupported store · `409` order already protected.
+
+When the worker is done, the `policy_requests` row becomes:
 ```json
 {
+  "status": "accepted",
   "policy_id": "uuid",
-  "status": "active",
-  "purchase_price": 159999,
-  "cap_usdc": 5000000,
-  "expires_at": "2026-12-20T14:03:00Z",
+  "observed_price": 159999,
   "policy_pubkey": "base58…",
   "tx_signature": "base58…"
 }
 ```
-Errors: `400` bad input · `404` unsupported store · `409` order already protected · `422` price mismatch · `503` pool exposure limit reached.
+or `"status": "rejected"` with `reason` one of `price_mismatch` · `exposure_limit` · `fetch_failed` · `not_a_product_page`. The `policies` row (§6) has the cap, start and expiry.
 
 **Note:** this means only stores the agent can read can be protected. See *Open questions*.
 
@@ -177,6 +186,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `fetch_failures` | Failed reads (for the per-store success report) | `product_id`, `stage` (`robots`/`http`/`parse`), `http_status`, `error`, `observed_at` |
 | `collector_runs` | One row per cron run | `started_at`, `finished_at`, `total`, `ok`, `failed`, `by_store` (jsonb) |
 | `users` | App users | `id` (= `auth.users.id`), `wallet_address` (unique). **No names or addresses.** |
+| `policy_requests` | *Planned (migration with the policy worker).* Purchases waiting for the agent (§5) | `user_id`, `store`, `product_url`, `order_ref_hash` (unique), `claimed_price`, `purchased_at`, `status` (`pending`/`accepted`/`rejected`), `reason`, `observed_price`, `policy_id`, `tx_signature` |
 | `policies` | Mirror of on-chain policies | `user_id`, `product_id`, `store`, `order_ref_hash`, `purchase_price`, `purchased_at`, `starts_at`, `expires_at`, `cap_usdc`, `status`, `policy_pubkey`, `create_tx` |
 | `attestations` | Attestations the agent put on-chain | `product_id`, `observation_id`, `price`, `observed_at`, `attestation_pubkey`, `tx_signature` |
 | `claims` | Payouts | `policy_id` (unique), `amount_usdc`, `attestation_a`, `attestation_b`, `tx_signature`, `status` |
@@ -242,4 +252,4 @@ We don't try to get past bot protection.
 2. **Trendyol seller check.** JSON-LD has no `seller`, and Trendyol is a marketplace where many sellers list the same product. The seller check has to read the page's own seller data (Mon).
 3. **Fixed TRY→USDC rate value.** Pick it on deploy day.
 4. ~~Is `MIN_GAP` a Pool config value (easy demo) or a constant?~~ **Resolved:** it's the pool config value `min_attestation_gap_secs`, copied into each policy at creation (§3).
-5. **Who signs `create_policy` in the backend?** §5 has the Supabase Edge Function call it, but §9 keeps the agent key only in `agent/.env` and GitHub Actions, and Edge Functions can't fetch real store pages. Either the agent key also becomes an Edge Function secret (simplest; synchronous `201`), or the function writes a `pending` row and the Mac agent signs. Barış to decide.
+5. ~~Who signs `create_policy` in the backend?~~ **Resolved (Barış, Nov 15):** the Mac agent. The Edge Function writes a `policy_requests` row, and the agent's policy worker verifies the price and signs (§5).
