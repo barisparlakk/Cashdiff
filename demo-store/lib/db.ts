@@ -51,8 +51,10 @@ class SupabaseStore implements Store {
         ...(init.headers ?? {}),
       },
     });
-    if (!res.ok) throw new Error(`supabase ${init.method ?? 'GET'} ${path.split('?')[0]}: ${res.status} ${await res.text()}`);
-    return (res.status === 204 ? null : await res.json()) as T;
+    const text = await res.text();
+    if (!res.ok) throw new Error(`supabase ${init.method ?? 'GET'} ${path.split('?')[0]}: ${res.status} ${text}`);
+    // "Prefer: return=minimal" answers 201/204 with an empty body.
+    return (text ? JSON.parse(text) : null) as T;
   }
 
   async listProducts() {
