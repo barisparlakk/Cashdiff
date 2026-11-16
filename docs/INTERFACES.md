@@ -159,7 +159,16 @@ Response `202`:
 ```json
 { "request_id": "uuid", "status": "pending" }
 ```
-Synchronous errors: `400` bad input · `401` not signed in · `404` unsupported store · `409` order already protected.
+Synchronous errors, as `{ "error": <code>, "message": <Turkish/English text for the UI> }`:
+`400 bad_input` · `401 not_signed_in` · `404 unsupported_store` · `409 already_requested` (includes `request_id` and `status` if it's the caller's own request) · `428 wallet_missing` (save `users.wallet_address` first) · `500 internal_error`.
+
+Rules (implemented in `supabase/functions/create-policy/handler.ts`):
+- **The store comes from `product_url`**, not from the client. `store` in the body is optional and must match. Policy stores are `demo` (`cashdiff-demo-store.vercel.app`, `demo.cashdiff.com`, plus the `DEMO_STORE_HOSTS` secret), `vatan` and `mediamarkt`. Everything else is `404`.
+- `product_url` is normalized (§2) before it's stored and hashed. `purchase_price` is a positive integer in kuruş, and only `TRY` is accepted.
+- `purchased_at` must be within the last 7 days and not in the future (5 min of clock skew allowed).
+- The payout wallet is copied from `users.wallet_address` into the request, so changing the wallet later doesn't change a pending request.
+- The raw order ID is never stored, only `order_ref_hash = sha256(store + ":" + order_ref)`.
+- Every Supabase Auth sign-up gets a `users` row automatically (a trigger), so the wallet can be saved before the first purchase.
 
 When the worker is done, the `policy_requests` row becomes:
 ```json
@@ -171,7 +180,7 @@ When the worker is done, the `policy_requests` row becomes:
   "tx_signature": "base58…"
 }
 ```
-or `"status": "rejected"` with `reason` one of `price_mismatch` · `exposure_limit` · `fetch_failed` · `not_a_product_page`. The `policies` row (§6) has the cap, start and expiry.
+or `"status": "rejected"` with `reason` one of `price_mismatch` · `exposure_limit` · `fetch_failed` · `not_a_product_page` · `already_protected` · `internal_error`. The `policies` row (§6) has the cap, start and expiry.
 
 **Note:** this means only stores the agent can read can be protected. See *Open questions*.
 
@@ -186,7 +195,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `fetch_failures` | Failed reads (for the per-store success report) | `product_id`, `stage` (`robots`/`http`/`parse`), `http_status`, `error`, `observed_at` |
 | `collector_runs` | One row per cron run | `started_at`, `finished_at`, `total`, `ok`, `failed`, `by_store` (jsonb) |
 | `users` | App users | `id` (= `auth.users.id`), `wallet_address` (unique). **No names or addresses.** |
-| `policy_requests` | *Planned (migration with the policy worker).* Purchases waiting for the agent (§5) | `user_id`, `store`, `product_url`, `order_ref_hash` (unique), `claimed_price`, `purchased_at`, `status` (`pending`/`accepted`/`rejected`), `reason`, `observed_price`, `policy_id`, `tx_signature` |
+| `policy_requests` | Purchases waiting for the agent (§5). Users read their own; only the service role writes | `user_id`, `store`, `product_url`, `product_hash`, `order_ref_hash` (unique), `claimed_price`, `purchased_at`, `wallet_address`, `status` (`pending`/`accepted`/`rejected`), `reason` (required when rejected: `price_mismatch`/`exposure_limit`/`fetch_failed`/`not_a_product_page`/`already_protected`/`internal_error`), `observed_price`, `policy_id`, `policy_pubkey`, `tx_signature` |
 | `policies` | Mirror of on-chain policies | `user_id`, `product_id`, `store`, `order_ref_hash`, `purchase_price`, `purchased_at`, `starts_at`, `expires_at`, `cap_usdc`, `status`, `policy_pubkey`, `create_tx` |
 | `attestations` | Attestations the agent put on-chain | `product_id`, `observation_id`, `price`, `observed_at`, `attestation_pubkey`, `tx_signature` |
 | `claims` | Payouts | `policy_id` (unique), `amount_usdc`, `attestation_a`, `attestation_b`, `tx_signature`, `status` |
