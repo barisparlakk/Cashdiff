@@ -26,6 +26,8 @@ With the Supabase CLI (`brew install supabase/tap/supabase`, then `supabase logi
 supabase functions deploy create-policy --project-ref <project-ref>
 ```
 
+**Or from the dashboard** (no CLI needed): Edge Functions → Deploy a new function → Via Editor. The editor takes one file, so paste a single-file build of `index.ts` + `handler.ts` + `_shared/*.ts` (imports removed, one `node:crypto` import at the top). **Set the function name field to `create-policy` before deploying:** that field becomes the URL, a random default like `rapid-worker` can't be renamed later, and the extension calls `/functions/v1/create-policy`.
+
 Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to the function. Optional secret: `DEMO_STORE_HOSTS` (comma-separated extra demo-store hosts, e.g. `localhost` for local testing). Keep **JWT verification on** (the default).
 
 ## Test
