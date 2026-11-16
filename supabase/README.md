@@ -1,22 +1,42 @@
 # supabase/
 
-Database schema for CashDiff. The contract is `docs/INTERFACES.md` (section 6).
+Database schema and Edge Functions for CashDiff. The contract is `docs/INTERFACES.md` (§5 policy creation, §6 schema).
 
 - `migrations/`: SQL migrations, applied in filename order.
+  - `20261114000000_init.sql`: core tables and RLS.
+  - `20261115000000_demo_store.sql`: `demo_products`, `demo_orders` (server-only).
+  - `20261117000000_policy_requests.sql`: `policy_requests`, auto-created `users` rows on sign-up, wallet format check.
+- `functions/create-policy/`: `POST /functions/v1/create-policy`. Checks the signed-in user and the order, then saves a `pending` policy request for the agent. Logic in `handler.ts`, Deno entry in `index.ts`.
+- `functions/_shared/normalize.ts`: a **copy** of `agent/src/normalize.ts` (Edge Functions can't import outside `functions/`). A test fails if they differ.
 
-## Apply
+## Apply migrations
 
-With the Supabase CLI, linked to the project:
+Paste each new file into the Supabase **SQL Editor** and run it, or with the CLI:
 
 ```bash
 supabase link --project-ref <project-ref>
 supabase db push
 ```
 
-Or paste the migration into the Supabase SQL editor.
+## Deploy the Edge Function
+
+With the Supabase CLI (`brew install supabase/tap/supabase`, then `supabase login` once):
+
+```bash
+supabase functions deploy create-policy --project-ref <project-ref>
+```
+
+Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to the function. Optional secret: `DEMO_STORE_HOSTS` (comma-separated extra demo-store hosts, e.g. `localhost` for local testing). Keep **JWT verification on** (the default).
+
+## Test
+
+```bash
+cd agent
+npm run test:functions   # create-policy against a fake Supabase, plus the normalize.ts parity check
+```
 
 ## Rules
 
 - Prices are `bigint` kuruş. USDC is `bigint` micro-USDC. Never floats.
 - No names or postal addresses anywhere (KVKK). Raw order IDs aren't stored, only `order_ref_hash`.
-- The agent uses the service-role key, which bypasses RLS. The browser and extension only ever use the anon key.
+- The agent and Edge Functions use the service-role key, which bypasses RLS. The browser and extension only ever use the anon key plus the user's own session.
