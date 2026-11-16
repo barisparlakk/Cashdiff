@@ -1,0 +1,58 @@
+:root {
+  --navy: #0b1f44;
+  --navy-2: #13306a;
+  --yellow: #ffd23f;
+  --text: #ffffff;
+  --muted: #9fb0d0;
+  --ok: #7ee2a8;
+  --err: #ffb4a8;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* "form { display: grid }" would otherwise override it */
+body {
+  margin: 0;
+  width: 340px;
+  padding: 16px;
+  background: var(--navy);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.brand { font-weight: 800; font-size: 18px; }
+.brand b { color: var(--yellow); }
+.tag { font-size: 11px; color: var(--navy); background: var(--yellow); border-radius: 6px; padding: 1px 6px; font-weight: 700; }
+h1 { font-size: 16px; margin: 0 0 10px; }
+h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 6px; }
+form { display: grid; gap: 8px; }
+label { display: grid; gap: 4px; font-weight: 600; font-size: 13px; }
+input {
+  font: inherit;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--navy-2);
+  background: #0f2856;
+  color: var(--text);
+}
+input:focus { outline: 2px solid var(--yellow); outline-offset: 1px; }
+button {
+  font: inherit;
+  font-weight: 800;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--yellow);
+  color: var(--navy);
+  cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: default; }
+button.link { background: none; color: var(--muted); font-weight: 600; padding: 4px 0; text-align: left; text-decoration: underline; }
+.muted { color: var(--muted); margin: 0 0 8px; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+li { background: #0f2856; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+li .row { display: flex; justify-content: space-between; gap: 8px; }
+.pending { color: var(--yellow); }
+.accepted { color: var(--ok); }
+.rejected { color: var(--err); }
+#msg { min-height: 1em; margin: 12px 0 0; font-size: 13px; }
+#msg.err { color: var(--err); }
+#msg.ok { color: var(--ok); }

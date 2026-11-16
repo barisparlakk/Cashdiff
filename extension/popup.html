@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CashDiff</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header><span class="brand">cash<b>dıff</b></span><span class="tag">devnet</span></header>
+
+    <section id="signed-out" hidden>
+      <h1>Giriş yap</h1>
+      <form id="email-form">
+        <label>E-posta <input id="email" type="email" autocomplete="email" required /></label>
+        <button type="submit">Kod gönder</button>
+      </form>
+      <form id="code-form" hidden>
+        <p class="muted">Kodu <strong id="sent-to"></strong> adresine gönderdik.</p>
+        <label>6 haneli kod <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></label>
+        <button type="submit">Giriş yap</button>
+        <button type="button" id="back" class="link">E-postayı değiştir</button>
+      </form>
+    </section>
+
+    <section id="signed-in" hidden>
+      <p class="muted">Giriş: <strong id="who"></strong></p>
+      <form id="wallet-form">
+        <label>Ödeme cüzdanı (Solana) <input id="wallet" autocomplete="off" spellcheck="false" placeholder="ör. 41bW…m9eS" required /></label>
+        <button type="submit">Kaydet</button>
+      </form>
+      <h2>Son talepler</h2>
+      <ul id="requests"><li class="muted">Henüz yok.</li></ul>
+      <button type="button" id="sign-out" class="link">Çıkış yap</button>
+    </section>
+
+    <p id="msg" role="status" aria-live="polite"></p>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
