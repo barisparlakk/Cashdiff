@@ -8,7 +8,7 @@ Contracts: `docs/INTERFACES.md` §5 (create-policy), §7 (auth).
 
 1. `chrome://extensions` → turn on **Developer mode** (top right).
 2. **Load unpacked** → choose this `extension/` folder.
-3. Pin the CashDiff icon, click it, sign in with your email (a 6-digit code arrives by email), and save your Solana wallet address.
+3. Pin the CashDiff icon, click it, sign in with your email (a one-time code arrives by email; 8 digits with our Supabase settings), and save your Solana wallet address.
 4. Buy something on https://cashdiff-demo-store.vercel.app. On the confirmation page, click **Korumaya al**.
 
 After editing files, click the reload ↻ icon on the extension's card in `chrome://extensions`, then reload the store tab.

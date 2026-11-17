@@ -88,7 +88,7 @@ $('email-form').addEventListener('submit', (ev) => {
 $('code-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   busy(ev.submitter, async () => {
-    await api.verifyCode($('sent-to').textContent, $('code').value.trim());
+    await api.verifyCode($('sent-to').textContent, $('code').value.replace(/\D/g, ''));
     say('Giriş yapıldı.', 'ok');
     await render();
   });
