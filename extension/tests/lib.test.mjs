@@ -1,0 +1,196 @@
+// Run: cd extension && node --test tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { createApi, ApiError } from '../lib/api.js';
+import { isSolanaAddress } from '../lib/wallet.js';
+
+// ---- wallet ------------------------------------------------------------------------------------
+
+test('isSolanaAddress', () => {
+  assert.equal(isSolanaAddress('41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9eS'), true); // agent key
+  assert.equal(isSolanaAddress('11111111111111111111111111111111'), true); // system program (32 zero bytes)
+  assert.equal(isSolanaAddress('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'), true);
+  assert.equal(isSolanaAddress('0x71C7656EC7ab88b098defB751B7401B5f6d8976F'), false); // Ethereum
+  assert.equal(isSolanaAddress('41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9eSaaa'), false); // too long
+  assert.equal(isSolanaAddress('41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVp'), false); // too short
+  assert.equal(isSolanaAddress('41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9e0'), false); // "0" isn't base58
+  assert.equal(isSolanaAddress(''), false);
+  assert.equal(isSolanaAddress(null), false);
+});
+
+// ---- order page --------------------------------------------------------------------------------
+
+const { readOrder, kurusFromSchemaPrice } = (() => {
+  const ctx = {};
+  vm.runInNewContext(readFileSync(new URL('../lib/order.js', import.meta.url), 'utf8'), { globalThis: ctx });
+  return ctx.CashDiffOrder;
+})();
+
+const ORDER = {
+  orderNo: 'DM-0518467954',
+  productUrl: 'https://cashdiff-demo-store.vercel.app/products/aurora-anc-kablosuz-kulaklik',
+  priceKurus: 240000,
+  currency: 'TRY',
+  orderedAt: '2026-11-17T09:51:29.852Z',
+};
+
+function fakeDoc({ dataset = null, ldJson = [] } = {}) {
+  return {
+    querySelector: (sel) => (sel === '[data-cashdiff-order]' && dataset ? { dataset } : null),
+    querySelectorAll: (sel) => (sel === 'script[type="application/ld+json"]' ? ldJson.map((t) => ({ textContent: t })) : []),
+  };
+}
+
+const attrs = {
+  cashdiffOrder: ORDER.orderNo,
+  cashdiffProductUrl: ORDER.productUrl,
+  cashdiffPriceKurus: '240000',
+  cashdiffCurrency: 'TRY',
+  cashdiffOrderedAt: ORDER.orderedAt,
+};
+
+const orderLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Order',
+  orderNumber: ORDER.orderNo,
+  orderDate: ORDER.orderedAt,
+  acceptedOffer: { '@type': 'Offer', price: '2400.00', priceCurrency: 'TRY', itemOffered: { '@type': 'Product', url: ORDER.productUrl } },
+});
+
+test('readOrder: demo-store data attributes', () => {
+  assert.deepEqual({ ...readOrder(fakeDoc({ dataset: attrs })) }, ORDER);
+});
+
+test('readOrder: falls back to schema.org Order JSON-LD', () => {
+  assert.deepEqual({ ...readOrder(fakeDoc({ ldJson: ['{broken', orderLd] })) }, ORDER);
+});
+
+test('readOrder: not an order page, or unusable data → null', () => {
+  assert.equal(readOrder(fakeDoc()), null);
+  assert.equal(readOrder(fakeDoc({ ldJson: [JSON.stringify({ '@type': 'Product', name: 'x' })] })), null);
+  assert.equal(readOrder(fakeDoc({ dataset: { ...attrs, cashdiffPriceKurus: '2400.5' } })), null);
+  assert.equal(readOrder(fakeDoc({ dataset: { ...attrs, cashdiffCurrency: 'USD' } })), null);
+  assert.equal(readOrder(fakeDoc({ dataset: { ...attrs, cashdiffProductUrl: 'javascript:alert(1)' } })), null);
+  assert.equal(readOrder(fakeDoc({ dataset: { ...attrs, cashdiffOrder: 'DM 1 <b>' } })), null);
+});
+
+test('kurusFromSchemaPrice uses integer math', () => {
+  assert.equal(kurusFromSchemaPrice('2400.00'), 240000);
+  assert.equal(kurusFromSchemaPrice('1544.79'), 154479);
+  assert.equal(kurusFromSchemaPrice('899'), 89900);
+  assert.equal(kurusFromSchemaPrice('0.1'), 10);
+  assert.ok(Number.isNaN(kurusFromSchemaPrice('1.299,00')));
+});
+
+// ---- API client against a fake Supabase ----------------------------------------------------------
+
+const URL_ = 'https://proj.supabase.co';
+const T0 = Date.parse('2026-11-17T12:00:00Z');
+
+function fakeBackend() {
+  const calls = [];
+  const state = { wallet: null, refreshOk: true, nextAccess: 1 };
+  const reply = (status, body) => new Response(body === undefined ? '' : JSON.stringify(body), { status });
+  const session = () => ({ access_token: `access-${state.nextAccess++}`, refresh_token: 'refresh-1', expires_in: 3600, user: { id: 'user-a', email: 'a@example.com' } });
+
+  const fetch = async (input, init = {}) => {
+    const u = new URL(String(input));
+    const path = u.pathname + u.search;
+    const headers = new Headers(init.headers);
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    calls.push({ method: init.method ?? 'GET', path, auth: headers.get('authorization'), apikey: headers.get('apikey'), body });
+
+    if (path === '/auth/v1/otp') return reply(200, {});
+    if (path === '/auth/v1/verify') return body.token === '123456' ? reply(200, session()) : reply(403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
+    if (path === '/auth/v1/token?grant_type=refresh_token') return state.refreshOk ? reply(200, session()) : reply(400, { error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' });
+    if (path === '/auth/v1/logout') return reply(204);
+    if (u.pathname === '/rest/v1/users' && (init.method ?? 'GET') === 'GET') return reply(200, [{ wallet_address: state.wallet }]);
+    if (u.pathname === '/rest/v1/users' && init.method === 'PATCH') {
+      state.wallet = body.wallet_address;
+      return reply(200, [{ id: 'user-a', wallet_address: state.wallet }]);
+    }
+    if (path === '/functions/v1/create-policy') {
+      if (!state.wallet) return reply(428, { error: 'wallet_missing', message: 'Add your Solana wallet address first.' });
+      return reply(202, { request_id: 'req-1', status: 'pending' });
+    }
+    if (u.pathname === '/rest/v1/policy_requests') return reply(200, [{ id: 'req-1', status: 'pending', reason: null }]);
+    throw new Error('unexpected ' + path);
+  };
+  return { calls, state, fetch };
+}
+
+function memoryStorage() {
+  const m = new Map();
+  return { m, get: async (k) => m.get(k), set: async (k, v) => void m.set(k, v), remove: async (k) => void m.delete(k) };
+}
+
+function setup() {
+  const backend = fakeBackend();
+  const storage = memoryStorage();
+  let now = T0;
+  const api = createApi({ url: URL_, anonKey: 'anon', fetch: backend.fetch, storage, now: () => now });
+  return { api, backend, storage, advance: (s) => (now += s * 1000) };
+}
+
+test('sign in with an email code, then a signed-in session', async () => {
+  const { api, backend } = setup();
+  assert.equal(await api.session(), null);
+  await api.sendCode('a@example.com');
+  assert.deepEqual(backend.calls[0].body, { email: 'a@example.com', create_user: true });
+  await assert.rejects(api.verifyCode('a@example.com', '000000'), (e) => e instanceof ApiError && e.status === 403 && e.code === 'otp_expired');
+  const s = await api.verifyCode('a@example.com', '123456');
+  assert.equal(s.user.id, 'user-a');
+  assert.equal((await api.session()).access_token, s.access_token);
+});
+
+test('session refreshes shortly before expiry; a revoked refresh token signs out', async () => {
+  const { api, backend, storage, advance } = setup();
+  await api.verifyCode('a@example.com', '123456');
+  advance(3600 - 30);
+  const fresh = await api.session();
+  assert.equal(fresh.access_token, 'access-2', 'refreshed');
+  advance(3600 - 30);
+  backend.state.refreshOk = false;
+  assert.equal(await api.session(), null, 'signed out');
+  assert.equal(storage.m.size, 0);
+});
+
+test('wallet: read, save, and calls use the user token (not the anon key)', async () => {
+  const { api, backend } = setup();
+  await assert.rejects(api.getWallet(), (e) => e.code === 'not_signed_in');
+  await api.verifyCode('a@example.com', '123456');
+  assert.equal(await api.getWallet(), null);
+  assert.equal(await api.setWallet('41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9eS'), '41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9eS');
+  const patch = backend.calls.find((c) => c.method === 'PATCH');
+  assert.equal(patch.path, '/rest/v1/users?id=eq.user-a');
+  assert.equal(patch.auth, 'Bearer access-1');
+  assert.equal(patch.apikey, 'anon');
+});
+
+test('protect: wallet_missing (428), then 202 with the right body', async () => {
+  const { api, backend } = setup();
+  await api.verifyCode('a@example.com', '123456');
+  await assert.rejects(api.protect(ORDER), (e) => e.status === 428 && e.code === 'wallet_missing');
+  await api.setWallet('41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9eS');
+  assert.deepEqual(await api.protect(ORDER), { request_id: 'req-1', status: 'pending' });
+  const call = backend.calls.findLast((c) => c.path === '/functions/v1/create-policy');
+  assert.deepEqual(call.body, {
+    product_url: ORDER.productUrl,
+    order_ref: ORDER.orderNo,
+    purchase_price: 240000,
+    currency: 'TRY',
+    purchased_at: ORDER.orderedAt,
+  });
+  assert.equal(call.auth, 'Bearer access-1');
+});
+
+test('request status and sign-out', async () => {
+  const { api, storage } = setup();
+  await api.verifyCode('a@example.com', '123456');
+  assert.equal((await api.requestStatus('req-1')).status, 'pending');
+  await api.signOut();
+  assert.equal(storage.m.size, 0);
+  await assert.rejects(api.recentRequests(), (e) => e.code === 'not_signed_in');
+});

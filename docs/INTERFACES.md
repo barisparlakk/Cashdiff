@@ -209,10 +209,14 @@ The migration is in `supabase/migrations/`. Summary:
   - `waitlist` is insert-only for anon.
   - Everything else is service-role only. The agent and Edge Functions use the service-role key.
 
-## 7. Auth between extension and web — *Proposed (Barış), needs Selim*
+## 7. Auth between extension and web — *Prototype implemented (Barış, Nov 17); web handoff still proposed*
 
-- Supabase Auth with a magic link (email). Note: the email lives in `auth.users`, which is Supabase's table, not ours. Sign-in with a Solana wallet would avoid email entirely, but it takes more work; it's a stretch.
-- The web app sets the session. The extension gets it through `chrome.runtime.sendMessage` from `web/` (`externally_connectable`, limited to our domain), stores it in `chrome.storage.session`, and refreshes it with the Supabase client.
+- Supabase Auth by **email one-time code** (6 digits). The email lives in `auth.users` (Supabase's table, not ours). A trigger gives every new auth user a `users` row (§6).
+- **Extension prototype (now):** the popup signs in on its own, so it doesn't depend on `web/`. `POST /auth/v1/otp {email, create_user: true}` sends the code; `POST /auth/v1/verify {type: "email", email, token}` returns the session. The session is stored in `chrome.storage.local` (only the extension can read it) and refreshed with `POST /auth/v1/token?grant_type=refresh_token`.
+  - Requires the Supabase **"Magic Link" and "Confirm signup" email templates to include `{{ .Token }}`** (the code).
+  - The built-in Supabase mailer only sends a few emails per hour. Before inviting the 15–20 testers, set up custom SMTP.
+- **Wallet:** the popup saves `users.wallet_address` with the user's own session (RLS "update own wallet"). Same column the web app uses.
+- **Later (web handoff):** the web app sets the session and passes it to the extension through `chrome.runtime.sendMessage` (`externally_connectable`, limited to our domain). Then the user signs in once, on the web.
 
 ## 8. Devnet addresses
 

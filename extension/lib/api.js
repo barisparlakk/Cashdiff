@@ -1,0 +1,155 @@
+// CashDiff backend client: Supabase Auth (email code), our users row, create-policy, policy_requests.
+// Plain fetch, no SDK, so the extension needs no build step. Contract: docs/INTERFACES.md §5–§7.
+
+const SESSION_KEY = 'session';
+const REFRESH_MARGIN_S = 60;
+
+export class ApiError extends Error {
+  constructor(status, code, message, body) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.body = body;
+  }
+}
+
+/**
+ * @param {{ url: string, anonKey: string, fetch: typeof fetch, storage: { get(k): Promise<any>, set(k, v): Promise<void>, remove(k): Promise<void> }, now?: () => number }} deps
+ */
+export function createApi({ url, anonKey, fetch, storage, now = () => Date.now() }) {
+  const nowS = () => Math.floor(now() / 1000);
+
+  async function call(path, { method = 'GET', body, token, headers = {} } = {}) {
+    const res = await fetch(`${url}${path}`, {
+      method,
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${token ?? anonKey}`,
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...headers,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = { message: text };
+    }
+    if (!res.ok) {
+      const code = data?.error ?? data?.error_code ?? data?.code ?? 'http_' + res.status;
+      const message = data?.message ?? data?.msg ?? data?.error_description ?? `HTTP ${res.status}`;
+      throw new ApiError(res.status, String(code), String(message), data);
+    }
+    return { status: res.status, data };
+  }
+
+  function toSession(d) {
+    return {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token,
+      expires_at: d.expires_at ?? nowS() + (d.expires_in ?? 3600),
+      user: { id: d.user?.id, email: d.user?.email },
+    };
+  }
+
+  /** The current session, refreshed if it expires within a minute. null when signed out. */
+  async function session() {
+    const s = await storage.get(SESSION_KEY);
+    if (!s?.access_token) return null;
+    if (s.expires_at - nowS() > REFRESH_MARGIN_S) return s;
+    try {
+      const { data } = await call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } });
+      const fresh = toSession(data);
+      await storage.set(SESSION_KEY, fresh);
+      return fresh;
+    } catch (e) {
+      if (e instanceof ApiError && e.status >= 400 && e.status < 500) {
+        await storage.remove(SESSION_KEY); // refresh token revoked or expired: sign in again
+        return null;
+      }
+      throw e; // network trouble: keep the session, try again later
+    }
+  }
+
+  async function requireSession() {
+    const s = await session();
+    if (!s) throw new ApiError(401, 'not_signed_in', 'Sign in first.');
+    return s;
+  }
+
+  return {
+    session,
+
+    async sendCode(email) {
+      await call('/auth/v1/otp', { method: 'POST', body: { email, create_user: true } });
+    },
+
+    async verifyCode(email, code) {
+      const { data } = await call('/auth/v1/verify', { method: 'POST', body: { type: 'email', email, token: code } });
+      const s = toSession(data);
+      await storage.set(SESSION_KEY, s);
+      return s;
+    },
+
+    async signOut() {
+      const s = await storage.get(SESSION_KEY);
+      await storage.remove(SESSION_KEY);
+      if (s?.access_token) await call('/auth/v1/logout', { method: 'POST', token: s.access_token }).catch(() => {});
+    },
+
+    async getWallet() {
+      const s = await requireSession();
+      const { data } = await call(`/rest/v1/users?select=wallet_address&id=eq.${s.user.id}`, { token: s.access_token });
+      return data?.[0]?.wallet_address ?? null;
+    },
+
+    async setWallet(address) {
+      const s = await requireSession();
+      const { data } = await call(`/rest/v1/users?id=eq.${s.user.id}`, {
+        method: 'PATCH',
+        token: s.access_token,
+        body: { wallet_address: address },
+        headers: { Prefer: 'return=representation' },
+      });
+      if (!Array.isArray(data) || data.length !== 1) throw new ApiError(500, 'wallet_not_saved', 'Could not save the wallet.');
+      return data[0].wallet_address;
+    },
+
+    /** POST create-policy. Resolves with { request_id, status } (202) or throws ApiError (409 carries request_id). */
+    async protect(order) {
+      const s = await requireSession();
+      const { data } = await call('/functions/v1/create-policy', {
+        method: 'POST',
+        token: s.access_token,
+        body: {
+          product_url: order.productUrl,
+          order_ref: order.orderNo,
+          purchase_price: order.priceKurus,
+          currency: order.currency,
+          purchased_at: order.orderedAt,
+        },
+      });
+      return data;
+    },
+
+    async requestStatus(requestId) {
+      const s = await requireSession();
+      const { data } = await call(
+        `/rest/v1/policy_requests?select=id,status,reason,observed_price,claimed_price,policy_pubkey,tx_signature&id=eq.${encodeURIComponent(requestId)}`,
+        { token: s.access_token },
+      );
+      return data?.[0] ?? null;
+    },
+
+    async recentRequests(limit = 5) {
+      const s = await requireSession();
+      const { data } = await call(
+        `/rest/v1/policy_requests?select=id,status,reason,store,product_url,claimed_price,created_at&order=created_at.desc&limit=${limit}`,
+        { token: s.access_token },
+      );
+      return data ?? [];
+    },
+  };
+}
