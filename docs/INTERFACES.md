@@ -211,7 +211,7 @@ The migration is in `supabase/migrations/`. Summary:
 
 ## 7. Auth between extension and web — *Prototype implemented (Barış, Nov 17); web handoff still proposed*
 
-- Supabase Auth by **email one-time code** (6 digits). The email lives in `auth.users` (Supabase's table, not ours). A trigger gives every new auth user a `users` row (§6).
+- Supabase Auth by **email one-time code** (its length is a Supabase setting, currently 8 digits; the extension accepts 6–10). The email lives in `auth.users` (Supabase's table, not ours). A trigger gives every new auth user a `users` row (§6).
 - **Extension prototype (now):** the popup signs in on its own, so it doesn't depend on `web/`. `POST /auth/v1/otp {email, create_user: true}` sends the code; `POST /auth/v1/verify {type: "email", email, token}` returns the session. The session is stored in `chrome.storage.local` (only the extension can read it) and refreshed with `POST /auth/v1/token?grant_type=refresh_token`.
   - Requires the Supabase **"Magic Link" and "Confirm signup" email templates to include `{{ .Token }}`** (the code).
   - The built-in Supabase mailer only sends a few emails per hour. Before inviting the 15–20 testers, set up custom SMTP.
