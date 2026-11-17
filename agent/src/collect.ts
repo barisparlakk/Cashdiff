@@ -7,6 +7,7 @@ import { normalizeUrl, productHash } from './normalize.js';
 import { storeForUrl, type StoreId } from './stores.js';
 import { politeFetch, delayFor, sleep } from './http.js';
 import { extractJsonLd } from './jsonld.js';
+import { extractWithLlm, llmConfigFromEnv } from './llm.js';
 import { SupabaseSink, JsonlSink, type Sink, type RunStats } from './sink.js';
 
 type Product = { url: string; hash: string; store: StoreId };
@@ -49,7 +50,8 @@ async function main() {
     !dryRun && SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
       ? new SupabaseSink(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
       : new JsonlSink(new URL('../data/observations.jsonl', import.meta.url).pathname);
-  console.log(`collector: ${products.length} products → ${sink instanceof SupabaseSink ? 'Supabase' : 'data/observations.jsonl'}`);
+  const llm = llmConfigFromEnv();
+  console.log(`collector: ${products.length} products → ${sink instanceof SupabaseSink ? 'Supabase' : 'data/observations.jsonl'}; LLM fallback: ${llm ? llm.model : 'off'}`);
 
   const ids = await sink.upsertProducts(products.map((p) => ({ url: p.url, product_hash: p.hash, store: p.store })));
 
@@ -79,16 +81,28 @@ async function main() {
             console.log(`✗ ${p.store} ${res.error} ${p.url}`);
             continue;
           }
-          const price = extractJsonLd(res.html);
+          // JSON-LD first; the LLM only when it finds nothing (and only if configured).
+          let price = extractJsonLd(res.html);
+          let source: 'jsonld' | 'llm' = 'jsonld';
+          let llmNote = llm ? '' : '; llm not configured';
+          if (!price && llm) {
+            const r = await extractWithLlm(res.html, llm);
+            if (r.ok) {
+              price = r.price;
+              source = 'llm';
+            } else {
+              llmNote = `; llm: ${r.reason}`;
+            }
+          }
           if (!price) {
-            await sink.failure(id, { stage: 'parse', http_status: res.status, error: 'no Product price in JSON-LD' });
+            await sink.failure(id, { stage: 'parse', http_status: res.status, error: `no Product price in JSON-LD${llmNote}` });
             bump(p.store, 'failed');
-            console.log(`✗ ${p.store} no JSON-LD price ${p.url}`);
+            console.log(`✗ ${p.store} no price${llmNote} ${p.url}`);
             continue;
           }
-          await sink.observation(id, price, 'jsonld');
+          await sink.observation(id, price, source);
           bump(p.store, 'ok');
-          console.log(`✓ ${p.store} ${(price.price / 100).toFixed(2)} ${price.currency} ${price.title?.slice(0, 50) ?? ''}`);
+          console.log(`✓ ${p.store} ${(price.price / 100).toFixed(2)} ${price.currency}${source === 'llm' ? ' [llm]' : ''} ${price.title?.slice(0, 50) ?? ''}`);
         } catch (e) {
           // Never let one product crash the run.
           bump(p.store, 'failed');
