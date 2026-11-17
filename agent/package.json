@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "discover": "tsx src/discover.ts",
     "collect:local": "tsx --env-file=.env src/collect.ts",
-    "test:functions": "tsx --test ../supabase/functions/tests/*.test.ts"
+    "test:functions": "tsx --test ../supabase/functions/tests/*.test.ts",
+    "report": "tsx --env-file=.env src/report.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

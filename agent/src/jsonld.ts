@@ -81,14 +81,17 @@ function availability(value: unknown): boolean | null {
   return null;
 }
 
+// Named entities that show up on Turkish store pages; &amp; must be decoded last.
+const NAMED: Record<string, string> = {
+  quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', ccedil: 'ç', Ccedil: 'Ç', uuml: 'ü', Uuml: 'Ü',
+  ouml: 'ö', Ouml: 'Ö', scedil: 'ş', Scedil: 'Ş', inodot: 'ı', gbreve: 'ğ', Gbreve: 'Ğ', rsquo: '’', lsquo: '‘', ndash: '–', mdash: '—', hellip: '…',
+};
+
 export function decodeEntities(s: string): string {
   return s
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
+    .replace(/&#x([0-9a-f]+);?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);?/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&([A-Za-z]+);/g, (m, name) => (name in NAMED ? NAMED[name] : m))
     .replace(/&amp;/g, '&')
     .trim();
 }

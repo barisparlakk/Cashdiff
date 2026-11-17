@@ -87,14 +87,14 @@ vatan,televizyon,https://www.vatanbilgisayar.com/onvo-43vq80f2fa-43inc-109-cm-fh
 vatan,televizyon,https://www.vatanbilgisayar.com/tcl-50c6k-50inc-139-cm-qd-miniled-4k-uhd-google-tv-uydu-alicili.html
 vatan,televizyon,https://www.vatanbilgisayar.com/tcl-65c6k-65inc-164-cm-4k-uhd-google-miniled-tv-uydu-alicili.html
 vatan,televizyon,https://www.vatanbilgisayar.com/tcl-75c6k-75inc-189-cm-4k-uhd-google-miniled-tv-uydu-alicili.html
-# Amazon: HTML-only prices. Enable with the LLM fallback (Mon Nov 16).
-# amazon,elektronik,https://www.amazon.com.tr/dp/B01CG0TO76
-# amazon,elektronik,https://www.amazon.com.tr/dp/B089QXTQND
-# amazon,elektronik,https://www.amazon.com.tr/dp/B089R22Q5Z
-# amazon,elektronik,https://www.amazon.com.tr/dp/B0CS9SW937
-# amazon,elektronik,https://www.amazon.com.tr/dp/B0DZ7SP4SH
-# amazon,elektronik,https://www.amazon.com.tr/dp/B0FCMTJSYJ
-# amazon,elektronik,https://www.amazon.com.tr/dp/B0FTZ7W6ML
-# amazon,elektronik,https://www.amazon.com.tr/dp/B0GPY1RHF4
-# amazon,elektronik,https://www.amazon.com.tr/dp/B0GTS3V34Q
-# amazon,elektronik,https://www.amazon.com.tr/dp/B0H6BV171H
+# Amazon: HTML-only prices, read by the LLM fallback (enabled Nov 18; 10/10 matched the page in a live test).
+amazon,elektronik,https://www.amazon.com.tr/dp/B01CG0TO76
+amazon,elektronik,https://www.amazon.com.tr/dp/B089QXTQND
+amazon,elektronik,https://www.amazon.com.tr/dp/B089R22Q5Z
+amazon,elektronik,https://www.amazon.com.tr/dp/B0CS9SW937
+amazon,elektronik,https://www.amazon.com.tr/dp/B0DZ7SP4SH
+amazon,elektronik,https://www.amazon.com.tr/dp/B0FCMTJSYJ
+amazon,elektronik,https://www.amazon.com.tr/dp/B0FTZ7W6ML
+amazon,elektronik,https://www.amazon.com.tr/dp/B0GPY1RHF4
+amazon,elektronik,https://www.amazon.com.tr/dp/B0GTS3V34Q
+amazon,elektronik,https://www.amazon.com.tr/dp/B0H6BV171H

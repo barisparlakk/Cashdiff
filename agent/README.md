@@ -41,6 +41,8 @@ The GitHub workflow (`.github/workflows/collect.yml`) is now manual-only, which 
 - `src/jsonld.ts`: finds a `Product` anywhere in the `ld+json` blocks (including nested, e.g. inside a MediaMarkt `BuyAction`) and reads its `Offer` / `AggregateOffer`.
 - `src/price.ts`: turns `"1.299,00"`, `"159999.00"`, `1544.79` and so on into integer kuruş.
 - `src/normalize.ts`: `normalizeUrl` and `productHash` (the reference implementation for every folder).
+- `src/llm.ts` + `src/pagetext.ts`: **LLM fallback** when a page has no JSON-LD price. The page is cut down to a short excerpt (title, price meta tags, text around TL/₺ amounts) and sent to any OpenAI-compatible model (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`; Gemini by default). **The answer is verified, never trusted:** the price text must appear verbatim in the excerpt and carry a TL marker, and we compute kuruş ourselves. Otherwise it's recorded as a parse failure with the reason. Stored with `source = 'llm'`. Only public product-page text is sent. Model: `gemini-3.5-flash-lite` (free tier). Live test on Nov 18: 13/13 fallback pages (10 Amazon, 3 Vatan) matched the store's own price element, 1–6 s each.
+- `src/report.ts`: `npm run report [-- --days 3]`. Per-store success rate, how prices were read (jsonld/llm), top failure reasons.
 - `src/sink.ts`: writes to Supabase, or to a JSONL file for dry runs.
 - `src/discover.ts`: builds candidate product URLs from store category pages and sitemaps (`npm run discover`).
 
@@ -51,7 +53,7 @@ Failures are logged to `fetch_failures` with a stage (`robots` / `http` / `parse
 | Store | Status |
 |---|---|
 | Vatan, MediaMarkt | In `products.csv`; JSON-LD works |
-| Amazon.com.tr | Commented out in `products.csv` until the LLM fallback lands |
+| Amazon.com.tr | HTML-only prices, read by the LLM fallback |
 | Trendyol | Parser works, but Cloudflare blocks server-side requests from the agent |
 | Hepsiburada, n11, Teknosa | Blocked by bot protection; extension only |
 | Demo store (`demo-store/`) | Ours. `localhost` and `127.0.0.1` are recognized; set `DEMO_STORE_HOST` for the deployed host |
