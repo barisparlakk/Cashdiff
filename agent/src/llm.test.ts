@@ -23,13 +23,13 @@ type Call = { url: string; body: any; auth: string | null };
 
 function fakeModel(reply: unknown, opts: { status?: number; throws?: boolean } = {}) {
   const calls: Call[] = [];
-  const fetch = (async (url: RequestInfo | URL, init: RequestInit = {}) => {
+  const fakeFetch: typeof globalThis.fetch = (async (url: RequestInfo | URL, init: RequestInit = {}) => {
     calls.push({ url: String(url), body: JSON.parse(String(init.body)), auth: new Headers(init.headers).get('authorization') });
     if (opts.throws) throw new Error('getaddrinfo ENOTFOUND');
     const content = typeof reply === 'string' ? reply : JSON.stringify(reply);
     return new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: opts.status ?? 200 });
   }) as typeof fetch;
-  const cfg: LlmConfig = { baseUrl: 'https://llm.test/v1', apiKey: 'key-123', model: 'test-model', fetch };
+  const cfg: LlmConfig = { baseUrl: 'https://llm.test/v1', apiKey: 'key-123', model: 'test-model', fetch: fakeFetch };
   return { cfg, calls };
 }
 
