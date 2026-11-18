@@ -52,3 +52,9 @@ test('malformed blocks are skipped', () => {
 <script type="application/ld+json">{"@type":"Product","offers":{"price":99.9,"priceCurrency":"TRY","seller":{"name":"Satıcı A"}}}</script>`;
   assert.deepEqual(extractJsonLd(html), { price: 9990, currency: 'TRY', inStock: null, seller: 'Satıcı A', title: null });
 });
+
+test('MediaMarkt ProductGroup: the group\'s own offer, not the first variant', () => {
+  const r = extractJsonLd(fixture('mediamarkt-productgroup'));
+  assert.equal(r?.price, 2749900);
+  assert.match(r?.title ?? '', /Mavi MD4A4TU\/A$/);
+});
