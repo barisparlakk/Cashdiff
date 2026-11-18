@@ -1,6 +1,6 @@
 # agent/
 
-The price agent: the **collector** reads `products.csv`, fetches each product page politely, reads the price (schema.org JSON-LD, then a store-specific selector, then an LLM as last resort), and stores it in Supabase. The **policy worker** turns pending policy requests into on-chain policies. Drop detection, attestations and claims come next (see `docs/TEAM_PLAN.md`).
+The price agent: the **collector** reads `products.csv`, fetches each product page politely, reads the price (schema.org JSON-LD, then a store-specific selector, then an LLM as last resort), and stores it in Supabase. The **policy worker** turns pending policy requests into on-chain policies, and its **drop watcher** attests price drops and claims payouts.
 
 Contracts (units, product hash, schema) are in `docs/INTERFACES.md`.
 
@@ -34,6 +34,17 @@ For each request, it:
 
 Store or RPC trouble is retried up to 5 times before the request is rejected. Needs `AGENT_SECRET_KEY` (and optionally `SOLANA_RPC_URL`) in `agent/.env`.
 
+### Drop watcher
+
+The same process runs the drop watcher every 20 s (`src/watch.ts`, rules in `src/drops.ts`, `docs/INTERFACES.md` §4). For every product with an active policy on-chain it:
+1. **Claims** any policy that already has a valid pair of attestations (the pair that pays most).
+2. **Re-reads the page** when due: the demo store every 20 s, real stores every 2 hours. JSON-LD or the store selector only, never the LLM. Each read is stored in `price_observations`.
+3. **Closes stale attestations:** if the price is back at or above a purchase price, attestations that were below it are closed first, so two separate dips can't be paired. Attestations no active policy can use are closed too (rent goes back to the agent).
+4. **Attests** the read only when it's below a policy's purchase price and starts a pair or completes one (at least the policy's gap after the latest attestation), so a drop costs two attestations, not one per read. An out-of-stock page or a different seller than at purchase doesn't count.
+5. **Claims again** if the new attestation completed a pair, creating the user's USDC account in the same transaction.
+
+It also calls `expire_policy` on policies past expiry plus the grace period, and mirrors status changes to `policies`, `attestations` (`closed_at`, `close_tx`) and `claims`. The chain is the source of truth: after a crash the next tick picks up from the accounts on-chain.
+
 ## Scheduled runs (Mac LaunchAgent)
 
 Vatan and MediaMarkt return 403 to GitHub Actions (data-center IPs), so the 8h schedule runs on a Mac instead. It uses a dedicated clone outside Desktop/Documents, because iCloud stalls `node_modules` and macOS blocks background jobs from reading those folders.
@@ -66,6 +77,7 @@ The GitHub workflow (`.github/workflows/collect.yml`) is now manual-only, which 
 - `src/report.ts`: `npm run report [-- --days 3]`. Per-store success rate, how prices were read (jsonld/embedded/llm), top failure reasons.
 - `src/chain.ts`: Anchor client for the program, built from `program/idl/cashdiff.json` and signed with the agent key.
 - `src/policy.ts` + `src/policy-worker.ts`: the policy worker (see above).
+- `src/drops.ts` + `src/watch.ts`: the drop watcher (see above).
 - `src/sink.ts`: writes to Supabase, or to a JSONL file for dry runs.
 - `src/discover.ts`: builds candidate product URLs from store category pages and sitemaps (`npm run discover`).
 

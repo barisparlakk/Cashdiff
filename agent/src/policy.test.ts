@@ -25,7 +25,7 @@ const request = (over: Partial<PolicyRequest> = {}): PolicyRequest => ({
 });
 
 const pagePrice = (price: number): PriceRead => ({ ok: true, price, currency: 'TRY', source: 'embedded', title: 'TCL 75C6K', inStock: null, seller: null });
-const pool = (over: Partial<PoolState> = {}): PoolState => ({ agent: agentKey, capUsdc: 5_000_000n, reserves: 500_000_000n, outstandingExposure: 0n, maxExposureRatioBps: 5000, ...over });
+const pool = (over: Partial<PoolState> = {}): PoolState => ({ agent: agentKey, usdcMint: agentKey, vault: agentKey, currency: 'TRY', kurusPerUsdc: 4800n, claimGraceSecs: 0, capUsdc: 5_000_000n, reserves: 500_000_000n, outstandingExposure: 0n, maxExposureRatioBps: 5000, ...over });
 const policyState = (over: Partial<PolicyState> = {}): PolicyState => ({
   user: wallet,
   productHash: Buffer.from(productHash(url), 'hex'),

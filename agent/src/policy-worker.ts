@@ -1,5 +1,8 @@
-// Policy worker (docs/INTERFACES.md §5). Runs on the agent's Mac: every 15 s it picks up pending
-// policy_requests, checks the store page, creates the policy on devnet, and records the result.
+// Policy worker (docs/INTERFACES.md §4–5). Runs on the agent's Mac:
+//  - every 15 s it picks up pending policy_requests, checks the store page, creates the policy on
+//    devnet, and records the result;
+//  - every 20 s it runs the drop watcher (watch.ts): re-reads products with active policies when
+//    due, attests drops, closes stale attestations, claims payouts and expires old policies.
 // Usage: npm run policy-worker            (keeps running; the LaunchAgent restarts it)
 //        npm run policy-worker -- --once  (process what's pending now, then exit)
 import { createClient } from '@supabase/supabase-js';
@@ -10,8 +13,10 @@ import { extractWithSelector } from './selectors.js';
 import { storeForUrl } from './stores.js';
 import { SupabaseSink } from './sink.js';
 import { decide, type Outcome, type PolicyRequest, type PriceRead } from './policy.js';
+import { Watcher } from './watch.js';
 
 const POLL_SECS = 15;
+const WATCH_SECS = 20;
 const MAX_ATTEMPTS = 5; // transient failures (store unreachable, RPC trouble) before we reject
 const MAX_RUNTIME_SECS = 3600; // exit hourly so the LaunchAgent restarts us on fresh code
 
@@ -150,6 +155,8 @@ async function pending(): Promise<PolicyRequest[]> {
 async function main() {
   const once = process.argv.includes('--once');
   const started = Date.now();
+  const watcher = new Watcher(db, sink, chain, readPrice);
+  let lastWatch = 0;
   console.log(`policy worker: agent ${chain.agentKey.toBase58()}, ${(await chain.balanceSol()).toFixed(3)} SOL${once ? ', once' : `, polling every ${POLL_SECS}s`}`);
 
   for (;;) {
@@ -163,6 +170,14 @@ async function main() {
       }
     } catch (e) {
       console.error(`! poll: ${(e as Error).message}`);
+    }
+    if (once || Date.now() - lastWatch >= WATCH_SECS * 1000) {
+      lastWatch = Date.now();
+      try {
+        await watcher.tick();
+      } catch (e) {
+        console.error(`! watch: ${(e as Error).message}`);
+      }
     }
     if (once || Date.now() - started > MAX_RUNTIME_SECS * 1000) return;
     await sleep(POLL_SECS);

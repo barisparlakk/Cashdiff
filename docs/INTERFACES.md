@@ -110,7 +110,7 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 - Events: `PolicyCreated`, `AttestationSubmitted`, `ClaimPaid`, `PolicyExpired`, `PoolFunded` (deposit or contribute), `PoolWithdrawn`. Their fields are in the IDL.
 - Error names the backend may want to map: `UnauthorizedAgent`, `UnauthorizedClaimer`, `ExposureLimit`, `BadObservedTs`, `AttestationMismatch`, `AttestationOutsideWindow`, `AttestationGapTooShort`, `NoPriceDrop`, `PolicyNotActive`, `PolicyNotExpired`.
 
-## 4. Attestations — *Agreed; implemented in `program/` (Selim, Nov 15)*
+## 4. Attestations — *Agreed; implemented in `program/` (Selim, Nov 15) and in the agent's drop watcher (Barış, Nov 18)*
 
 **Recommendation:** the agent key is a **required `Signer`** on `submit_attestation` and `create_policy`, and the program checks `signer == pool.agent`. No ed25519 signature-verify instruction is needed, which keeps the program simple.
 
@@ -129,6 +129,8 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 **Agent rule: only deterministic prices are attested (Barış, Nov 18).** An attestation and the claim it unlocks move real money, so the price behind it must come from a deterministic read: `price_observations.source` in `jsonld`, `embedded` (a store-specific selector on the page's own price block) or `demo`. Observations with `source = 'llm'` are kept as data (charts, pool analytics) but are **never** attested, never used to close a stale attestation, and never used for the §5 price check. Reason: on Nov 18 the LLM fallback returned a TL amount that really was on the page, but belonged to another variant (68.849 TL instead of 76.499 TL), and the verbatim-on-page check can't catch that.
 
 **Agent rule: close stale attestations.** The program can't see what the price did between two attestations. When an observation is at or above an active policy's purchase price, the agent must `close_attestation` the earlier below-price attestations for that product before submitting any new one. Otherwise two unrelated short dips could be paired into a claim although the price never stayed down for 24h.
+
+**How the agent applies these rules (Barış, Nov 18, `agent/src/watch.ts`).** Every 20 s, for each product with an active policy: claim any policy that has a valid pair (the pair that pays most); re-read the page when due (demo store every 20 s, real stores every 2 h); close stale attestations, then ones no active policy can use; attest the read only if it's below a purchase price and starts a pair or is at least the policy's gap after the latest one; claim again. A read doesn't count if the page says out of stock or names a different seller than the latest observation at policy creation. `observed_ts` is the read time, capped at the chain's clock. The agent claims as soon as a valid pair exists; it doesn't wait for a bigger drop.
 
 **Not enforced on-chain:** `claim` doesn't wait for the store's return window or for `affiliate_events.status = confirmed`. If that rule matters, the agent has to hold back its `claim` call (the user could still self-claim). Attestations are per product, so one pair makes every active policy on that product claimable.
 
@@ -205,7 +207,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `users` | App users | `id` (= `auth.users.id`), `wallet_address` (unique). **No names or addresses.** |
 | `policy_requests` | Purchases waiting for the agent (§5). Users read their own; only the service role writes | `user_id`, `store`, `product_url`, `product_hash`, `order_ref_hash` (unique), `claimed_price`, `purchased_at`, `wallet_address`, `status` (`pending`/`accepted`/`rejected`), `reason` (required when rejected: `price_mismatch`/`exposure_limit`/`fetch_failed`/`not_a_product_page`/`already_protected`/`internal_error`), `observed_price`, `policy_id`, `policy_pubkey`, `tx_signature` |
 | `policies` | Mirror of on-chain policies | `user_id`, `product_id`, `store`, `order_ref_hash`, `purchase_price`, `purchased_at`, `starts_at`, `expires_at`, `cap_usdc`, `status`, `policy_pubkey`, `create_tx` |
-| `attestations` | Attestations the agent put on-chain | `product_id`, `observation_id`, `price`, `observed_at`, `attestation_pubkey`, `tx_signature` |
+| `attestations` | Attestations the agent put on-chain | `product_id`, `observation_id` (null if recovered after a crash), `price`, `observed_at`, `attestation_pubkey`, `tx_signature`, `closed_at` + `close_tx` (set when the agent closes it) |
 | `claims` | Payouts | `policy_id` (unique), `amount_usdc`, `attestation_a`, `attestation_b`, `tx_signature`, `status` |
 | `affiliate_events` | Simulated affiliate network | `order_ref_hash`, `store`, `sale_amount`, `commission`, `status` (`sale_pending`/`confirmed`/`reversed`) |
 | `waitlist` | Landing-page sign-ups (`web/`) | `email` (unique), `created_at` |
