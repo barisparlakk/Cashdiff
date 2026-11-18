@@ -5,33 +5,17 @@ import type { Session } from "@supabase/supabase-js";
 import { explorerUrl } from "@/lib/solana";
 import { loadItems, type Item } from "@/lib/items";
 import { formatTry, formatUsdc, supabase } from "@/lib/supabase";
+import type { Lang } from "../i18n-copy";
+import { locale, type DashCopy, type Reason } from "./copy";
 import PriceChart from "./PriceChart";
 
 const REFRESH_MS = 30_000;
 
-const STATUS: Record<Item["status"], string> = {
-  pending: "Checking price",
-  rejected: "Not protected",
-  active: "Protected",
-  paid: "Paid out",
-  expired: "Expired",
-  cancelled: "Cancelled",
-};
+type Props = { wallet: string | null; lang: Lang; t: DashCopy };
 
-const REASON: Record<string, string> = {
-  price_mismatch: "The price we saw didn't match your order.",
-  exposure_limit: "The pool is full right now. Try again later.",
-  fetch_failed: "We couldn't read the product page.",
-  not_a_product_page: "That page isn't a product page.",
-  already_protected: "This order is already protected.",
-  internal_error: "Something went wrong on our side.",
-};
-
-const date = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-
-export default function ProtectedItems({ wallet }: { wallet: string }) {
+export default function ProtectedItems(props: Props) {
   const db = supabase();
+  const { t } = props;
   const [session, setSession] = useState<Session | null | undefined>(undefined);
 
   useEffect(() => {
@@ -44,18 +28,25 @@ export default function ProtectedItems({ wallet }: { wallet: string }) {
   if (!db) {
     return (
       <div className="panel">
-        <h2>Protected purchases</h2>
-        <p className="error">Supabase isn't configured for this site.</p>
+        <h2>{t.purchases}</h2>
+        <p className="error">{t.noSupabase}</p>
       </div>
     );
   }
-  if (session === undefined) return <div className="panel">Loading…</div>;
-  if (!session) return <SignIn />;
-  return <Items session={session} wallet={wallet} />;
+  if (session === undefined) {
+    return (
+      <div className="panel">
+        <h2>{t.purchases}</h2>
+        <p>{t.loading}</p>
+      </div>
+    );
+  }
+  if (!session) return <SignIn t={t} />;
+  return <Items session={session} {...props} />;
 }
 
 /** Email one-time code, same flow as the extension (docs/INTERFACES.md §7). */
-function SignIn() {
+function SignIn({ t }: { t: DashCopy }) {
   const db = supabase()!;
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -77,38 +68,48 @@ function SignIn() {
 
   return (
     <div className="panel">
-      <h2>Protected purchases</h2>
-      <p>Sign in with the email you use in the CashDiff extension to see your purchases.</p>
+      <h2>{t.purchases}</h2>
+      <p>{sent ? t.codeSent : t.signInBody}</p>
       <form className="signin" onSubmit={submit}>
         {!sent ? (
           <input
+            key="email"
             type="email"
             required
             autoComplete="email"
-            placeholder="you@example.com"
-            aria-label="Email"
+            placeholder={t.emailPlaceholder}
+            aria-label={t.emailLabel}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         ) : (
           <input
+            key="code"
             inputMode="numeric"
             autoComplete="one-time-code"
+            autoFocus
             required
             pattern="[0-9]{6,10}"
-            placeholder="Code from your email"
-            aria-label="Code from your email"
+            placeholder={t.codeLabel}
+            aria-label={t.codeLabel}
             value={code}
             onChange={(e) => setCode(e.target.value)}
           />
         )}
         <button type="submit" disabled={busy}>
-          {busy ? "…" : sent ? "Sign in" : "Email me a code"}
+          {busy ? "…" : sent ? t.signIn : t.sendCode}
         </button>
       </form>
       {sent && (
-        <button type="button" className="link-button" onClick={() => setSent(false)}>
-          Use a different email
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => {
+            setSent(false);
+            setCode("");
+          }}
+        >
+          {t.otherEmail}
         </button>
       )}
       {error && (
@@ -120,7 +121,7 @@ function SignIn() {
   );
 }
 
-function Items({ session, wallet }: { session: Session; wallet: string }) {
+function Items({ session, wallet, lang, t }: Props & { session: Session }) {
   const db = supabase()!;
   const [items, setItems] = useState<Item[] | null>(null);
   const [payoutWallet, setPayoutWallet] = useState<string | null | undefined>(undefined);
@@ -151,6 +152,7 @@ function Items({ session, wallet }: { session: Session; wallet: string }) {
   }, [db, session.user.id]);
 
   const useThisWallet = async () => {
+    if (!wallet) return;
     const { error } = await db
       .from("users")
       .update({ wallet_address: wallet })
@@ -162,41 +164,37 @@ function Items({ session, wallet }: { session: Session; wallet: string }) {
   return (
     <div className="panel">
       <div className="panel-head">
-        <h2>Protected purchases</h2>
+        <h2>{t.purchases}</h2>
         <span className="muted small">{session.user.email}</span>
         <button type="button" className="link-button" onClick={() => db.auth.signOut()}>
-          Sign out
+          {t.signOut}
         </button>
       </div>
 
-      {payoutWallet !== undefined && payoutWallet !== wallet && (
+      {wallet && payoutWallet !== undefined && payoutWallet !== wallet && (
         <div className="notice">
-          {payoutWallet
-            ? "Payouts go to a different wallet than the one connected."
-            : "No payout wallet saved yet."}{" "}
+          <span>{payoutWallet ? t.payoutDifferent : t.payoutMissing}</span>
           <button type="button" onClick={useThisWallet}>
-            Pay out to this wallet
+            {t.payoutHere}
           </button>
         </div>
       )}
+      {!wallet && payoutWallet === null && <div className="notice">{t.payoutConnect}</div>}
 
       {error && (
         <p className="error" role="alert">
-          Couldn't load your purchases: {error}
+          {t.loadError} {error}
         </p>
       )}
 
       {items === null ? (
-        !error && <p>Loading…</p>
+        !error && <p>{t.loading}</p>
       ) : items.length === 0 ? (
-        <p>
-          Nothing protected yet. Buy something in a supported store with the CashDiff extension
-          on, and it shows up here.
-        </p>
+        <p>{t.empty}</p>
       ) : (
         <ul className="items">
           {items.map((item) => (
-            <ItemCard key={item.key} item={item} />
+            <ItemCard key={item.key} item={item} lang={lang} t={t} />
           ))}
         </ul>
       )}
@@ -204,41 +202,47 @@ function Items({ session, wallet }: { session: Session; wallet: string }) {
   );
 }
 
-function ItemCard({ item }: { item: Item }) {
+export function ItemCard({ item, lang, t }: { item: Item; lang: Lang; t: DashCopy }) {
+  const date = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale[lang], { day: "numeric", month: "short" });
   const name = item.title || item.url.replace(/^https?:\/\//, "");
+  const meta = [
+    item.store,
+    t.bought(date(item.purchasedAt), formatTry(item.purchasePrice)),
+    item.expiresAt && t.until(date(item.expiresAt)),
+    item.capUsdc !== null && t.upTo(formatUsdc(item.capUsdc)),
+  ].filter(Boolean);
+
   return (
     <li className="item">
       <div className="item-head">
         <a href={item.url} target="_blank" rel="noreferrer" className="item-title">
           {name}
         </a>
-        <span className={`status status-${item.status}`}>{STATUS[item.status]}</span>
+        <span className={`status status-${item.status}`}>{t.status[item.status]}</span>
       </div>
-      <p className="item-meta">
-        {item.store} · bought {date(item.purchasedAt)} for {formatTry(item.purchasePrice)}
-        {item.expiresAt && <> · protected until {date(item.expiresAt)}</>}
-        {item.capUsdc !== null && <> · up to {formatUsdc(item.capUsdc)}</>}
-      </p>
+      <p className="item-meta">{meta.join(" · ")}</p>
       {item.status === "rejected" && item.reason && (
-        <p className="item-meta">{REASON[item.reason] ?? item.reason}</p>
+        <p className="item-meta">{t.reason[item.reason as Reason] ?? item.reason}</p>
       )}
       {item.status !== "rejected" && (
         <PriceChart
           prices={item.prices}
           purchasePrice={item.purchasePrice}
           purchasedAt={item.purchasedAt}
+          t={t.chart}
         />
       )}
       {(item.policyPubkey || item.createTx) && (
         <p className="item-links">
           {item.policyPubkey && (
             <a href={explorerUrl("address", item.policyPubkey)} target="_blank" rel="noreferrer">
-              Policy on Explorer
+              {t.policyLink}
             </a>
           )}
           {item.createTx && (
             <a href={explorerUrl("tx", item.createTx)} target="_blank" rel="noreferrer">
-              Creation tx
+              {t.txLink}
             </a>
           )}
         </p>

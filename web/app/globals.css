@@ -719,3 +719,48 @@ p {
     flex-direction: column;
   }
 }
+
+/* Dashboard header: the language switch sits in the header instead of floating. */
+.lang-switch.inline {
+  position: static;
+  padding: 0.15rem;
+}
+
+.lang-switch.inline button {
+  min-width: 2.4rem;
+  min-height: 2rem;
+  font-size: 0.78rem;
+}
+
+.panel.connect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.panel.connect h2 {
+  margin-bottom: 0.25rem;
+}
+
+.panel.connect p {
+  margin: 0;
+}
+
+.panel.connect .wallet-adapter-button {
+  height: 44px;
+  border-radius: 10px;
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  font-family: inherit;
+}
+
+.panel.connect .wallet-adapter-button:not([disabled]):hover {
+  background-color: var(--accent-hover);
+}
+
+.chart-gain {
+  fill: var(--up);
+  opacity: 0.18;
+}
