@@ -10,7 +10,7 @@ const HOSTS: [RegExp, StoreId][] = [
   [/(^|\.)demo\.cashdiff\.com$|^localhost$|^127\.0\.0\.1$/, 'demo'],
 ];
 
-// The deployed demo store's host (e.g. its *.vercel.app name) until demo.cashdiff.com exists.
+// An extra demo store host (e.g. its *.vercel.app name). demo.cashdiff.com is matched above.
 const DEMO_HOST = process.env.DEMO_STORE_HOST?.toLowerCase();
 
 // Stores we never fetch server-side: they block plain requests with bot protection,
