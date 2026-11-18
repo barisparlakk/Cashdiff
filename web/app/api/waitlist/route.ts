@@ -9,22 +9,22 @@ export async function POST(req: Request) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request.", code: "invalid_request" }, { status: 400 });
   }
 
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   if (email.length > 254 || !EMAIL_RE.test(email)) {
-    return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    return NextResponse.json({ error: "Please enter a valid email address.", code: "invalid_email" }, { status: 400 });
   }
   if (body.consent !== true) {
-    return NextResponse.json({ error: "Please tick the box to continue." }, { status: 400 });
+    return NextResponse.json({ error: "Please tick the box to continue.", code: "consent_required" }, { status: 400 });
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) {
     console.error("waitlist: NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY is not set");
-    return NextResponse.json({ error: "The waitlist isn't open yet. Please try again soon." }, { status: 503 });
+    return NextResponse.json({ error: "The waitlist isn't open yet. Please try again soon.", code: "not_open" }, { status: 503 });
   }
 
   let res: Response;
@@ -42,14 +42,14 @@ export async function POST(req: Request) {
     });
   } catch (e) {
     console.error("waitlist: supabase request failed", e);
-    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 502 });
+    return NextResponse.json({ error: "Something went wrong. Please try again.", code: "server_error" }, { status: 502 });
   }
 
   // 409 = this email is already on the list. Answer the same way, so the form
   // can't be used to check whether someone signed up.
   if (!res.ok && res.status !== 409) {
     console.error("waitlist: supabase insert failed", res.status, await res.text());
-    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 502 });
+    return NextResponse.json({ error: "Something went wrong. Please try again.", code: "server_error" }, { status: 502 });
   }
   return NextResponse.json({ ok: true });
 }

@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import type { Copy, WaitlistError } from "./i18n-copy";
 
-type Status = { kind: "idle" | "sending" | "done" | "error"; message?: string };
+type Status = { kind: "idle" | "sending" | "done" | "error"; error?: WaitlistError };
 
-export default function WaitlistForm() {
+const KNOWN: WaitlistError[] = ["invalid_request", "invalid_email", "consent_required", "not_open", "server_error"];
+
+export default function WaitlistForm({ t }: { t: Copy["waitlist"] }) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -18,16 +21,13 @@ export default function WaitlistForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, consent }),
       });
+      if (res.ok) return setStatus({ kind: "done" });
+      // The API answers with an error code; the text comes from the page's language.
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
-      setStatus({ kind: "done" });
-    } catch (err) {
-      // A TypeError here means the request never reached the server.
-      const message =
-        err instanceof TypeError
-          ? "Couldn't reach the server. Check your connection and try again."
-          : (err as Error).message;
-      setStatus({ kind: "error", message });
+      setStatus({ kind: "error", error: KNOWN.includes(data.code) ? data.code : "server_error" });
+    } catch {
+      // The request never reached the server.
+      setStatus({ kind: "error", error: "offline" });
     }
   }
 
@@ -35,7 +35,7 @@ export default function WaitlistForm() {
     // Move focus to the confirmation so it's announced and not lost with the form.
     return (
       <p className="waitlist-done" tabIndex={-1} ref={(el) => { el?.focus(); }}>
-        You're on the list. We'll email you when CashDiff opens.
+        {t.done}
       </p>
     );
   }
@@ -51,13 +51,13 @@ export default function WaitlistForm() {
           inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="you@example.com"
-          aria-label="Email address"
+          placeholder={t.placeholder}
+          aria-label={t.emailLabel}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <button type="submit" disabled={status.kind === "sending"}>
-          {status.kind === "sending" ? "Joining…" : "Join the waitlist"}
+          {status.kind === "sending" ? t.joining : t.join}
         </button>
       </div>
       <label className="consent">
@@ -67,14 +67,11 @@ export default function WaitlistForm() {
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
         />
-        <span>
-          We only use your email to tell you when CashDiff launches. You can ask us to delete it
-          anytime.
-        </span>
+        <span>{t.consent}</span>
       </label>
-      {status.kind === "error" && (
+      {status.kind === "error" && status.error && (
         <p className="error" role="alert">
-          {status.message}
+          {t.errors[status.error]}
         </p>
       )}
     </form>
