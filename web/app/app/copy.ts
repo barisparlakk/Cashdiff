@@ -1,0 +1,155 @@
+// Dashboard copy in Turkish and English. Same language choice as the landing page
+// (the `lang` cookie, see ../i18n-copy.ts).
+import type { Lang } from "../i18n-copy";
+
+export type Status = "pending" | "rejected" | "active" | "paid" | "expired" | "cancelled";
+export type Reason =
+  | "price_mismatch"
+  | "exposure_limit"
+  | "fetch_failed"
+  | "not_a_product_page"
+  | "already_protected"
+  | "internal_error";
+
+export const DEMO_STORE_URL = "https://demo.cashdiff.com";
+
+export const dashCopy = {
+  tr: {
+    switchLabel: "Dil",
+    // Hero: the sum
+    heroSignedOut: "Fiyat düşerse, farkı cebine.",
+    heroSignedIn: "Fiyat farkın",
+    example: "Örnek: 30 gün içinde fiyatı düşen bir kulaklık.",
+    across: (n: number) => (n === 1 ? "1 korunan alışverişte" : `${n} korunan alışverişte`),
+    paid: "Ödediğin",
+    lowest: "En düşük fiyat",
+    diff: "Fark",
+    estimate: (usdc: string) => `≈ ${usdc} tahmini ödeme`,
+    // Sign in
+    signInTitle: "Alışverişlerini gör",
+    signInBody: "Eklentide kullandığın e-postayı yaz, sana bir giriş kodu gönderelim.",
+    emailLabel: "E-posta",
+    emailPlaceholder: "sen@ornek.com",
+    codeLabel: "Giriş kodu",
+    codePlaceholder: "E-postadaki kod…",
+    sendCode: "Kod gönder",
+    sending: "Gönderiliyor…",
+    signingIn: "Giriş yapılıyor…",
+    signIn: "Giriş yap",
+    codeSent: (email: string) => `${email} adresine bir kod gönderdik.`,
+    otherEmail: "Başka bir e-posta kullan",
+    signOut: "Çıkış yap",
+    // Wallet
+    walletTitle: "Ödeme cüzdanı",
+    connectBody: "Ödemeler cüzdanına USDC olarak gelir. Phantom veya Solflare’i devnet’te bağla.",
+    testUsdc: "Test USDC",
+    payoutDifferent: "Ödemeler şu an başka bir cüzdana gidiyor.",
+    payoutMissing: "Ödemeler için henüz cüzdan kaydedilmedi.",
+    payoutHere: "Ödemeleri bu cüzdana al",
+    payoutSaved: (addr: string) => `Kayıtlı cüzdan: ${addr}`,
+    balancesError: "Bakiyeler yüklenemedi.",
+    // List
+    purchases: "Alışverişlerin",
+    loading: "Yükleniyor…",
+    loadError: "Alışverişler yüklenemedi. Sayfa 30 saniyede bir tekrar dener.",
+    noSupabase: "Bu sitede Supabase ayarlı değil.",
+    emptyTitle: "Henüz korunan alışverişin yok.",
+    emptyBody:
+      "CashDiff eklentisi açıkken demo mağazadan bir şey al. Alışverişin birkaç dakika içinde burada görünür.",
+    openDemo: "Demo mağazayı aç",
+    bought: "Alış",
+    ends: "Bitiş",
+    today: "Bugün",
+    cap: (usdc: string) => `Tavan ${usdc}`,
+    policyLink: "Poliçe",
+    txLink: "İşlem",
+    noReadings: "Henüz fiyat okuması yok. Fiyatları her gün kontrol ediyoruz.",
+    chartLabel: (paid: string, low: string) => `Ödediğin ${paid}, en düşük fiyat ${low}`,
+    store: (s: string) =>
+      ({ demo: "Demo mağaza", vatan: "Vatan", mediamarkt: "MediaMarkt" })[s] ?? s,
+    status: {
+      pending: "Fiyat kontrol ediliyor",
+      rejected: "Korunmadı",
+      active: "Korunuyor",
+      paid: "Ödendi",
+      expired: "Süresi doldu",
+      cancelled: "İptal edildi",
+    } satisfies Record<Status, string>,
+    reason: {
+      price_mismatch: "Gördüğümüz fiyat siparişinle uyuşmadı.",
+      exposure_limit: "Havuz şu an dolu. Daha sonra tekrar dene.",
+      fetch_failed: "Ürün sayfasını okuyamadık.",
+      not_a_product_page: "Bu sayfa bir ürün sayfası değil.",
+      already_protected: "Bu sipariş zaten korunuyor.",
+      internal_error: "Bizim tarafta bir sorun oldu. Tekrar dene.",
+    } satisfies Record<Reason, string>,
+  },
+  en: {
+    switchLabel: "Language",
+    heroSignedOut: "Price dropped? Get the diff.",
+    heroSignedIn: "Your diff",
+    example: "Example: headphones that got cheaper within 30 days.",
+    across: (n: number) => (n === 1 ? "across 1 protected purchase" : `across ${n} protected purchases`),
+    paid: "You paid",
+    lowest: "Lowest price",
+    diff: "Difference",
+    estimate: (usdc: string) => `≈ ${usdc} estimated payout`,
+    signInTitle: "See your purchases",
+    signInBody: "Enter the email you use in the extension and we’ll send you a sign-in code.",
+    emailLabel: "Email",
+    emailPlaceholder: "you@example.com",
+    codeLabel: "Sign-in code",
+    codePlaceholder: "Code from the email…",
+    sendCode: "Send code",
+    sending: "Sending…",
+    signingIn: "Signing in…",
+    signIn: "Sign in",
+    codeSent: (email: string) => `We sent a code to ${email}.`,
+    otherEmail: "Use a different email",
+    signOut: "Sign out",
+    walletTitle: "Payout wallet",
+    connectBody: "Payouts arrive in your wallet as USDC. Connect Phantom or Solflare on devnet.",
+    testUsdc: "Test USDC",
+    payoutDifferent: "Payouts currently go to another wallet.",
+    payoutMissing: "No wallet saved for payouts yet.",
+    payoutHere: "Send payouts to this wallet",
+    payoutSaved: (addr: string) => `Saved wallet: ${addr}`,
+    balancesError: "Couldn’t load balances.",
+    purchases: "Your purchases",
+    loading: "Loading…",
+    loadError: "Couldn’t load your purchases. The page retries every 30 seconds.",
+    noSupabase: "Supabase isn’t configured for this site.",
+    emptyTitle: "No protected purchases yet.",
+    emptyBody:
+      "Buy something from the demo store with the CashDiff extension on. It shows up here within a few minutes.",
+    openDemo: "Open the demo store",
+    bought: "Bought",
+    ends: "Ends",
+    today: "Today",
+    cap: (usdc: string) => `Cap ${usdc}`,
+    policyLink: "Policy",
+    txLink: "Transaction",
+    noReadings: "No price readings yet. We check prices every day.",
+    chartLabel: (paid: string, low: string) => `You paid ${paid}, lowest price ${low}`,
+    store: (s: string) =>
+      ({ demo: "Demo store", vatan: "Vatan", mediamarkt: "MediaMarkt" })[s] ?? s,
+    status: {
+      pending: "Checking price",
+      rejected: "Not protected",
+      active: "Protected",
+      paid: "Paid out",
+      expired: "Expired",
+      cancelled: "Cancelled",
+    } satisfies Record<Status, string>,
+    reason: {
+      price_mismatch: "The price we saw didn’t match your order.",
+      exposure_limit: "The pool is full right now. Try again later.",
+      fetch_failed: "We couldn’t read the product page.",
+      not_a_product_page: "That page isn’t a product page.",
+      already_protected: "This order is already protected.",
+      internal_error: "Something went wrong on our side. Try again.",
+    } satisfies Record<Reason, string>,
+  },
+};
+
+export type DashCopy = (typeof dashCopy)[Lang];

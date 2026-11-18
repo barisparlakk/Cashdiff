@@ -5,7 +5,8 @@ CashDiff's Next.js app (App Router, TypeScript), deployed on Vercel. Owner: Seli
 | Route | What |
 |---|---|
 | `/` | Landing page with the waitlist form |
-| `/app` | Devnet dashboard: wallet connect (Phantom, Solflare), SOL and test USDC balances. Protected items, payouts and the pool page come in Phase 2 |
+| `/app` | Devnet dashboard (TR/EN): email-code sign-in, the price-difference sum, protected purchases with price charts, payout wallet and test USDC balance. Payout history comes next in Phase 2 |
+| `/pool` | The pool, read live from devnet: room for new protections, the exposure limit, the rules, policy counts, recent protections and Explorer links |
 | `POST /api/waitlist` | Saves `{ email, consent }` to the Supabase `waitlist` table |
 
 ## Run

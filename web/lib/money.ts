@@ -1,0 +1,55 @@
+// Money formatting and the payout estimate. Prices are kuruş, USDC is micro-USDC
+// (docs/INTERFACES.md §1); never floats until display.
+
+const LOCALE = { tr: "tr-TR", en: "en-GB" } as const;
+type Lang = keyof typeof LOCALE;
+
+/** Fixed TRY→USDC rate of the devnet pool (program/devnet.json, `kurusPerUsdc`). */
+export const KURUS_PER_USDC = Number(process.env.NEXT_PUBLIC_KURUS_PER_USDC || 4800);
+/** Pool default cap per policy, used before a policy exists (program/devnet.json, `capUsdc`). */
+export const DEFAULT_CAP_USDC = 5_000_000;
+
+/** kuruş → "₺1.299,00" (tr) or "₺1,299.00" (en) */
+export const formatTry = (kurus: number, lang: Lang) =>
+  (kurus / 100).toLocaleString(LOCALE[lang], {
+    style: "currency",
+    currency: "TRY",
+    currencyDisplay: "narrowSymbol",
+  });
+
+/** micro-USDC → "3,13 USDC" (tr) or "3.13 USDC" (en) */
+export const formatUsdc = (micro: number, lang: Lang) =>
+  `${(micro / 1e6).toLocaleString(LOCALE[lang], {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} USDC`;
+
+/** Same formula as the program's claim: the drop in USDC at the fixed rate, up to the cap. */
+export const estimatePayout = (dropKurus: number, capUsdc: number) =>
+  dropKurus <= 0 ? 0 : Math.min(Math.floor((dropKurus * 1e6) / KURUS_PER_USDC), capUsdc);
+
+export const formatDate = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short" });
+
+/** Seconds → "30 gün" / "24 saat" / "1 dakika" (en: "30 days" / "24 hours" / "1 minute"). */
+export function formatDuration(secs: number, lang: Lang) {
+  const units: [number, string, string, string][] = [
+    [86_400, "gün", "day", "days"],
+    [3_600, "saat", "hour", "hours"],
+    [60, "dakika", "minute", "minutes"],
+    [1, "saniye", "second", "seconds"],
+  ];
+  // Days only from 2 days up, so the 24h rule reads "24 saat", not "1 gün".
+  const [size, tr, en1, en] =
+    units.find(([s]) => secs >= (s === 86_400 ? 2 * s : s) && secs % s === 0) ?? units[3];
+  const n = secs / size;
+  return lang === "tr" ? `${n} ${tr}` : `${n} ${n === 1 ? en1 : en}`;
+}
+
+/** 0.0412 → "%4" (tr) or "4%" (en) */
+export const formatPercent = (ratio: number, lang: Lang) =>
+  ratio.toLocaleString(LOCALE[lang], { style: "percent", maximumFractionDigits: 0 });
+
+/** Unix seconds → "18 Kas" */
+export const formatUnixDate = (secs: number, lang: Lang) =>
+  formatDate(new Date(secs * 1000).toISOString(), lang);

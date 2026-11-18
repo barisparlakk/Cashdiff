@@ -324,11 +324,6 @@ p {
 }
 
 /* App (devnet dashboard) */
-.app {
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
 .app-header {
   display: flex;
   align-items: center;
@@ -387,71 +382,6 @@ p {
   height: 20px;
 }
 
-.app-body {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
-  display: grid;
-  gap: 1rem;
-}
-
-.panel {
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel);
-}
-
-.panel.center {
-  text-align: center;
-}
-
-.panel.center p {
-  margin-inline: auto;
-}
-
-.panel h2 {
-  margin: 0 0 0.5rem;
-  font-family: var(--font-brand);
-  font-size: 1.15rem;
-}
-
-.panel p {
-  font-size: 0.95rem;
-}
-
-.mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85rem;
-  color: var(--muted);
-  word-break: break-all;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-.stats div {
-  display: flex;
-  flex-direction: column;
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.stats span {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.stats b {
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
 @media (max-width: 420px) {
   .app-header {
     padding-inline: 0.75rem;
@@ -497,4 +427,1016 @@ p {
 .lang-switch button[aria-pressed="true"] {
   background: var(--accent);
   color: var(--accent-fg);
+}
+
+/* ===== Dashboard (/app) =====
+   One idea: the diff is the hero. What you paid, minus the lowest price since, is what
+   comes back to you, written out like a receipt. Yellow only ever means that money. */
+
+.app {
+  --money: var(--navy);
+  --hatch-opacity: 0.85;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-brand);
+}
+
+@media (prefers-color-scheme: dark) {
+  .app {
+    --money: var(--yellow);
+    --hatch-opacity: 0.5;
+  }
+}
+
+/* The landing page's ledger grid, fading out under the hero. */
+.app::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 640px;
+  pointer-events: none;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent);
+  mask-image: linear-gradient(#000 30%, transparent);
+}
+
+.app > * {
+  position: relative;
+}
+
+.lang-switch.inline {
+  position: static;
+  padding: 0.15rem;
+}
+
+.lang-switch.inline button {
+  min-width: 2.4rem;
+  min-height: 2rem;
+  font-size: 0.78rem;
+}
+
+.dash {
+  display: block;
+  min-height: 0;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4rem) 1.25rem 5rem;
+  text-align: left;
+}
+
+/* Reset the landing page's paragraph style inside the dashboard (no added specificity). */
+:where(.dash) p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted);
+  max-width: none;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+}
+
+/* Hero: the sum on the left, sign-in or wallet on the right */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+
+.hero h1 {
+  margin: 0 0 1.5rem;
+  max-width: 16ch;
+  font-size: clamp(1.75rem, 4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+/* The ledger */
+.ledger {
+  margin: 0;
+  max-width: 34rem;
+}
+
+.ledger dl {
+  margin: 0;
+}
+
+.ledger-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+}
+
+.ledger-row dt {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Dotted leader between label and amount, like a printed receipt. */
+.ledger-row dt::after {
+  content: "";
+  flex: 1;
+  min-width: 1.5rem;
+  margin-left: 0.25rem;
+  border-bottom: 2px dotted var(--line);
+  transform: translateY(0.35em);
+}
+
+.ledger-row dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.ledger-op {
+  margin-right: 0.3em;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ledger-total {
+  margin-top: 0.4rem;
+  padding-top: 1rem;
+  border-top: 3px solid var(--fg);
+}
+
+.ledger-total dt {
+  align-self: flex-end;
+  padding-bottom: 0.45em;
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.ledger-total dd {
+  font-size: clamp(2.6rem, 8vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--money);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.1em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.14em;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ledger-total dd {
+    text-decoration: none;
+  }
+}
+
+.ledger figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 1.1rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.ledger-usdc {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* The brand's dropped triangle */
+.tri {
+  display: inline-block;
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 0.32em solid transparent;
+  border-right: 0.32em solid transparent;
+  border-top: 0.48em solid var(--accent);
+}
+
+/* The one moment of motion: the triangle drops into the total. */
+.ledger-total .tri {
+  animation: tri-drop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s both;
+}
+
+@keyframes tri-drop {
+  from {
+    transform: translateY(-0.9em);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledger-total .tri {
+    animation: none;
+  }
+}
+
+/* Side box: sign-in or payout wallet */
+.side-box {
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.side-box h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.side-box p + p {
+  margin-top: 0.5rem;
+}
+
+.side-box .error {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.signin {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.signin input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.signin input::placeholder {
+  color: var(--muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.btn-small {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.link-button {
+  margin-top: 0.75rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--fg);
+}
+
+.wallet-addr {
+  display: inline-block;
+  margin-top: 0.25rem;
+  color: var(--fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--muted);
+}
+
+:where(.dash) .balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.45rem;
+  margin-top: 1rem;
+}
+
+.balance b {
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-sol {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+}
+
+.side-notice {
+  margin-top: 1.1rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+}
+
+.side-notice p {
+  margin-bottom: 0.7rem;
+  font-size: 0.92rem;
+}
+
+.side-action {
+  margin-top: 1.1rem;
+}
+
+.side-action .wallet-adapter-button {
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  font-family: inherit;
+}
+
+.side-action .wallet-adapter-button:not([disabled]):hover {
+  background-color: var(--accent-hover);
+}
+
+:where(.dash) .side-note {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.side-account {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem !important;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+
+.side-account span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-account .link-button {
+  margin: 0;
+  flex: none;
+  font-size: 0.85rem;
+}
+
+/* Purchases: one ledger sheet, rows divided by rules */
+.purchases {
+  margin-top: clamp(3rem, 8vw, 5rem);
+}
+
+.purchases > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.8rem;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 3px solid var(--fg);
+}
+
+.row {
+  padding: 1.6rem 0 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.row-name {
+  min-width: 0;
+}
+
+.row-name h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.row-name h3 a {
+  color: var(--fg);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.row-name h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.row-rejected .row-name h3 a,
+.row-expired .row-name h3 a,
+.row-cancelled .row-name h3 a {
+  color: var(--muted);
+}
+
+:where(.dash) .row-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--fg);
+}
+
+.status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-active {
+  color: var(--fg);
+}
+
+.status-active::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.status-paid {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.status-paid::before {
+  background: var(--accent-fg);
+}
+
+.status-rejected::before {
+  background: var(--down);
+}
+
+:where(.dash) .row-note {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+}
+
+/* Chart */
+.chart {
+  margin: 1.2rem 0 0;
+}
+
+.chart-plot {
+  position: relative;
+  height: 150px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+.chart-plot svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.chart-future {
+  fill: var(--bg);
+  opacity: 0.6;
+}
+
+.chart-hatch {
+  fill: var(--accent);
+  opacity: var(--hatch-opacity);
+}
+
+.chart-paid {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.chart-drop {
+  fill: var(--accent);
+}
+
+.chart-now {
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 3;
+}
+
+.chart-paid-label {
+  position: absolute;
+  left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart-axis {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.chart-axis-now {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* The row's own sum */
+.row-sum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.1rem 0 0;
+}
+
+.row-sum div {
+  min-width: 0;
+}
+
+.row-sum dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.row-sum dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-diff.has-diff dd {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--money);
+}
+
+.row-diff small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+:where(.dash) .row-links {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+
+.row-links a {
+  color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+
+.row-links a:hover {
+  color: var(--fg);
+}
+
+/* Nothing protected yet */
+.empty {
+  padding: 2rem 0 0;
+  border-top: 3px solid var(--fg);
+}
+
+:where(.dash) .empty-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+:where(.dash) .empty p + p {
+  margin-top: 0.4rem;
+  max-width: 38rem;
+}
+
+.empty .btn {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .row-sum {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .row-diff {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  .row-head {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .ledger-row dt {
+    white-space: normal;
+  }
+}
+
+/* App navigation (dashboard / pool) */
+.app-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: 0.75rem;
+}
+
+.app-nav a {
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-nav a:hover {
+  color: var(--fg);
+}
+
+.app-nav a[aria-current="page"] {
+  color: var(--fg);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  border-radius: 0;
+}
+
+@media (max-width: 560px) {
+  .app-header {
+    flex-wrap: wrap;
+  }
+
+  /* Nav gets its own row under the wordmark on phones. */
+  .app-nav {
+    order: 10;
+    flex-basis: 100%;
+    margin: 0.25rem 0 -0.25rem -0.7rem;
+  }
+}
+
+/* ===== Pool page (/pool) ===== */
+:where(.dash) .hero-lead {
+  max-width: 36rem;
+  margin: -0.5rem 0 1.75rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+/* A USDC total is longer than a lira one, so it runs a size smaller, and the amount
+   moves under its label when the two don't fit on one line. */
+.ledger-total-usdc {
+  flex-wrap: wrap;
+}
+
+.ledger-total-usdc dt {
+  flex: 1 0 auto;
+}
+
+.ledger-total-usdc dd {
+  margin-left: auto;
+  font-size: clamp(2.2rem, 6.5vw, 3.75rem);
+}
+
+:where(.dash) .usage-pct {
+  margin-top: 1.1rem;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+
+.meter {
+  height: 14px;
+  margin-top: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  background-image: linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 10% 100%;
+}
+
+/* Same yellow hatching as the dashboard chart: money set aside for payouts. */
+.meter span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--accent) 0 3px,
+    color-mix(in srgb, var(--accent) 45%, transparent) 3px 7px
+  );
+}
+
+.pool-section {
+  margin-top: clamp(3rem, 7vw, 4.5rem);
+}
+
+.pool-section > h2 {
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px solid var(--fg);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+:where(.dash) .pool-note {
+  margin-top: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.pool-section > .pool-note:first-of-type {
+  margin: 0 0 0.5rem;
+}
+
+/* Rules: value first, then what it means */
+.rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.rules > div {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.25rem 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rules dt {
+  order: 2;
+  margin-top: 0.35rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.rules dd {
+  display: contents;
+}
+
+.rules dd b {
+  order: 1;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rules dd span {
+  order: 3;
+  margin-top: 0.2rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Compact receipt (numbers, accounts) */
+.ledger-compact {
+  max-width: 40rem;
+}
+
+.ledger-compact .ledger-row {
+  padding: 0.45rem 0;
+  font-size: 1.02rem;
+}
+
+.ledger-compact dd a {
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--muted);
+}
+
+.ledger-compact dd a:hover {
+  border-bottom-color: var(--accent);
+}
+
+/* Recent protections */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.policies {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.policies th {
+  padding: 0.5rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.policies td {
+  padding: 0.85rem 1rem 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.policies .num {
+  text-align: right;
+}
+
+.policies th:last-child,
+.policies td:last-child {
+  padding-right: 0;
+}
+
+.policies td.payout {
+  color: var(--money);
+  font-weight: 700;
+}
+
+.policies td a {
+  color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+
+.policies td a:hover {
+  color: var(--fg);
+}
+
+.policies .status {
+  padding: 0;
+}
+
+.policies .status-paid {
+  padding: 0.2rem 0.6rem;
+}
+
+.status-expired::before {
+  background: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .rules {
+    grid-template-columns: 1fr;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+}
+
+/* Guideline fixes: balanced headings, skip link, touch behaviour */
+.hero h1,
+.side-box h2,
+.purchases > h2,
+.pool-section > h2,
+.row-name h3 {
+  text-wrap: balance;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+a,
+button,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--yellow) 25%, transparent);
 }

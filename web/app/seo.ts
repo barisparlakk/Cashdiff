@@ -1,0 +1,77 @@
+// Page titles and descriptions for search and link previews, in Turkish and English
+// (docs/PRODUCT.md, "SEO"). Crawlers send no cookie, so they get Turkish, the default.
+import type { Metadata } from "next";
+import type { Lang } from "./i18n-copy";
+
+/** Absolute base for link-preview URLs. Vercel sets VERCEL_PROJECT_PRODUCTION_URL. */
+export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
+const pages = {
+  tr: {
+    home: {
+      title: "CashDiff – Aldığın Ürünün Fiyatı Düşerse Farkı Cebine",
+      description:
+        "Bir şey al; 30 gün içinde fiyatı düşerse CashDiff farkı Solana üzerinde USDC olarak öder.",
+    },
+    app: {
+      title: "Panel — CashDiff",
+      description: "Korunan alışverişlerin, fiyat grafikleri ve tahmini ödemelerin.",
+    },
+    pool: {
+      title: "Havuz — CashDiff",
+      description:
+        "Ödemelerin yapıldığı havuz: rezerv, koruma sınırı, kurallar ve son korumalar, canlı olarak Solana devnet'ten.",
+    },
+  },
+  en: {
+    home: {
+      title: "CashDiff – Get Paid When Prices Drop After You Buy",
+      description:
+        "Buy something, and if the price drops within 30 days, CashDiff pays you the difference in USDC on Solana.",
+    },
+    app: {
+      title: "Dashboard — CashDiff",
+      description: "Your protected purchases, with price charts and estimated payouts.",
+    },
+    pool: {
+      title: "Pool — CashDiff",
+      description:
+        "The pool payouts come from: reserves, the protection limit, the rules and recent protections, live from Solana devnet.",
+    },
+  },
+};
+
+export const keywords =
+  "fiyat farkı iadesi, fiyat düştü iade, indirim koruma, fiyat koruma, fiyat takip, Hepsiburada fiyat farkı, Trendyol fiyat farkı";
+
+// The preview image from app/opengraph-image.tsx, named explicitly: a page's own
+// openGraph settings would otherwise drop the image the root adds.
+const PREVIEW_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "CashDiff: fiyat düşerse, farkı cebine.",
+};
+
+/** Title, description and link-preview text for one page. */
+export function pageMetadata(page: keyof (typeof pages)["tr"], lang: Lang): Metadata {
+  const { title, description } = pages[lang][page];
+  const path = page === "home" ? "/" : `/${page}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title,
+      description,
+      url: path,
+      siteName: "CashDiff",
+      locale: lang === "tr" ? "tr_TR" : "en_GB",
+      type: "website",
+      images: [PREVIEW_IMAGE],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [PREVIEW_IMAGE.url] },
+  };
+}
