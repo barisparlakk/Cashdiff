@@ -8,6 +8,7 @@ import { loadItems, lowestPrice, type Item } from "@/lib/items";
 import { DEFAULT_CAP_USDC, estimatePayout } from "@/lib/money";
 import { supabase } from "@/lib/supabase";
 import { LANG_COOKIE, type Lang } from "../i18n-copy";
+import AppNav from "../AppNav";
 import Wordmark from "../Wordmark";
 import { dashCopy } from "./copy";
 import Ledger from "./Ledger";
@@ -70,6 +71,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
           <Wordmark />
         </Link>
         <span className="badge">Devnet</span>
+        <AppNav lang={lang} current="app" />
         <div className="spacer" />
         <nav className="lang-switch inline" aria-label={t.switchLabel}>
           {LANGS.map((l) => (

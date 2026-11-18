@@ -30,3 +30,26 @@ export const estimatePayout = (dropKurus: number, capUsdc: number) =>
 
 export const formatDate = (iso: string, lang: Lang) =>
   new Date(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short" });
+
+/** Seconds → "30 gün" / "24 saat" / "1 dakika" (en: "30 days" / "24 hours" / "1 minute"). */
+export function formatDuration(secs: number, lang: Lang) {
+  const units: [number, string, string, string][] = [
+    [86_400, "gün", "day", "days"],
+    [3_600, "saat", "hour", "hours"],
+    [60, "dakika", "minute", "minutes"],
+    [1, "saniye", "second", "seconds"],
+  ];
+  // Days only from 2 days up, so the 24h rule reads "24 saat", not "1 gün".
+  const [size, tr, en1, en] =
+    units.find(([s]) => secs >= (s === 86_400 ? 2 * s : s) && secs % s === 0) ?? units[3];
+  const n = secs / size;
+  return lang === "tr" ? `${n} ${tr}` : `${n} ${n === 1 ? en1 : en}`;
+}
+
+/** 0.0412 → "%4" (tr) or "4%" (en) */
+export const formatPercent = (ratio: number, lang: Lang) =>
+  ratio.toLocaleString(LOCALE[lang], { style: "percent", maximumFractionDigits: 0 });
+
+/** Unix seconds → "18 Kas" */
+export const formatUnixDate = (secs: number, lang: Lang) =>
+  formatDate(new Date(secs * 1000).toISOString(), lang);
