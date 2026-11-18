@@ -1,6 +1,6 @@
 # agent/
 
-The price agent. **v1 is the collector only:** it reads `products.csv`, fetches each product page politely, reads the price from schema.org JSON-LD, and stores it in Supabase. Drop detection, attestations and claims come later this week (see `docs/TEAM_PLAN.md`).
+The price agent. **v1 is the collector only:** it reads `products.csv`, fetches each product page politely, reads the price (schema.org JSON-LD, then a store-specific selector, then an LLM as last resort), and stores it in Supabase. Drop detection, attestations and claims come later this week (see `docs/TEAM_PLAN.md`).
 
 Contracts (units, product hash, schema) are in `docs/INTERFACES.md`.
 
@@ -41,8 +41,9 @@ The GitHub workflow (`.github/workflows/collect.yml`) is now manual-only, which 
 - `src/jsonld.ts`: finds a `Product` anywhere in the `ld+json` blocks (including nested, e.g. inside a MediaMarkt `BuyAction`) and reads its `Offer` / `AggregateOffer`.
 - `src/price.ts`: turns `"1.299,00"`, `"159999.00"`, `1544.79` and so on into integer kuruş.
 - `src/normalize.ts`: `normalizeUrl` and `productHash` (the reference implementation for every folder).
-- `src/llm.ts` + `src/pagetext.ts`: **LLM fallback** when a page has no JSON-LD price. The page is cut down to a short excerpt (title, price meta tags, text around TL/₺ amounts) and sent to any OpenAI-compatible model (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`; Gemini by default). **The answer is verified, never trusted:** the price text must appear verbatim in the excerpt and carry a TL marker, and we compute kuruş ourselves. Otherwise it's recorded as a parse failure with the reason. Stored with `source = 'llm'`. Only public product-page text is sent. Model: `gemini-3.5-flash-lite` (free tier). Live test on Nov 18: 13/13 fallback pages (10 Amazon, 3 Vatan) matched the store's own price element, 1–6 s each.
-- `src/report.ts`: `npm run report [-- --days 3]`. Per-store success rate, how prices were read (jsonld/llm), top failure reasons.
+- `src/selectors.ts`: **store selectors**, tried when JSON-LD has no price. Each reads only the block that holds the product's own price (Vatan `product-detail-price-big`, Amazon's price-to-pay span in `#corePrice_feature_div`), so carousels, variants, list prices and installments are ignored. Stored with `source = 'embedded'`.
+- `src/llm.ts` + `src/pagetext.ts`: **LLM fallback**, last resort when neither JSON-LD nor a store selector finds a price. The page is cut down to a short excerpt (title, price meta tags, text around TL/₺ amounts) and sent to any OpenAI-compatible model (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`; Gemini by default). **The answer is verified, never trusted:** the price text must appear verbatim in the excerpt and carry a TL marker, and we compute kuruş ourselves. Otherwise it's recorded as a parse failure with the reason. Stored with `source = 'llm'`. Only public product-page text is sent. Model: `gemini-3.5-flash-lite` (free tier). **LLM prices are data only: they are never attested and never used for the policy price check** (`docs/INTERFACES.md` §4). On Nov 18 it returned a TL amount that was on the page but belonged to another variant of a Vatan TV; that's why the selectors exist and why this rule exists.
+- `src/report.ts`: `npm run report [-- --days 3]`. Per-store success rate, how prices were read (jsonld/embedded/llm), top failure reasons.
 - `src/sink.ts`: writes to Supabase, or to a JSONL file for dry runs.
 - `src/discover.ts`: builds candidate product URLs from store category pages and sitemaps (`npm run discover`).
 
@@ -53,7 +54,7 @@ Failures are logged to `fetch_failures` with a stage (`robots` / `http` / `parse
 | Store | Status |
 |---|---|
 | Vatan, MediaMarkt | In `products.csv`; JSON-LD works |
-| Amazon.com.tr | HTML-only prices, read by the LLM fallback |
+| Amazon.com.tr | HTML-only prices, read by the Amazon selector (LLM as last resort). Data only, not a policy store |
 | Trendyol | Parser works, but Cloudflare blocks server-side requests from the agent |
 | Hepsiburada, n11, Teknosa | Blocked by bot protection; extension only |
 | Demo store (`demo-store/`) | Ours. `localhost` and `127.0.0.1` are recognized; set `DEMO_STORE_HOST` for the deployed host |

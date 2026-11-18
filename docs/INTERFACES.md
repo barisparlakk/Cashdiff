@@ -126,6 +126,8 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 
 **Changed from the first draft (Selim, Nov 15; Barış to confirm):** `claim` is no longer open to anyone. If it were, a third party (for example a liquidity provider) could settle a policy early on a tiny dip, using any valid pair, which closes the policy before the real drop pays out. The agent normally claims with the best valid pair; the user can also claim for themselves if the agent is down.
 
+**Agent rule: only deterministic prices are attested (Barış, Nov 18).** An attestation and the claim it unlocks move real money, so the price behind it must come from a deterministic read: `price_observations.source` in `jsonld`, `embedded` (a store-specific selector on the page's own price block) or `demo`. Observations with `source = 'llm'` are kept as data (charts, pool analytics) but are **never** attested, never used to close a stale attestation, and never used for the §5 price check. Reason: on Nov 18 the LLM fallback returned a TL amount that really was on the page, but belonged to another variant (68.849 TL instead of 76.499 TL), and the verbatim-on-page check can't catch that.
+
 **Agent rule: close stale attestations.** The program can't see what the price did between two attestations. When an observation is at or above an active policy's purchase price, the agent must `close_attestation` the earlier below-price attestations for that product before submitting any new one. Otherwise two unrelated short dips could be paired into a claim although the price never stayed down for 24h.
 
 **Not enforced on-chain:** `claim` doesn't wait for the store's return window or for `affiliate_events.status = confirmed`. If that rule matters, the agent has to hold back its `claim` call (the user could still self-claim). Attestations are per product, so one pair makes every active policy on that product claimable.
@@ -138,7 +140,7 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 
 Flow:
 1. The extension sends `POST /functions/v1/create-policy` (a Supabase Edge Function in `supabase/`). The function checks auth, the input and the store, rejects a duplicate order, and inserts a `policy_requests` row with `status = 'pending'`. It answers `202` straight away.
-2. The **policy worker** (part of `agent/`, running on the Mac) picks up pending requests within about 30s. It fetches the product page and accepts the purchase only if the observed price is within ±2% of the claimed price. The policy uses the **agent's observed price**, not the user's number.
+2. The **policy worker** (part of `agent/`, running on the Mac) picks up pending requests within about 30s. It fetches the product page and accepts the purchase only if the observed price is within ±2% of the claimed price. The observed price must come from a deterministic read (`jsonld`, `embedded` or `demo`, see §4). If only the LLM can read the page, the request is rejected with `fetch_failed`. The policy uses the **agent's observed price**, not the user's number.
 3. The worker calls `create_policy` on devnet, inserts the `policies` row, and sets the request to `accepted` (with `policy_id`), or to `rejected` with a `reason`. On-chain, `start_ts` is the chain time of this call (not `purchased_at`), and `expires_at` = `expiry_ts`.
 4. The extension and web app watch the request row (Supabase Realtime, or polling) to show "Protected" or the rejection reason.
 
@@ -191,7 +193,7 @@ The migration is in `supabase/migrations/`. Summary:
 | Table | Purpose | Key columns |
 |---|---|---|
 | `products` | Tracked product pages | `url` (normalized, unique), `product_hash` (hex, unique), `store`, `title`, `active` |
-| `price_observations` | Every successful price read | `product_id`, `price` (kuruş), `currency`, `in_stock`, `seller`, `source` (`jsonld`/`embedded`/`llm`/`demo`), `observed_at` |
+| `price_observations` | Every successful price read | `product_id`, `price` (kuruş), `currency`, `in_stock`, `seller`, `source` (`jsonld`/`embedded`/`llm`/`demo`; `embedded` = store-specific selector on the price block; `llm` is never attested, §4), `observed_at` |
 | `fetch_failures` | Failed reads (for the per-store success report) | `product_id`, `stage` (`robots`/`http`/`parse`), `http_status`, `error`, `observed_at` |
 | `collector_runs` | One row per cron run | `started_at`, `finished_at`, `total`, `ok`, `failed`, `by_store` (jsonb) |
 | `users` | App users | `id` (= `auth.users.id`), `wallet_address` (unique). **No names or addresses.** |
@@ -242,10 +244,10 @@ It was set in `Pool.agent` on devnet on Nov 15 (`program/devnet.json`). To chang
 
 | Store | Plain fetch | Price source | Collector |
 |---|---|---|---|
-| Vatan Bilgisayar | ✓ 200 (robots.txt `Crawl-delay: 10`) | JSON-LD `Product.offers` | v1 |
+| Vatan Bilgisayar | ✓ 200 (robots.txt `Crawl-delay: 10`) | JSON-LD `Product.offers`; some pages have none (only `hasVariant`), then the `product-detail-price-big` block (`embedded`) | v1 |
 | MediaMarkt | ✓ 200 | JSON-LD, Product nested inside a `BuyAction` | v1 |
 | Trendyol | ✗ 403 for the agent (Cloudflare blocks Node's HTTP client; curl got 200) | JSON-LD `Product.offers` (parser works) | Not collected. See open question 1. |
-| Amazon.com.tr | ✓ 200 | HTML only, no JSON-LD | Mon (LLM fallback) |
+| Amazon.com.tr | ✓ 200 | HTML only, no JSON-LD: the price-to-pay span in `#corePrice_feature_div` (`embedded`), LLM as last resort | Data only (not a policy store) |
 | Hepsiburada | ✗ 403 (Akamai bot protection) | — | Extension only |
 | Demo store (ours) | ✓ `https://cashdiff-demo-store.vercel.app` | JSON-LD `Product.offers`; order pages have JSON-LD `Order` + `data-cashdiff-*` | Agent (`DEMO_STORE_HOST`) and extension |
 | n11 | ✗ 403 (Cloudflare) | — | Extension only |

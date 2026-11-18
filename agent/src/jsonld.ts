@@ -41,6 +41,10 @@ function* ldBlocks(html: string): Generator<unknown> {
   }
 }
 
+// Keys that point at *other* products. A price found under them belongs to a variant or a
+// recommendation (Vatan lists the 55"/65" sizes under hasVariant on the 75" TV's page).
+const OTHER_PRODUCT_KEYS = new Set(['hasVariant', 'isVariantOf', 'isRelatedTo', 'isSimilarTo', 'isAccessoryOrSparePartFor', 'isConsumableFor', 'model']);
+
 /** Every object in the block, depth-first, so nested Products are found too
  *  (e.g. MediaMarkt wraps it: {"@type":"BuyAction","object":{"@type":"Product",...}}). */
 function flatten(value: unknown, depth = 0): Json[] {
@@ -48,7 +52,8 @@ function flatten(value: unknown, depth = 0): Json[] {
   if (Array.isArray(value)) return value.flatMap((v) => flatten(v, depth + 1));
   if (value && typeof value === 'object') {
     const obj = value as Json;
-    return [obj, ...Object.values(obj).flatMap((v) => flatten(v, depth + 1))];
+    const children = Object.entries(obj).filter(([k]) => !OTHER_PRODUCT_KEYS.has(k)).map(([, v]) => v);
+    return [obj, ...children.flatMap((v) => flatten(v, depth + 1))];
   }
   return [];
 }
