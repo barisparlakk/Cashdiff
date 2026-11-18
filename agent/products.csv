@@ -87,7 +87,7 @@ vatan,televizyon,https://www.vatanbilgisayar.com/onvo-43vq80f2fa-43inc-109-cm-fh
 vatan,televizyon,https://www.vatanbilgisayar.com/tcl-50c6k-50inc-139-cm-qd-miniled-4k-uhd-google-tv-uydu-alicili.html
 vatan,televizyon,https://www.vatanbilgisayar.com/tcl-65c6k-65inc-164-cm-4k-uhd-google-miniled-tv-uydu-alicili.html
 vatan,televizyon,https://www.vatanbilgisayar.com/tcl-75c6k-75inc-189-cm-4k-uhd-google-miniled-tv-uydu-alicili.html
-# Amazon: HTML-only prices, read by the LLM fallback (enabled Nov 18; 10/10 matched the page in a live test).
+# Amazon: HTML-only prices, read by the Amazon selector in src/selectors.ts (LLM as last resort). Data only.
 amazon,elektronik,https://www.amazon.com.tr/dp/B01CG0TO76
 amazon,elektronik,https://www.amazon.com.tr/dp/B089QXTQND
 amazon,elektronik,https://www.amazon.com.tr/dp/B089R22Q5Z
