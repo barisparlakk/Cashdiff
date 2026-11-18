@@ -122,3 +122,7 @@ export async function loadItems(db: SupabaseClient): Promise<Item[]> {
   }
   return items;
 }
+
+/** Lowest price seen since purchase; the purchase price when there are no readings yet. */
+export const lowestPrice = (item: Item) =>
+  item.prices.length ? Math.min(...item.prices.map((p) => p.price)) : item.purchasePrice;

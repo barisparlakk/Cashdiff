@@ -1,38 +1,67 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { LAMPORTS_PER_SOL } from "@solana/web3.js";
-import { getAssociatedTokenAddressSync } from "@solana/spl-token";
-import { explorerUrl, USDC_MINT } from "@/lib/solana";
+import type { Session, SupabaseClient } from "@supabase/supabase-js";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { loadItems, lowestPrice, type Item } from "@/lib/items";
+import { DEFAULT_CAP_USDC, estimatePayout } from "@/lib/money";
+import { supabase } from "@/lib/supabase";
 import { LANG_COOKIE, type Lang } from "../i18n-copy";
 import Wordmark from "../Wordmark";
-import { dashCopy, type DashCopy } from "./copy";
-import ProtectedItems from "./ProtectedItems";
+import { dashCopy } from "./copy";
+import Ledger from "./Ledger";
+import Purchases from "./Purchases";
+import SignIn from "./SignIn";
+import WalletBox from "./WalletBox";
+import WalletButton from "./WalletButton";
 
-// The button reads the last-used wallet from localStorage, so rendering it on the
-// server causes a hydration mismatch for returning users. Load it in the browser only.
-const WalletMultiButton = dynamic(
-  () => import("@solana/wallet-adapter-react-ui").then((m) => m.WalletMultiButton),
-  { ssr: false, loading: () => <span className="wallet-placeholder" /> },
-);
-
-const REFRESH_MS = 10_000;
 const LANGS: Lang[] = ["tr", "en"];
+const REFRESH_MS = 30_000;
 
-type Balances = { sol: number; usdc: number | null };
+// Shown before sign-in, and while there's nothing protected yet: a ₺1.299 pair of
+// headphones that dropped to ₺1.149.
+const EXAMPLE = { paid: 129_900, lowest: 114_900 };
 
 export default function Dashboard({ initialLang }: { initialLang: Lang }) {
-  const { publicKey } = useWallet();
   const [lang, setLang] = useState<Lang>(initialLang);
   const t = dashCopy[lang];
+  const db = supabase();
+  const { publicKey } = useWallet();
+  const [session, setSession] = useState<Session | null | undefined>(db ? undefined : null);
+  const { items, error } = useItems(db, session ?? null);
+
+  useEffect(() => {
+    if (!db) return;
+    db.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = db.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, [db]);
 
   function choose(next: Lang) {
     setLang(next);
     document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
   }
+
+  // The hero sum covers purchases that are (or were) protected.
+  const counted = (items ?? []).filter((i) => i.status === "active" || i.status === "paid");
+  const showExample = !session || counted.length === 0;
+  const sum = showExample
+    ? {
+        paid: EXAMPLE.paid,
+        lowest: EXAMPLE.lowest,
+        payout: estimatePayout(EXAMPLE.paid - EXAMPLE.lowest, DEFAULT_CAP_USDC),
+      }
+    : counted.reduce(
+        (acc, i) => {
+          const low = lowestPrice(i);
+          acc.paid += i.purchasePrice;
+          acc.lowest += low;
+          acc.payout += estimatePayout(i.purchasePrice - low, i.capUsdc ?? DEFAULT_CAP_USDC);
+          return acc;
+        },
+        { paid: 0, lowest: 0, payout: 0 },
+      );
 
   return (
     <div className="app" lang={lang}>
@@ -49,97 +78,76 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
             </button>
           ))}
         </nav>
-        {/* When disconnected, the connect panel below has the button. */}
-        {publicKey && <WalletMultiButton />}
+        {/* Once connected, the header button shows the wallet and lets you disconnect. */}
+        {publicKey && <WalletButton />}
       </header>
 
-      <section className="app-body">
-        {publicKey ? (
-          <WalletPanel address={publicKey.toBase58()} t={t} />
-        ) : (
-          <div className="panel connect">
-            <div>
-              <h2>{t.connectTitle}</h2>
-              <p>{t.connectBody}</p>
-            </div>
-            <WalletMultiButton />
+      <main className="dash">
+        <section className="hero">
+          <div className="hero-sum">
+            <h1>{showExample ? t.heroSignedOut : t.heroSignedIn}</h1>
+            <Ledger
+              paid={sum.paid}
+              lowest={sum.lowest}
+              payout={sum.payout}
+              caption={showExample ? t.example : t.across(counted.length)}
+              lang={lang}
+              t={t}
+            />
           </div>
-        )}
-        <ProtectedItems wallet={publicKey?.toBase58() ?? null} lang={lang} t={t} />
-      </section>
+          <aside className="hero-side">
+            {!db ? (
+              <div className="side-box">
+                <p className="error">{t.noSupabase}</p>
+              </div>
+            ) : session === undefined ? (
+              <div className="side-box">
+                <p className="muted">{t.loading}</p>
+              </div>
+            ) : session === null ? (
+              <SignIn db={db} t={t} />
+            ) : (
+              <WalletBox db={db} session={session} lang={lang} t={t} />
+            )}
+          </aside>
+        </section>
+
+        {session && <Purchases items={items} error={error} lang={lang} t={t} />}
+      </main>
     </div>
   );
 }
 
-function WalletPanel({ address, t }: { address: string; t: DashCopy }) {
-  const { connection } = useConnection();
-  const { publicKey } = useWallet();
-  const [balances, setBalances] = useState<Balances | null>(null);
-  const [error, setError] = useState<string | null>(null);
+/** The signed-in user's purchases, refreshed every 30 seconds. */
+function useItems(db: SupabaseClient | null, session: Session | null) {
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [error, setError] = useState(false);
+  const userId = session?.user.id;
 
   useEffect(() => {
-    setBalances(null);
-    setError(null);
-    if (!publicKey) return;
-
+    setItems(null);
+    setError(false);
+    if (!db || !userId) return;
     let cancelled = false;
     const load = async () => {
       try {
-        const lamports = await connection.getBalance(publicKey);
-        let usdc: number | null = null;
-        if (USDC_MINT) {
-          const ata = getAssociatedTokenAddressSync(USDC_MINT, publicKey);
-          // No token account yet means a balance of 0; any other failure is a real error.
-          const account = await connection.getAccountInfo(ata);
-          usdc = account
-            ? Number((await connection.getTokenAccountBalance(ata)).value.uiAmount ?? 0)
-            : 0;
-        }
+        const list = await loadItems(db);
         if (!cancelled) {
-          setBalances({ sol: lamports / LAMPORTS_PER_SOL, usdc });
-          setError(null);
+          setItems(list);
+          setError(false);
         }
       } catch (e) {
-        if (!cancelled) setError((e as Error).message);
+        console.error("loadItems", e);
+        if (!cancelled) setError(true);
       }
     };
-
     load();
-    // Poll so a payout shows up without reloading the page.
     const timer = setInterval(load, REFRESH_MS);
     return () => {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [connection, publicKey]);
+  }, [db, userId]);
 
-  return (
-    <div className="panel">
-      <h2>{t.wallet}</h2>
-      <a className="mono" href={explorerUrl("address", address)} target="_blank" rel="noreferrer">
-        {address}
-      </a>
-      {error && (
-        <p className="error" role="alert">
-          {t.balancesError} {error}
-        </p>
-      )}
-      <div className="stats" aria-live="polite">
-        <div>
-          <span>SOL</span>
-          <b>{balances ? balances.sol.toFixed(3) : "…"}</b>
-        </div>
-        <div>
-          <span>{t.testUsdc}</span>
-          <b>
-            {!balances
-              ? "…"
-              : balances.usdc === null
-                ? t.notConfigured
-                : balances.usdc.toFixed(2)}
-          </b>
-        </div>
-      </div>
-    </div>
-  );
+  return { items, error };
 }

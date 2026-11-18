@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Session, SupabaseClient } from "@supabase/supabase-js";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { explorerUrl, USDC_MINT } from "@/lib/solana";
+import type { Lang } from "../i18n-copy";
+import type { DashCopy } from "./copy";
+import WalletButton from "./WalletButton";
+
+const REFRESH_MS = 10_000;
+
+const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+
+/** Where payouts go: the connected wallet, its test USDC balance, and the saved payout wallet. */
+export default function WalletBox({
+  db,
+  session,
+  lang,
+  t,
+}: {
+  db: SupabaseClient;
+  session: Session;
+  lang: Lang;
+  t: DashCopy;
+}) {
+  const { connection } = useConnection();
+  const { publicKey } = useWallet();
+  const wallet = publicKey?.toBase58() ?? null;
+  const [usdc, setUsdc] = useState<number | null>(null);
+  const [sol, setSol] = useState<number | null>(null);
+  const [saved, setSaved] = useState<string | null | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+
+  // The payout wallet saved on the user row (the extension writes the same column).
+  useEffect(() => {
+    db.from("users")
+      .select("wallet_address")
+      .eq("id", session.user.id)
+      .maybeSingle()
+      .then(({ data }) => setSaved(data?.wallet_address ?? null));
+  }, [db, session.user.id]);
+
+  // Balances, polled so a payout shows up without a reload.
+  useEffect(() => {
+    setUsdc(null);
+    setSol(null);
+    if (!publicKey) return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const lamports = await connection.getBalance(publicKey);
+        let micro = 0;
+        if (USDC_MINT) {
+          const ata = getAssociatedTokenAddressSync(USDC_MINT, publicKey);
+          // No token account yet means a balance of 0.
+          if (await connection.getAccountInfo(ata)) {
+            micro = Number((await connection.getTokenAccountBalance(ata)).value.amount);
+          }
+        }
+        if (!cancelled) {
+          setSol(lamports / LAMPORTS_PER_SOL);
+          setUsdc(micro);
+          setError(null);
+        }
+      } catch {
+        if (!cancelled) setError(t.balancesError);
+      }
+    };
+    load();
+    const timer = setInterval(load, REFRESH_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [connection, publicKey, t.balancesError]);
+
+  const saveWallet = async () => {
+    if (!wallet) return;
+    const { error } = await db
+      .from("users")
+      .update({ wallet_address: wallet })
+      .eq("id", session.user.id);
+    if (error) setError(error.message);
+    else setSaved(wallet);
+  };
+
+  const fmt = (n: number, digits: number) =>
+    n.toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+
+  return (
+    <div className="side-box">
+      <h2>{t.walletTitle}</h2>
+      {!wallet ? (
+        <>
+          <p>{t.connectBody}</p>
+          {saved && <p className="side-note">{t.payoutSaved(short(saved))}</p>}
+          <div className="side-action">
+            <WalletButton />
+          </div>
+        </>
+      ) : (
+        <>
+          <a className="wallet-addr" href={explorerUrl("address", wallet)} target="_blank" rel="noreferrer">
+            {short(wallet)}
+          </a>
+          <p className="balance" aria-live="polite">
+            <b>{usdc === null ? "…" : fmt(usdc / 1e6, 2)}</b> {t.testUsdc}
+            <span className="balance-sol">{sol === null ? "" : `${fmt(sol, 3)} SOL`}</span>
+          </p>
+          {saved !== undefined && saved !== wallet && (
+            <div className="side-notice">
+              <p>{saved ? t.payoutDifferent : t.payoutMissing}</p>
+              <button type="button" className="btn btn-small" onClick={saveWallet}>
+                {t.payoutHere}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <p className="side-account">
+        <span>{session.user.email}</span>
+        <button type="button" className="link-button" onClick={() => db.auth.signOut()}>
+          {t.signOut}
+        </button>
+      </p>
+    </div>
+  );
+}

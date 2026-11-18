@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 
-// Brand font for the wordmark and headings (docs/PRODUCT.md, "Brand").
+// Brand font for the wordmark, headings and the dashboard (docs/PRODUCT.md, "Brand").
 const outfit = Outfit({
   subsets: ["latin", "latin-ext"],
-  weight: ["700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-outfit",
   display: "swap",
 });
