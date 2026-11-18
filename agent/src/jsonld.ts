@@ -16,7 +16,8 @@ const LD_SCRIPT = /<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\
 export function extractJsonLd(html: string): ExtractedPrice | null {
   for (const block of ldBlocks(html)) {
     for (const node of flatten(block)) {
-      if (!isType(node, 'Product')) continue;
+      // A ProductGroup's own offers are the price of the variant this page shows (MediaMarkt).
+      if (!isType(node, 'Product') && !isType(node, 'ProductGroup')) continue;
       const found = fromProduct(node);
       if (found) return found;
     }
