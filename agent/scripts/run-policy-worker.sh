@@ -26,7 +26,8 @@ main() {
     npm ci --silent || exit 1
   fi
   log "policy worker start ($repo)"
-  exec npx tsx --env-file=.env src/policy-worker.ts
+  # node directly (no npx/npm wrapper processes): ~165 MB instead of ~300 MB.
+  exec node --env-file=.env --import tsx src/policy-worker.ts
 }
 
 main "$@"

@@ -44,7 +44,7 @@ cp <your checkout>/agent/.env ~/cashdiff-collector/agent/.env
 ~/cashdiff-collector/agent/scripts/install-launchagent.sh
 ```
 
-This installs two LaunchAgents: the collector (below) and the **policy worker**, which is always running (`KeepAlive`). The worker exits every hour; launchd restarts it after a `git pull`, so merged changes reach it within an hour. Worker log: `~/Library/Logs/cashdiff-policy-worker.log`.
+This installs two LaunchAgents: the collector (below) and the **policy worker**, which is always running (`KeepAlive`; idle it uses about 0.2% CPU and 150 MB, and it doesn't keep the Mac awake). The worker exits every hour; launchd restarts it after a `git pull`, so merged changes reach it within an hour. Worker log: `~/Library/Logs/cashdiff-policy-worker.log`.
 
 - It runs at 00:17, 08:17 and 16:17. If the Mac is asleep, launchd runs it once on wake.
 - Each run does `git pull --ff-only` first, so changes merged to `main` (for example `products.csv`) are picked up automatically.
