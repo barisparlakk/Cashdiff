@@ -1406,3 +1406,37 @@ p {
     display: none;
   }
 }
+
+/* Guideline fixes: balanced headings, skip link, touch behaviour */
+.hero h1,
+.side-box h2,
+.purchases > h2,
+.pool-section > h2,
+.row-name h3 {
+  text-wrap: balance;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+a,
+button,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--yellow) 25%, transparent);
+}

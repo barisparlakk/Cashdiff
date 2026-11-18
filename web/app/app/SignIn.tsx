@@ -27,12 +27,14 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
   return (
     <div className="side-box">
       <h2>{t.signInTitle}</h2>
-      <p>{sent ? t.codeSent(email) : t.signInBody}</p>
+      <p aria-live="polite">{sent ? t.codeSent(email) : t.signInBody}</p>
       <form className="signin" onSubmit={submit}>
         {!sent ? (
           <input
             key="email"
             type="email"
+            name="email"
+            spellCheck={false}
             required
             autoComplete="email"
             placeholder={t.emailPlaceholder}
@@ -43,8 +45,10 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
         ) : (
           <input
             key="code"
+            name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
+            spellCheck={false}
             autoFocus
             required
             pattern="[0-9]{6,10}"
@@ -54,8 +58,8 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
             onChange={(e) => setCode(e.target.value)}
           />
         )}
-        <button type="submit" className="btn" disabled={busy}>
-          {busy ? "…" : sent ? t.signIn : t.sendCode}
+        <button type="submit" className="btn" disabled={busy} aria-busy={busy}>
+          {busy ? (sent ? t.signingIn : t.sending) : sent ? t.signIn : t.sendCode}
         </button>
       </form>
       {sent && (

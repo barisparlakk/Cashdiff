@@ -8,7 +8,7 @@ import { loadItems, lowestPrice, type Item } from "@/lib/items";
 import { DEFAULT_CAP_USDC, estimatePayout } from "@/lib/money";
 import { supabase } from "@/lib/supabase";
 import { LANG_COOKIE, type Lang } from "../i18n-copy";
-import AppNav from "../AppNav";
+import AppNav, { SkipLink } from "../AppNav";
 import Wordmark from "../Wordmark";
 import { dashCopy } from "./copy";
 import Ledger from "./Ledger";
@@ -66,6 +66,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
 
   return (
     <div className="app" lang={lang}>
+      <SkipLink lang={lang} />
       <header className="app-header">
         <Link href="/" className="wordmark-link" aria-label="CashDiff">
           <Wordmark />
@@ -84,7 +85,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
         {publicKey && <WalletButton />}
       </header>
 
-      <main className="dash">
+      <main className="dash" id="main">
         <section className="hero">
           <div className="hero-sum">
             <h1>{showExample ? t.heroSignedOut : t.heroSignedIn}</h1>

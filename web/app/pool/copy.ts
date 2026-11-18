@@ -3,9 +3,8 @@ import type { Lang } from "../i18n-copy";
 
 export const poolCopy = {
   tr: {
-    metaTitle: "Havuz — CashDiff",
     title: "Ödemeler bu havuzdan",
-    lead: "Fiyatı düşen her alışverişin farkı bu havuzdan USDC olarak ödenir. Hesapların hepsi Solana devnet'te ve herkes görebilir.",
+    lead: "Fiyatı düşen her alışverişin farkı bu havuzdan USDC olarak ödenir. Hesapların hepsi Solana devnet’te ve herkes görebilir.",
     // Hero sum
     limit: (pct: string) => `Koruma sınırı (rezerv × ${pct})`,
     promised: "Aktif korumaların tavanı",
@@ -20,7 +19,7 @@ export const poolCopy = {
     // Rules
     rulesTitle: "Kurallar",
     rules: {
-      rate: { label: "Sabit kur", body: "Fiyat farkı bu kurla USDC'ye çevrilir." },
+      rate: { label: "Sabit kur", body: "Fiyat farkı bu kurla USDC’ye çevrilir." },
       cap: { label: "Alışveriş başına tavan", body: "Bir alışverişe ödenebilecek en yüksek tutar." },
       duration: { label: "Koruma süresi", body: "Alıştan sonra fiyatı bu süre boyunca izleriz." },
       gap: {
@@ -57,11 +56,10 @@ export const poolCopy = {
       mint: "Test USDC",
       agent: "Fiyat ajanı",
     },
-    error: "Devnet'e şu an ulaşılamıyor. Birkaç saniye sonra sayfayı yenile.",
-    readAt: (time: string) => `Devnet'ten ${time} itibarıyla okundu.`,
+    error: "Devnet’e şu an ulaşılamıyor. Birkaç saniye sonra sayfayı yenile.",
+    readAt: (time: string) => `Devnet’ten ${time} itibarıyla okundu.`,
   },
   en: {
-    metaTitle: "Pool — CashDiff",
     title: "Payouts come from this pool",
     lead: "When a price drops, the difference is paid from this pool in USDC. Every account is on Solana devnet, open for anyone to check.",
     limit: (pct: string) => `Protection limit (reserves × ${pct})`,
@@ -71,7 +69,7 @@ export const poolCopy = {
     reserves: (usdc: string) => `Reserves ${usdc}`,
     usageTitle: "How much of the limit is used",
     usageBody: (pct: string) =>
-      `The pool protects up to reserves × ${pct}. Once the limit is reached, new purchases aren't protected.`,
+      `The pool protects up to reserves × ${pct}. Once the limit is reached, new purchases aren’t protected.`,
     usageOf: (used: string, limit: string) => `Set aside for active protections: ${used} / ${limit}`,
     rulesTitle: "The rules",
     rules: {
@@ -83,7 +81,7 @@ export const poolCopy = {
         body: "We need to see the lower price twice, at least this far apart, before paying.",
       },
       grace: { label: "Grace period for payouts", body: "A payout can still be made this long after protection ends." },
-      ratio: { label: "Protection limit", body: "The caps of active protections can't add up to more than this share of reserves." },
+      ratio: { label: "Protection limit", body: "The caps of active protections can’t add up to more than this share of reserves." },
     },
     ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
     numbersTitle: "By the numbers",
@@ -109,7 +107,7 @@ export const poolCopy = {
       mint: "Test USDC",
       agent: "Price agent",
     },
-    error: "Can't reach devnet right now. Reload the page in a few seconds.",
+    error: "Can’t reach devnet right now. Reload the page in a few seconds.",
     readAt: (time: string) => `Read from devnet at ${time}.`,
   },
 };

@@ -9,8 +9,9 @@ import {
   formatUsdc,
 } from "@/lib/money";
 import { explorerUrl, PROGRAM_ID } from "@/lib/solana";
-import AppNav from "../AppNav";
+import AppNav, { SkipLink } from "../AppNav";
 import { getLang } from "../i18n";
+import { pageMetadata } from "../seo";
 import type { Lang } from "../i18n-copy";
 import Wordmark from "../Wordmark";
 import LangSwitch from "./LangSwitch";
@@ -20,7 +21,7 @@ import { poolCopy, type PoolCopy } from "./copy";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: poolCopy[await getLang()].metaTitle };
+  return pageMetadata("pool", await getLang());
 }
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -39,6 +40,7 @@ export default async function PoolPage() {
 
   return (
     <div className="app" lang={lang}>
+      <SkipLink lang={lang} />
       <header className="app-header">
         <Link href="/" className="wordmark-link" aria-label="CashDiff">
           <Wordmark />
@@ -49,7 +51,7 @@ export default async function PoolPage() {
         <LangSwitch lang={lang} label={lang === "tr" ? "Dil" : "Language"} />
       </header>
 
-      <main className="dash">
+      <main className="dash" id="main">
         {!data ? (
           <section className="hero">
             <div className="hero-sum">
@@ -157,6 +159,7 @@ function Pool({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(used * 100)}
+              aria-valuetext={formatPercent(used, lang)}
               aria-label={t.usageTitle}
             >
               <span style={{ width: `${Math.max(used * 100, used > 0 ? 1.5 : 0)}%` }} />
@@ -250,7 +253,12 @@ function Pool({
                       {p.payoutUsdc > 0 ? usdc(p.payoutUsdc) : "—"}
                     </td>
                     <td className="hide-sm">
-                      <a href={explorerUrl("address", p.address)} target="_blank" rel="noreferrer">
+                      <a
+                        href={explorerUrl("address", p.address)}
+                        target="_blank"
+                        rel="noreferrer"
+                        translate="no"
+                      >
                         {short(p.address)}
                       </a>
                     </td>
@@ -270,7 +278,12 @@ function Pool({
             <div className="ledger-row" key={label}>
               <dt>{label}</dt>
               <dd>
-                <a href={explorerUrl("address", address)} target="_blank" rel="noreferrer">
+                <a
+                  href={explorerUrl("address", address)}
+                  target="_blank"
+                  rel="noreferrer"
+                  translate="no"
+                >
                   {short(address)}
                 </a>
               </dd>
