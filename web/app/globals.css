@@ -99,9 +99,13 @@ p {
   color: var(--fg);
 }
 
+/* The wordmark's negative letter-spacing would shrink this box from the right and pull the
+   triangle off the stem, so the ı keeps its full width and gets the same gap as a margin. */
 .drop-i {
   position: relative;
   display: inline-block;
+  letter-spacing: 0;
+  margin-right: -0.03em;
 }
 
 .drop-i::after {
@@ -456,4 +460,41 @@ p {
   .wordmark-link {
     font-size: 1.3rem;
   }
+}
+
+/* TR/EN switch, top right of the landing page */
+.lang-switch {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem;
+  background: var(--panel);
+}
+
+.lang-switch button {
+  min-width: 2.75rem;
+  min-height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.lang-switch button:hover {
+  color: var(--fg);
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
 }
