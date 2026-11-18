@@ -106,7 +106,13 @@ export default function WalletBox({
         </>
       ) : (
         <>
-          <a className="wallet-addr" href={explorerUrl("address", wallet)} target="_blank" rel="noreferrer">
+          <a
+            className="wallet-addr"
+            href={explorerUrl("address", wallet)}
+            target="_blank"
+            rel="noreferrer"
+            translate="no"
+          >
             {short(wallet)}
           </a>
           <p className="balance" aria-live="polite">
