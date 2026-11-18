@@ -8,6 +8,7 @@ import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { explorerUrl, USDC_MINT } from "@/lib/solana";
 import Wordmark from "../Wordmark";
+import ProtectedItems from "./ProtectedItems";
 
 // The button reads the last-used wallet from localStorage, so rendering it on the
 // server causes a hydration mismatch for returning users. Load it in the browser only.
@@ -117,13 +118,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="panel">
-              <h2>Protected purchases</h2>
-              <p>
-                Purchases you protect with the CashDiff extension will show up here, with price
-                charts and payouts.
-              </p>
-            </div>
+            <ProtectedItems wallet={publicKey.toBase58()} />
           </>
         )}
       </section>
