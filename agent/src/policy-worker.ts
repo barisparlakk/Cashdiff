@@ -1,0 +1,175 @@
+// Policy worker (docs/INTERFACES.md §5). Runs on the agent's Mac: every 15 s it picks up pending
+// policy_requests, checks the store page, creates the policy on devnet, and records the result.
+// Usage: npm run policy-worker            (keeps running; the LaunchAgent restarts it)
+//        npm run policy-worker -- --once  (process what's pending now, then exit)
+import { createClient } from '@supabase/supabase-js';
+import { Chain } from './chain.js';
+import { politeFetch, delayFor, sleep } from './http.js';
+import { extractJsonLd } from './jsonld.js';
+import { extractWithSelector } from './selectors.js';
+import { storeForUrl } from './stores.js';
+import { SupabaseSink } from './sink.js';
+import { decide, type Outcome, type PolicyRequest, type PriceRead } from './policy.js';
+
+const POLL_SECS = 15;
+const MAX_ATTEMPTS = 5; // transient failures (store unreachable, RPC trouble) before we reject
+const MAX_RUNTIME_SECS = 3600; // exit hourly so the LaunchAgent restarts us on fresh code
+
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  console.error('Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (run with --env-file=.env).');
+  process.exit(1);
+}
+const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const sink = new SupabaseSink(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+const chain = Chain.fromEnv();
+const attempts = new Map<string, number>();
+
+// Stores get the same polite spacing as in the collector, also across poll rounds.
+const lastFetch = new Map<string, number>();
+async function readPrice(url: string): Promise<PriceRead> {
+  const origin = new URL(url).origin;
+  const wait = (lastFetch.get(origin) ?? 0) + (await delayFor(origin)) * 1000 - Date.now();
+  if (wait > 0) await sleep(wait / 1000);
+  lastFetch.set(origin, Date.now());
+
+  const res = await politeFetch(url);
+  if (!res.ok) {
+    if (res.status === 404 || res.status === 410) return { ok: false, kind: 'gone', detail: res.error };
+    return { ok: false, kind: 'unreachable', detail: res.error };
+  }
+  const jsonld = extractJsonLd(res.html);
+  const store = storeForUrl(url);
+  const price = jsonld ?? (store ? extractWithSelector(store, res.html) : null);
+  if (!price) return { ok: false, kind: 'no_price', detail: 'no price in JSON-LD or store selector' };
+  return { ok: true, ...price, source: jsonld ? 'jsonld' : 'embedded' };
+}
+
+const now = () => new Date().toISOString();
+const iso = (unixSecs: number) => new Date(unixSecs * 1000).toISOString();
+
+async function record(req: PolicyRequest, out: Outcome): Promise<void> {
+  // Keep the page read as a normal price observation (useful data either way).
+  if (out.read?.ok) {
+    const ids = await sink.upsertProducts([{ url: req.product_url, product_hash: req.product_hash, store: req.store }]);
+    await sink.observation(ids.get(req.product_url)!, out.read, out.read.source);
+  }
+
+  if (out.kind === 'retry') return;
+
+  if (out.kind === 'rejected') {
+    const { error } = await db
+      .from('policy_requests')
+      .update({ status: 'rejected', reason: out.reason, observed_price: out.observedPrice ?? null, updated_at: now() })
+      .eq('id', req.id)
+      .eq('status', 'pending');
+    if (error) throw new Error(`update request: ${error.message}`);
+    return;
+  }
+
+  const ids = await sink.upsertProducts([{ url: req.product_url, product_hash: req.product_hash, store: req.store }]);
+  const { data: policy, error: pe } = await db
+    .from('policies')
+    .upsert(
+      {
+        user_id: req.user_id,
+        product_id: ids.get(req.product_url)!,
+        store: req.store,
+        order_ref_hash: req.order_ref_hash,
+        purchase_price: out.observedPrice,
+        currency: 'TRY',
+        purchased_at: req.purchased_at,
+        starts_at: iso(out.policy.startTs),
+        expires_at: iso(out.policy.expiryTs),
+        cap_usdc: Number(out.policy.capUsdc),
+        status: 'active',
+        policy_pubkey: out.policyPubkey,
+        create_tx: out.txSignature,
+      },
+      { onConflict: 'order_ref_hash' },
+    )
+    .select('id')
+    .single();
+  if (pe) throw new Error(`upsert policy: ${pe.message}`);
+
+  const { error } = await db
+    .from('policy_requests')
+    .update({
+      status: 'accepted',
+      observed_price: out.observedPrice,
+      policy_id: policy.id,
+      policy_pubkey: out.policyPubkey,
+      tx_signature: out.txSignature,
+      updated_at: now(),
+    })
+    .eq('id', req.id)
+    .eq('status', 'pending');
+  if (error) throw new Error(`update request: ${error.message}`);
+}
+
+async function processOne(req: PolicyRequest): Promise<void> {
+  let out: Outcome;
+  try {
+    out = await decide(req, { readPrice, chain });
+  } catch (e) {
+    // Supabase or RPC trouble before anything was sent: try again next round.
+    out = { kind: 'retry', reason: 'internal_error', detail: (e as Error).message.slice(0, 200) };
+  }
+
+  if (out.kind === 'retry') {
+    const n = (attempts.get(req.id) ?? 0) + 1;
+    attempts.set(req.id, n);
+    if (n >= MAX_ATTEMPTS) {
+      out = { kind: 'rejected', reason: out.reason, detail: `${out.detail} (after ${n} attempts)`, read: out.read };
+    } else {
+      console.log(`… ${req.id.slice(0, 8)} retry ${n}/${MAX_ATTEMPTS}: ${out.detail}`);
+    }
+  }
+
+  await record(req, out);
+  if (out.kind === 'accepted') {
+    attempts.delete(req.id);
+    console.log(`✓ ${req.id.slice(0, 8)} ${req.store} accepted at ${out.observedPrice} kuruş → ${out.policyPubkey}${out.recovered ? ' (recovered)' : ''} ${out.txSignature ?? ''}`);
+  } else if (out.kind === 'rejected') {
+    attempts.delete(req.id);
+    console.log(`✗ ${req.id.slice(0, 8)} ${req.store} rejected: ${out.reason} (${out.detail})`);
+  }
+}
+
+async function pending(): Promise<PolicyRequest[]> {
+  const { data, error } = await db
+    .from('policy_requests')
+    .select('id, user_id, store, product_url, product_hash, order_ref_hash, claimed_price, currency, purchased_at, wallet_address')
+    .eq('status', 'pending')
+    .order('created_at')
+    .limit(20);
+  if (error) throw new Error(`list pending: ${error.message}`);
+  return data as PolicyRequest[];
+}
+
+async function main() {
+  const once = process.argv.includes('--once');
+  const started = Date.now();
+  console.log(`policy worker: agent ${chain.agentKey.toBase58()}, ${(await chain.balanceSol()).toFixed(3)} SOL${once ? ', once' : `, polling every ${POLL_SECS}s`}`);
+
+  for (;;) {
+    try {
+      for (const req of await pending()) {
+        try {
+          await processOne(req);
+        } catch (e) {
+          console.error(`! ${req.id.slice(0, 8)} ${(e as Error).message}`); // never crash the loop
+        }
+      }
+    } catch (e) {
+      console.error(`! poll: ${(e as Error).message}`);
+    }
+    if (once || Date.now() - started > MAX_RUNTIME_SECS * 1000) return;
+    await sleep(POLL_SECS);
+  }
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
