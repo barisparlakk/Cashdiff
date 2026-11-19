@@ -629,8 +629,10 @@ p {
   border-top: 0.48em solid var(--accent);
 }
 
-/* The one moment of motion: the triangle drops into the total. */
-.ledger-total .tri {
+/* The one moment of motion: the triangle drops into the total. It drops again in a
+   purchase row that gets paid while the page is open (.tri-drop). */
+.ledger-total .tri,
+.tri-drop {
   animation: tri-drop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s both;
 }
 
@@ -644,7 +646,8 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ledger-total .tri {
+  .ledger-total .tri,
+  .tri-drop {
     animation: none;
   }
 }
@@ -964,9 +967,29 @@ p {
   background: var(--down);
 }
 
+/* Not final yet: dashed, like the progress note under it. */
+.status-confirming {
+  padding: 0.25rem 0.7rem;
+  border: 1.5px dashed var(--accent);
+  border-radius: 999px;
+  color: var(--fg);
+}
+
+.status-confirming::before {
+  background: var(--accent);
+}
+
 :where(.dash) .row-note {
   margin-top: 0.75rem;
   font-size: 0.95rem;
+}
+
+:where(.dash) .row-progress {
+  margin-top: 1rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+  font-size: 0.92rem;
 }
 
 /* Chart */
@@ -1111,6 +1134,108 @@ p {
 
 .row-links a:hover {
   color: var(--fg);
+}
+
+/* Payout history: one receipt line per payout */
+.payouts {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.payouts > h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.payouts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--fg);
+}
+
+.payout-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.payout-date {
+  flex: none;
+  width: 4.5rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.payout-name {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.payout-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Dotted leader to the amount, like the ledger above. */
+.payout-name::after {
+  content: "";
+  flex: 1;
+  min-width: 1.5rem;
+  margin-left: 0.5rem;
+  border-bottom: 2px dotted var(--line);
+}
+
+.payout-amount {
+  font-weight: 700;
+  color: var(--money);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.payout-tx {
+  flex: none;
+  min-width: 3.5rem;
+  font-size: 0.85rem;
+  text-align: right;
+  color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+
+a.payout-tx:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 560px) {
+  .payout-line {
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+  }
+
+  .payout-date {
+    width: 100%;
+  }
+}
+
+/* Read by screen readers only (the payout announcement). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Nothing protected yet */

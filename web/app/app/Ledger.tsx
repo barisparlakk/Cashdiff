@@ -10,13 +10,15 @@ export default function Ledger({
   paid,
   lowest,
   payout,
+  paidOut = 0,
   caption,
   lang,
   t,
 }: {
   paid: number; // kuruş
   lowest: number; // kuruş
-  payout: number; // micro-USDC
+  payout: number; // micro-USDC, estimated for what isn't paid yet
+  paidOut?: number; // micro-USDC already paid
   caption: string;
   lang: Lang;
   t: DashCopy;
@@ -47,7 +49,12 @@ export default function Ledger({
         </div>
       </dl>
       <figcaption>
-        <span className="ledger-usdc">{t.estimate(formatUsdc(payout, lang))}</span>
+        {paidOut > 0 && <span className="ledger-usdc">{t.paidOut(formatUsdc(paidOut, lang))}</span>}
+        {(paidOut === 0 || payout > 0) && (
+          <span className={paidOut > 0 ? undefined : "ledger-usdc"}>
+            {t.estimate(formatUsdc(payout, lang))}
+          </span>
+        )}
         <span>{caption}</span>
       </figcaption>
     </figure>

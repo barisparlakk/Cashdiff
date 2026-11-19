@@ -2,7 +2,8 @@
 // (the `lang` cookie, see ../i18n-copy.ts).
 import type { Lang } from "../i18n-copy";
 
-export type Status = "pending" | "rejected" | "active" | "paid" | "expired" | "cancelled";
+// "confirming" is shown, not stored: an active policy whose lower price the agent is confirming.
+export type Status = "pending" | "rejected" | "active" | "confirming" | "paid" | "expired" | "cancelled";
 export type Reason =
   | "price_mismatch"
   | "exposure_limit"
@@ -67,7 +68,17 @@ export const dashCopy = {
     cap: (usdc: string) => `Tavan ${usdc}`,
     policyLink: "Poliçe",
     txLink: "İşlem",
+    payoutLink: "Ödeme",
     noReadings: "Henüz fiyat okuması yok. Fiyatları her gün kontrol ediyoruz.",
+    // Drop progress and payouts
+    dropSeen: (price: string, seen: string, due: string) =>
+      `Daha düşük bir fiyat gördük: ${price} (${seen}). Fiyat düşük kalırsa ödeme zamanı: ${due}.`,
+    dropSeenNoGap: (price: string, seen: string) =>
+      `Daha düşük bir fiyat gördük: ${price} (${seen}). Fiyat düşük kalırsa ödeme yapılır.`,
+    dropHeld: "Düşüş sürdü, ödeme yapılıyor…",
+    paidOut: (usdc: string) => `${usdc} ödendi`,
+    payoutsTitle: "Ödemelerin",
+    payoutAnnounce: (name: string, usdc: string) => `${name} için ${usdc} ödendi.`,
     chartLabel: (paid: string, low: string) => `Ödediğin ${paid}, en düşük fiyat ${low}`,
     store: (s: string) =>
       ({ demo: "Demo mağaza", vatan: "Vatan", mediamarkt: "MediaMarkt" })[s] ?? s,
@@ -75,6 +86,7 @@ export const dashCopy = {
       pending: "Fiyat kontrol ediliyor",
       rejected: "Korunmadı",
       active: "Korunuyor",
+      confirming: "Düşüş doğrulanıyor",
       paid: "Ödendi",
       expired: "Süresi doldu",
       cancelled: "İptal edildi",
@@ -136,7 +148,16 @@ export const dashCopy = {
     cap: (usdc: string) => `Cap ${usdc}`,
     policyLink: "Policy",
     txLink: "Transaction",
+    payoutLink: "Payout",
     noReadings: "No price readings yet. We check prices every day.",
+    dropSeen: (price: string, seen: string, due: string) =>
+      `We saw a lower price: ${price} (${seen}). If it stays low, you’re paid at ${due}.`,
+    dropSeenNoGap: (price: string, seen: string) =>
+      `We saw a lower price: ${price} (${seen}). If it stays low, you’ll be paid.`,
+    dropHeld: "The drop held. Paying out…",
+    paidOut: (usdc: string) => `${usdc} paid`,
+    payoutsTitle: "Your payouts",
+    payoutAnnounce: (name: string, usdc: string) => `${usdc} paid for ${name}.`,
     chartLabel: (paid: string, low: string) => `You paid ${paid}, lowest price ${low}`,
     store: (s: string) =>
       ({ demo: "Demo store", vatan: "Vatan", mediamarkt: "MediaMarkt" })[s] ?? s,
@@ -144,6 +165,7 @@ export const dashCopy = {
       pending: "Checking price",
       rejected: "Not protected",
       active: "Protected",
+      confirming: "Confirming drop",
       paid: "Paid out",
       expired: "Expired",
       cancelled: "Cancelled",
