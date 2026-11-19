@@ -87,6 +87,7 @@ button {
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
 button.buy { width: 100%; padding: 14px; font-size: 1.05rem; }
+button.small { margin-left: 8px; padding: 4px 10px; font-size: 0.8rem; }
 .note { color: var(--muted); font-size: 0.88rem; }
 .error { color: var(--up); }
 

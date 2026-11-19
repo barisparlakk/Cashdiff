@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { placeOrder } from '@/lib/db';
 import { cleanAffiliate } from '@/lib/format';
@@ -6,7 +7,8 @@ import { cleanAffiliate } from '@/lib/format';
 export async function POST(req: Request) {
   const form = await req.formData();
   const slug = String(form.get('slug') ?? '');
-  const aff = cleanAffiliate(form.get('aff'));
+  // The tag from the page, else the attribution cookie set by proxy.ts.
+  const aff = cleanAffiliate(form.get('aff')) ?? cleanAffiliate((await cookies()).get('aff')?.value);
 
   const order = /^[a-z0-9-]{1,80}$/.test(slug) ? await placeOrder(slug, aff) : null;
   if (!order) return NextResponse.json({ error: 'Ürün bulunamadı veya stokta yok.' }, { status: 404 });

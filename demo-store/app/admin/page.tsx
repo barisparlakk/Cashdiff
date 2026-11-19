@@ -1,4 +1,5 @@
 import { adminConfigured, isAdmin } from '@/lib/auth';
+import { returnWindowSecs, syncOrders } from '@/lib/affiliate';
 import { db, storageKind } from '@/lib/db';
 import AdminPanel from './AdminPanel';
 
@@ -35,5 +36,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   const [products, orders] = await Promise.all([db().listProducts(), db().listOrders(20)]);
-  return <AdminPanel initialProducts={products} initialOrders={orders} storage={storageKind()} />;
+  // Opening the admin also lets the mock network confirm commissions whose return window has passed.
+  const commissions = Object.fromEntries(await syncOrders(orders));
+  return (
+    <AdminPanel
+      initialProducts={products}
+      initialOrders={orders.map((o) => ({ ...o, commission: commissions[o.order_no] ?? null }))}
+      storage={storageKind()}
+      returnWindowSecs={returnWindowSecs()}
+    />
+  );
 }
