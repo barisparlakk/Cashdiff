@@ -7,7 +7,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SEED_PRODUCTS } from './seed';
-import type { Order, OrderStatus, Product } from './types';
+import type { AffiliateEvent, Order, OrderStatus, Product } from './types';
 
 interface Store {
   listProducts(): Promise<Product[]>;
@@ -18,6 +18,8 @@ interface Store {
   getOrder(orderNo: string): Promise<Order | null>;
   listOrders(limit: number): Promise<Order[]>;
   setOrderStatus(orderNo: string, status: OrderStatus): Promise<Order | null>;
+  affiliateEvents(orderRefHashes: string[]): Promise<AffiliateEvent[]>;
+  insertAffiliateEvent(e: AffiliateEvent): Promise<void>;
 }
 
 const now = () => new Date().toISOString();
@@ -103,12 +105,21 @@ class SupabaseStore implements Store {
     });
     return rows[0] ?? null;
   }
+  async affiliateEvents(orderRefHashes: string[]) {
+    if (orderRefHashes.length === 0) return [];
+    return this.req<AffiliateEvent[]>(
+      `affiliate_events?select=order_ref_hash,store,sale_amount,commission,status,created_at&order_ref_hash=in.(${orderRefHashes.join(',')})`,
+    );
+  }
+  async insertAffiliateEvent(e: AffiliateEvent) {
+    await this.req('affiliate_events', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(e) });
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Local JSON file (single dev process; not for Vercel, whose filesystem is read-only)
 
-type FileData = { products: Product[]; orders: Order[] };
+type FileData = { products: Product[]; orders: Order[]; affiliate_events?: AffiliateEvent[] };
 
 class FileStore implements Store {
   private file = join(process.cwd(), '.data', 'store.json');
@@ -166,6 +177,14 @@ class FileStore implements Store {
     this.save(data);
     return o;
   }
+  async affiliateEvents(orderRefHashes: string[]) {
+    return (this.load().affiliate_events ?? []).filter((e) => orderRefHashes.includes(e.order_ref_hash));
+  }
+  async insertAffiliateEvent(e: AffiliateEvent) {
+    const data = this.load();
+    (data.affiliate_events ??= []).push(e);
+    this.save(data);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -206,5 +225,8 @@ export async function placeOrder(slug: string, affiliate: string | null): Promis
     created_at: now(),
   };
   await db().insertOrder(order);
+  // The mock affiliate network sees the sale (only for ?aff=cashdiff orders).
+  const { syncOrders } = await import('./affiliate');
+  await syncOrders([order]);
   return order;
 }

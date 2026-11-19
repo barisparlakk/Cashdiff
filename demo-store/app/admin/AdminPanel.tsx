@@ -2,7 +2,15 @@
 
 import { useState } from 'react';
 import { formatTL } from '@/lib/format';
-import type { Order, Product } from '@/lib/types';
+import type { AffiliateEvent, Order, Product } from '@/lib/types';
+
+type AdminOrder = Order & { commission: AffiliateEvent | null };
+
+const COMMISSION_LABEL: Record<AffiliateEvent['status'], string> = {
+  sale_pending: 'Beklemede',
+  confirmed: 'Onaylandı',
+  reversed: 'İptal (iade)',
+};
 
 const STEP = 1000; // 10 TL
 
@@ -10,10 +18,12 @@ export default function AdminPanel({
   initialProducts,
   initialOrders,
   storage,
+  returnWindowSecs,
 }: {
   initialProducts: Product[];
-  initialOrders: Order[];
+  initialOrders: AdminOrder[];
   storage: 'supabase' | 'file';
+  returnWindowSecs: number;
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [orders, setOrders] = useState(initialOrders);
@@ -47,19 +57,23 @@ export default function AdminPanel({
     setMessage('Tüm fiyatlar başlangıç değerine döndü.');
   }
 
-  async function setStatus(o: Order, status: Order['status']) {
+  async function patchOrder(o: Order, body: object, done: (u: AdminOrder) => string) {
     setBusy(o.order_no);
     const res = await fetch(`/api/admin/orders/${o.order_no}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(body),
     });
     setBusy(null);
     if (!res.ok) return setMessage(`Hata: ${res.status}`);
-    const updated: Order = await res.json();
+    const updated: AdminOrder = await res.json();
     setOrders((list) => list.map((x) => (x.order_no === updated.order_no ? updated : x)));
-    setMessage(`${updated.order_no}: ${status === 'returned' ? 'iade edildi' : 'geri alındı'}`);
+    setMessage(done(updated));
   }
+
+  const setStatus = (o: Order, status: Order['status']) =>
+    patchOrder(o, { status }, (u) => `${u.order_no}: ${status === 'returned' ? 'iade edildi' : 'geri alındı'}`);
+  const confirmNow = (o: Order) => patchOrder(o, { confirm: true }, (u) => `${u.order_no}: komisyon onaylandı`);
 
   return (
     <section className="panel">
@@ -126,6 +140,10 @@ export default function AdminPanel({
       </table>
 
       <h2>Son siparişler</h2>
+      <p className="note">
+        <code>?aff=cashdiff</code> ile gelen siparişlerde sahte affiliate ağı %4 komisyonu bekletir. İade süresi ({Math.round(returnWindowSecs / 60)} dk) dolunca
+        onaylanır, iade edilirse iptal olur. <strong>Onayla</strong> süreyi beklemeden onaylar. Her değişiklik CashDiff&apos;e <code>affiliate_events</code> olarak gider.
+      </p>
       {orders.length === 0 ? (
         <p className="note">Henüz sipariş yok.</p>
       ) : (
@@ -136,6 +154,7 @@ export default function AdminPanel({
               <th>Ürün</th>
               <th>Tutar</th>
               <th>Affiliate</th>
+              <th>Komisyon</th>
               <th>Durum</th>
               <th />
             </tr>
@@ -147,6 +166,20 @@ export default function AdminPanel({
                 <td>{o.product_name}</td>
                 <td className="mono">{formatTL(o.price)}</td>
                 <td>{o.affiliate ?? '—'}</td>
+                <td>
+                  {o.commission ? (
+                    <>
+                      <span className="mono">{formatTL(o.commission.commission)}</span> · {COMMISSION_LABEL[o.commission.status]}
+                      {o.commission.status === 'sale_pending' && o.status === 'placed' && (
+                        <button className="secondary small" disabled={busy !== null} onClick={() => confirmNow(o)} title="İade süresini şimdi bitir">
+                          Onayla
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </td>
                 <td>{o.status === 'returned' ? 'İade edildi' : 'Verildi'}</td>
                 <td>
                   <button className="secondary" disabled={busy !== null} onClick={() => setStatus(o, o.status === 'returned' ? 'placed' : 'returned')}>

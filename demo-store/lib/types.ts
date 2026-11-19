@@ -29,3 +29,15 @@ export type Order = {
   status: OrderStatus;
   created_at: string;
 };
+
+export type CommissionStatus = 'sale_pending' | 'confirmed' | 'reversed';
+
+/** One status change reported by the mock affiliate network (Supabase `affiliate_events`). */
+export type AffiliateEvent = {
+  order_ref_hash: string; // sha256("demo:" + order no)
+  store: 'demo';
+  sale_amount: number; // kuruş
+  commission: number; // kuruş
+  status: CommissionStatus;
+  created_at: string;
+};

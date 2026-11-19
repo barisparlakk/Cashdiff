@@ -209,7 +209,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `policies` | Mirror of on-chain policies | `user_id`, `product_id`, `store`, `order_ref_hash`, `purchase_price`, `purchased_at`, `starts_at`, `expires_at`, `cap_usdc`, `status`, `policy_pubkey`, `create_tx` |
 | `attestations` | Attestations the agent put on-chain | `product_id`, `observation_id` (null if recovered after a crash), `price`, `observed_at`, `attestation_pubkey`, `tx_signature`, `closed_at` + `close_tx` (set when the agent closes it) |
 | `claims` | Payouts | `policy_id` (unique), `amount_usdc`, `attestation_a`, `attestation_b`, `tx_signature`, `status` |
-| `affiliate_events` | Simulated affiliate network | `order_ref_hash`, `store`, `sale_amount`, `commission`, `status` (`sale_pending`/`confirmed`/`reversed`) |
+| `affiliate_events` | Simulated affiliate network (`demo-store/lib/affiliate.ts`) | `order_ref_hash`, `store`, `sale_amount`, `commission` (kuruş, 4%), `status` (`sale_pending`/`confirmed`/`reversed`). Append-only: one row per status change, the latest row is the current status. `confirmed` is final and is what gets contributed to the pool |
 | `waitlist` | Landing-page sign-ups (`web/`) | `email` (unique), `created_at` |
 
 - `order_ref_hash = sha256(store + ":" + order_id)`. The raw order ID isn't stored (KVKK: minimum data). It's enough to dedupe.
