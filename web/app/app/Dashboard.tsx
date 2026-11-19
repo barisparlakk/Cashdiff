@@ -1,24 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { loadItems, lowestPrice, type Item } from "@/lib/items";
-import { DEFAULT_CAP_USDC, estimatePayout } from "@/lib/money";
+import { itemName, loadItems, lowestPrice, type Item } from "@/lib/items";
+import { DEFAULT_CAP_USDC, estimatePayout, formatUsdc } from "@/lib/money";
+import { refreshDelay } from "@/lib/progress";
 import { supabase } from "@/lib/supabase";
 import { LANG_COOKIE, type Lang } from "../i18n-copy";
 import AppNav, { SkipLink } from "../AppNav";
 import Wordmark from "../Wordmark";
 import { dashCopy } from "./copy";
 import Ledger from "./Ledger";
+import Payouts from "./Payouts";
 import Purchases from "./Purchases";
 import SignIn from "./SignIn";
 import WalletBox from "./WalletBox";
 import WalletButton from "./WalletButton";
 
 const LANGS: Lang[] = ["tr", "en"];
-const REFRESH_MS = 30_000;
 
 // Shown before sign-in, and while there's nothing protected yet: a ₺1.299 pair of
 // headphones that dropped to ₺1.149.
@@ -30,7 +31,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
   const db = supabase();
   const { publicKey } = useWallet();
   const [session, setSession] = useState<Session | null | undefined>(db ? undefined : null);
-  const { items, error } = useItems(db, session ?? null);
+  const { items, error, justPaid } = useItems(db, session ?? null);
 
   useEffect(() => {
     if (!db) return;
@@ -58,11 +59,16 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
           const low = lowestPrice(i);
           acc.paid += i.purchasePrice;
           acc.lowest += low;
-          acc.payout += estimatePayout(i.purchasePrice - low, i.capUsdc ?? DEFAULT_CAP_USDC);
+          // Paid purchases count what was paid (paidOut below), not an estimate.
+          if (i.status === "active") {
+            acc.payout += estimatePayout(i.purchasePrice - low, i.capUsdc ?? DEFAULT_CAP_USDC);
+          }
           return acc;
         },
         { paid: 0, lowest: 0, payout: 0 },
       );
+
+  const paidOut = showExample ? 0 : counted.reduce((n, i) => n + (i.payout?.amountUsdc ?? 0), 0);
 
   return (
     <div className="app" lang={lang}>
@@ -93,6 +99,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
               paid={sum.paid}
               lowest={sum.lowest}
               payout={sum.payout}
+              paidOut={paidOut}
               caption={showExample ? t.example : t.across(counted.length)}
               lang={lang}
               t={t}
@@ -115,42 +122,63 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
           </aside>
         </section>
 
-        {session && <Purchases items={items} error={error} lang={lang} t={t} />}
+        {session && (
+          <Purchases items={items} error={error} justPaid={justPaid.map((i) => i.key)} lang={lang} t={t} />
+        )}
+        {session && items && <Payouts items={items} lang={lang} t={t} />}
+        <p className="sr-only" aria-live="polite">
+          {justPaid.map((i) => t.payoutAnnounce(itemName(i), formatUsdc(i.payout!.amountUsdc, lang))).join(" ")}
+        </p>
       </main>
     </div>
   );
 }
 
-/** The signed-in user's purchases, refreshed every 30 seconds. */
+/**
+ * The signed-in user's purchases: refreshed every 30 seconds, or every 10 while a drop is
+ * being confirmed. `justPaid` holds the purchases paid since the previous load.
+ */
 function useItems(db: SupabaseClient | null, session: Session | null) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState(false);
+  const [justPaid, setJustPaid] = useState<Item[]>([]);
+  const paidKeys = useRef<Set<string> | null>(null); // null until the first load
   const userId = session?.user.id;
 
   useEffect(() => {
     setItems(null);
     setError(false);
+    setJustPaid([]);
+    paidKeys.current = null;
     if (!db || !userId) return;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const load = async () => {
+      let delay = refreshDelay([]);
       try {
         const list = await loadItems(db);
-        if (!cancelled) {
-          setItems(list);
-          setError(false);
-        }
+        if (cancelled) return;
+        setItems(list);
+        setError(false);
+        delay = refreshDelay(list);
+        // Announce payouts that arrived while the page was open, not the ones already there.
+        const paid = list.filter((i) => i.payout);
+        const before = paidKeys.current;
+        if (before) setJustPaid(paid.filter((i) => !before.has(i.key)));
+        paidKeys.current = new Set(paid.map((i) => i.key));
       } catch (e) {
         console.error("loadItems", e);
-        if (!cancelled) setError(true);
+        if (cancelled) return;
+        setError(true);
       }
+      timer = setTimeout(load, delay);
     };
     load();
-    const timer = setInterval(load, REFRESH_MS);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, [db, userId]);
 
-  return { items, error };
+  return { items, error, justPaid };
 }
