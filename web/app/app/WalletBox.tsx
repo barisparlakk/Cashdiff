@@ -32,6 +32,7 @@ export default function WalletBox({
   const [usdc, setUsdc] = useState<number | null>(null);
   const [sol, setSol] = useState<number | null>(null);
   const [saved, setSaved] = useState<string | null | undefined>(undefined);
+  const [justSaved, setJustSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // The payout wallet saved on the user row (the extension writes the same column).
@@ -84,7 +85,10 @@ export default function WalletBox({
       .update({ wallet_address: wallet })
       .eq("id", session.user.id);
     if (error) setError(error.message);
-    else setSaved(wallet);
+    else {
+      setSaved(wallet);
+      setJustSaved(true);
+    }
   };
 
   const fmt = (n: number, digits: number) =>
@@ -123,10 +127,13 @@ export default function WalletBox({
             <div className="side-notice">
               <p>{saved ? t.payoutDifferent : t.payoutMissing}</p>
               <button type="button" className="btn btn-small" onClick={saveWallet}>
-                {t.payoutHere}
+                {saved ? t.payoutSwitch : t.payoutSave}
               </button>
             </div>
           )}
+          <p className="side-note" aria-live="polite">
+            {justSaved && saved === wallet ? t.payoutSavedNow : ""}
+          </p>
         </>
       )}
       {error && (
