@@ -2,7 +2,7 @@
 // the committed IDL, signed by the agent key from agent/.env. Devnet only for the hackathon.
 import { readFileSync } from 'node:fs';
 import anchor from '@coral-xyz/anchor';
-import { Connection, Keypair, PublicKey } from '@solana/web3.js';
+import { Connection, Keypair, PublicKey, SystemProgram, TransactionInstruction } from '@solana/web3.js';
 
 const { AnchorProvider, BN, Program, Wallet, utils } = anchor;
 type Idl = anchor.Idl;
@@ -13,6 +13,11 @@ export const DEFAULT_RPC = 'https://api.devnet.solana.com';
 
 export type PoolState = {
   agent: PublicKey;
+  usdcMint: PublicKey;
+  vault: PublicKey;
+  currency: string;
+  kurusPerUsdc: bigint;
+  claimGraceSecs: number;
   capUsdc: bigint;
   reserves: bigint;
   outstandingExposure: bigint;
@@ -28,6 +33,50 @@ export type PolicyState = {
   startTs: number; // unix seconds, chain time
   expiryTs: number;
 };
+
+export type PolicyAccount = PolicyState & {
+  pubkey: PublicKey;
+  currency: string;
+  gapSecs: number;
+  status: 'active' | 'paid' | 'expired';
+  payoutUsdc: bigint;
+};
+
+export type AttestationAccount = {
+  pubkey: PublicKey;
+  agent: PublicKey;
+  productHash: Buffer;
+  price: bigint;
+  currency: string;
+  observedTs: number;
+};
+
+const TOKEN_PROGRAM = new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
+const ATA_PROGRAM = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
+
+/** The owner's associated token account for this mint. */
+export function ataAddress(owner: PublicKey, mint: PublicKey): PublicKey {
+  return PublicKey.findProgramAddressSync([owner.toBuffer(), TOKEN_PROGRAM.toBuffer(), mint.toBuffer()], ATA_PROGRAM)[0];
+}
+
+/** "Create the ATA if it doesn't exist" (the ATA program's CreateIdempotent, instruction 1). */
+function createAtaIdempotent(payer: PublicKey, owner: PublicKey, mint: PublicKey): TransactionInstruction {
+  return new TransactionInstruction({
+    programId: ATA_PROGRAM,
+    keys: [
+      { pubkey: payer, isSigner: true, isWritable: true },
+      { pubkey: ataAddress(owner, mint), isSigner: false, isWritable: true },
+      { pubkey: owner, isSigner: false, isWritable: false },
+      { pubkey: mint, isSigner: false, isWritable: false },
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      { pubkey: TOKEN_PROGRAM, isSigner: false, isWritable: false },
+    ],
+    data: Buffer.from([1]),
+  });
+}
+
+const currencyStr = (bytes: number[] | Uint8Array) => Buffer.from(bytes).toString('ascii');
+const statusOf = (s: Record<string, unknown>) => Object.keys(s)[0].toLowerCase() as PolicyAccount['status'];
 
 const big = (v: { toString(): string }) => BigInt(v.toString());
 
@@ -80,6 +129,11 @@ export class Chain {
     const p = await (this.program.account as any).pool.fetch(this.poolPda());
     return {
       agent: p.agent,
+      usdcMint: p.usdcMint,
+      vault: p.vault,
+      currency: currencyStr(p.currency),
+      kurusPerUsdc: big(p.kurusPerUsdc),
+      claimGraceSecs: Number(p.claimGraceSecs),
       capUsdc: big(p.capUsdc),
       reserves: big(p.reserves),
       outstandingExposure: big(p.outstandingExposure),
@@ -108,6 +162,85 @@ export class Chain {
       .createPolicy(a.user, hexToBytes32(a.productHashHex), hexToBytes32(a.orderRefHashHex), new BN(a.purchasePrice.toString()))
       .accounts({ agent: this.agent.publicKey, payer: this.agent.publicKey })
       .rpc();
+  }
+
+  /** Every policy account of the program (a handful on devnet, so no filters needed). */
+  async policies(): Promise<PolicyAccount[]> {
+    const all = await (this.program.account as any).policy.all();
+    return all.map(({ publicKey, account: p }: any) => ({
+      pubkey: publicKey,
+      user: p.user,
+      productHash: Buffer.from(p.productHash),
+      orderRefHash: Buffer.from(p.orderRefHash),
+      purchasePrice: big(p.purchasePrice),
+      currency: currencyStr(p.currency),
+      capUsdc: big(p.capUsdc),
+      startTs: Number(p.startTs),
+      expiryTs: Number(p.expiryTs),
+      gapSecs: Number(p.minAttestationGapSecs),
+      status: statusOf(p.status),
+      payoutUsdc: big(p.payoutUsdc),
+    }));
+  }
+
+  /** Every open attestation account of the program. */
+  async attestations(): Promise<AttestationAccount[]> {
+    const all = await (this.program.account as any).priceAttestation.all();
+    return all.map(({ publicKey, account: a }: any) => ({
+      pubkey: publicKey,
+      agent: a.agent,
+      productHash: Buffer.from(a.productHash),
+      price: big(a.price),
+      currency: currencyStr(a.currency),
+      observedTs: Number(a.observedTs),
+    }));
+  }
+
+  attestationPda(productHashHex: string, observedTs: number): PublicKey {
+    const ts = Buffer.alloc(8);
+    ts.writeBigInt64LE(BigInt(observedTs));
+    return PublicKey.findProgramAddressSync([Buffer.from('attestation'), Buffer.from(productHashHex, 'hex'), ts], this.program.programId)[0];
+  }
+
+  /** The chain's clock (unix seconds), from the latest confirmed block. */
+  async chainTime(): Promise<number> {
+    const t = await this.connection.getBlockTime(await this.connection.getSlot('confirmed'));
+    if (t == null) throw new Error('no block time');
+    return t;
+  }
+
+  /** submit_attestation: the agent signs and pays the rent. Returns the signature. */
+  async submitAttestation(productHashHex: string, price: bigint, observedTs: number): Promise<string> {
+    return this.program.methods
+      .submitAttestation(hexToBytes32(productHashHex), new BN(price.toString()), new BN(observedTs))
+      .accounts({ agent: this.agent.publicKey })
+      .rpc();
+  }
+
+  /** claim, with the user's USDC account created first in the same transaction. */
+  async claim(policy: PolicyAccount, a: PublicKey, b: PublicKey, pool: PoolState): Promise<string> {
+    return this.program.methods
+      .claim()
+      .accounts({
+        claimer: this.agent.publicKey,
+        vault: pool.vault,
+        policy: policy.pubkey,
+        attestationA: a,
+        attestationB: b,
+        userToken: ataAddress(policy.user, pool.usdcMint),
+      })
+      .preInstructions([createAtaIdempotent(this.agent.publicKey, policy.user, pool.usdcMint)])
+      .rpc();
+  }
+
+  /** close_attestation: rent goes back to the agent. */
+  async closeAttestation(attestation: PublicKey): Promise<string> {
+    return this.program.methods.closeAttestation().accounts({ agent: this.agent.publicKey, attestation }).rpc();
+  }
+
+  /** expire_policy (permissionless): releases the exposure of a policy past expiry + grace. */
+  async expirePolicy(policy: PublicKey): Promise<string> {
+    return this.program.methods.expirePolicy().accounts({ policy }).rpc();
   }
 
   get agentKey(): PublicKey {

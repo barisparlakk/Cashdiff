@@ -11,7 +11,7 @@ export type RunStats = { started_at: string; finished_at: string; total: number;
 
 export interface Sink {
   upsertProducts(rows: ProductRow[]): Promise<Map<string, string>>; // url -> product id
-  observation(productId: string, p: ExtractedPrice, source: PriceSource): Promise<void>;
+  observation(productId: string, p: ExtractedPrice, source: PriceSource): Promise<number | null>; // row id
   failure(productId: string, f: Failure): Promise<void>;
   run(stats: RunStats): Promise<void>;
 }
@@ -29,16 +29,21 @@ export class SupabaseSink implements Sink {
   }
 
   async observation(productId: string, p: ExtractedPrice, source: PriceSource) {
-    const { error } = await this.db.from('price_observations').insert({
-      product_id: productId,
-      price: p.price,
-      currency: p.currency,
-      in_stock: p.inStock,
-      seller: p.seller,
-      source,
-    });
+    const { data, error } = await this.db
+      .from('price_observations')
+      .insert({
+        product_id: productId,
+        price: p.price,
+        currency: p.currency,
+        in_stock: p.inStock,
+        seller: p.seller,
+        source,
+      })
+      .select('id')
+      .single();
     if (error) throw new Error(`insert observation: ${error.message}`);
     if (p.title) await this.db.from('products').update({ title: p.title }).eq('id', productId).is('title', null);
+    return data.id as number;
   }
 
   async failure(productId: string, f: Failure) {
@@ -64,6 +69,7 @@ export class JsonlSink implements Sink {
   }
   async observation(productId: string, p: ExtractedPrice, source: PriceSource) {
     this.write('observation', { product: productId, source, ...p });
+    return null;
   }
   async failure(productId: string, f: Failure) {
     this.write('failure', { product: productId, ...f });
