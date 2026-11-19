@@ -129,10 +129,13 @@ export async function loadItems(db: SupabaseClient): Promise<Item[]> {
         .select("product_id, price, observed_at")
         .in("product_id", ids)
         .gte("observed_at", since)
-        .order("observed_at", { ascending: true })
+        // Newest first, so the cap keeps the latest prices (and any drop): the agent reads
+        // demo-store products every 20 s, which is thousands of rows a day.
+        .order("observed_at", { ascending: false })
         .limit(5000)
     : { data: [], error: null };
   if (obsRes.error) throw obsRes.error;
+  const readings = [...obsRes.data].reverse(); // oldest first again
 
   for (const item of items) {
     const product = productByUrl.get(item.url);
@@ -140,7 +143,7 @@ export async function loadItems(db: SupabaseClient): Promise<Item[]> {
     item.title ||= product.title ?? "";
     item.productId ??= product.id;
     // Include the last reading before purchase so the line starts at the left edge.
-    const all = obsRes.data.filter((o) => o.product_id === product.id);
+    const all = readings.filter((o) => o.product_id === product.id);
     const firstAfter = all.findIndex((o) => o.observed_at >= item.purchasedAt);
     const start = firstAfter === -1 ? Math.max(all.length - 1, 0) : Math.max(firstAfter - 1, 0);
     item.prices = all.slice(start).map((o) => ({ price: o.price, at: o.observed_at }));
