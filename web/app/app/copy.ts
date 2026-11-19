@@ -43,9 +43,13 @@ export const dashCopy = {
     walletTitle: "Ödeme cüzdanı",
     connectBody: "Ödemeler cüzdanına USDC olarak gelir. Phantom veya Solflare’i devnet’te bağla.",
     testUsdc: "Test USDC",
-    payoutDifferent: "Ödemeler şu an başka bir cüzdana gidiyor.",
-    payoutMissing: "Ödemeler için henüz cüzdan kaydedilmedi.",
-    payoutHere: "Ödemeleri bu cüzdana al",
+    // A purchase is paid to the wallet saved when it was protected; changing it only affects new ones.
+    payoutDifferent:
+      "Yeni alışverişlerin ödemesi şu an başka bir cüzdana gidiyor. Korunan alışverişlerin ödemesi ise aldığın sırada kayıtlı olan cüzdana gider.",
+    payoutMissing: "Ödeme cüzdanı kaydetmeden alışverişlerin korunmaz.",
+    payoutSwitch: "Yeni alışverişlerde kullan",
+    payoutSave: "Bu cüzdanı kaydet",
+    payoutSavedNow: "Kaydedildi. Bundan sonraki alışverişlerin ödemesi bu cüzdana gelir.",
     payoutSaved: (addr: string) => `Kayıtlı cüzdan: ${addr}`,
     balancesError: "Bakiyeler yüklenemedi.",
     // List
@@ -110,9 +114,12 @@ export const dashCopy = {
     walletTitle: "Payout wallet",
     connectBody: "Payouts arrive in your wallet as USDC. Connect Phantom or Solflare on devnet.",
     testUsdc: "Test USDC",
-    payoutDifferent: "Payouts currently go to another wallet.",
-    payoutMissing: "No wallet saved for payouts yet.",
-    payoutHere: "Send payouts to this wallet",
+    payoutDifferent:
+      "Payouts for new purchases go to another wallet right now. Purchases already protected are paid to the wallet saved when you bought.",
+    payoutMissing: "Purchases aren’t protected until you save a payout wallet.",
+    payoutSwitch: "Use for new purchases",
+    payoutSave: "Save this wallet",
+    payoutSavedNow: "Saved. Purchases from now on are paid to this wallet.",
     payoutSaved: (addr: string) => `Saved wallet: ${addr}`,
     balancesError: "Couldn’t load balances.",
     purchases: "Your purchases",

@@ -806,6 +806,11 @@ p {
   font-size: 0.9rem;
 }
 
+/* Kept in the DOM as a live region; takes no space until it has text. */
+:where(.dash) .side-note:empty {
+  margin: 0;
+}
+
 .side-account {
   display: flex;
   align-items: baseline;
