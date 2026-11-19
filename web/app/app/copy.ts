@@ -12,7 +12,9 @@ export type Reason =
   | "already_protected"
   | "internal_error";
 
-export const DEMO_STORE_URL = "https://demo.cashdiff.com";
+// Tagged for the demo store's mock affiliate network (demo-store/proxy.ts): a purchase after
+// this explicit click earns CashDiff its commission, which goes to the pool.
+export const DEMO_STORE_URL = "https://demo.cashdiff.com/?aff=cashdiff";
 
 export const dashCopy = {
   tr: {
