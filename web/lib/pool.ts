@@ -1,4 +1,5 @@
-// Reads the pool and its policies straight from devnet. Server-side, no wallet needed.
+// Reads the pool and its policies straight from devnet, no wallet needed. The pool page calls
+// it on the server; the dashboard decodes its own policies in the browser.
 // Byte layouts mirror program/programs/cashdiff/src/state.rs (8-byte Anchor discriminator
 // first, then the fields in order, little-endian). If state.rs changes, update this file.
 import { Connection, PublicKey } from "@solana/web3.js";
@@ -34,6 +35,7 @@ export type PolicySummary = {
   capUsdc: number;
   startTs: number; // unix seconds
   expiryTs: number;
+  gapSecs: number; // the "drop has to last" rule, copied from the pool at creation
   status: "active" | "paid" | "expired";
   payoutUsdc: number;
 };
@@ -69,7 +71,8 @@ function decodePool(address: PublicKey, d: Buffer): PoolState {
   };
 }
 
-function decodePolicy(address: PublicKey, d: Buffer): PolicySummary | null {
+/** A policy account, or null if the bytes aren't one. The dashboard uses it too (lib/items.ts). */
+export function decodePolicy(address: PublicKey, d: Buffer): PolicySummary | null {
   if (d.length < POLICY_SIZE || !matches(d, POLICY_DISC)) return null;
   return {
     address: address.toBase58(),
@@ -80,7 +83,7 @@ function decodePolicy(address: PublicKey, d: Buffer): PolicySummary | null {
     // premium 123
     startTs: i64(d, 131),
     expiryTs: i64(d, 139),
-    // min_attestation_gap_secs 147
+    gapSecs: i64(d, 147),
     status: STATUS[d[155]] ?? "expired",
     payoutUsdc: u64(d, 156),
   };
