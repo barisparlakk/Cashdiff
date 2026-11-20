@@ -116,6 +116,7 @@ function fakeBackend() {
       return reply(202, { request_id: 'req-1', status: 'pending' });
     }
     if (u.pathname === '/rest/v1/policy_requests') return reply(200, [{ id: 'req-1', status: 'pending', reason: null }]);
+    if (u.pathname === '/rest/v1/shadow_purchases' && init.method === 'POST') return reply(201, [{ id: 7, ...body }]);
     throw new Error('unexpected ' + path);
   };
   return { calls, state, fetch };
@@ -193,4 +194,15 @@ test('request status and sign-out', async () => {
   await api.signOut();
   assert.equal(storage.m.size, 0);
   await assert.rejects(api.recentRequests(), (e) => e.code === 'not_signed_in');
+});
+
+test('recordShadow: posts the purchase with the user token and returns the row', async () => {
+  const { api, backend } = setup();
+  const purchase = { store: 'hepsiburada', product_url: 'https://www.hepsiburada.com/x-p-HB1', title: 'X', page_price: 118900, currency: 'TRY', category: 'A > B', seller: 'S', purchased_on: '2026-11-20' };
+  await assert.rejects(api.recordShadow(purchase), (e) => e.code === 'not_signed_in');
+  await api.verifyCode('a@example.com', '123456');
+  assert.equal((await api.recordShadow(purchase)).id, 7);
+  const call = backend.calls.findLast((c) => c.method === 'POST' && c.path.startsWith('/rest/v1/shadow_purchases'));
+  assert.deepEqual(call.body, purchase);
+  assert.equal(call.auth, 'Bearer access-1');
 });

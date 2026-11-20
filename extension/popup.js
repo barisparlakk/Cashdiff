@@ -1,6 +1,7 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { createApi, ApiError } from './lib/api.js';
 import { isSolanaAddress } from './lib/wallet.js';
+import { readProduct, shadowStoreFor } from './lib/product.js';
 
 const storage = {
   get: async (k) => (await chrome.storage.local.get(k))[k],
@@ -36,6 +37,58 @@ async function busy(button, fn) {
   }
 }
 
+// ---- Shadow mode (docs/INTERFACES.md §10) -------------------------------------------------------
+// Only when the user opens the popup on a supported store's product page: activeTab lets us read
+// that one tab now. Nothing is sent until "Aldım, kaydet".
+
+const SHADOW_ERRORS = {
+  no_product: 'Bu sayfada ürün bilgisi bulamadık. Ürün sayfasında olduğundan emin ol.',
+  stale_page: 'Sayfa değişmiş görünüyor. Sayfayı yenileyip tekrar dene.',
+  not_supported: 'Bu mağaza desteklenmiyor.',
+};
+
+async function readActiveTab() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id || !shadowStoreFor(tab.url ?? '')) return null;
+  const [res] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => ({
+      url: location.href,
+      title: document.title,
+      ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent),
+    }),
+  });
+  return res?.result ? readProduct(res.result) : null;
+}
+
+async function renderShadow() {
+  const read = await readActiveTab().catch(() => null);
+  $('shadow').hidden = !read;
+  if (!read) return;
+  if (!read.ok) {
+    $('shadow-product').textContent = SHADOW_ERRORS[read.error] ?? 'Ürün okunamadı.';
+    $('shadow-save').disabled = true;
+    return;
+  }
+  const p = read.purchase;
+  $('shadow-product').textContent = `${p.title ?? 'Ürün'}${p.page_price ? ' · ' + tl(p.page_price) : ''}`;
+  const today = new Date().toISOString().slice(0, 10);
+  const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  Object.assign($('shadow-date'), { value: today, max: today, min: monthAgo });
+  $('shadow-save').disabled = false;
+}
+
+$('shadow-save').addEventListener('click', (ev) =>
+  busy(ev.currentTarget, async () => {
+    const read = await readActiveTab(); // read again: the tab may have changed since the popup opened
+    if (!read?.ok) return say(SHADOW_ERRORS[read?.error] ?? 'Ürün okunamadı.', 'err');
+    await api.recordShadow({ ...read.purchase, purchased_on: $('shadow-date').value });
+    $('shadow-save').disabled = true;
+    $('shadow-save').textContent = 'Kaydedildi ✓';
+    say('Kaydedildi. Teşekkürler, bu veri CashDiff\'in gerçek mağazalarda nasıl çalışacağını ölçmemize yardım ediyor.', 'ok');
+  }),
+);
+
 async function render() {
   const s = await api.session().catch(() => null);
   $('signed-out').hidden = !!s;
@@ -43,6 +96,7 @@ async function render() {
   if (!s) return;
 
   $('who').textContent = s.user.email;
+  await renderShadow();
   const wallet = await api.getWallet().catch(() => null);
   $('wallet').value = wallet ?? '';
   if (!wallet) say('Ödeme alabilmek için Solana cüzdan adresini ekle.');

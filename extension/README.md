@@ -1,8 +1,8 @@
 # extension/
 
-CashDiff Chrome extension (Manifest V3), **prototype**. On a supported store's order confirmation page it shows a "Korumaya al" (protect) card. On click it sends the order to `create-policy` and shows the request status. The popup handles sign-in (email code), the payout wallet, and recent requests.
+CashDiff Chrome extension (Manifest V3), **prototype**. On the demo store's order confirmation page it shows a "Korumaya al" (protect) card. On click it sends the order to `create-policy` and shows the request status. The popup handles sign-in (email code), the payout wallet, recent requests, and **shadow mode** on real stores.
 
-Contracts: `docs/INTERFACES.md` §5 (create-policy), §7 (auth).
+Contracts: `docs/INTERFACES.md` §5 (create-policy), §7 (auth), §10 (shadow mode).
 
 ## Load it in Chrome
 
@@ -11,13 +11,16 @@ Contracts: `docs/INTERFACES.md` §5 (create-policy), §7 (auth).
 3. Pin the CashDiff icon, click it, sign in with your email (a one-time code arrives by email; 8 digits with our Supabase settings), and save your Solana wallet address.
 4. Buy something on https://demo.cashdiff.com. On the confirmation page, click **Korumaya al**.
 
+**Shadow mode (testers):** after buying something on Vatan, MediaMarkt or Hepsiburada, open the product page, click the CashDiff icon, check the date and click **Aldım, kaydet**. This only records the purchase (product, page price, category, date) for our measurements. It doesn't protect it or pay anything.
+
 After editing files, click the reload ↻ icon on the extension's card in `chrome://extensions`, then reload the store tab.
 
 ## Files
 
 | File | What |
 |---|---|
-| `manifest.json` | Content script only on `/orders/*` of the demo store (and `localhost:3001` for local dev). Host permission only for our Supabase project. No other sites, no browsing history |
+| `manifest.json` | Content script only on `/orders/*` of the demo store (and `localhost:3001` for local dev). Host permission only for our Supabase project. `activeTab` + `scripting` let the popup read the open tab **only when the user clicks the icon**; no access to real stores otherwise, no browsing history |
+| `lib/product.js` | Shadow mode: reads the product from the open tab's JSON-LD (single TRY offer, category, seller). Skips variants and review products; rejects JSON-LD left over from client-side navigation |
 | `lib/order.js` | Reads the order from `data-cashdiff-*` attributes or schema.org `Order` JSON-LD. Only order no, product URL, price, currency and time |
 | `content.js` | The card (shadow DOM). Sends nothing until the user clicks |
 | `background.js` | Service worker. Holds the session and calls the backend for the content script, so the page never sees tokens |
@@ -30,11 +33,12 @@ After editing files, click the reload ↻ icon on the extension's card in `chrom
 
 ```bash
 cd extension
-npm test   # node --test: order parsing, wallet check, API client against a fake Supabase
+npm test   # node --test: order parsing, product page reader (Hepsiburada, MediaMarkt, Vatan fixtures), wallet check, API client against a fake Supabase
 ```
 
 ## Not yet
 
-- Real stores (shadow mode for Hepsiburada and Trendyol): Sun Nov 22.
+- Detecting real stores' order confirmation pages (we can't see one without a real purchase), so shadow mode is a click on the product page instead.
+- Trendyol: its bot check stopped us from even verifying the page reader.
 - Affiliate links (only on an explicit click, never automatic).
 - Session handoff from the web app (§7).

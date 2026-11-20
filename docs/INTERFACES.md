@@ -210,6 +210,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `attestations` | Attestations the agent put on-chain | `product_id`, `observation_id` (null if recovered after a crash), `price`, `observed_at`, `attestation_pubkey`, `tx_signature`, `closed_at` + `close_tx` (set when the agent closes it) |
 | `claims` | Payouts | `policy_id` (unique), `amount_usdc`, `attestation_a`, `attestation_b`, `tx_signature`, `status` |
 | `affiliate_events` | Simulated affiliate network (`demo-store/lib/affiliate.ts`) | `order_ref_hash`, `store`, `sale_amount`, `commission` (kuruş, 4%), `status` (`sale_pending`/`confirmed`/`reversed`). Append-only: one row per status change, the latest row is the current status. `confirmed` is final and is what gets contributed to the pool |
+| `shadow_purchases` | Self-reported real-store purchases (§10). Users insert and read their own | `user_id`, `store` (`vatan`/`mediamarkt`/`hepsiburada`), `product_url` (as seen in the tab), `title`, `page_price` (kuruş, may be null), `currency`, `category`, `seller`, `purchased_on` (date), `created_at` |
 | `waitlist` | Landing-page sign-ups (`web/`) | `email` (unique), `created_at` |
 
 - `order_ref_hash = sha256(store + ":" + order_id)`. The raw order ID isn't stored (KVKK: minimum data). It's enough to dedupe.
@@ -248,6 +249,26 @@ A devnet keypair (generated Nov 15). The public key is stored in `Pool.agent`:
 
 It was set in `Pool.agent` on devnet on Nov 15 (`program/devnet.json`). To change it, Selim runs `AGENT_PUBKEY=<key> anchor run setup-devnet --provider.cluster devnet`; do that before any real attestations (rotating the key later invalidates existing ones, §3). The agent also needs devnet SOL for fees and attestation rent. The secret key lives only in `agent/.env` on the agent's Mac (`AGENT_SECRET_KEY`, base58). It isn't in GitHub secrets, because the collector doesn't run there.
 
+## 10. Shadow mode on real stores — *Proposed and prototyped (Barış, Nov 20)*
+
+Goal: real unit-economics data without affiliate accounts. Testers record their real purchases; later we compare the commission we *would* have earned with the payouts we *would* have made.
+
+- **Capture: on the product page, on an explicit click.** The extension can't detect real order confirmation pages reliably (we can't make real purchases to see them), so the tester opens the product page after buying and clicks **"Aldım, kaydet"** in the CashDiff popup. Rows are **self-reported**, and the pitch says so.
+- **No passive access to stores.** The popup reads the open tab only after the click (`activeTab` + `scripting`). There are no content scripts or host permissions for real stores, and no affiliate links.
+- **What's read:** JSON-LD `Product`: name, single `Offer` price in TRY, `category`, seller if named. `offers.url` must match the tab's path (client-side navigation can leave stale JSON-LD). Vatan pages often have no JSON-LD price, so the page price may be empty there; the agent reads it.
+- **Stores:**
+
+  | Store | Would-be commission | Would-be payout | Why |
+  |---|---|---|---|
+  | Vatan, MediaMarkt | ✓ | ✓ | The collector picks up recorded products (below), so later prices exist |
+  | Hepsiburada | ✓ | ✗ | The agent can't read it (Akamai), so no later prices |
+  | Trendyol | — | — | Not supported: its bot check blocks us from even verifying the page reader |
+
+- **Storage:** `shadow_purchases` (§6), written by the extension with the user's own session. RLS: insert and read own rows only. The page price stays in this table and never goes into `price_observations` (§4 trusts only the agent's own reads there).
+- **Payout side:** the collector also reads Vatan and MediaMarkt products from `shadow_purchases` of the last 30 days, alongside `products.csv`. The URL is normalized and hashed by the agent, not the extension.
+- **Commission side:** computed at analysis time from the stored category path and a rate table with a source per rate. Rates are not hard-coded.
+- **Not protection:** nothing here creates a policy or pays out. The button copy says "kaydet" (record), not "koru" (protect).
+
 ## Store support (probed Sat Nov 14)
 
 | Store | Plain fetch | Price source | Collector |
@@ -256,7 +277,7 @@ It was set in `Pool.agent` on devnet on Nov 15 (`program/devnet.json`). To chang
 | MediaMarkt | ✓ 200 | JSON-LD, Product nested inside a `BuyAction` | v1 |
 | Trendyol | ✗ 403 for the agent (Cloudflare blocks Node's HTTP client; curl got 200) | JSON-LD `Product.offers` (parser works) | Not collected. See open question 1. |
 | Amazon.com.tr | ✓ 200 | HTML only, no JSON-LD: the price-to-pay span in `#corePrice_feature_div` (`embedded`), LLM as last resort | Data only (not a policy store) |
-| Hepsiburada | ✗ 403 (Akamai bot protection) | — | Extension only |
+| Hepsiburada | ✗ 403 (Akamai bot protection) | — (in a normal browser: JSON-LD `Product` with price and category) | Extension shadow mode only (§10) |
 | Demo store (ours) | ✓ `https://cashdiff-demo-store.vercel.app` | JSON-LD `Product.offers`; order pages have JSON-LD `Order` + `data-cashdiff-*` | Agent (`DEMO_STORE_HOST`) and extension |
 | n11 | ✗ 403 (Cloudflare) | — | Extension only |
 | Teknosa | ✗ 403 (Cloudflare challenge) | — | Extension only |
@@ -272,7 +293,7 @@ We don't try to get past bot protection.
    - (b) Let the extension send price observations from users' own sessions. That's weaker trust and opens a fraud vector.
    - (c) An official data source (affiliate or partner product feeds). That's the right long-term answer, but not before the hackathon.
 
-   **Recommendation: (a) for the hackathon, (c) after.** The demo store is unaffected.
+   **Recommendation: (a) for the hackathon, (c) after.** The demo store is unaffected. Shadow mode as built (§10): Vatan, MediaMarkt and Hepsiburada; Trendyol dropped.
 2. **Trendyol seller check.** JSON-LD has no `seller`, and Trendyol is a marketplace where many sellers list the same product. The seller check has to read the page's own seller data (Mon).
 3. **Fixed TRY→USDC rate value.** Pick it on deploy day.
 4. ~~Is `MIN_GAP` a Pool config value (easy demo) or a constant?~~ **Resolved:** it's the pool config value `min_attestation_gap_secs`, copied into each policy at creation (§3).

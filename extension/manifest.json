@@ -21,7 +21,7 @@
       "run_at": "document_idle"
     }
   ],
-  "permissions": ["storage"],
+  "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["https://ocxfeewxrprjavexsohr.supabase.co/*"],
   "minimum_chrome_version": "116"
 }

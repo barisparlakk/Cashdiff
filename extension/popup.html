@@ -25,6 +25,13 @@
 
     <section id="signed-in" hidden>
       <p class="muted">Giriş: <strong id="who"></strong></p>
+      <div id="shadow" class="shadow" hidden>
+        <h2>Bu ürünü aldın mı?</h2>
+        <p class="muted" id="shadow-product"></p>
+        <label>Satın alma tarihi <input id="shadow-date" type="date" required /></label>
+        <button type="button" id="shadow-save">Aldım, kaydet</button>
+        <p class="muted small">Test için: bu alışverişi korumaya almaz, ödeme yapmaz. Yalnızca ürün, fiyat, kategori ve tarih kaydedilir.</p>
+      </div>
       <form id="wallet-form">
         <label>Ödeme cüzdanı (Solana) <input id="wallet" autocomplete="off" spellcheck="false" placeholder="ör. 41bW…m9eS" required /></label>
         <button type="submit">Kaydet</button>
