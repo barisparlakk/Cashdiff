@@ -198,7 +198,7 @@ test('request status and sign-out', async () => {
 
 test('recordShadow: posts the purchase with the user token and returns the row', async () => {
   const { api, backend } = setup();
-  const purchase = { store: 'hepsiburada', product_url: 'https://www.hepsiburada.com/x-p-HB1', title: 'X', page_price: 118900, currency: 'TRY', category: 'A > B', seller: 'S', purchased_on: '2026-11-20' };
+  const purchase = { store: 'hepsiburada', product_url: 'https://www.hepsiburada.com/x-p-HB1', title: 'X', paid_price: 118900, page_price: 118900, currency: 'TRY', category: 'A > B', seller: 'S', purchased_on: '2026-11-20' };
   await assert.rejects(api.recordShadow(purchase), (e) => e.code === 'not_signed_in');
   await api.verifyCode('a@example.com', '123456');
   assert.equal((await api.recordShadow(purchase)).id, 7);

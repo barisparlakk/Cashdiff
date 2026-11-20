@@ -42,7 +42,9 @@ function loadProducts(file: string): Product[] {
 async function loadShadow(url: string, key: string, known: Product[]): Promise<Product[]> {
   const db = createClient(url, key, { auth: { persistSession: false } });
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const { data, error } = await db.from('shadow_purchases').select('product_url').in('store', ['vatan', 'mediamarkt']).gte('created_at', since);
+  const { data, error } = await db.from('shadow_purchases').select('product_url').in('store', ['vatan', 'mediamarkt']).gte('created_at', since)
+    .order('created_at', { ascending: false })
+    .limit(200); // anyone who signs up can add rows; at Vatan's 10 s crawl delay, keep a run bounded
   if (error) {
     console.warn(`shadow purchases not loaded: ${error.message}`);
     return [];

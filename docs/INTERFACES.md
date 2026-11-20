@@ -210,7 +210,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `attestations` | Attestations the agent put on-chain | `product_id`, `observation_id` (null if recovered after a crash), `price`, `observed_at`, `attestation_pubkey`, `tx_signature`, `closed_at` + `close_tx` (set when the agent closes it) |
 | `claims` | Payouts | `policy_id` (unique), `amount_usdc`, `attestation_a`, `attestation_b`, `tx_signature`, `status` |
 | `affiliate_events` | Simulated affiliate network (`demo-store/lib/affiliate.ts`) | `order_ref_hash`, `store`, `sale_amount`, `commission` (kuruş, 4%), `status` (`sale_pending`/`confirmed`/`reversed`). Append-only: one row per status change, the latest row is the current status. `confirmed` is final and is what gets contributed to the pool |
-| `shadow_purchases` | Self-reported real-store purchases (§10). Users insert and read their own | `user_id`, `store` (`vatan`/`mediamarkt`/`hepsiburada`), `product_url` (as seen in the tab), `title`, `page_price` (kuruş, may be null), `currency`, `category`, `seller`, `purchased_on` (date), `created_at` |
+| `shadow_purchases` | Self-reported real-store purchases (§10). Users insert and read their own | `user_id`, `store` (`vatan`/`mediamarkt`/`hepsiburada`), `product_url` (the store's canonical URL), `title`, `paid_price` (kuruş, what the tester says they paid), `page_price` (kuruş on the page when recorded, may be null), `currency`, `category`, `seller`, `purchased_on` (date), `created_at`. Unique per user, product and date |
 | `waitlist` | Landing-page sign-ups (`web/`) | `email` (unique), `created_at` |
 
 - `order_ref_hash = sha256(store + ":" + order_id)`. The raw order ID isn't stored (KVKK: minimum data). It's enough to dedupe.
@@ -265,7 +265,8 @@ Goal: real unit-economics data without affiliate accounts. Testers record their 
   | Trendyol | — | — | Not supported: its bot check blocks us from even verifying the page reader |
 
 - **Storage:** `shadow_purchases` (§6), written by the extension with the user's own session. RLS: insert and read own rows only. The page price stays in this table and never goes into `price_observations` (§4 trusts only the agent's own reads there).
-- **Payout side:** the collector also reads Vatan and MediaMarkt products from `shadow_purchases` of the last 30 days, alongside `products.csv`. The URL is normalized and hashed by the agent, not the extension.
+- **Price paid:** the tester types what they paid (prefilled with the page price). That's the baseline for both would-be numbers; the page price can differ (the purchase may be days old) or be missing (Vatan).
+- **Payout side:** the collector also reads Vatan and MediaMarkt products from `shadow_purchases` of the last 30 days (newest 200), alongside `products.csv`. The URL is normalized and hashed by the agent, not the extension.
 - **Commission side:** computed at analysis time from the stored category path and a rate table with a source per rate. Rates are not hard-coded.
 - **Not protection:** nothing here creates a policy or pays out. The button copy says "kaydet" (record), not "koru" (protect).
 

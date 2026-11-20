@@ -1,7 +1,7 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { createApi, ApiError } from './lib/api.js';
 import { isSolanaAddress } from './lib/wallet.js';
-import { readProduct, shadowStoreFor } from './lib/product.js';
+import { readProduct, shadowStoreFor, toKurus } from './lib/product.js';
 
 const storage = {
   get: async (k) => (await chrome.storage.local.get(k))[k],
@@ -21,6 +21,8 @@ function say(text, cls = '') {
 
 function errorText(e) {
   if (!(e instanceof ApiError)) return 'Bağlantı hatası. İnternetini kontrol et.';
+  if (e.code === '23505') return 'Bu alışverişi zaten kaydettin.';
+  if (e.code === '42501') return 'Kaydedilemedi. Çıkış yapıp tekrar giriş yap.';
   if (e.code === 'otp_expired' || e.status === 403) return 'Kod hatalı ya da süresi dolmuş.';
   if (e.status === 429 || e.code === 'over_email_send_rate_limit') return 'Çok fazla deneme. Birkaç dakika sonra tekrar dene.';
   return e.message || 'Bir hata oluştu.';
@@ -33,7 +35,7 @@ async function busy(button, fn) {
   } catch (e) {
     say(errorText(e), 'err');
   } finally {
-    button.disabled = false;
+    button.disabled = button.dataset.done === '1'; // stays disabled once its job is done
   }
 }
 
@@ -72,6 +74,8 @@ async function renderShadow() {
   }
   const p = read.purchase;
   $('shadow-product').textContent = `${p.title ?? 'Ürün'}${p.page_price ? ' · ' + tl(p.page_price) : ''}`;
+  const plain = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  $('shadow-paid').value = p.page_price ? plain.format(p.page_price / 100) : '';
   const today = new Date().toISOString().slice(0, 10);
   const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   Object.assign($('shadow-date'), { value: today, max: today, min: monthAgo });
@@ -80,10 +84,12 @@ async function renderShadow() {
 
 $('shadow-save').addEventListener('click', (ev) =>
   busy(ev.currentTarget, async () => {
+    const paid = toKurus($('shadow-paid').value.trim());
+    if (!Number.isSafeInteger(paid) || paid <= 0) return say('Ödediğin fiyatı yaz, ör. 1.189,00', 'err');
     const read = await readActiveTab(); // read again: the tab may have changed since the popup opened
     if (!read?.ok) return say(SHADOW_ERRORS[read?.error] ?? 'Ürün okunamadı.', 'err');
-    await api.recordShadow({ ...read.purchase, purchased_on: $('shadow-date').value });
-    $('shadow-save').disabled = true;
+    await api.recordShadow({ ...read.purchase, paid_price: paid, purchased_on: $('shadow-date').value });
+    $('shadow-save').dataset.done = '1';
     $('shadow-save').textContent = 'Kaydedildi ✓';
     say('Kaydedildi. Teşekkürler, bu veri CashDiff\'in gerçek mağazalarda nasıl çalışacağını ölçmemize yardım ediyor.', 'ok');
   }),
