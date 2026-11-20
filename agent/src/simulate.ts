@@ -13,6 +13,7 @@ export type Outcome = {
   payoutUsdc: number; // capped, as the program pays (micro-USDC)
   paidAfterSecs: number | null;
   naiveDip: boolean; // a read below the purchase price at all (what a naive refund would pay on)
+  stillDown: boolean; // not paid, and the last read in the horizon is still below the purchase price
 };
 
 /**
@@ -39,9 +40,11 @@ export function simulatePurchase(
   const rate = opts.kurusPerUsdc ?? 4800;
   let atts: Attestation[] = [];
   let naiveDip = false;
+  let lastPrice: number | null = null;
   for (const o of reads) {
     if (o.ts <= start || o.ts > start + horizonSecs) continue;
     if (o.price < price) naiveDip = true;
+    lastPrice = o.price;
     const read: Read = { price: o.price, observedTs: o.ts, inStock: true, seller: null };
     if (!readCounts(read, policy)) continue;
     const stale = new Set(staleAttestations(read, [policy], atts));
@@ -55,10 +58,11 @@ export function simulatePurchase(
         payoutUsdc: pair.payoutUsdc,
         paidAfterSecs: o.ts - start,
         naiveDip,
+        stillDown: false,
       };
     }
   }
-  return { paid: false, payoutKurus: 0, payoutUsdc: 0, paidAfterSecs: null, naiveDip };
+  return { paid: false, payoutKurus: 0, payoutUsdc: 0, paidAfterSecs: null, naiveDip, stillDown: lastPrice !== null && lastPrice < price };
 }
 
 /** Mean and a 95% bootstrap interval over products (each product counts once). */

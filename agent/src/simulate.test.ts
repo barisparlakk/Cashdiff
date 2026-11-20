@@ -24,6 +24,12 @@ test('a recovery between the two dips resets the pair (night prices never pay)',
   const r = simulatePurchase(nights, T0, P, 5 * DAY);
   assert.equal(r.paid, false);
   assert.equal(r.naiveDip, true);
+  assert.equal(r.stillDown, false, 'bounced back');
+});
+
+test('a dip that has not lasted 24 h by the end of the data is "still down", not "bounced back"', () => {
+  const r = simulatePurchase([{ ts: T0 + H, price: 90_000 }, { ts: T0 + 20 * H, price: 90_000 }], T0, P, DAY);
+  assert.deepEqual([r.paid, r.naiveDip, r.stillDown], [false, true, true]);
 });
 
 test('pays on the higher of the two prices, capped at 5 USDC (240 TL)', () => {

@@ -9,7 +9,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { DAY, bootstrapMean, simulatePurchase, type Obs } from './simulate.js';
 
-const HORIZONS = [2, 3, 4, 5];
+const HORIZONS = [2, 3, 4, 5]; // 5 days rests on purchases from the first day only
 const KURUS_PER_USDC = 4800; // the devnet pool's placeholder rate (INTERFACES open question 3)
 const CAP_USDC = 5;
 const SPIKE = 1.3; // a read 30%+ above both neighbours that comes back: possibly a misread
@@ -44,10 +44,10 @@ async function load(): Promise<{ products: Product[]; from: string; to: string }
 }
 
 type Mean = ReturnType<typeof bootstrapMean>;
-type Row = { n: number; entries: number; paid: Mean; naive: Mean; payTl: number; payUsdc: number; capped: number; expUsdc: Mean; breakEven: Mean; expTl: Mean; breakEvenUncapped: Mean; avgPrice: number; examples: Map<string, string> };
+type Row = { n: number; entries: number; paid: Mean; naive: Mean; bounced: Mean; stillDown: Mean; payTl: number; payUsdc: number; capped: number; expUsdc: Mean; breakEven: Mean; expTl: Mean; breakEvenUncapped: Mean; avgPrice: number; examples: Map<string, string> };
 
 function horizon(products: Product[], h: number): Row {
-  const perProduct: { paid: number; naive: number; expUsdc: number; breakEven: number; expTl: number; breakEvenU: number; price: number }[] = [];
+  const perProduct: { paid: number; naive: number; bounced: number; stillDown: number; expUsdc: number; breakEven: number; expTl: number; breakEvenU: number; price: number }[] = [];
   const examples = new Map<string, string>();
   const paidOutcomes: { tl: number; usdc: number }[] = [];
   let entries = 0;
@@ -55,12 +55,14 @@ function horizon(products: Product[], h: number): Row {
     const last = p.reads.at(-1)!.ts;
     const starts = p.reads.filter((o) => o.ts <= last - h * DAY);
     if (starts.length === 0) continue;
-    let paid = 0, naive = 0, usdc = 0, rel = 0, tl = 0, relU = 0, price = 0;
+    let paid = 0, naive = 0, bounced = 0, still = 0, usdc = 0, rel = 0, tl = 0, relU = 0, price = 0;
     for (const s of starts) {
       const r = simulatePurchase(p.reads, s.ts, s.price, h * DAY, { kurusPerUsdc: KURUS_PER_USDC, capUsdc: CAP_USDC * 1e6 });
       entries++;
       price += s.price;
       if (r.naiveDip) naive++;
+      if (r.naiveDip && !r.paid && !r.stillDown) bounced++;
+      if (r.stillDown) still++;
       if (r.paid) {
         paid++;
         usdc += r.payoutUsdc / 1e6;
@@ -75,7 +77,7 @@ function horizon(products: Product[], h: number): Row {
       }
     }
     const k = starts.length;
-    perProduct.push({ paid: paid / k, naive: naive / k, expUsdc: usdc / k, breakEven: rel / k, expTl: tl / k, breakEvenU: relU / k, price: price / k / 100 });
+    perProduct.push({ paid: paid / k, naive: naive / k, bounced: bounced / k, stillDown: still / k, expUsdc: usdc / k, breakEven: rel / k, expTl: tl / k, breakEvenU: relU / k, price: price / k / 100 });
   }
   const col = (f: (x: (typeof perProduct)[number]) => number) => perProduct.map(f);
   return {
@@ -83,6 +85,8 @@ function horizon(products: Product[], h: number): Row {
     entries,
     paid: bootstrapMean(col((x) => x.paid)),
     naive: bootstrapMean(col((x) => x.naive)),
+    bounced: bootstrapMean(col((x) => x.bounced)),
+    stillDown: bootstrapMean(col((x) => x.stillDown)),
     payTl: paidOutcomes.length ? paidOutcomes.reduce((a, b) => a + b.tl, 0) / paidOutcomes.length : 0,
     payUsdc: paidOutcomes.length ? paidOutcomes.reduce((a, b) => a + b.usdc, 0) / paidOutcomes.length : 0,
     capped: paidOutcomes.length ? paidOutcomes.filter((o) => o.usdc >= CAP_USDC).length / paidOutcomes.length : 0,
@@ -100,8 +104,8 @@ const ci = (m: ReturnType<typeof bootstrapMean>, f = pct) => `${f(m.mean)} (${f(
 
 function table(title: string, products: Product[], showExamples = false) {
   console.log(`\n### ${title}\n`);
-  console.log('| Horizon | Products | Purchases | Avg price | Paid (24 h rule) | Naive: any dip | Avg drop when paid | Hit the cap | Expected cost per purchase (capped) | Break-even commission (capped) | Expected cost (no cap) | Break-even commission (no cap) |');
-  console.log('|---|---|---|---|---|---|---|---|---|---|---|---|');
+  console.log('| Horizon | Products | Purchases | Avg price | Paid (24 h rule) | Naive: any dip | Dipped, bounced back | Still down at the end (< 24 h so far) | Avg drop when paid | Hit the cap | Expected cost per purchase (capped) | Break-even commission (capped) | Expected cost (no cap) | Break-even commission (no cap) |');
+  console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   let last: Row | null = null;
   for (const h of HORIZONS) {
     const r = horizon(products, h);
@@ -111,7 +115,7 @@ function table(title: string, products: Product[], showExamples = false) {
     const tl = (x: number) => `${x.toFixed(0)} TL`;
     const bp = (x: number) => `${(x * 100).toFixed(2)}%`;
     console.log(
-      `| ${h} days | ${r.n} | ${r.entries} | ${tl(r.avgPrice)} | ${ci(r.paid)} | ${ci(r.naive)} | ${tl(r.payTl)} | ${pct(r.capped)} | ${ci(r.expUsdc, usd)} | ${ci(r.breakEven, bp)} | ${ci(r.expTl, tl)} | ${ci(r.breakEvenUncapped, bp)} |`,
+      `| ${h} days | ${r.n} | ${r.entries} | ${tl(r.avgPrice)} | ${ci(r.paid)} | ${ci(r.naive)} | ${ci(r.bounced)} | ${ci(r.stillDown)} | ${tl(r.payTl)} | ${pct(r.capped)} | ${ci(r.expUsdc, usd)} | ${ci(r.breakEven, bp)} | ${ci(r.expTl, tl)} | ${ci(r.breakEvenUncapped, bp)} |`,
     );
   }
   if (showExamples && last) {
@@ -128,10 +132,10 @@ console.log(`Data: ${from?.slice(0, 16)} → ${to?.slice(0, 16)} UTC, collector 
 console.log(`Products: ${products.length} real-store (${policyStores.length} Vatan/MediaMarkt, ${products.length - policyStores.length} Amazon, data only). Demo-store and LLM reads excluded.`);
 console.log(`Payout rule: the agent's own (drops.ts): two reads ≥ 24 h apart below the purchase price, no recovery between; pays on the higher one; cap ${CAP_USDC} USDC = ${(CAP_USDC * KURUS_PER_USDC) / 100} TL at the placeholder rate of ${KURUS_PER_USDC / 100} TL/USDC.`);
 console.log(`Every read is a possible purchase moment; a horizon counts only purchases with ≥ h days of data after them. Percentages are averages over products, with 95% bootstrap intervals.`);
-console.log(`Suspect products (a read ${Math.round((SPIKE - 1) * 100)}%+ above both neighbours that comes back, possibly a misread): ${policyStores.filter((p) => p.suspect).map((p) => p.title.slice(0, 40)).join('; ') || 'none'}.`);
+console.log(`Uncertain products (a read ${Math.round((SPIKE - 1) * 100)}%+ above both neighbours that comes back, possibly a misread): ${policyStores.filter((p) => p.suspect).map((p) => p.title.slice(0, 40)).join('; ') || 'none'}.`);
 
-table('Vatan + MediaMarkt, suspect products excluded (headline)', clean, true);
 table('Vatan + MediaMarkt, all products', policyStores);
+table('Vatan + MediaMarkt, uncertain products excluded', clean, true);
 for (const store of ['vatan', 'mediamarkt']) table(`${store} only (suspects excluded)`, clean.filter((p) => p.store === store));
 const amazon = products.filter((p) => p.store === 'amazon');
 console.log(`\nAmazon: ${amazon.length} products, ${amazon.reduce((a, p) => a + p.reads.length, 0)} deterministic reads (selector since Nov 18); too little data for horizons.`);
