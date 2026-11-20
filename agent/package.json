@@ -15,7 +15,8 @@
     "collect:local": "tsx --env-file=.env src/collect.ts",
     "test:functions": "tsx --test ../supabase/functions/tests/*.test.ts",
     "report": "tsx --env-file=.env src/report.ts",
-    "policy-worker": "tsx --env-file=.env src/policy-worker.ts"
+    "policy-worker": "tsx --env-file=.env src/policy-worker.ts",
+    "analysis": "tsx --env-file=.env src/analysis.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
