@@ -1,8 +1,9 @@
 // Policy worker (docs/INTERFACES.md §4–5). Runs on the agent's Mac:
 //  - every 15 s it picks up pending policy_requests, checks the store page, creates the policy on
 //    devnet, and records the result;
-//  - every 20 s it runs the drop watcher (watch.ts): re-reads products with active policies when
-//    due, attests drops, closes stale attestations, claims payouts and expires old policies.
+//  - every 60 s it runs the drop watcher (watch.ts): re-reads products with active policies when
+//    due, attests drops, closes stale attestations, claims payouts and expires old policies. When
+//    the Solana RPC fails it backs off (up to 10 min), so an outage or rate limit isn't made worse.
 // Usage: npm run policy-worker            (keeps running; the LaunchAgent restarts it)
 //        npm run policy-worker -- --once  (process what's pending now, then exit)
 import { createClient } from '@supabase/supabase-js';
@@ -13,10 +14,9 @@ import { extractWithSelector } from './selectors.js';
 import { storeForUrl } from './stores.js';
 import { SupabaseSink } from './sink.js';
 import { decide, type Outcome, type PolicyRequest, type PriceRead } from './policy.js';
-import { Watcher } from './watch.js';
+import { Watcher, watchDelaySecs } from './watch.js';
 
 const POLL_SECS = 15;
-const WATCH_SECS = 20;
 const MAX_ATTEMPTS = 5; // transient failures (store unreachable, RPC trouble) before we reject
 const MAX_RUNTIME_SECS = 3600; // exit hourly so the LaunchAgent restarts us on fresh code
 
@@ -156,8 +156,12 @@ async function main() {
   const once = process.argv.includes('--once');
   const started = Date.now();
   const watcher = new Watcher(db, sink, chain, readPrice);
-  let lastWatch = 0;
-  console.log(`policy worker: agent ${chain.agentKey.toBase58()}, ${(await chain.balanceSol()).toFixed(3)} SOL${once ? ', once' : `, polling every ${POLL_SECS}s`}`);
+  let nextWatch = 0;
+  let watchFailures = 0;
+  // The balance is informational: an RPC outage at startup mustn't stop the worker (launchd would
+  // restart it every 30 s and hammer the RPC; on Nov 20 that's what kept it rate-limited).
+  const balance = await chain.balanceSol().then((b) => `${b.toFixed(3)} SOL`).catch((e) => `balance unknown (${(e as Error).message.slice(0, 80)})`);
+  console.log(`policy worker: agent ${chain.agentKey.toBase58()}, ${balance}${once ? ', once' : `, polling every ${POLL_SECS}s`}`);
 
   for (;;) {
     try {
@@ -171,13 +175,16 @@ async function main() {
     } catch (e) {
       console.error(`! poll: ${(e as Error).message}`);
     }
-    if (once || Date.now() - lastWatch >= WATCH_SECS * 1000) {
-      lastWatch = Date.now();
+    if (once || Date.now() >= nextWatch) {
       try {
         await watcher.tick();
+        if (watchFailures > 0) console.log(`watch: Solana RPC reachable again after ${watchFailures} failed rounds`);
+        watchFailures = 0;
       } catch (e) {
-        console.error(`! watch: ${(e as Error).message}`);
+        watchFailures++;
+        console.error(`! watch: ${(e as Error).message.slice(0, 160)} (next try in ${watchDelaySecs(watchFailures)} s)`);
       }
+      nextWatch = Date.now() + watchDelaySecs(watchFailures) * 1000;
     }
     if (once || Date.now() - started > MAX_RUNTIME_SECS * 1000) return;
     await sleep(POLL_SECS);
