@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ProductImage from '@/lib/ProductImage';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import { formatTL, jsonLd, schemaPrice } from '@/lib/format';
@@ -12,6 +13,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
   const { orderNo } = await params;
   const order = await db().getOrder(orderNo);
   if (!order) notFound();
+  const product = await db().getProduct(order.product_slug);
 
   const productUrl = `${await origin()}/products/${order.product_slug}`;
   const ld = {
@@ -40,20 +42,38 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
       data-cashdiff-ordered-at={order.created_at}
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      <h1>{order.status === 'returned' ? 'Sipariş iade edildi' : 'Siparişiniz alındı 🎉'}</h1>
+      <div className={`confirm-head ${order.status === 'returned' ? 'returned' : 'ok'}`}>
+        <span className="confirm-icon" aria-hidden>
+          {order.status === 'returned' ? '↩' : '✓'}
+        </span>
+        <div>
+          <h1>{order.status === 'returned' ? 'Sipariş iade edildi' : 'Siparişiniz alındı'}</h1>
+          <p className="note">
+            {order.status === 'returned' ? 'İade işlemi tamamlandı. Demo siparişi: ödeme alınmamıştı.' : 'Teşekkürler! Demo siparişi: ödeme alınmadı, ürün gönderilmeyecek.'}
+          </p>
+        </div>
+      </div>
+      <div className="order-item">
+        <ProductImage slug={order.product_slug} name={order.product_name} emoji={product?.emoji ?? '📦'} size="small" />
+        <div>
+          <Link href={`/products/${order.product_slug}`} className="name">
+            {order.product_name}
+          </Link>
+          <span className="note">1 adet</span>
+        </div>
+        <span className="price">{formatTL(order.price)}</span>
+      </div>
       <dl>
         <dt>Sipariş no</dt>
         <dd className="mono">{order.order_no}</dd>
-        <dt>Ürün</dt>
-        <dd>
-          <Link href={`/products/${order.product_slug}`}>{order.product_name}</Link>
-        </dd>
-        <dt>Tutar</dt>
-        <dd>{formatTL(order.price)}</dd>
         <dt>Tarih</dt>
         <dd>{date}</dd>
+        <dt>Ödenen</dt>
+        <dd>{formatTL(order.price)}</dd>
       </dl>
-      <p className="note">Demo siparişi: ödeme alınmadı, ürün gönderilmeyecek.</p>
+      <Link href="/" className="button-link">
+        Alışverişe devam et
+      </Link>
     </section>
   );
 }

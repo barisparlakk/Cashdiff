@@ -45,7 +45,7 @@ Confirmed commissions are what funds the pool (`contribute`, `docs/INTERFACES.md
 3. Environment variables (Production + Preview): `ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. All server-only. Mark the last two as **Sensitive**.
 4. Set `DEMO_STORE_HOST=<the deployment's host>` in `agent/.env` so the agent treats it as the demo store.
 
-Products seed themselves on first visit.
+Products seed themselves on first visit. Product photos are AI-generated (fictional products, no real brands) and live in `public/products/{slug}.jpg`; a product without one shows its emoji.
 
 ## Coming next
 

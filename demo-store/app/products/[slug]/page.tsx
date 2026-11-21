@@ -1,11 +1,21 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import Price from '@/lib/Price';
+import ProductImage, { productImagePath } from '@/lib/ProductImage';
 import { db } from '@/lib/db';
-import { cleanAffiliate, formatTL, jsonLd, schemaPrice } from '@/lib/format';
+import { cleanAffiliate, jsonLd, schemaPrice, withQuery } from '@/lib/format';
 import { origin } from '@/lib/origin';
 
 // Always render with the current price: the agent reads this page like a real store's.
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const product = await db().getProduct((await params).slug);
+  if (!product) return { title: 'Demo Mağaza' };
+  const image = productImagePath(product.slug);
+  return { title: `${product.name} · Demo Mağaza`, openGraph: image ? { images: [image] } : undefined };
+}
 
 export default async function ProductPage({
   params,
@@ -19,13 +29,16 @@ export default async function ProductPage({
   const product = await db().getProduct(slug);
   if (!product) notFound();
 
-  const url = `${await origin()}/products/${product.slug}`;
+  const base = await origin();
+  const url = `${base}/products/${product.slug}`;
+  const image = productImagePath(product.slug);
   // schema.org Product/Offer, the same shape real stores publish (agent/src/jsonld.ts reads it).
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
     sku: product.slug,
+    ...(image && { image: `${base}${image}` }),
     brand: { '@type': 'Brand', name: product.brand },
     description: product.description,
     offers: {
@@ -43,19 +56,19 @@ export default async function ProductPage({
     <article className="product">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <p className="crumbs">
-        <Link href={aff ? `/?aff=${aff}` : '/'}>Ürünler</Link> / {product.category}
+        <Link href={withQuery('/', { aff })}>Ürünler</Link> /{' '}
+        <Link href={withQuery('/', { aff, kategori: product.category })}>{product.category}</Link>
       </p>
       <div className="product-layout">
-        <div className="thumb big" aria-hidden>
-          {product.emoji}
-        </div>
+        <ProductImage slug={product.slug} name={product.name} emoji={product.emoji} size="big" />
         <div>
           <span className="brand">{product.brand}</span>
           <h1>{product.name}</h1>
-          <p className="price big" data-price-kurus={product.price}>
-            {formatTL(product.price)}
+          <p className="price-row" data-price-kurus={product.price}>
+            <Price price={product.price} basePrice={product.base_price} big />
           </p>
-          <p>{product.description}</p>
+          <p className={`stock ${product.in_stock ? 'in' : 'out'}`}>{product.in_stock ? '● Stokta, yarın kargoda' : '● Stokta yok'}</p>
+          <p className="desc">{product.description}</p>
           <form action="/api/orders" method="post">
             <input type="hidden" name="slug" value={product.slug} />
             {aff && <input type="hidden" name="aff" value={aff} />}
@@ -63,7 +76,11 @@ export default async function ProductPage({
               {product.in_stock ? 'Satın al (demo)' : 'Stokta yok'}
             </button>
           </form>
-          <p className="note">Demo siparişi: ödeme bilgisi istenmez, ürün gönderilmez.</p>
+          <ul className="perks">
+            <li><span aria-hidden>🚚</span>Ücretsiz kargo</li>
+            <li><span aria-hidden>↩️</span>14 gün kolay iade</li>
+            <li><span aria-hidden>🔒</span>Demo ödeme: kart bilgisi istenmez</li>
+          </ul>
         </div>
       </div>
     </article>
