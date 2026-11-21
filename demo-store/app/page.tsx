@@ -4,15 +4,21 @@ import ProductImage from '@/lib/ProductImage';
 import { db } from '@/lib/db';
 import { cleanAffiliate, discountPercent, formatTL, withQuery } from '@/lib/format';
 import { BoltIcon, ReturnIcon, ShieldIcon, TruckIcon } from '@/lib/icons';
+import { getLang } from '@/lib/i18n';
+import { categoryName, copy, productName, type Lang } from '@/lib/i18n-copy';
 import type { Product } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 const fold = (s: string) => s.toLocaleLowerCase('tr-TR');
-const matches = (p: Product, q: string) => [p.name, p.brand, p.category].some((s) => fold(s).includes(fold(q)));
+// Search matches the Turkish and English names, so either language finds the product.
+const matches = (p: Product, q: string) =>
+  [p.name, productName('en', p.slug, p.name), p.brand, p.category, categoryName('en', p.category)].some((s) => fold(s).includes(fold(q)));
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ aff?: string; kategori?: string; q?: string }> }) {
   const sp = await searchParams;
+  const lang: Lang = await getLang();
+  const t = copy[lang];
   const aff = cleanAffiliate(sp.aff);
   const q = (sp.q ?? '').trim().slice(0, 60);
   const all = await db().listProducts();
@@ -25,13 +31,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
 
   return (
     <>
-      <nav className="cat-bar" aria-label="Kategoriler">
+      <nav className="cat-bar" aria-label={t.categories}>
         <Link href={withQuery('/', { aff })} aria-current={active || q ? undefined : 'page'}>
-          Tüm ürünler
+          {t.allProducts}
         </Link>
         {categories.map((c) => (
           <Link key={c} href={withQuery('/', { aff, kategori: c })} aria-current={c === active ? 'page' : undefined}>
-            {c}
+            {categoryName(lang, c)}
           </Link>
         ))}
       </nav>
@@ -39,65 +45,74 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
       {!active && !q && featured && (
         <section className="hero">
           <div className="hero-copy">
-            <p className="hero-kicker">{featuredOff > 0 ? `Fiyatı düştü · %${featuredOff} indirim` : 'Kasım fırsatları'}</p>
-            <h1>Teknolojide haftanın fiyatları</h1>
+            <p className="hero-kicker">{featuredOff > 0 ? t.kickerDrop(featuredOff) : t.kickerDefault}</p>
+            <h1>{t.heroTitle}</h1>
             <p className="hero-sub">
-              {featured.name}
+              {productName(lang, featured.slug, featured.name)}
               {featuredOff > 0 ? (
                 <>
                   {' '}
-                  <s>{formatTL(featured.base_price)}</s> <strong>{formatTL(featured.price)}</strong>
+                  <s>{formatTL(featured.base_price, lang)}</s> <strong>{formatTL(featured.price, lang)}</strong>
                 </>
               ) : (
-                <> şimdi {formatTL(featured.price)}</>
+                <>
+                  {' '}
+                  {t.heroNow} {formatTL(featured.price, lang)}
+                </>
               )}
             </p>
             <Link href={withQuery(`/products/${featured.slug}`, { aff })} className="hero-cta">
-              Ürünü incele
+              {t.heroCta}
             </Link>
           </div>
           <div className="hero-art">
-            <ProductImage slug={featured.slug} name={featured.name} emoji={featured.emoji} size="big" />
+            <ProductImage slug={featured.slug} name={productName(lang, featured.slug, featured.name)} emoji={featured.emoji} size="big" />
           </div>
         </section>
       )}
 
       {!active && !q && (
         <ul className="trust">
-          <li><TruckIcon /><span><strong>Ücretsiz kargo</strong>Tüm siparişlerde</span></li>
-          <li><BoltIcon /><span><strong>Yarın kargoda</strong>Stoktaki ürünler</span></li>
-          <li><ReturnIcon /><span><strong>14 gün iade</strong>Koşulsuz, ücretsiz</span></li>
-          <li><ShieldIcon /><span><strong>Güvenli alışveriş</strong>Demo ödeme</span></li>
+          {[TruckIcon, BoltIcon, ReturnIcon, ShieldIcon].map((Icon, i) => (
+            <li key={i}>
+              <Icon />
+              <span>
+                <strong>{t.trust[i][0]}</strong>
+                {t.trust[i][1]}
+              </span>
+            </li>
+          ))}
         </ul>
       )}
 
       <div className="section-head">
-        <h2>{q ? `“${q}” için sonuçlar` : (active ?? 'Haftanın ürünleri')}</h2>
-        <span className="note">{products.length} ürün</span>
+        <h2>{q ? t.results(q) : active ? categoryName(lang, active) : t.weekly}</h2>
+        <span className="note">{t.count(products.length)}</span>
       </div>
 
       {products.length === 0 ? (
         <p className="empty">
-          Aradığınız ürün bulunamadı. <Link href={withQuery('/', { aff })}>Tüm ürünlere dön</Link>
+          {t.empty} <Link href={withQuery('/', { aff })}>{t.backToAll}</Link>
         </p>
       ) : (
         <ul className="grid">
           {products.map((p) => {
             const off = discountPercent(p.price, p.base_price);
+            const name = productName(lang, p.slug, p.name);
             return (
               <li key={p.id} className={`card${p.in_stock ? '' : ' sold-out'}`}>
                 <Link href={withQuery(`/products/${p.slug}`, { aff })}>
                   <div className="card-media">
-                    <ProductImage slug={p.slug} name={p.name} emoji={p.emoji} />
-                    {off > 0 && <span className="corner-badge">%{off}</span>}
-                    {!p.in_stock && <span className="corner-badge muted">Tükendi</span>}
+                    <ProductImage slug={p.slug} name={name} emoji={p.emoji} />
+                    {off > 0 && <span className="corner-badge">{lang === 'en' ? `-${off}%` : `%${off}`}</span>}
+                    {!p.in_stock && <span className="corner-badge muted">{t.soldOut}</span>}
                   </div>
                   <div className="card-body">
                     <span className="name">
-                      <strong>{p.brand}</strong> {p.name.startsWith(p.brand) ? p.name.slice(p.brand.length).trim() : p.name}
+                      <strong>{p.brand}</strong> {name.startsWith(p.brand) ? name.slice(p.brand.length).trim() : name}
                     </span>
-                    <Price price={p.price} basePrice={p.base_price} />
-                    <span className="tag">{p.in_stock ? 'Kargo bedava' : 'Stokta yok'}</span>
+                    <Price price={p.price} basePrice={p.base_price} lang={lang} />
+                    <span className="tag">{p.in_stock ? t.freeShipping : t.outOfStock}</span>
                   </div>
                 </Link>
               </li>

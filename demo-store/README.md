@@ -50,3 +50,7 @@ Products seed themselves on first visit. Product photos are AI-generated (fictio
 ## Coming next
 
 - For the demo, the agent polls demo products often, and the pool's attestation gap is lowered (§4).
+
+## Language
+
+TR/EN switch in the header (`lang` cookie; first visit follows the browser language, else Turkish). Copy is in `lib/i18n-copy.ts`, including English names for the seed products. Only visible text changes: the product and Order JSON-LD and the `data-cashdiff-*` attributes stay Turkish and identical in both languages, since the agent and the extension read them.

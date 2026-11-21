@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import Link from 'next/link';
+import { getLang } from '@/lib/i18n';
+import { copy } from '@/lib/i18n-copy';
 import { SearchIcon } from '@/lib/icons';
+import LangSwitch from '@/lib/LangSwitch';
 import './globals.css';
 
 const font = Plus_Jakarta_Sans({ subsets: ['latin', 'latin-ext'], display: 'swap' });
@@ -11,12 +14,16 @@ export const metadata: Metadata = {
   description: 'CashDiff demo mağazası. Gerçek ödeme alınmaz, ürün gönderilmez.',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
+  const t = copy[lang];
   return (
-    <html lang="tr" className={font.className}>
+    <html lang={lang} className={font.className}>
       <body>
         <div className="demo-banner">
-          Bu bir <strong>CashDiff demo mağazasıdır</strong>. Gerçek ödeme alınmaz, ürün gönderilmez.
+          {t.bannerA}
+          <strong>{t.bannerStrong}</strong>
+          {t.bannerB}
         </div>
         <header className="site-header">
           <div className="header-inner">
@@ -29,11 +36,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </span>
             </Link>
             <form action="/" method="get" className="search" role="search">
-              <input type="search" name="q" placeholder="Ürün, marka veya kategori ara" aria-label="Ara" />
-              <button type="submit" aria-label="Ara">
+              <input type="search" name="q" placeholder={t.searchPlaceholder} aria-label={t.search} />
+              <button type="submit" aria-label={t.search}>
                 <SearchIcon />
               </button>
             </form>
+            <LangSwitch lang={lang} label={t.switchLabel} />
           </div>
         </header>
         <main>{children}</main>
@@ -43,12 +51,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="logo-text">
                 demo<span>mağaza</span>
               </span>
-              <p>CashDiff hackathon demosu için kurgusal bir mağaza. Markalar ve ürünler gerçek değildir.</p>
+              <p>{t.footerNote}</p>
             </div>
             <ul>
-              <li>Ücretsiz kargo</li>
-              <li>14 gün kolay iade</li>
-              <li>Demo ödeme: kart bilgisi istenmez</li>
+              {t.footerPerks.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
             </ul>
           </div>
         </footer>
