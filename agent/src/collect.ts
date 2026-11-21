@@ -1,8 +1,10 @@
-// Price collector v1: read products.csv, fetch each page politely, read the price, store the result.
+// Price collector v1: read products.csv (plus Vatan/MediaMarkt products testers recorded in shadow
+// mode, docs/INTERFACES.md §10), fetch each page politely, read the price, store the result.
 // Usage: npm run collect            (writes to Supabase; needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)
 //        npm run collect:dry        (writes to data/observations.jsonl, no Supabase needed)
 //        npm run collect -- --limit 5
 import { readFileSync } from 'node:fs';
+import { createClient } from '@supabase/supabase-js';
 import { normalizeUrl, productHash } from './normalize.js';
 import { storeForUrl, type StoreId } from './stores.js';
 import { politeFetch, delayFor, sleep } from './http.js';
@@ -11,7 +13,7 @@ import { extractWithSelector } from './selectors.js';
 import { extractWithLlm, llmConfigFromEnv } from './llm.js';
 import { SupabaseSink, JsonlSink, type Sink, type RunStats, type PriceSource } from './sink.js';
 
-type Product = { url: string; hash: string; store: StoreId };
+import { shadowProducts, type Product } from './shadow.js';
 
 function loadProducts(file: string): Product[] {
   const lines = readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
@@ -37,6 +39,19 @@ function loadProducts(file: string): Product[] {
   return products;
 }
 
+async function loadShadow(url: string, key: string, known: Product[]): Promise<Product[]> {
+  const db = createClient(url, key, { auth: { persistSession: false } });
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const { data, error } = await db.from('shadow_purchases').select('product_url').in('store', ['vatan', 'mediamarkt']).gte('created_at', since)
+    .order('created_at', { ascending: false })
+    .limit(200); // anyone who signs up can add rows; at Vatan's 10 s crawl delay, keep a run bounded
+  if (error) {
+    console.warn(`shadow purchases not loaded: ${error.message}`);
+    return [];
+  }
+  return shadowProducts(data, known);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
@@ -47,6 +62,11 @@ async function main() {
   if (Number.isFinite(limit)) products = products.slice(0, limit);
 
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+  if (!dryRun && SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY && !Number.isFinite(limit)) {
+    const shadow = await loadShadow(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, products);
+    if (shadow.length) console.log(`+ ${shadow.length} products from shadow-mode purchases`);
+    products = [...products, ...shadow];
+  }
   const sink: Sink =
     !dryRun && SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
       ? new SupabaseSink(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)

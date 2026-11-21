@@ -1,0 +1,8 @@
+{
+ "url": "https://www.hepsiburada.com/airpods-5-pm-HBC0000IOFSWY",
+ "title": "Apple AirPods 5 Fiyatı, Taksit Seçenekleri ile Satın Al",
+ "ld": [
+  "[{\"@type\": \"Review\", \"author\": \"A*** B***\", \"reviewBody\": \"Güzel.\", \"itemReviewed\": {\"@type\": \"Product\", \"name\": \"Apple AirPods\", \"sku\": \"HBCV0000IOFSX3X\"}}]",
+  "{\"@context\": \"https://schema.org\", \"@type\": \"WebPage\", \"name\": \"Apple AirPods\", \"url\": \"https://www.hepsiburada.com/apple-airpods-5-pm-HBC0000IOFSWY\", \"breadcrumb\": {\"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Anasayfa\"}]}, \"@graph\": [{\"@type\": \"Product\", \"name\": \"Apple AirPods\", \"category\": \"Telefon > Cep Telefonu Aksesuarları > Bluetooth Kulaklıklar\", \"sku\": \"HBCV0000IOFSX3\", \"brand\": {\"@additionalType\": \"Organization\", \"name\": \"Apple\"}, \"offers\": {\"@type\": \"Offer\", \"url\": \"https://www.hepsiburada.com/apple-airpods-5-pm-HBC0000IOFSWY\", \"availability\": \"https://schema.org/InStock\", \"price\": \"8399.00\", \"priceCurrency\": \"TRY\", \"shippingDetails\": {\"@type\": \"OfferShippingDetails\", \"shippingRate\": {\"@type\": \"MonetaryAmount\", \"value\": \"44.90\", \"currency\": \"TRY\"}}, \"seller\": {\"@type\": \"Organization\", \"name\": \"Apple\"}}}]}"
+ ]
+}

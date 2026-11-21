@@ -79,6 +79,7 @@ The GitHub workflow (`.github/workflows/collect.yml`) is now manual-only, which 
 - `src/policy.ts` + `src/policy-worker.ts`: the policy worker (see above).
 - `src/drops.ts` + `src/watch.ts`: the drop watcher (see above).
 - `src/sink.ts`: writes to Supabase, or to a JSONL file for dry runs.
+- `src/shadow.ts`: the collector also reads Vatan and MediaMarkt products that testers recorded in shadow mode in the last 30 days (`shadow_purchases`, `docs/INTERFACES.md` §10), so their later prices are collected too.
 - `src/discover.ts`: builds candidate product URLs from store category pages and sitemaps (`npm run discover`).
 
 Failures are logged to `fetch_failures` with a stage (`robots` / `http` / `parse`). Each run writes a per-store summary to `collector_runs`.

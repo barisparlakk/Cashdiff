@@ -143,6 +143,18 @@ export function createApi({ url, anonKey, fetch, storage, now = () => Date.now()
       return data?.[0] ?? null;
     },
 
+    /** Shadow mode (§10): record a real-store purchase the user says they made. Returns the row. */
+    async recordShadow(purchase) {
+      const s = await requireSession();
+      const { data } = await call('/rest/v1/shadow_purchases?select=id,store,title,page_price,created_at', {
+        method: 'POST',
+        token: s.access_token,
+        body: purchase,
+        headers: { Prefer: 'return=representation' },
+      });
+      return data?.[0] ?? null;
+    },
+
     async recentRequests(limit = 5) {
       const s = await requireSession();
       const { data } = await call(
