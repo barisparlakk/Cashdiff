@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import Price from '@/lib/Price';
 import ProductImage, { productImagePath } from '@/lib/ProductImage';
 import { db } from '@/lib/db';
-import { cleanAffiliate, jsonLd, schemaPrice, withQuery } from '@/lib/format';
+import { cleanAffiliate, discountPercent, jsonLd, schemaPrice, withQuery } from '@/lib/format';
+import { ReturnIcon, ShieldIcon, TruckIcon } from '@/lib/icons';
 import { origin } from '@/lib/origin';
 
 // Always render with the current price: the agent reads this page like a real store's.
@@ -31,6 +32,7 @@ export default async function ProductPage({
 
   const base = await origin();
   const url = `${base}/products/${product.slug}`;
+  const off = discountPercent(product.price, product.base_price);
   const image = productImagePath(product.slug);
   // schema.org Product/Offer, the same shape real stores publish (agent/src/jsonld.ts reads it).
   const ld = {
@@ -60,15 +62,19 @@ export default async function ProductPage({
         <Link href={withQuery('/', { aff, kategori: product.category })}>{product.category}</Link>
       </p>
       <div className="product-layout">
-        <ProductImage slug={product.slug} name={product.name} emoji={product.emoji} size="big" />
-        <div>
-          <span className="brand">{product.brand}</span>
+        <div className="gallery">
+          <ProductImage slug={product.slug} name={product.name} emoji={product.emoji} size="big" />
+          {off > 0 && <span className="corner-badge big">%{off} indirim</span>}
+        </div>
+        <div className="buy-box">
+          <Link href={withQuery('/', { aff, q: product.brand })} className="brand">
+            {product.brand}
+          </Link>
           <h1>{product.name}</h1>
           <p className="price-row" data-price-kurus={product.price}>
             <Price price={product.price} basePrice={product.base_price} big />
           </p>
-          <p className={`stock ${product.in_stock ? 'in' : 'out'}`}>{product.in_stock ? '● Stokta, yarın kargoda' : '● Stokta yok'}</p>
-          <p className="desc">{product.description}</p>
+          <p className={`stock ${product.in_stock ? 'in' : 'out'}`}>{product.in_stock ? 'Stokta · yarın kargoda' : 'Stokta yok'}</p>
           <form action="/api/orders" method="post">
             <input type="hidden" name="slug" value={product.slug} />
             {aff && <input type="hidden" name="aff" value={aff} />}
@@ -77,12 +83,26 @@ export default async function ProductPage({
             </button>
           </form>
           <ul className="perks">
-            <li><span aria-hidden>🚚</span>Ücretsiz kargo</li>
-            <li><span aria-hidden>↩️</span>14 gün kolay iade</li>
-            <li><span aria-hidden>🔒</span>Demo ödeme: kart bilgisi istenmez</li>
+            <li><TruckIcon size={20} />Ücretsiz kargo, yarın kapında</li>
+            <li><ReturnIcon size={20} />14 gün içinde ücretsiz iade</li>
+            <li><ShieldIcon size={20} />Demo ödeme: kart bilgisi istenmez</li>
           </ul>
         </div>
       </div>
+      <section className="details">
+        <h2>Ürün açıklaması</h2>
+        <p>{product.description}</p>
+        <dl className="specs">
+          <dt>Marka</dt>
+          <dd>{product.brand}</dd>
+          <dt>Kategori</dt>
+          <dd>{product.category}</dd>
+          <dt>Ürün kodu</dt>
+          <dd className="mono">{product.slug}</dd>
+          <dt>Satıcı</dt>
+          <dd>Demo Mağaza</dd>
+        </dl>
+      </section>
     </article>
   );
 }

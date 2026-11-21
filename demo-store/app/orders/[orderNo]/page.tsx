@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import ProductImage from '@/lib/ProductImage';
+import { CheckIcon, ReturnIcon } from '@/lib/icons';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import { formatTL, jsonLd, schemaPrice } from '@/lib/format';
@@ -44,7 +45,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <div className={`confirm-head ${order.status === 'returned' ? 'returned' : 'ok'}`}>
         <span className="confirm-icon" aria-hidden>
-          {order.status === 'returned' ? '↩' : '✓'}
+          {order.status === 'returned' ? <ReturnIcon size={26} /> : <CheckIcon />}
         </span>
         <div>
           <h1>{order.status === 'returned' ? 'Sipariş iade edildi' : 'Siparişiniz alındı'}</h1>
