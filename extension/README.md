@@ -13,6 +13,8 @@ Contracts: `docs/INTERFACES.md` §5 (create-policy), §7 (auth), §10 (shadow mo
 
 **Shadow mode (testers):** after buying something on Vatan, MediaMarkt or Hepsiburada, open the product page, click the CashDiff icon, check the date and click **Aldım, kaydet**. This only records the purchase (product, page price, category, date) for our measurements. It doesn't protect it or pay anything.
 
+**Payout notification:** while you're signed in, the extension checks for new payouts every 30 seconds. When one lands it shows a Chrome notification ("💸 1,85 USDC ödendi · Wave Mini … fiyatı 89,00 TL düştü") and puts a yellow **$** on the icon until you open the popup. Clicking the notification opens the dashboard; **İşlemi gör** opens the transaction on Solana Explorer. Payouts made before you signed in aren't replayed. The popup marks paid protections as **Ödendi · 1,85 USDC**.
+
 **Language:** the TR / EN switch in the popup header is saved in `chrome.storage.local` and also applies to the order-page card, even while it's open. Before anyone picks, the card follows the store page's language and the popup follows the browser's (else Turkish).
 
 After editing files, click the reload ↻ icon on the extension's card in `chrome://extensions`, then reload the store tab.
@@ -27,7 +29,8 @@ After editing files, click the reload ↻ icon on the extension's card in `chrom
 | `content.js` | The card (shadow DOM): order price, "Korumaya al" button and a sent → price check → protected tracker. Sends nothing until the user clicks |
 | `lib/i18n.js` | Popup and card text in Turkish and English, the language rule and price formatting |
 | `fonts/` | Outfit Bold (SIL OFL, `fonts/OFL.txt`), the brand font for the wordmark and headings. Bundled, so no outside requests; the card loads it through `web_accessible_resources` on the demo store only |
-| `background.js` | Service worker. Holds the session and calls the backend for the content script, so the page never sees tokens |
+| `background.js` | Service worker. Holds the session and calls the backend for the content script, so the page never sees tokens. Checks for new payouts every 30 s (`alarms`) and shows them (`notifications`) |
+| `lib/payouts.js` | Which payouts are new since the last check, and the notification text |
 | `popup.*` | Sign-in, payout wallet, recent protections, shadow mode, TR / EN switch |
 | `lib/api.js` | Supabase Auth + REST + Edge Function client (plain `fetch`, no build step) |
 | `lib/wallet.js` | Solana address check (base58, 32 bytes) |

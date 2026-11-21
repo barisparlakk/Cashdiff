@@ -27,7 +27,7 @@
       "matches": ["https://demo.cashdiff.com/*", "https://cashdiff-demo-store.vercel.app/*", "http://localhost:3001/*"]
     }
   ],
-  "permissions": ["storage", "activeTab", "scripting"],
+  "permissions": ["storage", "activeTab", "scripting", "alarms", "notifications"],
   "host_permissions": ["https://ocxfeewxrprjavexsohr.supabase.co/*"],
   "minimum_chrome_version": "116"
 }

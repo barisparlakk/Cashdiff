@@ -158,10 +158,33 @@ export function createApi({ url, anonKey, fetch, storage, now = () => Date.now()
     async recentRequests(limit = 5) {
       const s = await requireSession();
       const { data } = await call(
-        `/rest/v1/policy_requests?select=id,status,reason,store,product_url,claimed_price,created_at&order=created_at.desc&limit=${limit}`,
+        `/rest/v1/policy_requests?select=id,status,reason,store,product_url,claimed_price,created_at,policy_id&order=created_at.desc&limit=${limit}`,
         { token: s.access_token },
       );
       return data ?? [];
+    },
+
+    /**
+     * The user's confirmed payouts, newest first (RLS: own claims only; attestations and products
+     * are public). paidOnPrice is the higher of the two attested prices, the one the payout used.
+     */
+    async recentClaims(limit = 10) {
+      const s = await requireSession();
+      const { data } = await call(
+        `/rest/v1/claims?select=id,policy_id,amount_usdc,tx_signature,created_at,policy:policies(purchase_price,product:products(title,url)),a:attestation_a(price),b:attestation_b(price)&status=eq.confirmed&order=created_at.desc&limit=${limit}`,
+        { token: s.access_token },
+      );
+      return (data ?? []).map((c) => ({
+        id: c.id,
+        policyId: c.policy_id,
+        amountUsdc: Number(c.amount_usdc),
+        txSignature: c.tx_signature,
+        createdAt: c.created_at,
+        purchasePrice: c.policy?.purchase_price ?? null,
+        paidOnPrice: c.a && c.b ? Math.max(c.a.price, c.b.price) : null,
+        title: c.policy?.product?.title ?? null,
+        productUrl: c.policy?.product?.url ?? null,
+      }));
     },
   };
 }

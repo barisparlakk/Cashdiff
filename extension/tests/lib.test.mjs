@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createApi, ApiError } from '../lib/api.js';
 import { isSolanaAddress } from '../lib/wallet.js';
+import { formatUsdc, newPayouts, payoutMessage, productLabel } from '../lib/payouts.js';
 
 // ---- wallet ------------------------------------------------------------------------------------
 
@@ -116,6 +117,20 @@ function fakeBackend() {
       return reply(202, { request_id: 'req-1', status: 'pending' });
     }
     if (u.pathname === '/rest/v1/policy_requests') return reply(200, [{ id: 'req-1', status: 'pending', reason: null }]);
+    if (u.pathname === '/rest/v1/claims') {
+      return reply(200, [
+        {
+          id: 1,
+          policy_id: 'pol-1',
+          amount_usdc: 1854166,
+          tx_signature: 'sig-1',
+          created_at: '2026-11-21T11:04:48Z',
+          policy: { purchase_price: 129900, product: { title: 'Wave Mini Taşınabilir Bluetooth Hoparlör', url: 'https://demo.cashdiff.com/products/wave-mini-bluetooth-hoparlor' } },
+          a: { price: 121000 },
+          b: { price: 122000 },
+        },
+      ]);
+    }
     if (u.pathname === '/rest/v1/shadow_purchases' && init.method === 'POST') return reply(201, [{ id: 7, ...body }]);
     throw new Error('unexpected ' + path);
   };
@@ -238,4 +253,55 @@ test('i18n: saved choice first, then page or browser language, else Turkish', ()
 test('i18n: prices in each language', () => {
   assert.equal(i18n.formatTL(215000, 'tr'), '2.150,00 TL');
   assert.equal(i18n.formatTL(215000, 'en'), '2,150.00 TL');
+});
+
+// ---- payouts -----------------------------------------------------------------------------------
+
+test('recentClaims: own confirmed claims with the price the payout used', async () => {
+  const { api, backend } = setup();
+  await api.verifyCode('a@example.com', '123456');
+  const [c] = await api.recentClaims();
+  assert.deepEqual(c, {
+    id: 1,
+    policyId: 'pol-1',
+    amountUsdc: 1854166,
+    txSignature: 'sig-1',
+    createdAt: '2026-11-21T11:04:48Z',
+    purchasePrice: 129900,
+    paidOnPrice: 122000, // the higher of the two attested prices
+    title: 'Wave Mini Taşınabilir Bluetooth Hoparlör',
+    productUrl: 'https://demo.cashdiff.com/products/wave-mini-bluetooth-hoparlor',
+  });
+  const call = backend.calls.findLast((x) => x.path.startsWith('/rest/v1/claims'));
+  assert.match(call.path, /status=eq\.confirmed/);
+  assert.equal(call.auth, 'Bearer access-1');
+});
+
+test('newPayouts: the first check only remembers, later checks report new claims once', () => {
+  const first = newPayouts([{ id: 1 }], undefined, 'user-a');
+  assert.deepEqual(first, { fresh: [], seen: { user: 'user-a', ids: [1] } }, 'no replay of old payouts');
+  const second = newPayouts([{ id: 2 }, { id: 1 }], first.seen, 'user-a');
+  assert.deepEqual(second.fresh, [{ id: 2 }]);
+  assert.deepEqual(newPayouts([{ id: 2 }, { id: 1 }], second.seen, 'user-a').fresh, [], 'not twice');
+  assert.deepEqual(newPayouts([{ id: 3 }], second.seen, 'user-b').fresh, [], 'another user starts fresh');
+});
+
+test('payout notification text in both languages', () => {
+  const claim = { amountUsdc: 1854166, purchasePrice: 129900, paidOnPrice: 121000, title: 'Wave Mini', productUrl: null };
+  assert.deepEqual(payoutMessage(claim, i18n.STRINGS.tr, 'tr', i18n.formatTL), {
+    title: '💸 1,85 USDC ödendi',
+    message: 'Wave Mini fiyatı 89,00 TL düştü. Farkı cüzdanına gönderdik.',
+  });
+  assert.deepEqual(payoutMessage(claim, i18n.STRINGS.en, 'en', i18n.formatTL), {
+    title: "💸 You've been paid 1.85 USDC",
+    message: 'The price of Wave Mini dropped 89.00 TL. We sent the difference to your wallet.',
+  });
+  const unknown = payoutMessage({ ...claim, paidOnPrice: null }, i18n.STRINGS.en, 'en', i18n.formatTL);
+  assert.equal(unknown.message, 'The price of Wave Mini dropped. We sent the difference to your wallet.');
+});
+
+test('formatUsdc rounds down; productLabel falls back to the URL', () => {
+  assert.equal(formatUsdc(1859999, 'en'), '1.85');
+  assert.equal(formatUsdc(5000000, 'tr'), '5,00');
+  assert.equal(productLabel({ title: null, productUrl: 'https://www.vatanbilgisayar.com/aurora-kulaklik.html' }), 'aurora kulaklik');
 });

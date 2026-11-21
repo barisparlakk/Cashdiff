@@ -2,6 +2,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { createApi, ApiError } from './lib/api.js';
 import { isSolanaAddress } from './lib/wallet.js';
 import { readProduct, shadowStoreFor, toKurus } from './lib/product.js';
+import { explorerTx, formatUsdc } from './lib/payouts.js';
 
 const { KEY: LANG_KEY, STRINGS, pickLang, formatTL } = globalThis.CashDiffI18n; // lib/i18n.js
 
@@ -19,7 +20,7 @@ let lang = 'tr';
 let t = STRINGS.tr;
 const tl = (k) => formatTL(k, lang);
 // What the last load fetched, so switching language repaints without fetching again.
-const state = { session: null, wallet: null, requests: [], shadow: null };
+const state = { session: null, wallet: null, requests: [], claims: [], shadow: null };
 
 // ---- Language ------------------------------------------------------------------------------------
 
@@ -130,9 +131,15 @@ $('shadow-save').addEventListener('click', (ev) =>
 async function load() {
   state.session = await api.session().catch(() => null);
   if (state.session) {
-    const [wallet, requests] = await Promise.all([api.getWallet().catch(() => null), api.recentRequests().catch(() => []), loadShadow()]);
+    const [wallet, requests, claims] = await Promise.all([
+      api.getWallet().catch(() => null),
+      api.recentRequests().catch(() => []),
+      api.recentClaims().catch(() => []),
+      loadShadow(),
+    ]);
     state.wallet = wallet;
     state.requests = requests;
+    state.claims = claims;
     $('wallet').value = wallet ?? '';
     if (!wallet) say(t.addWallet);
   }
@@ -191,12 +198,17 @@ function paint() {
       const name = document.createElement('span');
       name.className = 'name';
       name.textContent = nameFromUrl(r.product_url);
+      const paid = r.policy_id ? state.claims.find((c) => c.policyId === r.policy_id) : null;
       const pill = document.createElement('span');
-      pill.className = `pill ${r.status}`;
-      pill.textContent = t.status[r.status] ?? r.status;
+      pill.className = `pill ${paid ? 'paid' : r.status}`;
+      pill.textContent = paid ? `${t.status.paid} · ${formatUsdc(paid.amountUsdc, lang)} USDC` : (t.status[r.status] ?? r.status);
       const meta = document.createElement('span');
       meta.className = 'meta';
       meta.textContent = `${tl(r.claimed_price)} · ${new Date(r.created_at).toLocaleDateString(t.locale)}`;
+      if (paid?.txSignature) {
+        const link = Object.assign(document.createElement('a'), { href: explorerTx(paid.txSignature), target: '_blank', rel: 'noopener', textContent: t.viewTx });
+        meta.append(' · ', link);
+      }
       li.append(name, pill, meta);
       return li;
     }),
@@ -255,6 +267,7 @@ $('sign-out').addEventListener('click', async () => {
 
 // ---- Start -------------------------------------------------------------------------------------------
 
+chrome.action.setBadgeText({ text: '' }).catch(() => {}); // the "$" a new payout put on the icon
 lang = pickLang(await storage.get(LANG_KEY).catch(() => null), navigator.language);
 t = STRINGS[lang];
 translate();
