@@ -1,10 +1,13 @@
 // Formatting helpers. Prices are integer kuruş.
 
-const tl = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf = {
+  tr: new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  en: new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+};
 
-/** 240000 → "2.400,00 TL" */
-export function formatTL(kurus: number): string {
-  return `${tl.format(kurus / 100)} TL`;
+/** 240000 → "2.400,00 TL" (Turkish) or "2,400.00 TL" (English) */
+export function formatTL(kurus: number, lang: 'tr' | 'en' = 'tr'): string {
+  return `${nf[lang].format(kurus / 100)} TL`;
 }
 
 /** 240000 → "2400.00" (schema.org price: dot decimal, no thousands separator). Integer math, no floats. */

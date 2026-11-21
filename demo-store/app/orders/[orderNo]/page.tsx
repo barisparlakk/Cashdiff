@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import ProductImage from '@/lib/ProductImage';
+import { getLang } from '@/lib/i18n';
+import { copy, productName } from '@/lib/i18n-copy';
 import { CheckIcon, ReturnIcon } from '@/lib/icons';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
@@ -31,7 +33,11 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
       itemOffered: { '@type': 'Product', name: order.product_name, url: productUrl },
     },
   };
-  const date = new Date(order.created_at).toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
+  const lang = await getLang();
+  const t = copy[lang];
+  const name = productName(lang, order.product_slug, order.product_name);
+  const returned = order.status === 'returned';
+  const date = new Date(order.created_at).toLocaleString(t.dateLocale, { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
 
   return (
     <section
@@ -48,32 +54,32 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
           {order.status === 'returned' ? <ReturnIcon size={26} /> : <CheckIcon />}
         </span>
         <div>
-          <h1>{order.status === 'returned' ? 'Sipariş iade edildi' : 'Siparişiniz alındı'}</h1>
+          <h1>{returned ? t.orderReturned : t.orderPlaced}</h1>
           <p className="note">
-            {order.status === 'returned' ? 'İade işlemi tamamlandı. Demo siparişi: ödeme alınmamıştı.' : 'Teşekkürler! Demo siparişi: ödeme alınmadı, ürün gönderilmeyecek.'}
+            {returned ? t.orderReturnedNote : t.orderPlacedNote}
           </p>
         </div>
       </div>
       <div className="order-item">
-        <ProductImage slug={order.product_slug} name={order.product_name} emoji={product?.emoji ?? '📦'} size="small" />
+        <ProductImage slug={order.product_slug} name={name} emoji={product?.emoji ?? '📦'} size="small" />
         <div>
           <Link href={`/products/${order.product_slug}`} className="name">
-            {order.product_name}
+            {name}
           </Link>
-          <span className="note">1 adet</span>
+          <span className="note">{t.qty}</span>
         </div>
-        <span className="price">{formatTL(order.price)}</span>
+        <span className="price">{formatTL(order.price, lang)}</span>
       </div>
       <dl>
-        <dt>Sipariş no</dt>
+        <dt>{t.orderNo}</dt>
         <dd className="mono">{order.order_no}</dd>
-        <dt>Tarih</dt>
+        <dt>{t.date}</dt>
         <dd>{date}</dd>
-        <dt>Ödenen</dt>
-        <dd>{formatTL(order.price)}</dd>
+        <dt>{t.paid}</dt>
+        <dd>{formatTL(order.price, lang)}</dd>
       </dl>
       <Link href="/" className="button-link">
-        Alışverişe devam et
+        {t.continueShopping}
       </Link>
     </section>
   );

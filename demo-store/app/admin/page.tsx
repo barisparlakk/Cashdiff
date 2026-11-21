@@ -1,6 +1,8 @@
 import { adminConfigured, isAdmin } from '@/lib/auth';
 import { returnWindowSecs, syncOrders } from '@/lib/affiliate';
 import { db, storageKind } from '@/lib/db';
+import { getLang } from '@/lib/i18n';
+import { copy } from '@/lib/i18n-copy';
 import AdminPanel from './AdminPanel';
 
 export const dynamic = 'force-dynamic';
@@ -18,18 +20,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   }
 
+  const lang = await getLang();
+  const t = copy[lang];
   if (!(await isAdmin())) {
     const failed = (await searchParams).error === '1';
     return (
       <section className="panel narrow">
-        <h1>Yönetim girişi</h1>
+        <h1>{t.adminSignIn}</h1>
         <form action="/api/admin/login" method="post" className="login">
           <label>
-            Şifre
+            {t.password}
             <input type="password" name="password" autoComplete="current-password" required autoFocus />
           </label>
-          {failed && <p className="error">Şifre yanlış.</p>}
-          <button type="submit">Giriş</button>
+          {failed && <p className="error">{t.wrongPassword}</p>}
+          <button type="submit">{t.signIn}</button>
         </form>
       </section>
     );
@@ -44,6 +48,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       initialOrders={orders.map((o) => ({ ...o, commission: commissions[o.order_no] ?? null }))}
       storage={storageKind()}
       returnWindowSecs={returnWindowSecs()}
+      lang={lang}
     />
   );
 }

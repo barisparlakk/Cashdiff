@@ -49,6 +49,13 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-
 .search input { flex: 1; min-width: 0; border: 0; padding: 11px 14px; font: inherit; font-size: 0.95rem; color: var(--text); outline: none; }
 .search button { border-radius: 0; padding: 0 16px; display: grid; place-items: center; }
 
+.lang-switch { display: flex; flex: none; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); }
+.lang-switch button {
+  background: transparent; color: #c9ccd4; padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em;
+}
+.lang-switch button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+
 /* Category bar */
 .cat-bar {
   display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
@@ -231,6 +238,7 @@ table.admin input[type="range"] { width: 180px; vertical-align: middle; margin-r
 @media (max-width: 560px) {
   .header-inner { flex-wrap: wrap; gap: 12px; padding: 10px 16px 12px; }
   .search { order: 2; flex-basis: 100%; max-width: none; }
+  .lang-switch { margin-left: auto; }
   .site-header { position: static; }
   .hero { grid-template-columns: 1fr 96px; padding: 20px; border-radius: 16px; }
   .hero-sub { font-size: 0.88rem; margin-bottom: 16px; }
