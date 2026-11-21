@@ -26,7 +26,7 @@ After editing files, click the reload ↻ icon on the extension's card in `chrom
 | `lib/order.js` | Reads the order from `data-cashdiff-*` attributes or schema.org `Order` JSON-LD. Only order no, product URL, price, currency and time |
 | `content.js` | The card (shadow DOM): order price, "Korumaya al" button and a sent → price check → protected tracker. Sends nothing until the user clicks |
 | `lib/i18n.js` | Popup and card text in Turkish and English, the language rule and price formatting |
-| `fonts/` | Outfit Bold (SIL OFL), the brand font for the wordmark and headings. Bundled, so no outside requests; the card loads it through `web_accessible_resources` on the demo store only |
+| `fonts/` | Outfit Bold (SIL OFL, `fonts/OFL.txt`), the brand font for the wordmark and headings. Bundled, so no outside requests; the card loads it through `web_accessible_resources` on the demo store only |
 | `background.js` | Service worker. Holds the session and calls the backend for the content script, so the page never sees tokens |
 | `popup.*` | Sign-in, payout wallet, recent protections, shadow mode, TR / EN switch |
 | `lib/api.js` | Supabase Auth + REST + Edge Function client (plain `fetch`, no build step) |

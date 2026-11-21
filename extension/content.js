@@ -113,7 +113,7 @@
     const steps = [...track.children];
     const reached = { sending: 0, pending: 1, accepted: 3, rejected: 2 }[p] ?? 0;
     steps.forEach((li, i) => {
-      li.lastChild.textContent = t.track[i];
+      li.lastChild.textContent = p === 'rejected' && i === 2 ? t.notProtected : t.track[i];
       li.className = i < reached || (p === 'rejected' && i === 2) ? 'done' : '';
       li.firstChild.className = 'dot' + (i === reached && (p === 'sending' || p === 'pending') ? ' active' : '');
     });
