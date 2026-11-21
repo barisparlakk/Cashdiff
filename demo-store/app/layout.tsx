@@ -16,14 +16,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <header className="site-header">
           <Link href="/" className="logo">
-            Demo<span>Mağaza</span>
+            <span className="logo-mark" aria-hidden>
+              D
+            </span>
+            <span className="logo-text">
+              demo<span>mağaza</span>
+            </span>
           </Link>
           <nav>
             <Link href="/">Ürünler</Link>
           </nav>
         </header>
         <main>{children}</main>
-        <footer className="site-footer">Demo Mağaza · CashDiff hackathon demosu</footer>
+        <footer className="site-footer">
+          <p>Ücretsiz kargo · 14 gün kolay iade · Güvenli alışveriş</p>
+          <p>Demo Mağaza, CashDiff hackathon demosu için kurgusal bir mağazadır. Markalar ve ürünler gerçek değildir.</p>
+        </footer>
       </body>
     </html>
   );

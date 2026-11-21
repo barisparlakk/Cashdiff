@@ -21,3 +21,15 @@ export function cleanAffiliate(value: unknown): string | null {
 export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
+
+/** Percent below the starting price, rounded down (0 when not lower). 240000 vs 216000 → 10. */
+export function discountPercent(price: number, basePrice: number): number {
+  return price < basePrice ? Math.floor(((basePrice - price) * 100) / basePrice) : 0;
+}
+
+/** A path with the affiliate tag (and other query values) kept, e.g. withQuery('/', { aff, kategori }). */
+export function withQuery(path: string, params: Record<string, string | null | undefined>): string {
+  const q = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !!e[1]));
+  const s = q.toString();
+  return s ? `${path}?${s}` : path;
+}
