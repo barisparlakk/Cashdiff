@@ -13,6 +13,8 @@ Contracts: `docs/INTERFACES.md` §5 (create-policy), §7 (auth), §10 (shadow mo
 
 **Shadow mode (testers):** after buying something on Vatan, MediaMarkt or Hepsiburada, open the product page, click the CashDiff icon, check the date and click **Aldım, kaydet**. This only records the purchase (product, page price, category, date) for our measurements. It doesn't protect it or pay anything.
 
+**Language:** the TR / EN switch in the popup header is saved in `chrome.storage.local` and also applies to the order-page card, even while it's open. Before anyone picks, the card follows the store page's language and the popup follows the browser's (else Turkish).
+
 After editing files, click the reload ↻ icon on the extension's card in `chrome://extensions`, then reload the store tab.
 
 ## Files
@@ -22,9 +24,11 @@ After editing files, click the reload ↻ icon on the extension's card in `chrom
 | `manifest.json` | Content script only on `/orders/*` of the demo store (and `localhost:3001` for local dev). Host permission only for our Supabase project. `activeTab` + `scripting` let the popup read the open tab **only when the user clicks the icon**; no access to real stores otherwise, no browsing history |
 | `lib/product.js` | Shadow mode: reads the product from the open tab's JSON-LD (single TRY offer, category, seller). Skips variants and review products; rejects JSON-LD left over from client-side navigation |
 | `lib/order.js` | Reads the order from `data-cashdiff-*` attributes or schema.org `Order` JSON-LD. Only order no, product URL, price, currency and time |
-| `content.js` | The card (shadow DOM). Sends nothing until the user clicks |
+| `content.js` | The card (shadow DOM): order price, "Korumaya al" button and a sent → price check → protected tracker. Sends nothing until the user clicks |
+| `lib/i18n.js` | Popup and card text in Turkish and English, the language rule and price formatting |
+| `fonts/` | Outfit Bold (SIL OFL), the brand font for the wordmark and headings. Bundled, so no outside requests; the card loads it through `web_accessible_resources` on the demo store only |
 | `background.js` | Service worker. Holds the session and calls the backend for the content script, so the page never sees tokens |
-| `popup.*` | Sign-in, wallet, recent requests |
+| `popup.*` | Sign-in, payout wallet, recent protections, shadow mode, TR / EN switch |
 | `lib/api.js` | Supabase Auth + REST + Edge Function client (plain `fetch`, no build step) |
 | `lib/wallet.js` | Solana address check (base58, 32 bytes) |
 | `config.js` | Supabase URL and **anon** key (public values; RLS protects data). Never the service key |

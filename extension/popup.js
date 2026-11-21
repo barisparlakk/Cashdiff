@@ -3,6 +3,8 @@ import { createApi, ApiError } from './lib/api.js';
 import { isSolanaAddress } from './lib/wallet.js';
 import { readProduct, shadowStoreFor, toKurus } from './lib/product.js';
 
+const { KEY: LANG_KEY, STRINGS, pickLang, formatTL } = globalThis.CashDiffI18n; // lib/i18n.js
+
 const storage = {
   get: async (k) => (await chrome.storage.local.get(k))[k],
   set: (k, v) => chrome.storage.local.set({ [k]: v }),
@@ -11,8 +13,48 @@ const storage = {
 const api = createApi({ url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, fetch: (...a) => fetch(...a), storage });
 
 const $ = (id) => document.getElementById(id);
-const STATUS = { pending: 'Kontrol ediliyor', accepted: 'Korumada', rejected: 'Reddedildi' };
-const tl = (k) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(k / 100) + ' TL';
+const DEMO_STORE = 'https://demo.cashdiff.com';
+
+let lang = 'tr';
+let t = STRINGS.tr;
+const tl = (k) => formatTL(k, lang);
+// What the last load fetched, so switching language repaints without fetching again.
+const state = { session: null, wallet: null, requests: [], shadow: null };
+
+// ---- Language ------------------------------------------------------------------------------------
+
+const lookup = (path) => path.split('.').reduce((o, k) => o?.[k], t);
+
+/** Fills every data-t* element from the current language. */
+function translate() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = lookup(el.dataset.t);
+  for (const el of document.querySelectorAll('[data-t-placeholder]')) el.placeholder = lookup(el.dataset.tPlaceholder);
+  for (const el of document.querySelectorAll('[data-t-aria]')) el.setAttribute('aria-label', lookup(el.dataset.tAria));
+  for (const el of document.querySelectorAll('[data-t-title]')) el.title = lookup(el.dataset.tTitle);
+  for (const b of document.querySelectorAll('.lang-switch button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  if ($('shadow-save').dataset.done === '1') $('shadow-save').textContent = t.shadowSaved;
+  const email = $('code-form').dataset.email;
+  if (email) $('sent-to').textContent = t.codeSentTo(email);
+}
+
+function setLang(l) {
+  lang = l;
+  t = STRINGS[l];
+  translate();
+  paint();
+}
+
+for (const b of document.querySelectorAll('.lang-switch button')) {
+  b.addEventListener('click', () => {
+    if (b.dataset.lang === lang) return;
+    storage.set(LANG_KEY, b.dataset.lang); // shared with the order-page card
+    say('');
+    setLang(b.dataset.lang);
+  });
+}
+
+// ---- Messages ------------------------------------------------------------------------------------
 
 function say(text, cls = '') {
   $('msg').className = cls;
@@ -20,12 +62,12 @@ function say(text, cls = '') {
 }
 
 function errorText(e) {
-  if (!(e instanceof ApiError)) return 'Bağlantı hatası. İnternetini kontrol et.';
-  if (e.code === '23505') return 'Bu alışverişi zaten kaydettin.';
-  if (e.code === '42501') return 'Kaydedilemedi. Çıkış yapıp tekrar giriş yap.';
-  if (e.code === 'otp_expired' || e.status === 403) return 'Kod hatalı ya da süresi dolmuş.';
-  if (e.status === 429 || e.code === 'over_email_send_rate_limit') return 'Çok fazla deneme. Birkaç dakika sonra tekrar dene.';
-  return e.message || 'Bir hata oluştu.';
+  if (!(e instanceof ApiError)) return t.errNetwork;
+  if (e.code === '23505') return t.errDuplicate;
+  if (e.code === '42501') return t.errDenied;
+  if (e.code === 'otp_expired' || e.status === 403) return t.errCode;
+  if (e.status === 429 || e.code === 'over_email_send_rate_limit') return t.errRate;
+  return e.message || t.errGeneric;
 }
 
 async function busy(button, fn) {
@@ -43,12 +85,6 @@ async function busy(button, fn) {
 // Only when the user opens the popup on a supported store's product page: activeTab lets us read
 // that one tab now. Nothing is sent until "Aldım, kaydet".
 
-const SHADOW_ERRORS = {
-  no_product: 'Bu sayfada ürün bilgisi bulamadık. Ürün sayfasında olduğundan emin ol.',
-  stale_page: 'Sayfa değişmiş görünüyor. Sayfayı yenileyip tekrar dene.',
-  not_supported: 'Bu mağaza desteklenmiyor.',
-};
-
 async function readActiveTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id || !shadowStoreFor(tab.url ?? '')) return null;
@@ -63,117 +99,163 @@ async function readActiveTab() {
   return res?.result ? readProduct(res.result) : null;
 }
 
-async function renderShadow() {
+/** Reads the tab and fills the form once; paint() keeps the product line in the current language. */
+async function loadShadow() {
   const read = await readActiveTab().catch(() => null);
-  $('shadow').hidden = !read;
-  if (!read) return;
-  if (!read.ok) {
-    $('shadow-product').textContent = SHADOW_ERRORS[read.error] ?? 'Ürün okunamadı.';
-    $('shadow-save').disabled = true;
-    return;
-  }
+  state.shadow = read;
+  if (!read?.ok) return;
   const p = read.purchase;
-  $('shadow-product').textContent = `${p.title ?? 'Ürün'}${p.page_price ? ' · ' + tl(p.page_price) : ''}`;
   const plain = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   $('shadow-paid').value = p.page_price ? plain.format(p.page_price / 100) : '';
   const today = new Date().toISOString().slice(0, 10);
   const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   Object.assign($('shadow-date'), { value: today, max: today, min: monthAgo });
-  $('shadow-save').disabled = false;
 }
 
 $('shadow-save').addEventListener('click', (ev) =>
   busy(ev.currentTarget, async () => {
     const paid = toKurus($('shadow-paid').value.trim());
-    if (!Number.isSafeInteger(paid) || paid <= 0) return say('Ödediğin fiyatı yaz, ör. 1.189,00', 'err');
+    if (!Number.isSafeInteger(paid) || paid <= 0) return say(t.enterPaid, 'err');
     const read = await readActiveTab(); // read again: the tab may have changed since the popup opened
-    if (!read?.ok) return say(SHADOW_ERRORS[read?.error] ?? 'Ürün okunamadı.', 'err');
+    if (!read?.ok) return say(t.shadowErrors[read?.error] ?? t.shadowUnreadable, 'err');
     await api.recordShadow({ ...read.purchase, paid_price: paid, purchased_on: $('shadow-date').value });
     $('shadow-save').dataset.done = '1';
-    $('shadow-save').textContent = 'Kaydedildi ✓';
-    say('Kaydedildi. Teşekkürler, bu veri CashDiff\'in gerçek mağazalarda nasıl çalışacağını ölçmemize yardım ediyor.', 'ok');
+    $('shadow-save').textContent = t.shadowSaved;
+    say(t.shadowThanks, 'ok');
   }),
 );
 
-async function render() {
-  const s = await api.session().catch(() => null);
+// ---- Signed-in view --------------------------------------------------------------------------------
+
+async function load() {
+  state.session = await api.session().catch(() => null);
+  if (state.session) {
+    const [wallet, requests] = await Promise.all([api.getWallet().catch(() => null), api.recentRequests().catch(() => []), loadShadow()]);
+    state.wallet = wallet;
+    state.requests = requests;
+    $('wallet').value = wallet ?? '';
+    if (!wallet) say(t.addWallet);
+  }
+  paint();
+}
+
+/** A readable name from a product URL: ".../aurora-anc-kablosuz-kulaklik" → "aurora anc kablosuz kulaklik". */
+function nameFromUrl(url) {
+  const slug = decodeURIComponent(new URL(url).pathname.split('/').pop() ?? '');
+  return slug.replace(/\.html?$/, '').replace(/-p-\d+$/, '').replace(/-/g, ' ');
+}
+
+function paint() {
+  const s = state.session;
   $('signed-out').hidden = !!s;
   $('signed-in').hidden = !s;
   if (!s) return;
 
   $('who').textContent = s.user.email;
-  await renderShadow();
-  const wallet = await api.getWallet().catch(() => null);
-  $('wallet').value = wallet ?? '';
-  if (!wallet) say('Ödeme alabilmek için Solana cüzdan adresini ekle.');
+  $('avatar').textContent = (s.user.email ?? '?').slice(0, 1);
+
+  const chip = $('wallet-chip');
+  chip.className = `chip ${state.wallet ? 'ok' : 'missing'}`;
+  chip.textContent = state.wallet ? t.walletLinked : t.walletMissing;
+
+  const read = state.shadow;
+  $('shadow').hidden = !read;
+  if (read) {
+    if (read.ok) {
+      const p = read.purchase;
+      $('shadow-product').textContent = `${p.title ?? t.product}${p.page_price ? ' · ' + tl(p.page_price) : ''}`;
+      $('shadow-save').disabled = $('shadow-save').dataset.done === '1';
+    } else {
+      $('shadow-product').textContent = t.shadowErrors[read.error] ?? t.shadowUnreadable;
+      $('shadow-save').disabled = true;
+    }
+  }
 
   const list = $('requests');
-  const requests = await api.recentRequests().catch(() => []);
-  if (requests.length === 0) return;
+  if (state.requests.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    const title = document.createElement('strong');
+    title.textContent = t.noRequests;
+    const hint = document.createElement('span');
+    hint.className = 'hint';
+    hint.textContent = t.noRequestsHint;
+    const link = Object.assign(document.createElement('a'), { href: DEMO_STORE, target: '_blank', rel: 'noopener', textContent: `${t.openDemo} →` });
+    li.append(title, hint, link);
+    return list.replaceChildren(li);
+  }
   list.replaceChildren(
-    ...requests.map((r) => {
+    ...state.requests.map((r) => {
       const li = document.createElement('li');
-      const row = document.createElement('div');
-      row.className = 'row';
+      li.className = 'req';
       const name = document.createElement('span');
-      const slug = decodeURIComponent(new URL(r.product_url).pathname.split('/').pop() ?? '');
-      const label = slug.replace(/\.html?$/, '').replace(/-p-\d+$/, '').replace(/-/g, ' ');
-      name.textContent = label.length > 28 ? label.slice(0, 27) + '…' : label;
-      const status = document.createElement('span');
-      status.className = r.status;
-      status.textContent = STATUS[r.status] ?? r.status;
-      row.append(name, status);
-      const price = document.createElement('div');
-      price.className = 'muted';
-      price.textContent = `${tl(r.claimed_price)} · ${new Date(r.created_at).toLocaleDateString('tr-TR')}`;
-      li.append(row, price);
+      name.className = 'name';
+      name.textContent = nameFromUrl(r.product_url);
+      const pill = document.createElement('span');
+      pill.className = `pill ${r.status}`;
+      pill.textContent = t.status[r.status] ?? r.status;
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = `${tl(r.claimed_price)} · ${new Date(r.created_at).toLocaleDateString(t.locale)}`;
+      li.append(name, pill, meta);
       return li;
     }),
   );
 }
+
+// ---- Sign-in, wallet, sign-out ---------------------------------------------------------------------
 
 $('email-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const email = $('email').value.trim();
   busy(ev.submitter, async () => {
     await api.sendCode(email);
-    $('sent-to').textContent = email;
+    $('code-form').dataset.email = email;
+    $('sent-to').textContent = t.codeSentTo(email);
     $('email-form').hidden = true;
     $('code-form').hidden = false;
     $('code').focus();
-    say('Kod gönderildi. Gelen kutunu (ve spam klasörünü) kontrol et.', 'ok');
+    say(t.codeSent, 'ok');
   });
 });
 
 $('code-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   busy(ev.submitter, async () => {
-    await api.verifyCode($('sent-to').textContent, $('code').value.replace(/\D/g, ''));
-    say('Giriş yapıldı.', 'ok');
-    await render();
+    await api.verifyCode($('code-form').dataset.email, $('code').value.replace(/\D/g, ''));
+    say(t.signedIn, 'ok');
+    await load();
   });
 });
 
 $('back').addEventListener('click', () => {
   $('code-form').hidden = true;
   $('email-form').hidden = false;
+  delete $('code-form').dataset.email;
   say('');
 });
 
 $('wallet-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const address = $('wallet').value.trim();
-  if (!isSolanaAddress(address)) return say('Bu geçerli bir Solana adresi değil.', 'err');
+  if (!isSolanaAddress(address)) return say(t.badWallet, 'err');
   busy(ev.submitter, async () => {
     await api.setWallet(address);
-    say('Cüzdan kaydedildi.', 'ok');
+    state.wallet = address;
+    paint();
+    say(t.walletSaved, 'ok');
   });
 });
 
 $('sign-out').addEventListener('click', async () => {
   await api.signOut();
-  say('Çıkış yapıldı.');
-  await render();
+  say(t.signedOut);
+  await load();
 });
 
-render();
+// ---- Start -------------------------------------------------------------------------------------------
+
+lang = pickLang(await storage.get(LANG_KEY).catch(() => null), navigator.language);
+t = STRINGS[lang];
+translate();
+load();
