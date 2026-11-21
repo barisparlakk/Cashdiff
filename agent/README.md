@@ -1,6 +1,6 @@
 # agent/
 
-The price agent: the **collector** reads `products.csv`, fetches each product page politely, reads the price (schema.org JSON-LD, then a store-specific selector, then an LLM as last resort), and stores it in Supabase. The **policy worker** turns pending policy requests into on-chain policies, and its **drop watcher** attests price drops and claims payouts.
+The price agent: the **collector** reads `products.csv`, fetches each product page politely, reads the price (schema.org JSON-LD, then a store-specific selector, then an LLM as last resort), and stores it in Supabase. The **policy worker** turns pending policy requests into on-chain policies, its **drop watcher** attests price drops and claims payouts, and its **rate keeper** keeps the pool's TRY→USDC rate current.
 
 Contracts (units, product hash, schema) are in `docs/INTERFACES.md`.
 
@@ -78,6 +78,7 @@ The GitHub workflow (`.github/workflows/collect.yml`) is now manual-only, which 
 - `src/report.ts`: `npm run report [-- --days 3]`. Per-store success rate, how prices were read (jsonld/embedded/llm), top failure reasons.
 - `src/chain.ts`: Anchor client for the program, built from `program/idl/cashdiff.json` and signed with the agent key.
 - `src/policy.ts` + `src/policy-worker.ts`: the policy worker (see above).
+- `src/rate.ts`: the rate keeper (INTERFACES §11). Every 10 min: Binance USDC/TRY and USDT/TRY, BtcTurk USDT/TRY → median (needs 2 sources within 2%) → `update_rate` when it moved ≥ 0.1% or is ≥ 30 min old, never more than the program's per-update limit. Every read goes to `fx_rates`. Until the program has `update_rate`, it only records.
 - `src/drops.ts` + `src/watch.ts`: the drop watcher (see above).
 - `src/sink.ts`: writes to Supabase, or to a JSONL file for dry runs.
 - `src/shadow.ts`: the collector also reads Vatan and MediaMarkt products that testers recorded in shadow mode in the last 30 days (`shadow_purchases`, `docs/INTERFACES.md` §10), so their later prices are collected too.

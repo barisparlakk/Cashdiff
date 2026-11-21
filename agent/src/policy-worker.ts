@@ -1,6 +1,8 @@
 // Policy worker (docs/INTERFACES.md §4–5). Runs on the agent's Mac:
 //  - every 15 s it picks up pending policy_requests, checks the store page, creates the policy on
 //    devnet, and records the result;
+//  - every 10 min it reads the TRY→USDC rate from public tickers and posts it to the pool when it
+//    moved or is getting old (rate.ts, INTERFACES §11);
 //  - every 60 s it runs the drop watcher (watch.ts): re-reads products with active policies when
 //    due, attests drops, closes stale attestations, claims payouts and expires old policies. When
 //    the Solana RPC fails it backs off (up to 10 min), so an outage or rate limit isn't made worse.
@@ -15,6 +17,7 @@ import { storeForUrl } from './stores.js';
 import { SupabaseSink } from './sink.js';
 import { decide, type Outcome, type PolicyRequest, type PriceRead } from './policy.js';
 import { Watcher, watchDelaySecs } from './watch.js';
+import { RATE_EVERY_SECS, RateKeeper } from './rate.js';
 
 const POLL_SECS = 15;
 const MAX_ATTEMPTS = 5; // transient failures (store unreachable, RPC trouble) before we reject
@@ -158,6 +161,8 @@ async function main() {
   const watcher = new Watcher(db, sink, chain, readPrice);
   let nextWatch = 0;
   let watchFailures = 0;
+  const rates = new RateKeeper(db, chain);
+  let nextRate = 0;
   // The balance is informational: an RPC outage at startup mustn't stop the worker (launchd would
   // restart it every 30 s and hammer the RPC; on Nov 20 that's what kept it rate-limited).
   const balance = await chain.balanceSol().then((b) => `${b.toFixed(3)} SOL`).catch((e) => `balance unknown (${(e as Error).message.slice(0, 80)})`);
@@ -174,6 +179,11 @@ async function main() {
       }
     } catch (e) {
       console.error(`! poll: ${(e as Error).message}`);
+    }
+    if (once || Date.now() >= nextRate) {
+      // Before the watcher, so claims use a fresh rate. A failed rate round never blocks them.
+      await rates.tick().catch((e) => console.error(`! rate: ${(e as Error).message.slice(0, 160)}`));
+      nextRate = Date.now() + RATE_EVERY_SECS * 1000;
     }
     if (once || Date.now() >= nextWatch) {
       try {

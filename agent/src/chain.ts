@@ -22,6 +22,9 @@ export type PoolState = {
   reserves: bigint;
   outstandingExposure: bigint;
   maxExposureRatioBps: number;
+  /** Live-rate fields (INTERFACES §11); undefined until the program has update_rate. */
+  rateUpdatedTs?: number;
+  maxRateChangeBps?: number;
 };
 
 export type PolicyState = {
@@ -138,7 +141,22 @@ export class Chain {
       reserves: big(p.reserves),
       outstandingExposure: big(p.outstandingExposure),
       maxExposureRatioBps: Number(p.maxExposureRatioBps),
+      rateUpdatedTs: p.rateUpdatedTs != null ? Number(p.rateUpdatedTs) : undefined,
+      maxRateChangeBps: p.maxRateChangeBps != null ? Number(p.maxRateChangeBps) : undefined,
     };
+  }
+
+  /** Whether the deployed program (its IDL) has update_rate yet (INTERFACES §11). */
+  canUpdateRate(): boolean {
+    return typeof (this.program.methods as any).updateRate === 'function';
+  }
+
+  /** Sends update_rate (agent signs). Returns the transaction signature. */
+  async updateRate(kurusPerUsdc: bigint): Promise<string> {
+    return (this.program.methods as any)
+      .updateRate(new BN(kurusPerUsdc.toString()))
+      .accountsPartial({ agent: this.agent.publicKey, pool: this.poolPda() })
+      .rpc();
   }
 
   /** The policy for this order, or null if none exists yet. */

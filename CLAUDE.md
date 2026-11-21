@@ -26,7 +26,7 @@ Work in your own folder. Don't change the other person's folder unless asked. If
 - **Never add AI attribution.** No `Co-Authored-By: Claude`, no "Generated with Claude Code", and no mention of Claude in commits, PRs or files.
 - Use a separate branch per person or feature. Merge to `main` through a PR, and the other person skims it.
 - Secrets go only in `.env` (gitignored), with `.env.example` committed. The agent signing key is never committed.
-- Store prices as integer minor units (kuruş) plus a currency. Use a fixed TRY→USDC rate from config.
+- Store prices as integer minor units (kuruş) plus a currency. The TRY→USDC rate is live: the agent posts the market rate to the pool, and payouts use the rate at claim time (`docs/INTERFACES.md` §11).
 - Product ID: `sha256(normalized_url)`, using the same function in the agent and the program.
 - Privacy (KVKK): store only product, price, date and wallet address. No names or addresses, and no browsing history.
 - The extension asks for host permissions only for supported stores and the demo store. Affiliate links are added only when the user clicks.
