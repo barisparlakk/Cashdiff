@@ -7,7 +7,8 @@ import { PROGRAM_ID, RPC_URL } from "./solana";
 
 const POOL_DISC = [241, 154, 109, 4, 17, 177, 109, 188];
 const POLICY_DISC = [222, 135, 7, 163, 235, 177, 33, 68];
-const POOL_SIZE = 223; // 8 + Pool::INIT_SPACE
+const POOL_SIZE = 223; // before the live rate; the upgraded pool is POOL_V2_SIZE
+const POOL_V2_SIZE = 241; // 8 + Pool::INIT_SPACE
 const POLICY_SIZE = 165; // 8 + Policy::INIT_SPACE
 
 export type PoolState = {
@@ -27,6 +28,10 @@ export type PoolState = {
   outstandingExposure: number; // micro-USDC
   totalPaid: number; // micro-USDC
   policyCount: number;
+  // Live rate (docs/INTERFACES.md §11); null on a pool from before the upgrade.
+  rateUpdatedTs: number | null; // unix seconds
+  maxRateChangeBps: number | null;
+  maxRateAgeSecs: number | null;
 };
 
 export type PolicySummary = {
@@ -68,7 +73,24 @@ function decodePool(address: PublicKey, d: Buffer): PoolState {
     outstandingExposure: u64(d, 197),
     totalPaid: u64(d, 205),
     policyCount: u64(d, 213),
+    // bump 221, vault_bump 222; the live-rate fields follow (pool v2, 241 bytes).
+    rateUpdatedTs: d.length >= POOL_V2_SIZE ? i64(d, 223) : null,
+    maxRateChangeBps: d.length >= POOL_V2_SIZE ? d.readUInt16LE(231) : null,
+    maxRateAgeSecs: d.length >= POOL_V2_SIZE ? i64(d, 233) : null,
   };
+}
+
+/** The pool's current TRY→USDC rate, read in the browser. Null if it can't be read. */
+export async function loadRate(): Promise<number | null> {
+  if (!PROGRAM_ID) return null;
+  try {
+    const [poolKey] = PublicKey.findProgramAddressSync([Buffer.from("pool")], PROGRAM_ID);
+    const info = await new Connection(RPC_URL, "confirmed").getAccountInfo(poolKey);
+    return info ? decodePool(poolKey, info.data).kurusPerUsdc : null;
+  } catch (e) {
+    console.warn("pool rate", e);
+    return null;
+  }
 }
 
 /** A policy account, or null if the bytes aren't one. The dashboard uses it too (lib/items.ts). */

@@ -11,12 +11,14 @@ export default function Purchases({
   items,
   error,
   justPaid = [],
+  rate,
   lang,
   t,
 }: {
   items: Item[] | null;
   error: boolean;
   justPaid?: string[]; // keys of purchases paid while the page was open
+  rate?: number; // the pool's live kuruş per USDC, for estimates
   lang: Lang;
   t: DashCopy;
 }) {
@@ -44,7 +46,14 @@ export default function Purchases({
       ) : (
         <ul className="rows">
           {items.map((item) => (
-            <Row key={item.key} item={item} justPaid={justPaid.includes(item.key)} lang={lang} t={t} />
+            <Row
+              key={item.key}
+              item={item}
+              justPaid={justPaid.includes(item.key)}
+              rate={rate}
+              lang={lang}
+              t={t}
+            />
           ))}
         </ul>
       )}
@@ -55,11 +64,13 @@ export default function Purchases({
 export function Row({
   item,
   justPaid = false,
+  rate,
   lang,
   t,
 }: {
   item: Item;
   justPaid?: boolean;
+  rate?: number;
   lang: Lang;
   t: DashCopy;
 }) {
@@ -129,7 +140,7 @@ export function Row({
                     : item.status === "paid"
                       ? null // paid, but the amount couldn't be read: show none rather than a guess
                       : diff > 0
-                        ? t.estimate(formatUsdc(estimatePayout(diff, cap), lang))
+                        ? t.estimate(formatUsdc(estimatePayout(diff, cap, rate), lang))
                         : t.cap(formatUsdc(cap, lang))}
                 </small>
               </dd>

@@ -100,8 +100,27 @@ function Pool({
     [t.accounts.agent, pool.agent],
   ];
 
+  // The live rate's limits and last update, once the pool has them (docs/INTERFACES.md §11).
+  const rateRule =
+    pool.rateUpdatedTs && pool.maxRateChangeBps && pool.maxRateAgeSecs
+      ? {
+          label: t.rules.rate.label,
+          body: t.rateLive(
+            formatPercent(pool.maxRateChangeBps / 10_000, lang),
+            formatDuration(pool.maxRateAgeSecs, lang),
+            new Date(pool.rateUpdatedTs * 1000).toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "Europe/Istanbul",
+            }),
+          ),
+        }
+      : t.rules.rate;
+
   const rules: [string, { label: string; body: string }][] = [
-    [t.ratePerUsdc(formatTry(pool.kurusPerUsdc, lang)), t.rules.rate],
+    [t.ratePerUsdc(formatTry(pool.kurusPerUsdc, lang)), rateRule],
     [usdc(pool.capUsdc), t.rules.cap],
     [formatDuration(pool.policyDurationSecs, lang), t.rules.duration],
     [formatDuration(pool.minAttestationGapSecs, lang), t.rules.gap],

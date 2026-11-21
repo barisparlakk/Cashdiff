@@ -19,7 +19,7 @@ export const poolCopy = {
     // Rules
     rulesTitle: "Kurallar",
     rules: {
-      rate: { label: "Sabit kur", body: "Fiyat farkı bu kurla USDC’ye çevrilir." },
+      rate: { label: "Güncel kur", body: "Fiyat farkı bu kurla USDC’ye çevrilir." },
       cap: { label: "Alışveriş başına tavan", body: "Bir alışverişe ödenebilecek en yüksek tutar." },
       duration: { label: "Koruma süresi", body: "Alıştan sonra fiyatı bu süre boyunca izleriz." },
       gap: {
@@ -30,6 +30,8 @@ export const poolCopy = {
       ratio: { label: "Koruma sınırı", body: "Aktif korumaların toplam tavanı rezervin bu oranını geçemez." },
     },
     ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
+    rateLive: (change: string, age: string, updated: string) =>
+      `Fark, ödeme anındaki kurla USDC’ye çevrilir. Ajan kuru piyasadan günceller (tek seferde en fazla ${change}); ${age} güncellenmeyen kurla ödeme yapılmaz. Son güncelleme: ${updated}.`,
     // Numbers
     numbersTitle: "Sayılar",
     totalPolicies: "Toplam koruma",
@@ -73,7 +75,7 @@ export const poolCopy = {
     usageOf: (used: string, limit: string) => `Set aside for active protections: ${used} / ${limit}`,
     rulesTitle: "The rules",
     rules: {
-      rate: { label: "Fixed rate", body: "Price differences are converted to USDC at this rate." },
+      rate: { label: "Live rate", body: "Price differences are converted to USDC at this rate." },
       cap: { label: "Cap per purchase", body: "The most a single purchase can be paid." },
       duration: { label: "Protection period", body: "How long we watch the price after you buy." },
       gap: {
@@ -84,6 +86,8 @@ export const poolCopy = {
       ratio: { label: "Protection limit", body: "The caps of active protections can’t add up to more than this share of reserves." },
     },
     ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
+    rateLive: (change: string, age: string, updated: string) =>
+      `Differences are converted to USDC at the rate when the payout is made. The agent updates it from the market (at most ${change} at a time); no payout uses a rate older than ${age}. Last updated ${updated}.`,
     numbersTitle: "By the numbers",
     totalPolicies: "Protections so far",
     active: "Active",
