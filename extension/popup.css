@@ -124,6 +124,8 @@ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pill.pending { color: var(--warn); background: var(--warn-soft); }
 .pill.accepted { color: var(--ok); background: var(--ok-soft); }
 .pill.rejected { color: var(--err); background: var(--err-soft); }
+.pill.paid { color: #fff; background: var(--ok); }
+.req .meta a { color: var(--navy); font-weight: 600; }
 .empty { text-align: center; background: var(--card); border: 1px dashed #c8d0dc; border-radius: 12px; padding: 16px 14px; display: grid; gap: 4px; justify-items: center; }
 .empty strong { font-size: 14px; }
 .empty a { margin-top: 6px; color: var(--navy); font-weight: 700; font-size: 13px; }
