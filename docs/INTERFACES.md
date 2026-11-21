@@ -12,9 +12,9 @@
 | Currency | ISO 4217 code | `text` / `[u8; 3]` | `TRY` only for the hackathon. |
 | USDC amounts | micro-USDC (6 decimals, same as the mint) | `u64` / `bigint` | `5_000_000` = $5. |
 | Timestamps | Unix seconds, UTC | `i64` / `timestamptz` | |
-| TRY→USDC rate | kuruş per 1 USDC | `u64`, stored in Pool config | Fixed for the hackathon. Value set at deploy (about current TRY/USD, e.g. `4200` = 42.00 TL). |
+| TRY→USDC rate | kuruş per 1 USDC | `u64`, stored in Pool config | **Live** (changed Nov 21, was fixed at `4800`). The agent posts the market rate with `update_rate` (§3, §11); `claim` refuses a stale rate. e.g. `5080` = 50.80 TL. |
 
-Payout: `payout_usdc = min((purchase_price - attested_price) * 1_000_000 / kurus_per_usdc, cap_usdc)` (integer division, rounds down).
+Payout: `payout_usdc = min((purchase_price - attested_price) * 1_000_000 / kurus_per_usdc, cap_usdc)` (integer division, rounds down), using the pool's rate **at claim time**: the user gets the TL difference converted at the day's rate.
 
 ## 2. Product ID hash — *Proposed (Barış)*
 
@@ -55,7 +55,10 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 | `agent` | `Pubkey` | The attester key (§9) |
 | `usdc_mint`, `vault` | `Pubkey` | |
 | `currency` | `[u8; 3]` | `TRY`. Can't change after setup |
-| `kurus_per_usdc` | `u64` | Fixed rate (§1) |
+| `kurus_per_usdc` | `u64` | Live rate (§1, §11). *Proposed:* set by `update_rate` (agent) or `update_pool` (admin) |
+| `rate_updated_ts` | `i64` | *Proposed.* Chain time of the last rate change |
+| `max_rate_change_bps` | `u16` | *Proposed.* Largest change one `update_rate` may make. `500` = 5% |
+| `max_rate_age_secs` | `i64` | *Proposed.* `claim` fails with `RateStale` when `chain_now - rate_updated_ts` is larger. `3600` |
 | `cap_usdc` | `u64` | Max payout for each new policy. Beta: `5_000_000` |
 | `policy_duration_secs` | `i64` | 30 days = `2_592_000` |
 | `min_attestation_gap_secs` | `i64` | The 24h rule = `86_400`. Lowered for the live demo |
@@ -88,17 +91,18 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 | Instruction | Signers | Args | Rules |
 |---|---|---|---|
 | `initialize_pool` | admin | `PoolParams` | Only the program's upgrade authority. The mint must have 6 decimals |
-| `update_pool` | admin | `PoolParams` | Changes the agent key, rate, cap, windows and ratio. Existing policies keep their cap, expiry and attestation gap |
+| `update_pool` | admin | `PoolParams` | Changes the agent key, rate, cap, windows and ratio. Existing policies keep their cap, expiry and attestation gap. *Proposed:* also sets `rate_updated_ts` |
+| `update_rate` | **agent** | `kurus_per_usdc` | *Proposed (Nov 21).* Sets the live rate and `rate_updated_ts = chain_now`. Fails with `RateChangeTooLarge` if it differs from the current rate by more than `max_rate_change_bps`, and with `InvalidRate` if it's 0. The admin can still override with `update_pool` |
 | `deposit` | LP | `amount` | Mints shares at the current share price (1:1 when the pool is empty) |
 | `withdraw` | LP | `shares` | Fails if the remaining reserves would break the exposure limit |
 | `contribute` | anyone | `amount` | Adds USDC **without** minting shares. This is where confirmed affiliate commissions go |
 | `create_policy` | **agent** (+ `payer`, normally the agent) | `user, product_hash, order_ref_hash, purchase_price` | Fails with `ExposureLimit` if `outstanding_exposure + cap_usdc` breaks the limit (the backend's `503`). A repeated order fails because the policy account already exists (the backend's `409`, see the notes) |
 | `submit_attestation` | **agent** | `product_hash, price, observed_ts` | `observed_ts` must be within `[chain_now - 3600, chain_now + 60]`, so submit right after observing |
-| `claim` | **agent** or the policy's `user` (`claimer`) | none | Accounts: `claimer`, `vault`, `policy`, `attestation_a` (earlier), `attestation_b` (later), `user_token`. Rules in §4 |
+| `claim` | **agent** or the policy's `user` (`claimer`) | none | Accounts: `claimer`, `vault`, `policy`, `attestation_a` (earlier), `attestation_b` (later), `user_token`. Rules in §4. *Proposed:* fails with `RateStale` if the rate is older than `max_rate_age_secs` |
 | `expire_policy` | anyone | none | After `expiry_ts + claim_grace_secs`: status becomes `Expired` and the exposure is released |
 | `close_attestation` | **agent** | none | Closes an attestation and returns its rent to the agent. Also how stale attestations are removed (§4) |
 
-`PoolParams` = `agent, currency, kurus_per_usdc, cap_usdc, policy_duration_secs, min_attestation_gap_secs, claim_grace_secs, max_exposure_ratio_bps`.
+`PoolParams` = `agent, currency, kurus_per_usdc, cap_usdc, policy_duration_secs, min_attestation_gap_secs, claim_grace_secs, max_exposure_ratio_bps` (*proposed:* `+ max_rate_change_bps, max_rate_age_secs`).
 
 ### Notes for the agent
 
@@ -212,6 +216,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `affiliate_events` | Simulated affiliate network (`demo-store/lib/affiliate.ts`) | `order_ref_hash`, `store`, `sale_amount`, `commission` (kuruş, 4%), `status` (`sale_pending`/`confirmed`/`reversed`). Append-only: one row per status change, the latest row is the current status. `confirmed` is final and is what gets contributed to the pool |
 | `shadow_purchases` | Self-reported real-store purchases (§10). Users insert and read their own | `user_id`, `store` (`vatan`/`mediamarkt`/`hepsiburada`), `product_url` (the store's canonical URL), `title`, `paid_price` (kuruş, what the tester says they paid), `page_price` (kuruş on the page when recorded, may be null), `currency`, `category`, `seller`, `purchased_on` (date), `created_at`. Unique per user, product and date |
 | `waitlist` | Landing-page sign-ups (`web/`) | `email` (unique), `created_at` |
+| `fx_rates` | Every rate the agent read (§11). Readable by everyone (rate history on the pool page) | `observed_at`, `kurus_per_usdc`, `sources` (jsonb: each source's price), `spread_bps`, `posted` (bool), `tx_signature` (when posted on-chain), `skipped_reason` |
 
 - `order_ref_hash = sha256(store + ":" + order_id)`. The raw order ID isn't stored (KVKK: minimum data). It's enough to dedupe.
 - **RLS:**
@@ -270,6 +275,23 @@ Goal: real unit-economics data without affiliate accounts. Testers record their 
 - **Commission side:** computed at analysis time from the stored category path and a rate table with a source per rate. Rates are not hard-coded.
 - **Not protection:** nothing here creates a policy or pays out. The button copy says "kaydet" (record), not "koru" (protect).
 
+## 11. Live TRY→USDC rate — *Proposed (Barış, Nov 21); program part for Selim*
+
+The rate used to be a fixed `4800` (48.00 TL). On Nov 21 the market was about 50.8, so every payout was about 6% too high. Now the agent keeps the pool's rate current, the same way it already reports prices.
+
+**Agent (policy worker), every 10 minutes:**
+1. Read USDC/TRY from public tickers, no API keys: Binance `USDCTRY`, Binance `USDTTRY`, BtcTurk `USDTTRY` (USDT ≈ USDC).
+2. Need at least 2 answers. Take the **median**; if the sources differ by more than **2%** (`(max − min) / median`), skip this round and log it.
+3. Convert: `kurus_per_usdc = round(median × 100)`.
+4. Post `update_rate` when the rate moved by **≥ 0.1%** from the pool's rate, or the last update is **≥ 30 minutes** old (keeps it well inside `max_rate_age_secs`). A move larger than `max_rate_change_bps` isn't sent; it's logged for the admin.
+5. Record every read in `fx_rates`, posted or not.
+
+Until the program has `update_rate`, the agent only records the rate in `fx_rates` and logs that it can't post yet.
+
+**Why the agent and not an oracle:** the agent is already the trusted key for prices, so this adds no new trust. The program's limits (5% per update, stale-rate check) cap the damage of a bad or stopped agent. A Pyth USD/TRY feed read inside the program is the trust-minimised next step after the hackathon (FX feeds pause on weekends, so it needs a fallback anyway).
+
+**Web:** show the pool's `kurus_per_usdc` (and `rate_updated_ts`) instead of a fixed value; estimates use the same rate the claim will use.
+
 ## Store support (probed Sat Nov 14)
 
 | Store | Plain fetch | Price source | Collector |
@@ -296,6 +318,6 @@ We don't try to get past bot protection.
 
    **Recommendation: (a) for the hackathon, (c) after.** The demo store is unaffected. Shadow mode as built (§10): Vatan, MediaMarkt and Hepsiburada; Trendyol dropped.
 2. **Trendyol seller check.** JSON-LD has no `seller`, and Trendyol is a marketplace where many sellers list the same product. The seller check has to read the page's own seller data (Mon).
-3. **Fixed TRY→USDC rate value.** Pick it on deploy day.
+3. ~~**Fixed TRY→USDC rate value.** Pick it on deploy day.~~ **Changed (Nov 21):** the rate is live, posted by the agent (§11).
 4. ~~Is `MIN_GAP` a Pool config value (easy demo) or a constant?~~ **Resolved:** it's the pool config value `min_attestation_gap_secs`, copied into each policy at creation (§3).
 5. ~~Who signs `create_policy` in the backend?~~ **Resolved (Barış, Nov 15):** the Mac agent. The Edge Function writes a `policy_requests` row, and the agent's policy worker verifies the price and signs (§5).
