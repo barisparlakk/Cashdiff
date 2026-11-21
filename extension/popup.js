@@ -2,7 +2,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { createApi, ApiError } from './lib/api.js';
 import { isSolanaAddress } from './lib/wallet.js';
 import { readProduct, shadowStoreFor, toKurus } from './lib/product.js';
-import { explorerTx, formatUsdc } from './lib/payouts.js';
+import { DASHBOARD_URL, explorerTx, formatUsdc, productLabel } from './lib/payouts.js';
 
 const { KEY: LANG_KEY, STRINGS, pickLang, formatTL } = globalThis.CashDiffI18n; // lib/i18n.js
 
@@ -15,6 +15,7 @@ const api = createApi({ url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, fetch: (.
 
 const $ = (id) => document.getElementById(id);
 const DEMO_STORE = 'https://demo.cashdiff.com';
+const POOL_URL = 'https://www.cashdiff.com/pool';
 
 let lang = 'tr';
 let t = STRINGS.tr;
@@ -57,9 +58,13 @@ for (const b of document.querySelectorAll('.lang-switch button')) {
 
 // ---- Messages ------------------------------------------------------------------------------------
 
+let sayTimer = null;
 function say(text, cls = '') {
   $('msg').className = cls;
   $('msg').textContent = text;
+  clearTimeout(sayTimer);
+  // In the signed-in app the message floats above the tabs; confirmations fade after a few seconds.
+  if (text && cls !== 'err' && state.session) sayTimer = setTimeout(() => say(''), 3500);
 }
 
 function errorText(e) {
@@ -133,7 +138,7 @@ async function load() {
   if (state.session) {
     const [wallet, requests, claims] = await Promise.all([
       api.getWallet().catch(() => null),
-      api.recentRequests().catch(() => []),
+      api.recentRequests(20).catch(() => []),
       api.recentClaims().catch(() => []),
       loadShadow(),
     ]);
@@ -141,7 +146,6 @@ async function load() {
     state.requests = requests;
     state.claims = claims;
     $('wallet').value = wallet ?? '';
-    if (!wallet) say(t.addWallet);
   }
   paint();
 }
@@ -152,18 +156,54 @@ function nameFromUrl(url) {
   return slug.replace(/\.html?$/, '').replace(/-p-\d+$/, '').replace(/-/g, ' ');
 }
 
+const link = (href, text) => Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', textContent: text });
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text ?? '' });
+const shortAddress = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+
+function emptyState(title, hint, linkText) {
+  const li = el('li', 'empty');
+  li.append(el('strong', '', title), el('span', 'hint', hint));
+  if (linkText) li.append(link(DEMO_STORE, `${linkText} →`));
+  return li;
+}
+
+/** Which tab is open: home (protections), payouts or settings. */
+let view = 'home';
+function show(v) {
+  view = v;
+  for (const name of ['home', 'payouts', 'settings']) $(`view-${name}`).hidden = name !== v;
+  for (const b of document.querySelectorAll('.tabs button')) {
+    if (b.dataset.view === v) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  }
+  document.querySelector('.views').scrollTop = 0;
+}
+for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => show(b.dataset.view));
+
 function paint() {
   const s = state.session;
   $('signed-out').hidden = !!s;
   $('signed-in').hidden = !s;
   if (!s) return;
+  const paidByPolicy = new Map(state.claims.map((c) => [c.policyId, c]));
 
+  // Header: who, and the payout wallet (click to copy), like a wallet app's account row.
   $('who').textContent = s.user.email;
   $('avatar').textContent = (s.user.email ?? '?').slice(0, 1);
+  $('wallet-short').className = `wallet-short${state.wallet ? '' : ' missing'}`;
+  $('wallet-short-text').textContent = state.wallet ? shortAddress(state.wallet) : t.addWalletShort;
+  $('wallet-short').title = state.wallet ?? t.addWallet;
+  $('wallet-banner').hidden = !!state.wallet;
 
-  const chip = $('wallet-chip');
-  chip.className = `chip ${state.wallet ? 'ok' : 'missing'}`;
-  chip.textContent = state.wallet ? t.walletLinked : t.walletMissing;
+  // Home: total refunded, counts, quick links.
+  const total = state.claims.reduce((sum, c) => sum + c.amountUsdc, 0);
+  $('total-paid').textContent = formatUsdc(total, lang);
+  const active = state.requests.filter((r) => r.status === 'accepted' && !paidByPolicy.has(r.policy_id)).length;
+  const checking = state.requests.filter((r) => r.status === 'pending').length;
+  $('balance-sub').textContent = t.balanceSub(active, checking);
+  $('go-store').href = DEMO_STORE;
+  $('go-dashboard').href = DASHBOARD_URL;
+  $('go-pool').href = POOL_URL;
 
   const read = state.shadow;
   $('shadow').hidden = !read;
@@ -178,42 +218,50 @@ function paint() {
     }
   }
 
-  const list = $('requests');
-  if (state.requests.length === 0) {
-    const li = document.createElement('li');
-    li.className = 'empty';
-    const title = document.createElement('strong');
-    title.textContent = t.noRequests;
-    const hint = document.createElement('span');
-    hint.className = 'hint';
-    hint.textContent = t.noRequestsHint;
-    const link = Object.assign(document.createElement('a'), { href: DEMO_STORE, target: '_blank', rel: 'noopener', textContent: `${t.openDemo} →` });
-    li.append(title, hint, link);
-    return list.replaceChildren(li);
-  }
-  list.replaceChildren(
-    ...state.requests.map((r) => {
-      const li = document.createElement('li');
-      li.className = 'req';
-      const name = document.createElement('span');
-      name.className = 'name';
-      name.textContent = nameFromUrl(r.product_url);
-      const paid = r.policy_id ? state.claims.find((c) => c.policyId === r.policy_id) : null;
-      const pill = document.createElement('span');
-      pill.className = `pill ${paid ? 'paid' : r.status}`;
-      pill.textContent = paid ? `${t.status.paid} · ${formatUsdc(paid.amountUsdc, lang)} USDC` : (t.status[r.status] ?? r.status);
-      const meta = document.createElement('span');
-      meta.className = 'meta';
-      meta.textContent = `${tl(r.claimed_price)} · ${new Date(r.created_at).toLocaleDateString(t.locale)}`;
-      if (paid?.txSignature) {
-        const link = Object.assign(document.createElement('a'), { href: explorerTx(paid.txSignature), target: '_blank', rel: 'noopener', textContent: t.viewTx });
-        meta.append(' · ', link);
-      }
-      li.append(name, pill, meta);
-      return li;
-    }),
+  $('requests').replaceChildren(
+    ...(state.requests.length === 0
+      ? [emptyState(t.noRequests, t.noRequestsHint, t.openDemo)]
+      : state.requests.map((r) => {
+          const li = el('li', 'req');
+          const paid = r.policy_id ? paidByPolicy.get(r.policy_id) : null;
+          const pill = el('span', `pill ${paid ? 'paid' : r.status}`, paid ? `${t.status.paid} · ${formatUsdc(paid.amountUsdc, lang)} USDC` : (t.status[r.status] ?? r.status));
+          const meta = el('span', 'meta', `${tl(r.claimed_price)} · ${new Date(r.created_at).toLocaleDateString(t.locale)}`);
+          li.append(el('span', 'name', nameFromUrl(r.product_url)), pill, meta);
+          return li;
+        })),
   );
+
+  // Payouts: what was paid, for which drop, with the transaction.
+  $('payouts').replaceChildren(
+    ...(state.claims.length === 0
+      ? [emptyState(t.noPayouts, t.noPayoutsHint)]
+      : state.claims.map((c) => {
+          const li = el('li', 'payout');
+          const drop = c.purchasePrice != null && c.paidOnPrice != null ? c.purchasePrice - c.paidOnPrice : null;
+          const meta = el('span', 'meta', [drop > 0 ? t.dropped(tl(drop)) : null, new Date(c.createdAt).toLocaleDateString(t.locale)].filter(Boolean).join(' · '));
+          if (c.txSignature) meta.append(' · ', link(explorerTx(c.txSignature), t.viewTx));
+          li.append(el('span', 'coin', '$'), el('span', 'name', productLabel(c) ?? t.product), el('span', 'amount', `+${formatUsdc(c.amountUsdc, lang)} USDC`), meta);
+          return li;
+        })),
+  );
+
+  // Settings
+  const chip = $('wallet-chip');
+  chip.className = `chip ${state.wallet ? 'ok' : 'missing'}`;
+  chip.textContent = state.wallet ? t.walletLinked : t.walletMissing;
+  $('settings-email').textContent = s.user.email;
+  $('version').textContent = chrome.runtime?.getManifest?.().version ?? '';
 }
+
+$('wallet-short').addEventListener('click', async () => {
+  if (!state.wallet) return show('settings');
+  await navigator.clipboard.writeText(state.wallet).catch(() => {});
+  say(t.copied, 'ok');
+});
+$('wallet-banner').addEventListener('click', () => {
+  show('settings');
+  $('wallet').focus();
+});
 
 // ---- Sign-in, wallet, sign-out ---------------------------------------------------------------------
 
@@ -261,6 +309,8 @@ $('wallet-form').addEventListener('submit', (ev) => {
 
 $('sign-out').addEventListener('click', async () => {
   await api.signOut();
+  state.session = null;
+  show('home');
   say(t.signedOut);
   await load();
 });

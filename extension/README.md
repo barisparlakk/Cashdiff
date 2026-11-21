@@ -31,7 +31,7 @@ After editing files, click the reload ↻ icon on the extension's card in `chrom
 | `fonts/` | Outfit Bold (SIL OFL, `fonts/OFL.txt`), the brand font for the wordmark and headings. Bundled, so no outside requests; the card loads it through `web_accessible_resources` on the demo store only |
 | `background.js` | Service worker. Holds the session and calls the backend for the content script, so the page never sees tokens. Checks for new payouts every 30 s (`alarms`) and shows them (`notifications`) |
 | `lib/payouts.js` | Which payouts are new since the last check, and the notification text |
-| `popup.*` | Sign-in, payout wallet, recent protections, shadow mode, TR / EN switch |
+| `popup.*` | Signed out: pitch and email-code sign-in. Signed in, like a wallet app: account header (email, short wallet address, click to copy), and three tabs. **Korumalar** (total refunded, quick links to the demo store, dashboard and pool, shadow mode, protections), **Ödemeler** (payouts with explorer links), **Ayarlar** (payout wallet, language, sign out) |
 | `lib/api.js` | Supabase Auth + REST + Edge Function client (plain `fetch`, no build step) |
 | `lib/wallet.js` | Solana address check (base58, 32 bytes) |
 | `config.js` | Supabase URL and **anon** key (public values; RLS protects data). Never the service key |
