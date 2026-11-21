@@ -4,45 +4,83 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CashDiff</title>
+    <link rel="stylesheet" href="fonts/fonts.css" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header><span class="brand">cash<b>dıff</b></span><span class="tag">devnet</span></header>
-
-    <section id="signed-out" hidden>
-      <h1>Giriş yap</h1>
-      <form id="email-form">
-        <label>E-posta <input id="email" type="email" autocomplete="email" required /></label>
-        <button type="submit">Kod gönder</button>
-      </form>
-      <form id="code-form" hidden>
-        <p class="muted">Kodu <strong id="sent-to"></strong> adresine gönderdik.</p>
-        <label>E-postadaki kod <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 \-]{6,14}" maxlength="14" required /></label>
-        <button type="submit">Giriş yap</button>
-        <button type="button" id="back" class="link">E-postayı değiştir</button>
-      </form>
-    </section>
-
-    <section id="signed-in" hidden>
-      <p class="muted">Giriş: <strong id="who"></strong></p>
-      <div id="shadow" class="shadow" hidden>
-        <h2>Bu ürünü aldın mı?</h2>
-        <p class="muted" id="shadow-product"></p>
-        <label>Ödediğin fiyat (TL) <input id="shadow-paid" inputmode="decimal" autocomplete="off" placeholder="ör. 1.189,00" required /></label>
-        <label>Satın alma tarihi <input id="shadow-date" type="date" required /></label>
-        <button type="button" id="shadow-save">Aldım, kaydet</button>
-        <p class="muted small">Test için: bu alışverişi korumaya almaz, ödeme yapmaz. Yalnızca ürün, ödediğin fiyat, sayfadaki fiyat, kategori ve tarih kaydedilir.</p>
+    <header class="top">
+      <span class="wordmark" role="img" aria-label="CashDiff" translate="no"><span aria-hidden="true">cashd<span class="drop-i">ı</span>ff</span></span>
+      <span class="tag">devnet</span>
+      <div class="lang-switch" role="group" data-t-aria="switchLabel">
+        <button type="button" data-lang="tr" lang="tr">TR</button>
+        <button type="button" data-lang="en" lang="en">EN</button>
       </div>
-      <form id="wallet-form">
-        <label>Ödeme cüzdanı (Solana) <input id="wallet" autocomplete="off" spellcheck="false" placeholder="ör. 41bW…m9eS" required /></label>
-        <button type="submit">Kaydet</button>
-      </form>
-      <h2>Son talepler</h2>
-      <ul id="requests"><li class="muted">Henüz yok.</li></ul>
-      <button type="button" id="sign-out" class="link">Çıkış yap</button>
-    </section>
+    </header>
+
+    <main>
+      <section id="signed-out" hidden>
+        <div class="hero">
+          <p class="slogan" data-t="slogan"></p>
+          <p class="intro" data-t="intro"></p>
+          <ol class="steps">
+            <li><span class="num">1</span><span data-t="steps.0"></span></li>
+            <li><span class="num">2</span><span data-t="steps.1"></span></li>
+            <li><span class="num">3</span><span data-t="steps.2"></span></li>
+          </ol>
+        </div>
+        <div class="card">
+          <form id="email-form">
+            <label><span data-t="email"></span><input id="email" type="email" autocomplete="email" data-t-placeholder="emailPlaceholder" required /></label>
+            <button type="submit" class="primary" data-t="sendCode"></button>
+          </form>
+          <form id="code-form" hidden>
+            <p class="muted" id="sent-to"></p>
+            <label><span data-t="code"></span><input id="code" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 \-]{6,14}" maxlength="14" required /></label>
+            <button type="submit" class="primary" data-t="signIn"></button>
+            <button type="button" id="back" class="link" data-t="changeEmail"></button>
+          </form>
+        </div>
+      </section>
+
+      <section id="signed-in" hidden>
+        <div class="account">
+          <span class="avatar" id="avatar" aria-hidden="true"></span>
+          <span class="who" id="who"></span>
+          <button type="button" id="sign-out" class="icon-btn" data-t-aria="signOut" data-t-title="signOut">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5" /><path d="M5 12h11" /></svg>
+          </button>
+        </div>
+
+        <div id="shadow" class="card shadow" hidden>
+          <p class="card-title" data-t="shadowTitle"></p>
+          <p class="product-line" id="shadow-product"></p>
+          <div class="two">
+            <label><span data-t="shadowPaid"></span><input id="shadow-paid" inputmode="decimal" autocomplete="off" data-t-placeholder="shadowPaidPlaceholder" required /></label>
+            <label><span data-t="shadowDate"></span><input id="shadow-date" type="date" required /></label>
+          </div>
+          <button type="button" id="shadow-save" class="primary" data-t="shadowSave"></button>
+          <p class="hint" data-t="shadowNote"></p>
+        </div>
+
+        <form id="wallet-form" class="card">
+          <div class="card-head">
+            <span class="card-title" data-t="wallet"></span>
+            <span id="wallet-chip" class="chip"></span>
+          </div>
+          <div class="inline">
+            <input id="wallet" class="mono" autocomplete="off" spellcheck="false" data-t-placeholder="walletPlaceholder" data-t-aria="wallet" required />
+            <button type="submit" class="primary" data-t="save"></button>
+          </div>
+          <p class="hint" data-t="walletHint"></p>
+        </form>
+
+        <h2 data-t="requests"></h2>
+        <ul id="requests"></ul>
+      </section>
+    </main>
 
     <p id="msg" role="status" aria-live="polite"></p>
+    <script src="lib/i18n.js"></script>
     <script type="module" src="popup.js"></script>
   </body>
 </html>

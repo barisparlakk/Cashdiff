@@ -206,3 +206,36 @@ test('recordShadow: posts the purchase with the user token and returns the row',
   assert.deepEqual(call.body, purchase);
   assert.equal(call.auth, 'Bearer access-1');
 });
+
+// ---- i18n --------------------------------------------------------------------------------------
+
+const i18n = (() => {
+  const ctx = {};
+  vm.runInNewContext(readFileSync(new URL('../lib/i18n.js', import.meta.url), 'utf8'), ctx);
+  return ctx.CashDiffI18n;
+})();
+
+test('i18n: Turkish and English have the same keys, all filled', () => {
+  const shape = (o) =>
+    Object.entries(o)
+      .map(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? `${k}{${shape(v)}}` : Array.isArray(v) ? `${k}[${v.length}]` : k))
+      .sort()
+      .join(',');
+  assert.equal(shape(i18n.STRINGS.tr), shape(i18n.STRINGS.en));
+  for (const lang of i18n.LANGS) {
+    for (const [k, v] of Object.entries(i18n.STRINGS[lang])) assert.ok(v !== '' && v != null, `${lang}.${k}`);
+  }
+});
+
+test('i18n: saved choice first, then page or browser language, else Turkish', () => {
+  assert.equal(i18n.pickLang('en', 'tr'), 'en');
+  assert.equal(i18n.pickLang(undefined, 'en-US'), 'en');
+  assert.equal(i18n.pickLang(null, 'de-DE', 'en-GB'), 'en');
+  assert.equal(i18n.pickLang('fr', 'de'), 'tr');
+  assert.equal(i18n.pickLang(undefined), 'tr');
+});
+
+test('i18n: prices in each language', () => {
+  assert.equal(i18n.formatTL(215000, 'tr'), '2.150,00 TL');
+  assert.equal(i18n.formatTL(215000, 'en'), '2,150.00 TL');
+});

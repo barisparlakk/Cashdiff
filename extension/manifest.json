@@ -17,8 +17,14 @@
         "https://cashdiff-demo-store.vercel.app/orders/*",
         "http://localhost:3001/orders/*"
       ],
-      "js": ["lib/order.js", "content.js"],
+      "js": ["lib/order.js", "lib/i18n.js", "content.js"],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/*.woff2"],
+      "matches": ["https://demo.cashdiff.com/*", "https://cashdiff-demo-store.vercel.app/*", "http://localhost:3001/*"]
     }
   ],
   "permissions": ["storage", "activeTab", "scripting"],
