@@ -87,6 +87,10 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-
 }
 .thumb.big { font-size: 7rem; border-radius: 12px; }
 .thumb.small { font-size: 2rem; width: 64px; aspect-ratio: 1; border-radius: 10px; flex: none; }
+.thumb.photo { background: #efefef; overflow: hidden; aspect-ratio: 1; }
+.thumb.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .thumb.photo img { transition: transform 0.25s; }
+.card:hover .thumb.photo img { transform: scale(1.04); }
 .card-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 16px; }
 .brand { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .name { font-weight: 600; }

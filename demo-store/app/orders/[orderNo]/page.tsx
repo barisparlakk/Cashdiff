@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ProductImage from '@/lib/ProductImage';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import { formatTL, jsonLd, schemaPrice } from '@/lib/format';
@@ -53,9 +54,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
         </div>
       </div>
       <div className="order-item">
-        <span className="thumb small" aria-hidden>
-          {product?.emoji ?? '📦'}
-        </span>
+        <ProductImage slug={order.product_slug} name={order.product_name} emoji={product?.emoji ?? '📦'} size="small" />
         <div>
           <Link href={`/products/${order.product_slug}`} className="name">
             {order.product_name}

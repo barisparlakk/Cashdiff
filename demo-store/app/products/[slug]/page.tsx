@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Price from '@/lib/Price';
+import ProductImage, { productImagePath } from '@/lib/ProductImage';
 import { db } from '@/lib/db';
 import { cleanAffiliate, jsonLd, schemaPrice, withQuery } from '@/lib/format';
 import { origin } from '@/lib/origin';
@@ -11,7 +12,9 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const product = await db().getProduct((await params).slug);
-  return { title: product ? `${product.name} · Demo Mağaza` : 'Demo Mağaza' };
+  if (!product) return { title: 'Demo Mağaza' };
+  const image = productImagePath(product.slug);
+  return { title: `${product.name} · Demo Mağaza`, openGraph: image ? { images: [image] } : undefined };
 }
 
 export default async function ProductPage({
@@ -26,13 +29,16 @@ export default async function ProductPage({
   const product = await db().getProduct(slug);
   if (!product) notFound();
 
-  const url = `${await origin()}/products/${product.slug}`;
+  const base = await origin();
+  const url = `${base}/products/${product.slug}`;
+  const image = productImagePath(product.slug);
   // schema.org Product/Offer, the same shape real stores publish (agent/src/jsonld.ts reads it).
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
     sku: product.slug,
+    ...(image && { image: `${base}${image}` }),
     brand: { '@type': 'Brand', name: product.brand },
     description: product.description,
     offers: {
@@ -54,9 +60,7 @@ export default async function ProductPage({
         <Link href={withQuery('/', { aff, kategori: product.category })}>{product.category}</Link>
       </p>
       <div className="product-layout">
-        <div className="thumb big" aria-hidden>
-          {product.emoji}
-        </div>
+        <ProductImage slug={product.slug} name={product.name} emoji={product.emoji} size="big" />
         <div>
           <span className="brand">{product.brand}</span>
           <h1>{product.name}</h1>

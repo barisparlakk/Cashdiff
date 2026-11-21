@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Price from '@/lib/Price';
+import ProductImage from '@/lib/ProductImage';
 import { db } from '@/lib/db';
 import { cleanAffiliate, withQuery } from '@/lib/format';
 
@@ -41,9 +42,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         {products.map((p) => (
           <li key={p.id} className="card">
             <Link href={withQuery(`/products/${p.slug}`, { aff })}>
-              <div className="thumb" aria-hidden>
-                {p.emoji}
-              </div>
+              <ProductImage slug={p.slug} name={p.name} emoji={p.emoji} />
               <div className="card-body">
                 <span className="brand">{p.brand}</span>
                 <span className="name">{p.name}</span>
