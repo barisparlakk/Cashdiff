@@ -17,7 +17,8 @@ pub struct Pool {
     pub vault: Pubkey,
     /// ISO 4217 code of store prices, e.g. b"TRY".
     pub currency: [u8; 3],
-    /// Fixed rate: minor units (kuruş) per 1 USDC, e.g. 4200 = 42.00 TL.
+    /// Live rate: minor units (kuruş) per 1 USDC, e.g. 5080 = 50.80 TL. Posted by the agent
+    /// with `update_rate`, or set by the admin with `update_pool` (docs/INTERFACES.md §11).
     pub kurus_per_usdc: u64,
     /// Max payout per new policy, micro-USDC.
     pub cap_usdc: u64,
@@ -37,7 +38,18 @@ pub struct Pool {
     pub policy_count: u64,
     pub bump: u8,
     pub vault_bump: u8,
+    // Live rate (added Nov 21). Kept last so a pool created before can be grown in place
+    // by `migrate_pool` without moving the fields above.
+    /// Chain time when `kurus_per_usdc` was last set.
+    pub rate_updated_ts: i64,
+    /// Largest change one `update_rate` may make, in bps of the current rate (500 = 5%).
+    pub max_rate_change_bps: u16,
+    /// `claim` fails with `RateStale` once the rate is older than this.
+    pub max_rate_age_secs: i64,
 }
+
+/// Size of a pool account created before the live-rate fields (`migrate_pool` grows it).
+pub const POOL_V1_LEN: usize = 8 + Pool::INIT_SPACE - (8 + 2 + 8);
 
 impl Pool {
     /// True if `exposure` is allowed with `reserves` in the pool.
@@ -62,6 +74,14 @@ impl Pool {
         self.min_attestation_gap_secs = p.min_attestation_gap_secs;
         self.claim_grace_secs = p.claim_grace_secs;
         self.max_exposure_ratio_bps = p.max_exposure_ratio_bps;
+        self.max_rate_change_bps = p.max_rate_change_bps;
+        self.max_rate_age_secs = p.max_rate_age_secs;
+    }
+
+    /// True if moving the rate to `new_rate` stays within `max_rate_change_bps`.
+    pub fn rate_change_ok(&self, new_rate: u64) -> bool {
+        (self.kurus_per_usdc.abs_diff(new_rate) as u128) * (BPS_DENOM as u128)
+            <= (self.kurus_per_usdc as u128) * (self.max_rate_change_bps as u128)
     }
 }
 
@@ -75,6 +95,8 @@ pub struct PoolParams {
     pub min_attestation_gap_secs: i64,
     pub claim_grace_secs: i64,
     pub max_exposure_ratio_bps: u16,
+    pub max_rate_change_bps: u16,
+    pub max_rate_age_secs: i64,
 }
 
 impl PoolParams {
@@ -92,6 +114,11 @@ impl PoolParams {
             self.max_exposure_ratio_bps > 0 && self.max_exposure_ratio_bps as u64 <= BPS_DENOM,
             CashDiffError::InvalidParams
         );
+        require!(
+            self.max_rate_change_bps > 0 && self.max_rate_change_bps as u64 <= BPS_DENOM,
+            CashDiffError::InvalidParams
+        );
+        require!(self.max_rate_age_secs > 0, CashDiffError::InvalidParams);
         Ok(())
     }
 }

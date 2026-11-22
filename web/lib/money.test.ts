@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatWhen } from "./money.ts";
+import { estimatePayout, formatWhen } from "./money.ts";
+
+test("estimatePayout converts at the rate it's given, rounds down and caps", () => {
+  // 89 TL at 50.75 TL/USDC = 1.753694... USDC (the program floors to micro-USDC).
+  assert.equal(estimatePayout(8_900, 5_000_000, 5_075), 1_753_694);
+  // The same drop at the old fixed 48 TL was about 6% more.
+  assert.equal(estimatePayout(8_900, 5_000_000, 4_800), 1_854_166);
+  assert.equal(estimatePayout(100_000, 5_000_000, 5_075), 5_000_000);
+  assert.equal(estimatePayout(0, 5_000_000, 5_075), 0);
+});
 
 // Local times, so the test passes in any time zone.
 const at = (day: number, h: number, m: number) => new Date(2026, 10, day, h, m).toISOString();

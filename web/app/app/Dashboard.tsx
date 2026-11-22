@@ -5,7 +5,8 @@ import Link from "next/link";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { itemName, loadItems, lowestPrice, type Item } from "@/lib/items";
-import { DEFAULT_CAP_USDC, estimatePayout, formatUsdc } from "@/lib/money";
+import { DEFAULT_CAP_USDC, estimatePayout, formatUsdc, KURUS_PER_USDC } from "@/lib/money";
+import { loadRate } from "@/lib/pool";
 import { refreshDelay } from "@/lib/progress";
 import { supabase } from "@/lib/supabase";
 import { LANG_COOKIE, type Lang } from "../i18n-copy";
@@ -33,6 +34,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
   const { publicKey } = useWallet();
   const [session, setSession] = useState<Session | null | undefined>(db ? undefined : null);
   const { items, error, justPaid } = useItems(db, session ?? null);
+  const rate = useRate();
   useExtensionHandoff(db, session);
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
     ? {
         paid: EXAMPLE.paid,
         lowest: EXAMPLE.lowest,
-        payout: estimatePayout(EXAMPLE.paid - EXAMPLE.lowest, DEFAULT_CAP_USDC),
+        payout: estimatePayout(EXAMPLE.paid - EXAMPLE.lowest, DEFAULT_CAP_USDC, rate),
       }
     : counted.reduce(
         (acc, i) => {
@@ -63,7 +65,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
           acc.lowest += low;
           // Paid purchases count what was paid (paidOut below), not an estimate.
           if (i.status === "active") {
-            acc.payout += estimatePayout(i.purchasePrice - low, i.capUsdc ?? DEFAULT_CAP_USDC);
+            acc.payout += estimatePayout(i.purchasePrice - low, i.capUsdc ?? DEFAULT_CAP_USDC, rate);
           }
           return acc;
         },
@@ -125,7 +127,14 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
         </section>
 
         {session && (
-          <Purchases items={items} error={error} justPaid={justPaid.map((i) => i.key)} lang={lang} t={t} />
+          <Purchases
+            items={items}
+            error={error}
+            justPaid={justPaid.map((i) => i.key)}
+            rate={rate}
+            lang={lang}
+            t={t}
+          />
         )}
         {session && items && <Payouts items={items} lang={lang} t={t} />}
         <p className="sr-only" aria-live="polite">
@@ -183,4 +192,26 @@ function useItems(db: SupabaseClient | null, session: Session | null) {
   }, [db, userId]);
 
   return { items, error, justPaid };
+}
+
+/**
+ * The pool's live TRY→USDC rate (docs/INTERFACES.md §11), so estimates use the rate a claim
+ * would pay at. Re-read every 5 minutes; the fallback rate is used until it loads.
+ */
+function useRate() {
+  const [rate, setRate] = useState<number | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () =>
+      loadRate().then((r) => {
+        if (!cancelled && r) setRate(r);
+      });
+    load();
+    const timer = setInterval(load, 5 * 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
+  return rate ?? KURUS_PER_USDC;
 }

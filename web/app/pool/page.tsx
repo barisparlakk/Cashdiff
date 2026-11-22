@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { loadPool, type PolicySummary, type PoolState } from "@/lib/pool";
+import type { RatePoint } from "@/lib/rate-chart";
+import { loadRateHistory } from "@/lib/rates";
+import RateHistory from "./RateHistory";
 import {
   formatDuration,
   formatPercent,
@@ -32,11 +35,13 @@ export default async function PoolPage() {
   const t = poolCopy[lang];
 
   let data: Awaited<ReturnType<typeof loadPool>> | null = null;
+  const historyRead = loadRateHistory(); // in parallel; null if it can't be read
   try {
     data = await loadPool();
   } catch (e) {
     console.error("pool page:", e);
   }
+  const history = await historyRead;
 
   return (
     <div className="app" lang={lang}>
@@ -62,7 +67,7 @@ export default async function PoolPage() {
             </div>
           </section>
         ) : (
-          <Pool pool={data.pool} policies={data.policies} lang={lang} t={t} />
+          <Pool pool={data.pool} policies={data.policies} history={history} lang={lang} t={t} />
         )}
       </main>
     </div>
@@ -72,11 +77,13 @@ export default async function PoolPage() {
 function Pool({
   pool,
   policies,
+  history,
   lang,
   t,
 }: {
   pool: PoolState;
   policies: PolicySummary[];
+  history: RatePoint[] | null;
   lang: Lang;
   t: PoolCopy;
 }) {
@@ -100,8 +107,27 @@ function Pool({
     [t.accounts.agent, pool.agent],
   ];
 
+  // The live rate's limits and last update, once the pool has them (docs/INTERFACES.md §11).
+  const rateRule =
+    pool.rateUpdatedTs && pool.maxRateChangeBps && pool.maxRateAgeSecs
+      ? {
+          label: t.rules.rate.label,
+          body: t.rateLive(
+            formatPercent(pool.maxRateChangeBps / 10_000, lang),
+            formatDuration(pool.maxRateAgeSecs, lang),
+            new Date(pool.rateUpdatedTs * 1000).toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "Europe/Istanbul",
+            }),
+          ),
+        }
+      : t.rules.rate;
+
   const rules: [string, { label: string; body: string }][] = [
-    [t.ratePerUsdc(formatTry(pool.kurusPerUsdc, lang)), t.rules.rate],
+    [t.ratePerUsdc(formatTry(pool.kurusPerUsdc, lang)), rateRule],
     [usdc(pool.capUsdc), t.rules.cap],
     [formatDuration(pool.policyDurationSecs, lang), t.rules.duration],
     [formatDuration(pool.minAttestationGapSecs, lang), t.rules.gap],
@@ -183,6 +209,8 @@ function Pool({
           ))}
         </dl>
       </section>
+
+      {history && <RateHistory points={history} poolRate={pool.kurusPerUsdc} lang={lang} t={t} />}
 
       <section className="pool-section" aria-labelledby="numbers-title">
         <h2 id="numbers-title">{t.numbersTitle}</h2>

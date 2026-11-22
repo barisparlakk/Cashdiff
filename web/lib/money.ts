@@ -4,8 +4,11 @@
 const LOCALE = { tr: "tr-TR", en: "en-GB" } as const;
 type Lang = keyof typeof LOCALE;
 
-/** Fixed TRY→USDC rate of the devnet pool (program/devnet.json, `kurusPerUsdc`). */
-export const KURUS_PER_USDC = Number(process.env.NEXT_PUBLIC_KURUS_PER_USDC || 4800);
+/**
+ * Fallback TRY→USDC rate, used only until the pool's live rate has loaded (the agent keeps
+ * the pool's `kurus_per_usdc` at the market rate: docs/INTERFACES.md §11).
+ */
+export const KURUS_PER_USDC = Number(process.env.NEXT_PUBLIC_KURUS_PER_USDC || 5075);
 /** Pool default cap per policy, used before a policy exists (program/devnet.json, `capUsdc`). */
 export const DEFAULT_CAP_USDC = 5_000_000;
 
@@ -24,9 +27,9 @@ export const formatUsdc = (micro: number, lang: Lang) =>
     maximumFractionDigits: 2,
   })} USDC`;
 
-/** Same formula as the program's claim: the drop in USDC at the fixed rate, up to the cap. */
-export const estimatePayout = (dropKurus: number, capUsdc: number) =>
-  dropKurus <= 0 ? 0 : Math.min(Math.floor((dropKurus * 1e6) / KURUS_PER_USDC), capUsdc);
+/** Same formula as the program's claim: the drop in USDC at the pool's rate, up to the cap. */
+export const estimatePayout = (dropKurus: number, capUsdc: number, kurusPerUsdc = KURUS_PER_USDC) =>
+  dropKurus <= 0 ? 0 : Math.min(Math.floor((dropKurus * 1e6) / kurusPerUsdc), capUsdc);
 
 export const formatDate = (iso: string, lang: Lang) =>
   new Date(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short" });

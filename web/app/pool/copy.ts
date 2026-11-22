@@ -17,9 +17,21 @@ export const poolCopy = {
       `Havuz en fazla rezerv × ${pct} kadar koruma verir. Sınır dolunca yeni alışverişler korunmaz.`,
     usageOf: (used: string, limit: string) => `Aktif korumalara ayrılan: ${used} / ${limit}`,
     // Rules
+    // Rate history (docs/INTERFACES.md §11)
+    rateHistory: {
+      title: "Kur geçmişi",
+      lead: "Ajan TL/USDC kurunu 10 dakikada bir Binance ve BtcTurk’ten okur ve ortancasını alır. Kur %0,1’den fazla değişince ya da 30 dakikada bir havuza yazar, tek seferde en fazla %5.",
+      market: "Ajanın okuması",
+      pool: (rate: string) => `Havuzdaki kur: ${rate}`,
+      posted: "Havuza yazıldı",
+      latest: (rate: string, when: string) => `Son okuma: ${rate} (${when}).`,
+      range: (lo: string, hi: string) => `Son 7 günde en düşük ${lo}, en yüksek ${hi}.`,
+      chartLabel: (lo: string, hi: string) => `Son 7 günün kur grafiği, en düşük ${lo}, en yüksek ${hi}.`,
+      empty: "Henüz kur okuması yok.",
+    },
     rulesTitle: "Kurallar",
     rules: {
-      rate: { label: "Sabit kur", body: "Fiyat farkı bu kurla USDC’ye çevrilir." },
+      rate: { label: "Güncel kur", body: "Fiyat farkı bu kurla USDC’ye çevrilir." },
       cap: { label: "Alışveriş başına tavan", body: "Bir alışverişe ödenebilecek en yüksek tutar." },
       duration: { label: "Koruma süresi", body: "Alıştan sonra fiyatı bu süre boyunca izleriz." },
       gap: {
@@ -30,6 +42,8 @@ export const poolCopy = {
       ratio: { label: "Koruma sınırı", body: "Aktif korumaların toplam tavanı rezervin bu oranını geçemez." },
     },
     ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
+    rateLive: (change: string, age: string, updated: string) =>
+      `Fark, ödeme anındaki kurla USDC’ye çevrilir. Ajan kuru piyasadan günceller (tek seferde en fazla ${change}); ${age} güncellenmeyen kurla ödeme yapılmaz. Son güncelleme: ${updated}.`,
     // Numbers
     numbersTitle: "Sayılar",
     totalPolicies: "Toplam koruma",
@@ -71,9 +85,20 @@ export const poolCopy = {
     usageBody: (pct: string) =>
       `The pool protects up to reserves × ${pct}. Once the limit is reached, new purchases aren’t protected.`,
     usageOf: (used: string, limit: string) => `Set aside for active protections: ${used} / ${limit}`,
+    rateHistory: {
+      title: "Rate history",
+      lead: "Every 10 minutes the agent reads the TRY/USDC rate from Binance and BtcTurk and takes the median. It writes the rate to the pool when it moves more than 0.1%, or every 30 minutes, by at most 5% at a time.",
+      market: "Agent’s reading",
+      pool: (rate: string) => `Pool rate: ${rate}`,
+      posted: "Written to the pool",
+      latest: (rate: string, when: string) => `Latest reading: ${rate} (${when}).`,
+      range: (lo: string, hi: string) => `Last 7 days: low ${lo}, high ${hi}.`,
+      chartLabel: (lo: string, hi: string) => `Rate over the last 7 days, low ${lo}, high ${hi}.`,
+      empty: "No rate readings yet.",
+    },
     rulesTitle: "The rules",
     rules: {
-      rate: { label: "Fixed rate", body: "Price differences are converted to USDC at this rate." },
+      rate: { label: "Live rate", body: "Price differences are converted to USDC at this rate." },
       cap: { label: "Cap per purchase", body: "The most a single purchase can be paid." },
       duration: { label: "Protection period", body: "How long we watch the price after you buy." },
       gap: {
@@ -84,6 +109,8 @@ export const poolCopy = {
       ratio: { label: "Protection limit", body: "The caps of active protections can’t add up to more than this share of reserves." },
     },
     ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
+    rateLive: (change: string, age: string, updated: string) =>
+      `Differences are converted to USDC at the rate when the payout is made. The agent updates it from the market (at most ${change} at a time); no payout uses a rate older than ${age}. Last updated ${updated}.`,
     numbersTitle: "By the numbers",
     totalPolicies: "Protections so far",
     active: "Active",

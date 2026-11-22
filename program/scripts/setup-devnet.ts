@@ -5,7 +5,8 @@
 //
 // Optional env:
 //   AGENT_PUBKEY              agent key (first run defaults to the admin wallet)
-//   KURUS_PER_USDC            fixed rate (first run defaults to 4800 = 48.00 TL)
+//   KURUS_PER_USDC            starting rate (first run defaults to 4800 = 48.00 TL); the agent
+//                             keeps it live afterwards (docs/INTERFACES.md §11)
 //   MIN_ATTESTATION_GAP_SECS  the 24h rule (first run 86400; lower it for the demo)
 //   CLAIM_GRACE_SECS          claim grace after expiry (first run 86400)
 //   INITIAL_LIQUIDITY_USDC    first deposit (default 500)
@@ -86,6 +87,8 @@ async function main() {
         : cur.minAttestationGapSecs,
       claimGraceSecs: env.CLAIM_GRACE_SECS ? new BN(env.CLAIM_GRACE_SECS) : cur.claimGraceSecs,
       maxExposureRatioBps: cur.maxExposureRatioBps,
+      maxRateChangeBps: cur.maxRateChangeBps,
+      maxRateAgeSecs: cur.maxRateAgeSecs,
     };
     const changed =
       !next.agent.equals(cur.agent) ||
@@ -112,6 +115,8 @@ async function main() {
         minAttestationGapSecs: new BN(process.env.MIN_ATTESTATION_GAP_SECS || 24 * 3600),
         claimGraceSecs: new BN(process.env.CLAIM_GRACE_SECS || 24 * 3600),
         maxExposureRatioBps: 5_000,
+        maxRateChangeBps: 500, // the agent may move the rate 5% per update_rate
+        maxRateAgeSecs: new BN(3600), // claim refuses a rate older than an hour
       })
       .accountsPartial({
         admin: admin.publicKey,

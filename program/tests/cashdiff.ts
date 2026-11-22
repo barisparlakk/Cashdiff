@@ -44,7 +44,8 @@ describe("cashdiff", () => {
   let lp2Token: PublicKey;
   let userToken: PublicKey;
 
-  // 1 USDC = 40.00 TL. The 24h rule is 2 seconds here.
+  // 1 USDC = 40.00 TL. The 24h rule is 2 seconds here. The rate may move 5% per update
+  // and goes stale after an hour.
   const params = (over: Record<string, unknown> = {}) => ({
     agent: agent.publicKey,
     currency: TRY,
@@ -54,6 +55,8 @@ describe("cashdiff", () => {
     minAttestationGapSecs: new BN(2),
     claimGraceSecs: new BN(24 * 3600),
     maxExposureRatioBps: 5_000,
+    maxRateChangeBps: 500,
+    maxRateAgeSecs: new BN(3_600),
     ...over,
   });
 
@@ -61,6 +64,13 @@ describe("cashdiff", () => {
     program.methods
       .updatePool(params(over))
       .accountsPartial({ admin: signer.publicKey, pool })
+      .signers([signer])
+      .rpc();
+
+  const updateRate = (kurusPerUsdc: number, signer = agent) =>
+    program.methods
+      .updateRate(new BN(kurusPerUsdc))
+      .accountsPartial({ pool, agent: signer.publicKey })
       .signers([signer])
       .rpc();
 
@@ -97,7 +107,7 @@ describe("cashdiff", () => {
     return attestationPda(url, observedTs);
   };
 
-  const claim = (
+  const claimTx = (
     policy: PublicKey,
     attestationA: PublicKey,
     attestationB: PublicKey,
@@ -115,8 +125,9 @@ describe("cashdiff", () => {
         attestationB,
         userToken: payTo ?? userToken,
       })
-      .signers([claimer])
-      .rpc();
+      .signers([claimer]);
+
+  const claim = (...args: Parameters<typeof claimTx>) => claimTx(...args).rpc();
 
   const expire = (policy: PublicKey) =>
     program.methods.expirePolicy().accountsPartial({ pool, policy }).rpc();
@@ -202,12 +213,28 @@ describe("cashdiff", () => {
       expect(p.vault.toBase58()).to.eq(vault.toBase58());
       expect(p.kurusPerUsdc.toNumber()).to.eq(4_000);
       expect(p.reserves.toNumber()).to.eq(0);
+      expect(p.maxRateChangeBps).to.eq(500);
+      expect(p.maxRateAgeSecs.toNumber()).to.eq(3_600);
+      expect(Math.abs(p.rateUpdatedTs.toNumber() - (await chainNow()))).to.be.lessThan(5);
     });
 
     it("rejects updates from non-admins and currency changes", async () => {
       await expectFail(updatePool({}, mallory), "ConstraintHasOne");
       await expectFail(updatePool({ currency: [...Buffer.from("USD")] }), "CurrencyChange");
       await expectFail(updatePool({ maxExposureRatioBps: 10_001 }), "InvalidParams");
+      await expectFail(updatePool({ maxRateChangeBps: 0 }), "InvalidParams");
+      await expectFail(updatePool({ maxRateChangeBps: 10_001 }), "InvalidParams");
+      await expectFail(updatePool({ maxRateAgeSecs: new BN(0) }), "InvalidParams");
+    });
+
+    it("refuses to migrate a pool that already has the current layout", async () => {
+      await expectFail(
+        program.methods
+          .migratePool(500, new BN(3_600))
+          .accountsPartial({ admin: admin.publicKey, pool })
+          .rpc(),
+        "AlreadyMigrated",
+      );
     });
 
     it("deposits 1:1 when empty, withdraws by shares", async () => {
@@ -290,6 +317,35 @@ describe("cashdiff", () => {
           .rpc(),
         "InsufficientShares",
       );
+    });
+  });
+
+  describe("live rate", () => {
+    it("update_pool sets the rate and when it was set", async () => {
+      await updatePool({ kurusPerUsdc: new BN(4_100) });
+      const p = await poolState();
+      expect(p.kurusPerUsdc.toNumber()).to.eq(4_100);
+      expect(Math.abs(p.rateUpdatedTs.toNumber() - (await chainNow()))).to.be.lessThan(5);
+      await updatePool();
+    });
+
+    it("only the agent can update the rate, and never to zero", async () => {
+      await expectFail(updateRate(4_100, mallory), "UnauthorizedAgent");
+      await expectFail(updateRate(4_100, admin), "UnauthorizedAgent");
+      await expectFail(updateRate(0), "InvalidRate");
+    });
+
+    it("allows a move of up to max_rate_change_bps and rejects a larger one", async () => {
+      const before = (await poolState()).rateUpdatedTs.toNumber();
+      await updateRate(4_200); // +5.0% from 4,000
+      let p = await poolState();
+      expect(p.kurusPerUsdc.toNumber()).to.eq(4_200);
+      expect(p.rateUpdatedTs.toNumber()).to.be.at.least(before);
+      await expectFail(updateRate(4_411), "RateChangeTooLarge"); // 4,200 + 5% = 4,410
+      await updateRate(3_990); // -5.0% from 4,200
+      p = await poolState();
+      expect(p.kurusPerUsdc.toNumber()).to.eq(3_990);
+      await updatePool(); // back to 4,000 for the tests below
     });
   });
 
@@ -391,6 +447,22 @@ describe("cashdiff", () => {
     it("rejects attestations signed by a replaced agent", async () => {
       await updatePool({ agent: mallory.publicKey });
       await expectFail(claim(policy1, a1, a3, user), "AttestationMismatch");
+      await updatePool();
+    });
+
+    it("refuses to pay at a stale rate, and pays again after a fresh update", async () => {
+      await updatePool({ maxRateAgeSecs: new BN(2) });
+      const setAt = (await poolState()).rateUpdatedTs.toNumber();
+      while ((await chainNow()) <= setAt + 2) await sleep(500);
+      await expectFail(claim(policy1, a1, a3), "RateStale");
+      await updateRate(4_000);
+      // Simulated, so the next test can still pay this policy for real. (Anchor's own
+      // .simulate() trips over the validator's response here, so build the transaction.)
+      const tx = await claimTx(policy1, a1, a3).transaction();
+      tx.feePayer = agent.publicKey;
+      tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
+      tx.sign(agent);
+      expect((await conn.simulateTransaction(tx)).value.err).to.eq(null);
       await updatePool();
     });
 
