@@ -4,7 +4,7 @@ CashDiff's Next.js app (App Router, TypeScript), deployed on Vercel. Owner: Seli
 
 | Route | What |
 |---|---|
-| `/` | Landing page with the waitlist form |
+| `/` | Front page for the hackathon: how it works (with the 24-hour rule), the demo video, try-it links, measured and live numbers, the business model, the program on Solana, the team and the waitlist. Values that arrive later (video, tester count) are in `app/home-config.ts` |
 | `/app` | Devnet dashboard (TR/EN): email-code sign-in, the price-difference sum, protected purchases with price charts, payout wallet and test USDC balance. Payout history comes next in Phase 2 |
 | `/pool` | The pool, read live from devnet: room for new protections, the exposure limit, the rules, policy counts, recent protections and Explorer links |
 | `POST /api/waitlist` | Saves `{ email, consent }` to the Supabase `waitlist` table |
