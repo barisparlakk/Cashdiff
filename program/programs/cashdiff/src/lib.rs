@@ -9,6 +9,7 @@
 //! The contract with the agent, web app and extension is docs/INTERFACES.md.
 
 use anchor_lang::prelude::*;
+use anchor_lang::system_program;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 
 pub mod error;
@@ -43,6 +44,7 @@ pub mod cashdiff {
         pool.usdc_mint = ctx.accounts.usdc_mint.key();
         pool.vault = ctx.accounts.vault.key();
         pool.apply(&params);
+        pool.rate_updated_ts = Clock::get()?.unix_timestamp;
         pool.total_shares = 0;
         pool.reserves = 0;
         pool.outstanding_exposure = 0;
@@ -55,11 +57,73 @@ pub mod cashdiff {
 
     /// Admin updates the config (agent key, rate, cap, windows, exposure ratio).
     /// Existing policies keep the cap, expiry and attestation gap they were created with.
+    /// It also counts as a rate update, so the admin can override the agent's rate.
     pub fn update_pool(ctx: Context<UpdatePool>, params: PoolParams) -> Result<()> {
         params.validate()?;
         let pool = &mut ctx.accounts.pool;
         require!(params.currency == pool.currency, CashDiffError::CurrencyChange);
         pool.apply(&params);
+        pool.rate_updated_ts = Clock::get()?.unix_timestamp;
+        Ok(())
+    }
+
+    /// The agent posts the market TRY→USDC rate (docs/INTERFACES.md §11). One update may move
+    /// the rate by at most `max_rate_change_bps`; a bigger jump needs the admin (`update_pool`).
+    pub fn update_rate(ctx: Context<UpdateRate>, kurus_per_usdc: u64) -> Result<()> {
+        require!(kurus_per_usdc > 0, CashDiffError::InvalidRate);
+        let pool = &mut ctx.accounts.pool;
+        require!(pool.rate_change_ok(kurus_per_usdc), CashDiffError::RateChangeTooLarge);
+        let previous = pool.kurus_per_usdc;
+        pool.kurus_per_usdc = kurus_per_usdc;
+        pool.rate_updated_ts = Clock::get()?.unix_timestamp;
+        emit!(RateUpdated {
+            previous_kurus_per_usdc: previous,
+            kurus_per_usdc,
+            updated_ts: pool.rate_updated_ts,
+        });
+        Ok(())
+    }
+
+    /// One-time: grows a pool created before the live rate to the current layout, so the
+    /// upgraded program can read it. Sets the rate limits and marks the current rate as fresh.
+    pub fn migrate_pool(
+        ctx: Context<MigratePool>,
+        max_rate_change_bps: u16,
+        max_rate_age_secs: i64,
+    ) -> Result<()> {
+        let info = ctx.accounts.pool.to_account_info();
+        require!(info.data_len() == POOL_V1_LEN, CashDiffError::AlreadyMigrated);
+        require!(
+            max_rate_change_bps > 0
+                && max_rate_change_bps as u64 <= BPS_DENOM
+                && max_rate_age_secs > 0,
+            CashDiffError::InvalidParams
+        );
+
+        let new_len = 8 + Pool::INIT_SPACE;
+        let rent = Rent::get()?.minimum_balance(new_len);
+        let missing = rent.saturating_sub(info.lamports());
+        if missing > 0 {
+            system_program::transfer(
+                CpiContext::new(
+                    ctx.accounts.system_program.to_account_info(),
+                    system_program::Transfer {
+                        from: ctx.accounts.admin.to_account_info(),
+                        to: info.clone(),
+                    },
+                ),
+                missing,
+            )?;
+        }
+        info.resize(new_len)?; // the new bytes are zero
+
+        // Now it deserializes (this also checks the discriminator).
+        let mut pool = Pool::try_deserialize(&mut &info.try_borrow_data()?[..])?;
+        require_keys_eq!(pool.admin, ctx.accounts.admin.key(), CashDiffError::UnauthorizedAdmin);
+        pool.rate_updated_ts = Clock::get()?.unix_timestamp;
+        pool.max_rate_change_bps = max_rate_change_bps;
+        pool.max_rate_age_secs = max_rate_age_secs;
+        pool.try_serialize(&mut &mut info.try_borrow_mut_data()?[..])?;
         Ok(())
     }
 
@@ -262,6 +326,12 @@ pub mod cashdiff {
         let b = &ctx.accounts.attestation_b;
 
         require!(policy.status == PolicyStatus::Active, CashDiffError::PolicyNotActive);
+        // Pay at the current rate only: a stopped agent can't leave an old one in place.
+        let rate_age = Clock::get()?
+            .unix_timestamp
+            .checked_sub(pool.rate_updated_ts)
+            .ok_or(CashDiffError::MathOverflow)?;
+        require!(rate_age <= pool.max_rate_age_secs, CashDiffError::RateStale);
         for att in [a, b] {
             require!(
                 att.product_hash == policy.product_hash
@@ -422,6 +492,27 @@ pub struct UpdatePool<'info> {
     pub admin: Signer<'info>,
     #[account(mut, seeds = [POOL_SEED], bump = pool.bump, has_one = admin)]
     pub pool: Account<'info, Pool>,
+}
+
+#[derive(Accounts)]
+pub struct UpdateRate<'info> {
+    #[account(mut, seeds = [POOL_SEED], bump = pool.bump)]
+    pub pool: Account<'info, Pool>,
+    #[account(address = pool.agent @ CashDiffError::UnauthorizedAgent)]
+    pub agent: Signer<'info>,
+}
+
+#[derive(Accounts)]
+pub struct MigratePool<'info> {
+    /// Pays the extra rent. Must be the pool's admin (checked after the resize).
+    #[account(mut)]
+    pub admin: Signer<'info>,
+    /// CHECK: an old-layout pool can't be deserialized as `Pool` until it's resized. The
+    /// seeds pin the address, `owner` the program; `migrate_pool` checks the discriminator
+    /// and the admin.
+    #[account(mut, seeds = [POOL_SEED], bump, owner = crate::ID)]
+    pub pool: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
 }
 
 #[derive(Accounts)]
@@ -600,4 +691,11 @@ pub struct ClaimPaid {
 pub struct PolicyExpired {
     pub policy: Pubkey,
     pub user: Pubkey,
+}
+
+#[event]
+pub struct RateUpdated {
+    pub previous_kurus_per_usdc: u64,
+    pub kurus_per_usdc: u64,
+    pub updated_ts: i64,
 }

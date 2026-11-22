@@ -40,4 +40,15 @@ pub enum CashDiffError {
     AttestationGapTooShort,
     #[msg("Price did not drop below the purchase price")]
     NoPriceDrop,
+    // Live rate (docs/INTERFACES.md §11). Added last so the codes above don't change.
+    #[msg("Rate must be greater than zero")]
+    InvalidRate,
+    #[msg("Rate change is larger than max_rate_change_bps")]
+    RateChangeTooLarge,
+    #[msg("The pool's rate is older than max_rate_age_secs")]
+    RateStale,
+    #[msg("The pool already has the current layout")]
+    AlreadyMigrated,
+    #[msg("Signer is not the pool admin")]
+    UnauthorizedAdmin,
 }
