@@ -245,7 +245,7 @@ One test mint for both of us, 6 decimals. Its mint authority is Selim's admin wa
 
 `POOL = 6Ax4w8VTuXi8tzZs8i613fsRYKnwTx6XM6gZtM8Pcs15` · `VAULT = 3c4ibbh5HSMAgVr1v2JHJFZui18WqMmjL6LLbvvggrpA`
 
-Pool config on devnet: `kurus_per_usdc = 4800`, `cap_usdc = 5_000_000`, 30-day policies, 24h gap, 24h claim grace, `max_exposure_ratio_bps = 5000`, 500 test USDC of reserves.
+Pool config on devnet (Nov 22, after the live-rate upgrade): `kurus_per_usdc` is live (5072 at the migration; the agent keeps it current), `max_rate_change_bps = 500`, `max_rate_age_secs = 86400` until the agent is posting the rate (then `3600`), `cap_usdc = 5_000_000`, 30-day policies, 60 s gap for new policies (lowered for the demo on Nov 19; older policies keep 24h), 24h claim grace, `max_exposure_ratio_bps = 5000`, about 498 test USDC of reserves.
 
 ## 9. Agent key
 
