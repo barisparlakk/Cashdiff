@@ -225,14 +225,23 @@ The migration is in `supabase/migrations/`. Summary:
   - `waitlist` is insert-only for anon.
   - Everything else is service-role only. The agent and Edge Functions use the service-role key.
 
-## 7. Auth between extension and web — *Prototype implemented (Barış, Nov 17); web handoff still proposed*
+## 7. Auth between extension and web — *Extension sign-in implemented (Barış, Nov 17); sign-in handoff proposed (Selim, Nov 22)*
 
 - Supabase Auth by **email one-time code** (its length is a Supabase setting, currently 8 digits; the extension accepts 6–10). The email lives in `auth.users` (Supabase's table, not ours). A trigger gives every new auth user a `users` row (§6).
 - **Extension prototype (now):** the popup signs in on its own, so it doesn't depend on `web/`. `POST /auth/v1/otp {email, create_user: true}` sends the code; `POST /auth/v1/verify {type: "email", email, token}` returns the session. The session is stored in `chrome.storage.local` (only the extension can read it) and refreshed with `POST /auth/v1/token?grant_type=refresh_token`.
   - Requires the Supabase **"Magic Link" and "Confirm signup" email templates to include `{{ .Token }}`** (the code).
   - The built-in Supabase mailer only sends a few emails per hour. Before inviting the 15–20 testers, set up custom SMTP.
 - **Wallet:** the popup saves `users.wallet_address` with the user's own session (RLS "update own wallet"). Same column the web app uses.
-- **Later (web handoff):** the web app sets the session and passes it to the extension through `chrome.runtime.sendMessage` (`externally_connectable`, limited to our domain). Then the user signs in once, on the web.
+- **Sign-in handoff** *(proposed, Selim, Nov 22)*: sign in once, on either side.
+  - **Why not pass the session itself:** Supabase refresh tokens are single-use. If the dashboard and the extension shared one session, the first refresh would make the other side's refresh token stale, and reusing it later counts as a stolen token: Supabase revokes the whole session, on both sides. So each side keeps its own session, and the handoff passes a **one-time sign-in code**.
+  - **Edge Function `POST /functions/v1/sign-in-code`** (Barış): needs the user's access token (`Authorization: Bearer`), checked with `/auth/v1/user`. With the service key it calls `POST /auth/v1/admin/generate_link {"type": "magiclink", "email": <the user's email>}`, which sends no email, and answers `200 {"email", "code"}` (`code` = the response's `email_otp`). `401 not_signed_in` otherwise. The code is single-use and expires like any email code.
+  - **Extension** (Barış):
+    - `manifest.json`: a `"key"` (public key; pins the ID to `fgcghgehofjnobgkfmnnjbjficmfgkmd` for every unpacked install) and `"externally_connectable": {"matches": ["https://cashdiff.com/*", "https://www.cashdiff.com/*", "http://localhost:3000/*"]}`. No new host permission.
+    - `background.js`: `chrome.runtime.onMessageExternal`, checking `sender.origin` against the same list:
+      - `{"type": "cashdiff/status"}` → `{"signedIn", "email"}`
+      - `{"type": "cashdiff/sign-in-code"}` → when signed in, calls `sign-in-code` with its own session → `{"email", "code"}`; else `{"error": "not_signed_in"}`
+      - `{"type": "cashdiff/sign-in", "email", "code"}` → only when signed out: `verifyCode(email, code)` → `{"ok": true}`; when signed in: `{"ok": false, "error": "already_signed_in"}`
+  - **Web** (Selim, `web/lib/extension.ts`, `web/app/app/useExtensionHandoff.ts`): the dashboard asks the extension for its status. Dashboard signed out and extension signed in: it asks for a code and signs in with `verifyOtp`. Dashboard signed in and extension signed out: it mints a code with `sign-in-code` and sends it. Nothing happens when both are signed in, so neither side replaces the other's account. Signing out stays per side. No extension, no answer or any error: nothing happens.
 
 ## 8. Devnet addresses
 
