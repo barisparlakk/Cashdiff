@@ -1570,3 +1570,105 @@ input {
   touch-action: manipulation;
   -webkit-tap-highlight-color: color-mix(in srgb, var(--yellow) 25%, transparent);
 }
+
+/* Pool page: rate history (docs/INTERFACES.md §11). The plot stretches with the page, so the
+   lines keep their width (vector-effect) and the labels and dots are HTML on top. */
+:where(.dash) .pool-lead {
+  margin: 0 0 1.25rem;
+  max-width: 62ch;
+}
+
+.rate-history {
+  margin: 0;
+}
+
+.rate-plot {
+  height: 180px;
+}
+
+.rate-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rate-line {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rate-pool {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.rate-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--fg);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.rate-axis-hi,
+.rate-axis-lo {
+  position: absolute;
+  left: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rate-axis-hi {
+  top: 0.35rem;
+}
+
+.rate-axis-lo {
+  bottom: 0.35rem;
+}
+
+.rate-history figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-top: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.rate-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rate-key::before {
+  content: "";
+  width: 1.4rem;
+  border-top: 2px solid var(--fg);
+}
+
+.rate-key-pool::before {
+  border-top: 2px dashed var(--muted);
+}
+
+.rate-key-posted::before {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+:where(.dash) .rate-summary {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
