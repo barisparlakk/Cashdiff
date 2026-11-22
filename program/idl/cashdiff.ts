@@ -520,6 +520,68 @@ export type Cashdiff = {
       ]
     },
     {
+      "name": "migratePool",
+      "docs": [
+        "One-time: grows a pool created before the live rate to the current layout, so the",
+        "upgraded program can read it. Sets the rate limits and marks the current rate as fresh."
+      ],
+      "discriminator": [
+        55,
+        170,
+        171,
+        123,
+        210,
+        69,
+        39,
+        172
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "docs": [
+            "Pays the extra rent. Must be the pool's admin (checked after the resize)."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "docs": [
+            "seeds pin the address, `owner` the program; `migrate_pool` checks the discriminator",
+            "and the admin."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "maxRateChangeBps",
+          "type": "u16"
+        },
+        {
+          "name": "maxRateAgeSecs",
+          "type": "i64"
+        }
+      ]
+    },
+    {
       "name": "submitAttestation",
       "docs": [
         "Stores an agent-signed price observation on-chain."
@@ -617,7 +679,8 @@ export type Cashdiff = {
       "name": "updatePool",
       "docs": [
         "Admin updates the config (agent key, rate, cap, windows, exposure ratio).",
-        "Existing policies keep the cap, expiry and attestation gap they were created with."
+        "Existing policies keep the cap, expiry and attestation gap they were created with.",
+        "It also counts as a rate update, so the admin can override the agent's rate."
       ],
       "discriminator": [
         239,
@@ -663,6 +726,52 @@ export type Cashdiff = {
               "name": "poolParams"
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "updateRate",
+      "docs": [
+        "The agent posts the market TRY→USDC rate (docs/INTERFACES.md §11). One update may move",
+        "the rate by at most `max_rate_change_bps`; a bigger jump needs the admin (`update_pool`)."
+      ],
+      "discriminator": [
+        24,
+        225,
+        53,
+        189,
+        72,
+        212,
+        225,
+        178
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "agent",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "kurusPerUsdc",
+          "type": "u64"
         }
       ]
     },
@@ -879,6 +988,19 @@ export type Cashdiff = {
         69,
         207
       ]
+    },
+    {
+      "name": "rateUpdated",
+      "discriminator": [
+        215,
+        212,
+        25,
+        235,
+        152,
+        203,
+        38,
+        205
+      ]
     }
   ],
   "errors": [
@@ -976,6 +1098,31 @@ export type Cashdiff = {
       "code": 6018,
       "name": "noPriceDrop",
       "msg": "Price did not drop below the purchase price"
+    },
+    {
+      "code": 6019,
+      "name": "invalidRate",
+      "msg": "Rate must be greater than zero"
+    },
+    {
+      "code": 6020,
+      "name": "rateChangeTooLarge",
+      "msg": "Rate change is larger than max_rate_change_bps"
+    },
+    {
+      "code": 6021,
+      "name": "rateStale",
+      "msg": "The pool's rate is older than max_rate_age_secs"
+    },
+    {
+      "code": 6022,
+      "name": "alreadyMigrated",
+      "msg": "The pool already has the current layout"
+    },
+    {
+      "code": 6023,
+      "name": "unauthorizedAdmin",
+      "msg": "Signer is not the pool admin"
     }
   ],
   "types": [
@@ -1298,7 +1445,8 @@ export type Cashdiff = {
           {
             "name": "kurusPerUsdc",
             "docs": [
-              "Fixed rate: minor units (kuruş) per 1 USDC, e.g. 4200 = 42.00 TL."
+              "Live rate: minor units (kuruş) per 1 USDC, e.g. 5080 = 50.80 TL. Posted by the agent",
+              "with `update_rate`, or set by the admin with `update_pool` (docs/INTERFACES.md §11)."
             ],
             "type": "u64"
           },
@@ -1367,6 +1515,27 @@ export type Cashdiff = {
           {
             "name": "vaultBump",
             "type": "u8"
+          },
+          {
+            "name": "rateUpdatedTs",
+            "docs": [
+              "Chain time when `kurus_per_usdc` was last set."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "maxRateChangeBps",
+            "docs": [
+              "Largest change one `update_rate` may make, in bps of the current rate (500 = 5%)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "maxRateAgeSecs",
+            "docs": [
+              "`claim` fails with `RateStale` once the rate is older than this."
+            ],
+            "type": "i64"
           }
         ]
       }
@@ -1439,6 +1608,14 @@ export type Cashdiff = {
           {
             "name": "maxExposureRatioBps",
             "type": "u16"
+          },
+          {
+            "name": "maxRateChangeBps",
+            "type": "u16"
+          },
+          {
+            "name": "maxRateAgeSecs",
+            "type": "i64"
           }
         ]
       }
@@ -1511,6 +1688,26 @@ export type Cashdiff = {
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rateUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "previousKurusPerUsdc",
+            "type": "u64"
+          },
+          {
+            "name": "kurusPerUsdc",
+            "type": "u64"
+          },
+          {
+            "name": "updatedTs",
+            "type": "i64"
           }
         ]
       }

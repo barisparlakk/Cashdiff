@@ -55,10 +55,10 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 | `agent` | `Pubkey` | The attester key (§9) |
 | `usdc_mint`, `vault` | `Pubkey` | |
 | `currency` | `[u8; 3]` | `TRY`. Can't change after setup |
-| `kurus_per_usdc` | `u64` | Live rate (§1, §11). *Proposed:* set by `update_rate` (agent) or `update_pool` (admin) |
-| `rate_updated_ts` | `i64` | *Proposed.* Chain time of the last rate change |
-| `max_rate_change_bps` | `u16` | *Proposed.* Largest change one `update_rate` may make. `500` = 5% |
-| `max_rate_age_secs` | `i64` | *Proposed.* `claim` fails with `RateStale` when `chain_now - rate_updated_ts` is larger. `3600` |
+| `kurus_per_usdc` | `u64` | Live rate (§1, §11). Set by `update_rate` (agent) or `update_pool` (admin) |
+| `rate_updated_ts` | `i64` | Chain time of the last rate change (`update_rate` or `update_pool`) |
+| `max_rate_change_bps` | `u16` | Largest change one `update_rate` may make. `500` = 5% |
+| `max_rate_age_secs` | `i64` | `claim` fails with `RateStale` when `chain_now - rate_updated_ts` is larger. `3600` |
 | `cap_usdc` | `u64` | Max payout for each new policy. Beta: `5_000_000` |
 | `policy_duration_secs` | `i64` | 30 days = `2_592_000` |
 | `min_attestation_gap_secs` | `i64` | The 24h rule = `86_400`. Lowered for the live demo |
@@ -91,18 +91,19 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 | Instruction | Signers | Args | Rules |
 |---|---|---|---|
 | `initialize_pool` | admin | `PoolParams` | Only the program's upgrade authority. The mint must have 6 decimals |
-| `update_pool` | admin | `PoolParams` | Changes the agent key, rate, cap, windows and ratio. Existing policies keep their cap, expiry and attestation gap. *Proposed:* also sets `rate_updated_ts` |
-| `update_rate` | **agent** | `kurus_per_usdc` | *Proposed (Nov 21).* Sets the live rate and `rate_updated_ts = chain_now`. Fails with `RateChangeTooLarge` if it differs from the current rate by more than `max_rate_change_bps`, and with `InvalidRate` if it's 0. The admin can still override with `update_pool` |
+| `update_pool` | admin | `PoolParams` | Changes the agent key, rate, cap, windows and ratio. Existing policies keep their cap, expiry and attestation gap. Also sets `rate_updated_ts` |
+| `update_rate` | **agent** | `kurus_per_usdc` | Sets the live rate and `rate_updated_ts = chain_now`. Fails with `RateChangeTooLarge` if it differs from the current rate by more than `max_rate_change_bps`, and with `InvalidRate` if it's 0. The admin can still override with `update_pool` |
+| `migrate_pool` | admin | `max_rate_change_bps, max_rate_age_secs` | One-time: grows a pool created before the live rate (223 bytes) to the current layout (241 bytes), sets the two limits and `rate_updated_ts`. Fails with `AlreadyMigrated` on a current pool. Run it with `program/scripts/migrate-pool.ts` |
 | `deposit` | LP | `amount` | Mints shares at the current share price (1:1 when the pool is empty) |
 | `withdraw` | LP | `shares` | Fails if the remaining reserves would break the exposure limit |
 | `contribute` | anyone | `amount` | Adds USDC **without** minting shares. This is where confirmed affiliate commissions go |
 | `create_policy` | **agent** (+ `payer`, normally the agent) | `user, product_hash, order_ref_hash, purchase_price` | Fails with `ExposureLimit` if `outstanding_exposure + cap_usdc` breaks the limit (the backend's `503`). A repeated order fails because the policy account already exists (the backend's `409`, see the notes) |
 | `submit_attestation` | **agent** | `product_hash, price, observed_ts` | `observed_ts` must be within `[chain_now - 3600, chain_now + 60]`, so submit right after observing |
-| `claim` | **agent** or the policy's `user` (`claimer`) | none | Accounts: `claimer`, `vault`, `policy`, `attestation_a` (earlier), `attestation_b` (later), `user_token`. Rules in §4. *Proposed:* fails with `RateStale` if the rate is older than `max_rate_age_secs` |
+| `claim` | **agent** or the policy's `user` (`claimer`) | none | Accounts: `claimer`, `vault`, `policy`, `attestation_a` (earlier), `attestation_b` (later), `user_token`. Rules in §4. Fails with `RateStale` if the rate is older than `max_rate_age_secs` |
 | `expire_policy` | anyone | none | After `expiry_ts + claim_grace_secs`: status becomes `Expired` and the exposure is released |
 | `close_attestation` | **agent** | none | Closes an attestation and returns its rent to the agent. Also how stale attestations are removed (§4) |
 
-`PoolParams` = `agent, currency, kurus_per_usdc, cap_usdc, policy_duration_secs, min_attestation_gap_secs, claim_grace_secs, max_exposure_ratio_bps` (*proposed:* `+ max_rate_change_bps, max_rate_age_secs`).
+`PoolParams` = `agent, currency, kurus_per_usdc, cap_usdc, policy_duration_secs, min_attestation_gap_secs, claim_grace_secs, max_exposure_ratio_bps, max_rate_change_bps, max_rate_age_secs`.
 
 ### Notes for the agent
 
@@ -244,7 +245,7 @@ One test mint for both of us, 6 decimals. Its mint authority is Selim's admin wa
 
 `POOL = 6Ax4w8VTuXi8tzZs8i613fsRYKnwTx6XM6gZtM8Pcs15` · `VAULT = 3c4ibbh5HSMAgVr1v2JHJFZui18WqMmjL6LLbvvggrpA`
 
-Pool config on devnet: `kurus_per_usdc = 4800`, `cap_usdc = 5_000_000`, 30-day policies, 24h gap, 24h claim grace, `max_exposure_ratio_bps = 5000`, 500 test USDC of reserves.
+Pool config on devnet (Nov 22, after the live-rate upgrade): `kurus_per_usdc` is live (5072 at the migration; the agent keeps it current), `max_rate_change_bps = 500`, `max_rate_age_secs = 86400` until the agent is posting the rate (then `3600`), `cap_usdc = 5_000_000`, 30-day policies, 60 s gap for new policies (lowered for the demo on Nov 19; older policies keep 24h), 24h claim grace, `max_exposure_ratio_bps = 5000`, about 498 test USDC of reserves.
 
 ## 9. Agent key
 
@@ -275,7 +276,7 @@ Goal: real unit-economics data without affiliate accounts. Testers record their 
 - **Commission side:** computed at analysis time from the stored category path and a rate table with a source per rate. Rates are not hard-coded.
 - **Not protection:** nothing here creates a policy or pays out. The button copy says "kaydet" (record), not "koru" (protect).
 
-## 11. Live TRY→USDC rate — *Proposed (Barış, Nov 21); program part for Selim*
+## 11. Live TRY→USDC rate — *Agreed; agent (Barış, Nov 21), program and web (Selim, Nov 21)*
 
 The rate used to be a fixed `4800` (48.00 TL). On Nov 21 the market was about 50.8, so every payout was about 6% too high. Now the agent keeps the pool's rate current, the same way it already reports prices.
 
