@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { loadPool, type PolicySummary, type PoolState } from "@/lib/pool";
+import type { RatePoint } from "@/lib/rate-chart";
+import { loadRateHistory } from "@/lib/rates";
+import RateHistory from "./RateHistory";
 import {
   formatDuration,
   formatPercent,
@@ -32,11 +35,13 @@ export default async function PoolPage() {
   const t = poolCopy[lang];
 
   let data: Awaited<ReturnType<typeof loadPool>> | null = null;
+  const historyRead = loadRateHistory(); // in parallel; null if it can't be read
   try {
     data = await loadPool();
   } catch (e) {
     console.error("pool page:", e);
   }
+  const history = await historyRead;
 
   return (
     <div className="app" lang={lang}>
@@ -62,7 +67,7 @@ export default async function PoolPage() {
             </div>
           </section>
         ) : (
-          <Pool pool={data.pool} policies={data.policies} lang={lang} t={t} />
+          <Pool pool={data.pool} policies={data.policies} history={history} lang={lang} t={t} />
         )}
       </main>
     </div>
@@ -72,11 +77,13 @@ export default async function PoolPage() {
 function Pool({
   pool,
   policies,
+  history,
   lang,
   t,
 }: {
   pool: PoolState;
   policies: PolicySummary[];
+  history: RatePoint[] | null;
   lang: Lang;
   t: PoolCopy;
 }) {
@@ -202,6 +209,8 @@ function Pool({
           ))}
         </dl>
       </section>
+
+      {history && <RateHistory points={history} poolRate={pool.kurusPerUsdc} lang={lang} t={t} />}
 
       <section className="pool-section" aria-labelledby="numbers-title">
         <h2 id="numbers-title">{t.numbersTitle}</h2>
