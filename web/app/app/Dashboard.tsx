@@ -19,6 +19,7 @@ import Purchases from "./Purchases";
 import SignIn from "./SignIn";
 import WalletBox from "./WalletBox";
 import WalletButton from "./WalletButton";
+import { useExtensionHandoff } from "./useExtensionHandoff";
 
 const LANGS: Lang[] = ["tr", "en"];
 
@@ -34,6 +35,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
   const [session, setSession] = useState<Session | null | undefined>(db ? undefined : null);
   const { items, error, justPaid } = useItems(db, session ?? null);
   const rate = useRate();
+  useExtensionHandoff(db, session);
 
   useEffect(() => {
     if (!db) return;
