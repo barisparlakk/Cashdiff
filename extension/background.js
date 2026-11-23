@@ -4,6 +4,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { createApi, ApiError } from './lib/api.js';
 import './lib/i18n.js'; // defines globalThis.CashDiffI18n
 import { DASHBOARD_URL, SEEN_KEY, explorerTx, newPayouts, payoutMessage } from './lib/payouts.js';
+import { answerHandoff } from './lib/handoff.js';
 
 const storage = {
   get: async (k) => (await chrome.storage.local.get(k))[k],
@@ -113,4 +114,13 @@ chrome.notifications.onButtonClicked.addListener((id) => {
   const sig = payoutTx(id);
   if (sig) chrome.tabs.create({ url: explorerTx(sig) });
   chrome.notifications.clear(id);
+});
+
+// ---- Sign in once with the dashboard (docs/INTERFACES.md §7) --------------------------------------
+// cashdiff.com may ask for our sign-in status, a one-time code for our account, or to sign us in
+// with a code for its account. lib/handoff.js checks the origin and the rules.
+
+chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {
+  answerHandoff(msg, sender.origin, api).then(sendResponse);
+  return true; // async response
 });

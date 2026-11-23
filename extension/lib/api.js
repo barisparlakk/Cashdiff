@@ -143,6 +143,13 @@ export function createApi({ url, anonKey, fetch, storage, now = () => Date.now()
       return data?.[0] ?? null;
     },
 
+    /** §7 sign-in handoff: a one-time email code for this user's own account ({ email, code }). */
+    async signInCode() {
+      const s = await requireSession();
+      const { data } = await call('/functions/v1/sign-in-code', { method: 'POST', token: s.access_token });
+      return data;
+    },
+
     /** Shadow mode (§10): record a real-store purchase the user says they made. Returns the row. */
     async recordShadow(purchase) {
       const s = await requireSession();

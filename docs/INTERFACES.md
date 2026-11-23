@@ -226,14 +226,14 @@ The migration is in `supabase/migrations/`. Summary:
   - `waitlist` is insert-only for anon.
   - Everything else is service-role only. The agent and Edge Functions use the service-role key.
 
-## 7. Auth between extension and web — *Extension sign-in implemented (Barış, Nov 17); sign-in handoff proposed (Selim, Nov 22)*
+## 7. Auth between extension and web — *Extension sign-in implemented (Barış, Nov 17); sign-in handoff implemented (web: Selim, Nov 22; Edge Function and extension: Barış, Nov 23)*
 
 - Supabase Auth by **email one-time code** (its length is a Supabase setting, currently 8 digits; the extension accepts 6–10). The email lives in `auth.users` (Supabase's table, not ours). A trigger gives every new auth user a `users` row (§6).
 - **Extension prototype (now):** the popup signs in on its own, so it doesn't depend on `web/`. `POST /auth/v1/otp {email, create_user: true}` sends the code; `POST /auth/v1/verify {type: "email", email, token}` returns the session. The session is stored in `chrome.storage.local` (only the extension can read it) and refreshed with `POST /auth/v1/token?grant_type=refresh_token`.
   - Requires the Supabase **"Magic Link" and "Confirm signup" email templates to include `{{ .Token }}`** (the code).
   - The built-in Supabase mailer only sends a few emails per hour. Before inviting the 15–20 testers, set up custom SMTP.
 - **Wallet:** the popup saves `users.wallet_address` with the user's own session (RLS "update own wallet"). Same column the web app uses.
-- **Sign-in handoff** *(proposed, Selim, Nov 22)*: sign in once, on either side.
+- **Sign-in handoff** *(implemented Nov 23)*: sign in once, on either side.
   - **Why not pass the session itself:** Supabase refresh tokens are single-use. If the dashboard and the extension shared one session, the first refresh would make the other side's refresh token stale, and reusing it later counts as a stolen token: Supabase revokes the whole session, on both sides. So each side keeps its own session, and the handoff passes a **one-time sign-in code**.
   - **Edge Function `POST /functions/v1/sign-in-code`** (Barış): needs the user's access token (`Authorization: Bearer`), checked with `/auth/v1/user`. With the service key it calls `POST /auth/v1/admin/generate_link {"type": "magiclink", "email": <the user's email>}`, which sends no email, and answers `200 {"email", "code"}` (`code` = the response's `email_otp`). `401 not_signed_in` otherwise. The code is single-use and expires like any email code.
   - **Extension** (Barış):

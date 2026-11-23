@@ -1,6 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CashDiff",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuFPvaEyqeyxXn6yj0mWizJzVmIaQMwZsKI/5M0fRVw2p4r7hw4mMwyIFHAPor0ol5dn9NfBDo/wKXyLHqeDY135phSTmnC2VB3zcpqIsftxI19MRS99Po145HFtbLiO14n+sEWN7+va1L2IuEI8TK5YvrF0GYP1Qw/mc6JbjgUE8H5snPeuXQR6wuXTc4tOSXKH89Ilsw3j1XEhOr3rZwBYINeWG3QAmYS3cWf1LZf6sUtb8sBod6j7Lwf5RagvESVqtbrLzxOTknNRgerLdxQi6mFn93U/HaOD6EQ+41JZD0EwU1IZlRZb7ecxgKIvMd2C2jfsoMy4Okj4BptkIKwIDAQAB",
   "version": "0.1.0",
   "description": "Fiyat düşerse, farkı cebine. Protect a purchase; if the price drops within 30 days, get the difference in USDC.",
   "action": {
@@ -21,6 +22,9 @@
       "run_at": "document_idle"
     }
   ],
+  "externally_connectable": {
+    "matches": ["https://cashdiff.com/*", "https://www.cashdiff.com/*", "http://localhost:3000/*"]
+  },
   "web_accessible_resources": [
     {
       "resources": ["fonts/*.woff2"],

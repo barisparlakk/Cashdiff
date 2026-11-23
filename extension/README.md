@@ -15,6 +15,8 @@ Contracts: `docs/INTERFACES.md` §5 (create-policy), §7 (auth), §10 (shadow mo
 
 **Payout notification:** while you're signed in, the extension checks for new payouts every 30 seconds. When one lands it shows a Chrome notification ("💸 1,85 USDC ödendi · Wave Mini … fiyatı 89,00 TL düştü") and puts a yellow **$** on the icon until you open the popup. Clicking the notification opens the dashboard; **İşlemi gör** opens the transaction on Solana Explorer. Payouts made before you signed in aren't replayed. The popup marks paid protections as **Ödendi · 1,85 USDC**.
 
+**Sign in once with cashdiff.com:** if you're signed in on the dashboard (cashdiff.com/app) and not in the extension, opening the dashboard signs the extension in, and the other way round. Each side keeps its own session; they pass a one-time code (INTERFACES §7). If both are signed in, nothing changes, and signing out stays per side. The manifest's `key` pins the extension ID to `fgcghgehofjnobgkfmnnjbjficmfgkmd` for every unpacked install, which is the ID the dashboard talks to. **After this change, reload the extension once and sign in again**: Chrome treats it as a new ID, so the old sign-in isn't carried over.
+
 **Language:** the TR / EN switch in the popup header is saved in `chrome.storage.local` and also applies to the order-page card, even while it's open. Before anyone picks, the card follows the store page's language and the popup follows the browser's (else Turkish).
 
 After editing files, click the reload ↻ icon on the extension's card in `chrome://extensions`, then reload the store tab.
@@ -30,6 +32,7 @@ After editing files, click the reload ↻ icon on the extension's card in `chrom
 | `lib/i18n.js` | Popup and card text in Turkish and English, the language rule and price formatting |
 | `fonts/` | Outfit Bold (SIL OFL, `fonts/OFL.txt`), the brand font for the wordmark and headings. Bundled, so no outside requests; the card loads it through `web_accessible_resources` on the demo store only |
 | `background.js` | Service worker. Holds the session and calls the backend for the content script, so the page never sees tokens. Checks for new payouts every 30 s (`alarms`) and shows them (`notifications`) |
+| `lib/handoff.js` | Sign in once: answers cashdiff.com's `cashdiff/status`, `cashdiff/sign-in-code` and `cashdiff/sign-in` messages (only from our site; never replaces a signed-in account) |
 | `lib/payouts.js` | Which payouts are new since the last check, and the notification text |
 | `popup.*` | Signed out: pitch and email-code sign-in. Signed in, like a wallet app: account header (email, short wallet address, click to copy), and three tabs. **Korumalar** (total refunded, quick links to the demo store, dashboard and pool, shadow mode, protections), **Ödemeler** (payouts with explorer links), **Ayarlar** (payout wallet, language, sign out) |
 | `lib/api.js` | Supabase Auth + REST + Edge Function client (plain `fetch`, no build step) |
