@@ -146,7 +146,9 @@ export default function WalletBox({
         <span>{session.user.email}</span>
         <button type="button" className="link-button" onClick={() => {
             rememberSignOut(); // the extension's account doesn't sign the dashboard back in (§7)
-            db.auth.signOut();
+            // "local": end only this browser's session. The default ("global") ends every
+            // session of the user, so the extension would be signed out too.
+            db.auth.signOut({ scope: "local" });
           }}
         >
           {t.signOut}
