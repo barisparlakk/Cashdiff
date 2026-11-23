@@ -1,15 +1,53 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { askExtension, handoffAction, parseSignInCode, parseStatus, type ChromeRuntime } from "./extension.ts";
+import {
+  askExtension,
+  handoffAction,
+  parseSignInCode,
+  parseStatus,
+  readHandoffMemory,
+  writeHandoffMemory,
+  type ChromeRuntime,
+} from "./extension.ts";
+
+const signedIn = { signedIn: true, email: "a@b.co" };
+const signedOut = { signedIn: false, email: null };
 
 test("handoffAction signs in whichever side is signed out, and never replaces an account", () => {
-  const signedIn = { signedIn: true, email: "a@b.co" };
-  const signedOut = { signedIn: false, email: null };
-  assert.equal(handoffAction(false, signedIn), "pull"); // dashboard signs in with the extension's account
-  assert.equal(handoffAction(true, signedOut), "push"); // extension signs in with the dashboard's account
-  assert.equal(handoffAction(true, signedIn), "none");
-  assert.equal(handoffAction(false, signedOut), "none");
-  assert.equal(handoffAction(true, null), "none"); // no extension
+  assert.equal(handoffAction(null, signedIn), "pull"); // dashboard signs in with the extension's account
+  assert.equal(handoffAction("u1", signedOut), "push"); // extension signs in with the dashboard's account
+  assert.equal(handoffAction("u1", signedIn), "none");
+  assert.equal(handoffAction(null, signedOut), "none");
+  assert.equal(handoffAction("u1", null), "none"); // no extension
+});
+
+test("handoffAction keeps a sign-out on the dashboard: no pull until the user signs in here again", () => {
+  assert.equal(handoffAction(null, signedIn, { signedOut: true, linkedUser: null }), "none");
+  assert.equal(handoffAction(null, signedIn, { signedOut: false, linkedUser: null }), "pull");
+});
+
+test("handoffAction keeps a sign-out in the extension: no push for a user already shared with it", () => {
+  assert.equal(handoffAction("u1", signedOut, { signedOut: false, linkedUser: "u1" }), "none");
+  assert.equal(handoffAction("u2", signedOut, { signedOut: false, linkedUser: "u1" }), "push"); // another account
+});
+
+/** A Map standing in for localStorage. */
+function fakeStorage(initial?: string) {
+  const m = new Map<string, string>(initial === undefined ? [] : [["cashdiff:handoff", initial]]);
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+}
+
+test("handoff memory round-trips and falls back to nothing remembered", () => {
+  const storage = fakeStorage();
+  assert.deepEqual(readHandoffMemory(storage), { signedOut: false, linkedUser: null });
+  writeHandoffMemory({ signedOut: true, linkedUser: "u1" }, storage);
+  assert.deepEqual(readHandoffMemory(storage), { signedOut: true, linkedUser: "u1" });
+  assert.deepEqual(readHandoffMemory(fakeStorage("not json")), { signedOut: false, linkedUser: null });
+  assert.deepEqual(readHandoffMemory(fakeStorage('{"signedOut":"yes","linkedUser":3}')), {
+    signedOut: false,
+    linkedUser: null,
+  });
+  assert.deepEqual(readHandoffMemory(null), { signedOut: false, linkedUser: null }); // no storage
 });
 
 /** A fake chrome.runtime that answers with `reply` (or never, or with an error). */

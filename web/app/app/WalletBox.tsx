@@ -5,6 +5,7 @@ import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { rememberSignOut } from "@/lib/extension";
 import { explorerUrl, USDC_MINT } from "@/lib/solana";
 import type { Lang } from "../i18n-copy";
 import type { DashCopy } from "./copy";
@@ -143,7 +144,13 @@ export default function WalletBox({
       )}
       <p className="side-account">
         <span>{session.user.email}</span>
-        <button type="button" className="link-button" onClick={() => db.auth.signOut()}>
+        <button type="button" className="link-button" onClick={() => {
+            rememberSignOut(); // the extension's account doesn't sign the dashboard back in (§7)
+            // "local": end only this browser's session. The default ("global") ends every
+            // session of the user, so the extension would be signed out too.
+            db.auth.signOut({ scope: "local" });
+          }}
+        >
           {t.signOut}
         </button>
       </p>
