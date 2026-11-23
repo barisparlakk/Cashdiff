@@ -107,7 +107,7 @@ function fakeBackend() {
     if (path === '/auth/v1/otp') return reply(200, {});
     if (path === '/auth/v1/verify') return body.token === '123456' ? reply(200, session()) : reply(403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
     if (path === '/auth/v1/token?grant_type=refresh_token') return state.refreshOk ? reply(200, session()) : reply(400, { error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' });
-    if (path === '/auth/v1/logout') return reply(204);
+    if (path === '/auth/v1/logout?scope=local') return reply(204);
     if (u.pathname === '/rest/v1/users' && (init.method ?? 'GET') === 'GET') return reply(200, [{ wallet_address: state.wallet }]);
     if (u.pathname === '/rest/v1/users' && init.method === 'PATCH') {
       state.wallet = body.wallet_address;
@@ -205,11 +205,13 @@ test('protect: wallet_missing (428), then 202 with the right body', async () => 
 });
 
 test('request status and sign-out', async () => {
-  const { api, storage } = setup();
+  const { api, storage, backend } = setup();
   await api.verifyCode('a@example.com', '123456');
   assert.equal((await api.requestStatus('req-1')).status, 'pending');
   await api.signOut();
   assert.equal(storage.m.size, 0);
+  // Only this session ends, so the dashboard stays signed in (INTERFACES §7).
+  assert.ok(backend.calls.some((c) => c.method === 'POST' && c.path === '/auth/v1/logout?scope=local'));
   await assert.rejects(api.recentRequests(), (e) => e.code === 'not_signed_in');
 });
 
