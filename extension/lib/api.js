@@ -96,7 +96,8 @@ export function createApi({ url, anonKey, fetch, storage, now = () => Date.now()
     async signOut() {
       const s = await storage.get(SESSION_KEY);
       await storage.remove(SESSION_KEY);
-      if (s?.access_token) await call('/auth/v1/logout', { method: 'POST', token: s.access_token }).catch(() => {});
+      // scope=local ends only this session. The default (global) would sign the dashboard out too (INTERFACES §7).
+      if (s?.access_token) await call('/auth/v1/logout?scope=local', { method: 'POST', token: s.access_token }).catch(() => {});
     },
 
     async getWallet() {
