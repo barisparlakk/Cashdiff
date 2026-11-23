@@ -93,7 +93,7 @@ const T0 = Date.parse('2026-11-17T12:00:00Z');
 
 function fakeBackend() {
   const calls = [];
-  const state = { wallet: null, refreshOk: true, nextAccess: 1 };
+  const state = { wallet: null, refreshOk: true, nextAccess: 1, sessionRevoked: false };
   const reply = (status, body) => new Response(body === undefined ? '' : JSON.stringify(body), { status });
   const session = () => ({ access_token: `access-${state.nextAccess++}`, refresh_token: 'refresh-1', expires_in: 3600, user: { id: 'user-a', email: 'a@example.com' } });
 
@@ -118,6 +118,7 @@ function fakeBackend() {
       return reply(202, { request_id: 'req-1', status: 'pending' });
     }
     if (u.pathname === '/rest/v1/policy_requests') return reply(200, [{ id: 'req-1', status: 'pending', reason: null }]);
+    if (path === '/functions/v1/sign-in-code' && state.sessionRevoked) return reply(401, { error: 'not_signed_in', message: 'Your session expired. Sign in again.' });
     if (path === '/functions/v1/sign-in-code') return reply(200, { email: 'a@example.com', code: '87654321' });
     if (u.pathname === '/rest/v1/claims') {
       return reply(200, [
@@ -339,10 +340,18 @@ test('handoff: status and a code for the dashboard when the extension is signed 
   assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in-code' }, SITE, api), { email: 'a@example.com', code: '87654321' });
 });
 
+test('handoff: a session Auth no longer knows is dropped, and the error code comes through', async () => {
+  const { api, backend } = setup();
+  await api.verifyCode('a@example.com', '123456');
+  backend.state.sessionRevoked = true; // e.g. a global sign-out on another side
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in-code' }, SITE, api), { error: 'not_signed_in' });
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/status' }, SITE, api), { signedIn: false, email: null });
+});
+
 test('handoff: the dashboard signs a signed-out extension in, never a signed-in one', async () => {
   const { api } = setup();
   assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'a@example.com', code: 'abc' }, SITE, api), { ok: false, error: 'bad_input' });
-  assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'a@example.com', code: '000000' }, SITE, api), { error: 'failed' }, 'wrong code');
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'a@example.com', code: '000000' }, SITE, api), { error: 'otp_expired' }, 'wrong code');
   assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'a@example.com', code: '123456' }, SITE, api), { ok: true });
   assert.equal((await api.session()).user.email, 'a@example.com');
   assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'b@example.com', code: '123456' }, SITE, api), { ok: false, error: 'already_signed_in' });
