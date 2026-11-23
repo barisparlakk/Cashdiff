@@ -52,15 +52,68 @@ export function askExtension(
 }
 
 /**
+ * What this browser remembers about the handoff, so signing out stays per side (§7):
+ * - `signedOut`: the user pressed "Sign out" on the dashboard. The dashboard doesn't pull the
+ *   extension's account until the user signs in here again.
+ * - `linkedUser`: the dashboard user already shared with the extension. If the extension is
+ *   signed out after that, the user did it there, so the dashboard doesn't push it back in.
+ */
+export type HandoffMemory = { signedOut: boolean; linkedUser: string | null };
+
+const MEMORY_KEY = "cashdiff:handoff";
+const NO_MEMORY: HandoffMemory = { signedOut: false, linkedUser: null };
+
+export function readHandoffMemory(storage: Pick<Storage, "getItem"> | null = localStorageOrNull()): HandoffMemory {
+  try {
+    const o = JSON.parse(storage?.getItem(MEMORY_KEY) ?? "null") as Partial<HandoffMemory> | null;
+    return {
+      signedOut: o?.signedOut === true,
+      linkedUser: typeof o?.linkedUser === "string" ? o.linkedUser : null,
+    };
+  } catch {
+    return NO_MEMORY;
+  }
+}
+
+export function writeHandoffMemory(
+  memory: HandoffMemory,
+  storage: Pick<Storage, "setItem"> | null = localStorageOrNull(),
+) {
+  try {
+    storage?.setItem(MEMORY_KEY, JSON.stringify(memory));
+  } catch {
+    // storage blocked: the handoff just behaves as before
+  }
+}
+
+/** Call when the user presses "Sign out" on the dashboard. */
+export function rememberSignOut() {
+  writeHandoffMemory({ signedOut: true, linkedUser: null });
+}
+
+function localStorageOrNull(): Storage | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Which way the sign-in goes: the signed-out side gets a one-time code from the signed-in one.
  * "pull": the dashboard signs in with the extension's account. "push": the extension signs in
  * with the dashboard's. Nothing happens when both (or neither) are signed in, so one side never
- * replaces the other's account, or when there's no extension.
+ * replaces the other's account, or when there's no extension. A side the user signed out of
+ * on purpose isn't signed back in (see HandoffMemory).
  */
-export function handoffAction(dashboardSignedIn: boolean, extension: ExtensionStatus | null) {
+export function handoffAction(
+  dashboardUser: string | null,
+  extension: ExtensionStatus | null,
+  memory: HandoffMemory = NO_MEMORY,
+) {
   if (!extension) return "none" as const;
-  if (!dashboardSignedIn && extension.signedIn) return "pull" as const;
-  if (dashboardSignedIn && !extension.signedIn) return "push" as const;
+  if (!dashboardUser && extension.signedIn && !memory.signedOut) return "pull" as const;
+  if (dashboardUser && !extension.signedIn && memory.linkedUser !== dashboardUser) return "push" as const;
   return "none" as const;
 }
 
