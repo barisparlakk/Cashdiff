@@ -147,8 +147,15 @@ export function createApi({ url, anonKey, fetch, storage, now = () => Date.now()
     /** §7 sign-in handoff: a one-time email code for this user's own account ({ email, code }). */
     async signInCode() {
       const s = await requireSession();
-      const { data } = await call('/functions/v1/sign-in-code', { method: 'POST', token: s.access_token });
-      return data;
+      try {
+        const { data } = await call('/functions/v1/sign-in-code', { method: 'POST', token: s.access_token });
+        return data;
+      } catch (e) {
+        // Auth no longer knows this session (signed out elsewhere with scope global, say). REST would
+        // keep accepting the token until it expires, so drop it now and show the sign-in form.
+        if (e instanceof ApiError && e.status === 401) await storage.remove(SESSION_KEY);
+        throw e;
+      }
     },
 
     /** Shadow mode (§10): record a real-store purchase the user says they made. Returns the row. */

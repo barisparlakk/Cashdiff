@@ -38,7 +38,9 @@ export async function answerHandoff(msg, origin, api) {
       default:
         return { error: 'unknown_message' };
     }
-  } catch {
-    return { error: 'failed' };
+  } catch (e) {
+    // Pass the API's error code through (not_signed_in, otp_expired, ...): it makes failures easy to read.
+    const code = typeof e?.code === 'string' && /^[a-z0-9_]{1,40}$/.test(e.code) ? e.code : 'failed';
+    return { error: code };
   }
 }
