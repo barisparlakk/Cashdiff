@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { createApi, ApiError } from '../lib/api.js';
 import { isSolanaAddress } from '../lib/wallet.js';
 import { formatUsdc, newPayouts, payoutMessage, productLabel } from '../lib/payouts.js';
+import { answerHandoff } from '../lib/handoff.js';
 
 // ---- wallet ------------------------------------------------------------------------------------
 
@@ -117,6 +118,7 @@ function fakeBackend() {
       return reply(202, { request_id: 'req-1', status: 'pending' });
     }
     if (u.pathname === '/rest/v1/policy_requests') return reply(200, [{ id: 'req-1', status: 'pending', reason: null }]);
+    if (path === '/functions/v1/sign-in-code') return reply(200, { email: 'a@example.com', code: '87654321' });
     if (u.pathname === '/rest/v1/claims') {
       return reply(200, [
         {
@@ -304,4 +306,43 @@ test('formatUsdc rounds down; productLabel falls back to the URL', () => {
   assert.equal(formatUsdc(1859999, 'en'), '1.85');
   assert.equal(formatUsdc(5000000, 'tr'), '5,00');
   assert.equal(productLabel({ title: null, productUrl: 'https://www.vatanbilgisayar.com/aurora-kulaklik.html' }), 'aurora kulaklik');
+});
+
+// ---- sign-in handoff (§7) ---------------------------------------------------------------------------
+
+const SITE = 'https://www.cashdiff.com';
+
+test('signInCode calls the Edge Function with the user token', async () => {
+  const { api, backend } = setup();
+  await api.verifyCode('a@example.com', '123456');
+  assert.deepEqual(await api.signInCode(), { email: 'a@example.com', code: '87654321' });
+  const call = backend.calls.findLast((c) => c.path === '/functions/v1/sign-in-code');
+  assert.equal(call.method, 'POST');
+  assert.equal(call.auth, 'Bearer access-1');
+});
+
+test('handoff: only our site may ask', async () => {
+  const { api } = setup();
+  for (const origin of ['https://evil.example', 'https://cashdiff.com.evil.example', undefined]) {
+    assert.deepEqual(await answerHandoff({ type: 'cashdiff/status' }, origin, api), { error: 'forbidden' });
+  }
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/status' }, SITE, api), { signedIn: false, email: null });
+});
+
+test('handoff: status and a code for the dashboard when the extension is signed in', async () => {
+  const { api } = setup();
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in-code' }, SITE, api), { error: 'not_signed_in' });
+  await api.verifyCode('a@example.com', '123456');
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/status' }, SITE, api), { signedIn: true, email: 'a@example.com' });
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in-code' }, SITE, api), { email: 'a@example.com', code: '87654321' });
+});
+
+test('handoff: the dashboard signs a signed-out extension in, never a signed-in one', async () => {
+  const { api } = setup();
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'a@example.com', code: 'abc' }, SITE, api), { ok: false, error: 'bad_input' });
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'a@example.com', code: '000000' }, SITE, api), { error: 'failed' }, 'wrong code');
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'a@example.com', code: '123456' }, SITE, api), { ok: true });
+  assert.equal((await api.session()).user.email, 'a@example.com');
+  assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'b@example.com', code: '123456' }, SITE, api), { ok: false, error: 'already_signed_in' });
+  assert.deepEqual(await answerHandoff({ type: 'nope' }, SITE, api), { error: 'unknown_message' });
 });
