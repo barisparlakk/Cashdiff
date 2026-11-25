@@ -552,8 +552,9 @@ describe("cashdiff", () => {
       const setAt = (await poolState()).rateUpdatedTs.toNumber();
       while ((await chainNow()) <= setAt + 2) await sleep(500);
       await expectFail(claim(policy1, a1, a3), "RateStale");
-      // The user can't claim around a stale rate either (INTERFACES §4: self-claim
-      // needs a fresh rate, so with the agent down the admin has to refresh it).
+      // The user can't claim around a stale rate either. RateStale applies to every
+      // claimer (INTERFACES §3, §11), so with the agent down a self-claim (§4) only
+      // works again after the admin refreshes the rate with update_pool.
       await expectFail(claim(policy1, a1, a3, user), "RateStale");
       await updateRate(4_000);
       // Simulated, so the next test can still pay this policy for real. (Anchor's own
@@ -659,7 +660,7 @@ describe("cashdiff", () => {
       const atStart = await attest(U("w1"), 90_000, s);
       const a = await attest(U("w1"), 90_000, s + 1);
       const b = await attest(U("w1"), 90_000, s + 3);
-      // The gap is 3s either way, so only the window check can fail here.
+      // Both gaps (3s and 2s) meet the 2s minimum, so only the window check can fail here.
       await expectFail(claim(pol, atStart, b), "AttestationOutsideWindow");
       const before = await balance(userToken);
       await claim(pol, a, b);
