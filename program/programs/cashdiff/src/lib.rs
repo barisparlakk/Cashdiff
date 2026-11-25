@@ -31,6 +31,9 @@ pub const MAX_FUTURE_SKEW_SECS: i64 = 60;
 /// How old an attestation's `observed_ts` may be when it is submitted. This keeps
 /// the gap between two attestations close to real elapsed time.
 pub const MAX_ATTESTATION_AGE_SECS: i64 = 3_600;
+/// Smallest first deposit into a pool with no shares: 1 USDC, so the first shares are
+/// too many to inflate with a contribution and round later depositors down to nothing.
+pub const MIN_FIRST_DEPOSIT: u64 = 1_000_000;
 
 #[program]
 pub mod cashdiff {
@@ -132,6 +135,10 @@ pub mod cashdiff {
         require!(amount > 0, CashDiffError::ZeroAmount);
         let pool = &mut ctx.accounts.pool;
         let shares = if pool.total_shares == 0 {
+            // Can't happen while `contribute` needs shares (the last withdrawal takes all
+            // reserves), but 1:1 shares here would hand the depositor money that isn't theirs.
+            require!(pool.reserves == 0, CashDiffError::PoolNotEmpty);
+            require!(amount >= MIN_FIRST_DEPOSIT, CashDiffError::DepositTooSmall);
             amount
         } else {
             // Shares exist but are worth nothing: a new deposit would be shared with them.
@@ -205,9 +212,11 @@ pub mod cashdiff {
     }
 
     /// Adds USDC to the pool without minting shares (e.g. affiliate commissions).
-    /// This raises the value of existing LP shares.
+    /// This raises the value of existing LP shares. With no shares there's no one to
+    /// raise it for, and the next depositor's 1:1 shares would take it, so it's refused.
     pub fn contribute(ctx: Context<Contribute>, amount: u64) -> Result<()> {
         require!(amount > 0, CashDiffError::ZeroAmount);
+        require!(ctx.accounts.pool.total_shares > 0, CashDiffError::NoShares);
         token::transfer(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
@@ -358,7 +367,7 @@ pub mod cashdiff {
         // Pay on the higher of the two lower prices: the drop that held for the whole gap.
         let attested_price = a.price.max(b.price);
         let diff = policy.purchase_price - attested_price;
-        let payout_usdc = pool.to_usdc(diff)?.min(policy.cap_usdc);
+        let payout_usdc = pool.to_usdc_capped(diff, policy.cap_usdc);
         require!(payout_usdc > 0, CashDiffError::NoPriceDrop);
 
         policy.status = PolicyStatus::Paid;

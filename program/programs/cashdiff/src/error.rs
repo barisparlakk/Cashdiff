@@ -51,4 +51,11 @@ pub enum CashDiffError {
     AlreadyMigrated,
     #[msg("Signer is not the pool admin")]
     UnauthorizedAdmin,
+    // Empty-pool guards (docs/INTERFACES.md §3). Added last so the codes above don't change.
+    #[msg("Pool has no LP shares; contributions are closed")]
+    NoShares,
+    #[msg("First deposit is below the minimum")]
+    DepositTooSmall,
+    #[msg("Pool has reserves but no shares")]
+    PoolNotEmpty,
 }

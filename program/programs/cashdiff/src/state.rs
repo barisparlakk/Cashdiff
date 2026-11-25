@@ -58,11 +58,12 @@ impl Pool {
             <= (reserves as u128) * (self.max_exposure_ratio_bps as u128)
     }
 
-    /// Converts a price difference in minor units to micro-USDC, rounding down.
-    pub fn to_usdc(&self, minor_units: u64) -> Result<u64> {
+    /// Converts a price difference in minor units to micro-USDC, rounding down, and caps it.
+    /// The cap applies before narrowing to u64, so a huge difference pays the cap.
+    pub fn to_usdc_capped(&self, minor_units: u64, cap: u64) -> u64 {
         let v = (minor_units as u128) * (MICRO_USDC_PER_USDC as u128)
             / (self.kurus_per_usdc as u128);
-        u64::try_from(v).map_err(|_| error!(CashDiffError::MathOverflow))
+        v.min(cap as u128) as u64
     }
 
     pub fn apply(&mut self, p: &PoolParams) {
