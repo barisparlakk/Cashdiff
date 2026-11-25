@@ -94,12 +94,12 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 | `update_pool` | admin | `PoolParams` | Changes the agent key, rate, cap, windows and ratio. Existing policies keep their cap, expiry and attestation gap. Also sets `rate_updated_ts` |
 | `update_rate` | **agent** | `kurus_per_usdc` | Sets the live rate and `rate_updated_ts = chain_now`. Fails with `RateChangeTooLarge` if it differs from the current rate by more than `max_rate_change_bps`, and with `InvalidRate` if it's 0. The admin can still override with `update_pool` |
 | `migrate_pool` | admin | `max_rate_change_bps, max_rate_age_secs` | One-time: grows a pool created before the live rate (223 bytes) to the current layout (241 bytes), sets the two limits and `rate_updated_ts`. Fails with `AlreadyMigrated` on a current pool. Run it with `program/scripts/migrate-pool.ts` |
-| `deposit` | LP | `amount` | Mints shares at the current share price (1:1 when the pool is empty) |
+| `deposit` | LP | `amount` | Mints shares at the current share price. The first deposit into a pool with no shares mints 1:1 and must be at least 1 USDC (`DepositTooSmall`), so a tiny first share can't be inflated by a contribution. Fails with `PoolDepleted` while shares exist but reserves are 0 |
 | `withdraw` | LP | `shares` | Fails if the remaining reserves would break the exposure limit |
-| `contribute` | anyone | `amount` | Adds USDC **without** minting shares. This is where confirmed affiliate commissions go |
+| `contribute` | anyone | `amount` | Adds USDC **without** minting shares. This is where confirmed affiliate commissions go. Fails with `NoShares` while no LP holds shares, since the next depositor would otherwise get the contribution: the commission job should leave the commission pending and retry later |
 | `create_policy` | **agent** (+ `payer`, normally the agent) | `user, product_hash, order_ref_hash, purchase_price` | Fails with `ExposureLimit` if `outstanding_exposure + cap_usdc` breaks the limit (the backend's `503`). A repeated order fails because the policy account already exists (the backend's `409`, see the notes) |
 | `submit_attestation` | **agent** | `product_hash, price, observed_ts` | `observed_ts` must be within `[chain_now - 3600, chain_now + 60]`, so submit right after observing |
-| `claim` | **agent** or the policy's `user` (`claimer`) | none | Accounts: `claimer`, `vault`, `policy`, `attestation_a` (earlier), `attestation_b` (later), `user_token`. Rules in §4. Fails with `RateStale` if the rate is older than `max_rate_age_secs` |
+| `claim` | **agent** or the policy's `user` (`claimer`) | none | Accounts: `claimer`, `vault`, `policy`, `attestation_a` (earlier), `attestation_b` (later), `user_token`. Rules in §4. Pays `min(converted difference, cap_usdc)`; a drop too large to convert still pays the cap. Fails with `RateStale` if the rate is older than `max_rate_age_secs` |
 | `expire_policy` | anyone | none | After `expiry_ts + claim_grace_secs`: status becomes `Expired` and the exposure is released |
 | `close_attestation` | **agent** | none | Closes an attestation and returns its rent to the agent. Also how stale attestations are removed (§4) |
 
@@ -113,7 +113,7 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 - Each attestation is a new account (about 0.0015 SOL of rent). Call `close_attestation` once no active policy needs it, and when the price recovers (§4).
 - If the agent key is rotated with `update_pool`, attestations signed by the old key stop counting and can't be carried over: the PDA is already taken, and once the new key closes it only observations under 1h old can be submitted again. Set the final agent key before creating real attestations.
 - Events: `PolicyCreated`, `AttestationSubmitted`, `ClaimPaid`, `PolicyExpired`, `PoolFunded` (deposit or contribute), `PoolWithdrawn`. Their fields are in the IDL.
-- Error names the backend may want to map: `UnauthorizedAgent`, `UnauthorizedClaimer`, `ExposureLimit`, `BadObservedTs`, `AttestationMismatch`, `AttestationOutsideWindow`, `AttestationGapTooShort`, `NoPriceDrop`, `PolicyNotActive`, `PolicyNotExpired`.
+- Error names the backend may want to map: `UnauthorizedAgent`, `UnauthorizedClaimer`, `ExposureLimit`, `BadObservedTs`, `AttestationMismatch`, `AttestationOutsideWindow`, `AttestationGapTooShort`, `NoPriceDrop`, `PolicyNotActive`, `PolicyNotExpired`, and `NoShares` for the commission job's `contribute`.
 
 ## 4. Attestations — *Agreed; implemented in `program/` (Selim, Nov 15) and in the agent's drop watcher (Barış, Nov 18)*
 

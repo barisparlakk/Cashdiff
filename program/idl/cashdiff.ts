@@ -140,7 +140,8 @@ export type Cashdiff = {
       "name": "contribute",
       "docs": [
         "Adds USDC to the pool without minting shares (e.g. affiliate commissions).",
-        "This raises the value of existing LP shares."
+        "This raises the value of existing LP shares. With no shares there's no one to",
+        "raise it for, and the next depositor's 1:1 shares would take it, so it's refused."
       ],
       "discriminator": [
         82,
@@ -1123,6 +1124,21 @@ export type Cashdiff = {
       "code": 6023,
       "name": "unauthorizedAdmin",
       "msg": "Signer is not the pool admin"
+    },
+    {
+      "code": 6024,
+      "name": "noShares",
+      "msg": "Pool has no LP shares; contributions are closed"
+    },
+    {
+      "code": 6025,
+      "name": "depositTooSmall",
+      "msg": "First deposit is below the minimum"
+    },
+    {
+      "code": 6026,
+      "name": "poolNotEmpty",
+      "msg": "Pool has reserves but no shares"
     }
   ],
   "types": [

@@ -94,7 +94,7 @@ describe("cashdiff", () => {
     url: string,
     store: string,
     orderId: string,
-    price: number,
+    price: number | BN,
     signer = agent,
   ) => {
     await program.methods
@@ -886,6 +886,58 @@ describe("cashdiff", () => {
       expect(p.reserves.toNumber()).to.eq(USDC(11));
       expect(await balance(vault)).to.eq(USDC(11));
       await updatePool();
+    });
+  });
+
+  // Runs after "drained pool": every LP leaves, then the pool starts over.
+  describe("empty pool", () => {
+    const shares = async (owner: Keypair) =>
+      (await program.account.lpPosition.fetch(lpPosition(owner.publicKey))).shares.toNumber();
+
+    it("takes everything out with the last withdrawal, then refuses contributions and tiny first deposits", async () => {
+      expect((await poolState()).outstandingExposure.toNumber()).to.eq(0);
+      await withdraw(await shares(admin), admin);
+      await withdraw(await shares(lp2), lp2);
+      let p = await poolState();
+      expect(p.totalShares.toNumber()).to.eq(0);
+      expect(p.reserves.toNumber()).to.eq(0);
+      expect(await balance(vault)).to.eq(0);
+
+      // Nobody holds shares, so a contribution would go to whoever deposits next.
+      await expectFail(contribute(USDC(5)), "NoShares");
+      // A first share of 1 micro-USDC could be inflated by a contribution afterwards.
+      await expectFail(deposit(1, lp2), "DepositTooSmall");
+      await expectFail(deposit(USDC(1) - 1, lp2), "DepositTooSmall");
+      p = await poolState();
+      expect(p.totalShares.toNumber()).to.eq(0);
+      expect(p.reserves.toNumber()).to.eq(0);
+    });
+
+    it("mints 1:1 for a first deposit of at least 1 USDC, and takes contributions again", async () => {
+      await deposit(USDC(1), lp2);
+      expect(await shares(lp2)).to.eq(USDC(1));
+      await deposit(USDC(19), admin);
+      expect(await shares(admin)).to.eq(USDC(19));
+      await contribute(USDC(5));
+      const p = await poolState();
+      expect(p.totalShares.toNumber()).to.eq(USDC(20));
+      expect(p.reserves.toNumber()).to.eq(USDC(25));
+      expect(await balance(vault)).to.eq(USDC(25));
+    });
+
+    it("pays the cap when the drop is too large to convert", async () => {
+      // 1e17 kuruş * 1e6 / 4000 is past u64::MAX, so the uncapped amount can't be stored.
+      const pol = await createPolicy(U("huge"), "demo", "order-huge", new BN("100000000000000000"));
+      const s = (await policyState(pol)).startTs.toNumber();
+      const a = await attest(U("huge"), 1, s + 1);
+      const b = await attest(U("huge"), 1, s + 3);
+      const before = await balance(userToken);
+      await claim(pol, a, b);
+      expect((await balance(userToken)) - before).to.eq(USDC(5));
+      const pol2 = await policyState(pol);
+      expect(pol2.status).to.deep.eq({ paid: {} });
+      expect(pol2.payoutUsdc.toNumber()).to.eq(USDC(5));
+      expect((await poolState()).reserves.toNumber()).to.eq(USDC(20));
     });
   });
 });
