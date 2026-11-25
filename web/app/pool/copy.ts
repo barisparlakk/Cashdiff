@@ -10,6 +10,7 @@ export const poolCopy = {
     promised: "Aktif korumaların tavanı",
     room: "Yeni korumalar için yer",
     roomCaption: (n: number, cap: string) => `Her biri en fazla ${cap}, yani ${n} yeni alışveriş daha korunabilir.`,
+    roomFull: "Sınırda yeni bir koruma için yer kalmadı.",
     reserves: (usdc: string) => `Rezerv ${usdc}`,
     // Usage box
     usageTitle: "Sınırın ne kadarı dolu",
@@ -33,14 +34,15 @@ export const poolCopy = {
     rules: {
       rate: { label: "Güncel kur", body: "Fiyat farkı bu kurla USDC’ye çevrilir." },
       cap: { label: "Alışveriş başına tavan", body: "Bir alışverişe ödenebilecek en yüksek tutar." },
-      duration: { label: "Koruma süresi", body: "Alıştan sonra fiyatı bu süre boyunca izleriz." },
+      duration: { label: "Koruma süresi", body: "Alışverişinden sonra fiyatı bu süre boyunca izleriz." },
       gap: {
         label: "Düşüş en az bu kadar sürmeli",
-        body: "Ödeme için düşük fiyatı bu kadar arayla iki kez görmemiz gerekir.",
+        body: "Ödeme için düşük fiyatı en az bu kadar arayla iki kez görmemiz gerekir.",
       },
       grace: { label: "Ödeme için ek süre", body: "Koruma bittikten sonra ödeme bu süre içinde yapılabilir." },
       ratio: { label: "Koruma sınırı", body: "Aktif korumaların toplam tavanı rezervin bu oranını geçemez." },
     },
+    gapDevnet: "Devnet’te test için kısaltıldı; gerçek kural 24 saat.",
     ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
     rateLive: (change: string, age: string, updated: string) =>
       `Fark, ödeme anındaki kurla USDC’ye çevrilir. Ajan kuru piyasadan günceller (tek seferde en fazla ${change}); ${age} güncellenmeyen kurla ödeme yapılmaz. Son güncelleme: ${updated}.`,
@@ -79,7 +81,9 @@ export const poolCopy = {
     limit: (pct: string) => `Protection limit (reserves × ${pct})`,
     promised: "Caps of active protections",
     room: "Room for new protections",
-    roomCaption: (n: number, cap: string) => `At up to ${cap} each, ${n} more purchases can be protected.`,
+    roomCaption: (n: number, cap: string) =>
+      `At up to ${cap} each, ${n} more ${n === 1 ? "purchase" : "purchases"} can be protected.`,
+    roomFull: "No room for another protected purchase right now.",
     reserves: (usdc: string) => `Reserves ${usdc}`,
     usageTitle: "How much of the limit is used",
     usageBody: (pct: string) =>
@@ -99,7 +103,7 @@ export const poolCopy = {
     rulesTitle: "The rules",
     rules: {
       rate: { label: "Live rate", body: "Price differences are converted to USDC at this rate." },
-      cap: { label: "Cap per purchase", body: "The most a single purchase can be paid." },
+      cap: { label: "Cap per purchase", body: "The most that can be paid out on a single purchase." },
       duration: { label: "Protection period", body: "How long we watch the price after you buy." },
       gap: {
         label: "A drop has to last",
@@ -108,6 +112,7 @@ export const poolCopy = {
       grace: { label: "Grace period for payouts", body: "A payout can still be made this long after protection ends." },
       ratio: { label: "Protection limit", body: "The caps of active protections can’t add up to more than this share of reserves." },
     },
+    gapDevnet: "Shortened on devnet for testing; the real rule is 24 hours.",
     ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
     rateLive: (change: string, age: string, updated: string) =>
       `Differences are converted to USDC at the rate when the payout is made. The agent updates it from the market (at most ${change} at a time); no payout uses a rate older than ${age}. Last updated ${updated}.`,

@@ -29,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const RECENT = 8;
+const POOL_TIMEOUT_MS = 8_000; // the public devnet RPC can hang; show the error state instead
 
 export default async function PoolPage() {
   const lang = await getLang();
@@ -36,10 +37,21 @@ export default async function PoolPage() {
 
   let data: Awaited<ReturnType<typeof loadPool>> | null = null;
   const historyRead = loadRateHistory(); // in parallel; null if it can't be read
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    data = await loadPool();
+    data = await Promise.race([
+      loadPool(),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => {
+          console.error(`pool page: loadPool timed out after ${POOL_TIMEOUT_MS} ms`);
+          resolve(null);
+        }, POOL_TIMEOUT_MS);
+      }),
+    ]);
   } catch (e) {
     console.error("pool page:", e);
+  } finally {
+    clearTimeout(timer);
   }
   const history = await historyRead;
 
@@ -130,7 +142,13 @@ function Pool({
     [t.ratePerUsdc(formatTry(pool.kurusPerUsdc, lang)), rateRule],
     [usdc(pool.capUsdc), t.rules.cap],
     [formatDuration(pool.policyDurationSecs, lang), t.rules.duration],
-    [formatDuration(pool.minAttestationGapSecs, lang), t.rules.gap],
+    [
+      formatDuration(pool.minAttestationGapSecs, lang),
+      // The gap is shortened on devnet for testing; say so next to the 24h rule on the front page.
+      pool.minAttestationGapSecs < 86_400
+        ? { ...t.rules.gap, body: `${t.rules.gap.body} ${t.gapDevnet}` }
+        : t.rules.gap,
+    ],
     [formatDuration(pool.claimGraceSecs, lang), t.rules.grace],
     [pct, t.rules.ratio],
   ];
@@ -168,7 +186,9 @@ function Pool({
               </div>
             </dl>
             <figcaption>
-              <span className="ledger-usdc">{t.roomCaption(more, usdc(pool.capUsdc))}</span>
+              <span className="ledger-usdc">
+                {pool.capUsdc > 0 && more === 0 ? t.roomFull : t.roomCaption(more, usdc(pool.capUsdc))}
+              </span>
               <span>{t.reserves(usdc(pool.reserves))}</span>
             </figcaption>
           </figure>

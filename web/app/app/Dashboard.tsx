@@ -92,7 +92,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
           ))}
         </nav>
         {/* Once connected, the header button shows the wallet and lets you disconnect. */}
-        {publicKey && <WalletButton />}
+        {publicKey && <WalletButton lang={lang} />}
       </header>
 
       <main className="dash" id="main">
