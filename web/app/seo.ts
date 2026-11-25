@@ -22,7 +22,7 @@ const pages = {
     pool: {
       title: "Havuz — CashDiff",
       description:
-        "Ödemelerin yapıldığı havuz: rezerv, koruma sınırı, kurallar ve son korumalar, canlı olarak Solana devnet'ten.",
+        "Ödemelerin yapıldığı havuz: rezerv, koruma sınırı, kurallar ve son korumalar, canlı olarak Solana devnet’ten.",
     },
   },
   en: {

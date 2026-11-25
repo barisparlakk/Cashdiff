@@ -42,7 +42,14 @@ export default function WalletBox({
       .select("wallet_address")
       .eq("id", session.user.id)
       .maybeSingle()
-      .then(({ data }) => setSaved(data?.wallet_address ?? null));
+      .then(({ data, error }) => {
+        if (error) {
+          // Leave `saved` unknown: no false "not saved" notice, and no Save that could overwrite.
+          console.warn("users row", error);
+          return;
+        }
+        setSaved(data?.wallet_address ?? null);
+      });
   }, [db, session.user.id]);
 
   // Balances, polled so a payout shows up without a reload.
@@ -85,8 +92,10 @@ export default function WalletBox({
       .from("users")
       .update({ wallet_address: wallet })
       .eq("id", session.user.id);
-    if (error) setError(error.message);
-    else {
+    if (error) {
+      console.error("save wallet", error);
+      setError(t.saveWalletFailed);
+    } else {
       setSaved(wallet);
       setJustSaved(true);
     }
@@ -106,7 +115,7 @@ export default function WalletBox({
           <p>{t.connectBody}</p>
           {saved && <p className="side-note">{t.payoutSaved(short(saved))}</p>}
           <div className="side-action">
-            <WalletButton />
+            <WalletButton lang={lang} />
           </div>
         </>
       ) : (

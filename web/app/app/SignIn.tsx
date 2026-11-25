@@ -20,7 +20,13 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
       ? await db.auth.verifyOtp({ email, token: code.trim(), type: "email" })
       : await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
     setBusy(false);
-    if (error) setError(error.message);
+    if (error) {
+      console.warn("sign-in", error);
+      // Supabase's messages are English and technical; show our own (same mapping as the extension).
+      const tooSoon = error.status === 429 || error.code?.startsWith("over_");
+      const wrong = sent && (error.code === "otp_expired" || error.status === 403);
+      setError(tooSoon ? t.tooSoon : wrong ? t.codeWrong : sent ? t.signInFailed : t.sendFailed);
+    }
     else if (!sent) setSent(true);
   };
 

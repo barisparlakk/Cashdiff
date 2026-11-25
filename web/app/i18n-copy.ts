@@ -31,7 +31,7 @@ export const copy = {
       steps: [
         {
           title: "Alışverişini yap",
-          body: "CashDiff eklentisi açıkken alışveriş yap ve sipariş sayfasında Korumaya al’a tıkla. Ajan fiyatı mağazada kontrol eder ve korumayı Solana’ya yazar.",
+          body: "CashDiff eklentisi açıkken alışveriş yap ve sipariş sayfasında “Korumaya al” düğmesine tıkla. Ajan fiyatı mağazada kontrol eder ve korumayı Solana’ya yazar.",
         },
         {
           title: "30 gün izleriz",
@@ -70,7 +70,7 @@ export const copy = {
       },
       extension: {
         name: "Chrome eklentisi",
-        body: "Henüz Chrome Web Mağazası’nda değil. Kodu indir, chrome://extensions sayfasında Geliştirici modunu aç ve Paketlenmemiş öğe yükle ile extension klasörünü seç.",
+        body: "Henüz Chrome Web Mağazası’nda değil. Kodu indir, chrome://extensions sayfasında Geliştirici modunu aç, “Paketlenmemiş öğe yükle” düğmesine tıkla ve “extension” klasörünü seç.",
         link: "Kurulum adımları",
       },
       app: {
@@ -171,7 +171,7 @@ export const copy = {
       steps: [
         {
           title: "Buy as usual",
-          body: "Shop with the CashDiff extension on and click Protect on the order page. The agent checks the price at the store and writes the protection to Solana.",
+          body: "Shop with the CashDiff extension on and click “Protect” on the order page. The agent checks the price at the store and writes the protection to Solana.",
         },
         {
           title: "We watch for 30 days",
@@ -210,7 +210,7 @@ export const copy = {
       },
       extension: {
         name: "Chrome extension",
-        body: "Not on the Chrome Web Store yet. Download the code, turn on Developer mode at chrome://extensions and use Load unpacked to pick the extension folder.",
+        body: "Not on the Chrome Web Store yet. Download the code, turn on Developer mode at chrome://extensions, click “Load unpacked” and pick the “extension” folder.",
         link: "Install steps",
       },
       app: {
