@@ -34,7 +34,8 @@ export default function WalletBox({
   const [sol, setSol] = useState<number | null>(null);
   const [saved, setSaved] = useState<string | null | undefined>(undefined);
   const [justSaved, setJustSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null); // balances; cleared by each good poll
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // The payout wallet saved on the user row (the extension writes the same column).
   useEffect(() => {
@@ -94,8 +95,9 @@ export default function WalletBox({
       .eq("id", session.user.id);
     if (error) {
       console.error("save wallet", error);
-      setError(t.saveWalletFailed);
+      setSaveError(t.saveWalletFailed);
     } else {
+      setSaveError(null);
       setSaved(wallet);
       setJustSaved(true);
     }
@@ -146,9 +148,9 @@ export default function WalletBox({
           </p>
         </>
       )}
-      {error && (
+      {(saveError ?? error) && (
         <p className="error" role="alert">
-          {error}
+          {saveError ?? error}
         </p>
       )}
       <p className="side-account">

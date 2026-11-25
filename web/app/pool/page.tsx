@@ -42,7 +42,10 @@ export default async function PoolPage() {
     data = await Promise.race([
       loadPool(),
       new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), POOL_TIMEOUT_MS);
+        timer = setTimeout(() => {
+          console.error(`pool page: loadPool timed out after ${POOL_TIMEOUT_MS} ms`);
+          resolve(null);
+        }, POOL_TIMEOUT_MS);
       }),
     ]);
   } catch (e) {
