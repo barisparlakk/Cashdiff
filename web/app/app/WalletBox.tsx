@@ -1,21 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { rememberSignOut } from "@/lib/extension";
 import { explorerUrl, USDC_MINT } from "@/lib/solana";
 import type { Lang } from "../i18n-copy";
 import type { DashCopy } from "./copy";
+import { usePollarWallet } from "./PollarWallet";
 import WalletButton from "./WalletButton";
 
 const REFRESH_MS = 10_000;
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
-/** Where payouts go: the connected wallet, its test USDC balance, and the saved payout wallet. */
+/**
+ * Where payouts go: the connected wallet, its test USDC balance, and the saved payout wallet.
+ * The wallet is Phantom/Solflare when one is connected, else the user's Pollar wallet (§13).
+ */
 export default function WalletBox({
   db,
   session,
@@ -28,8 +32,12 @@ export default function WalletBox({
   t: DashCopy;
 }) {
   const { connection } = useConnection();
-  const { publicKey } = useWallet();
-  const wallet = publicKey?.toBase58() ?? null;
+  const { publicKey: adapterKey } = useWallet();
+  const pollar = usePollarWallet();
+  const adapterWallet = adapterKey?.toBase58() ?? null;
+  const wallet = adapterWallet ?? pollar?.address ?? null;
+  const fromPollar = !adapterWallet && wallet !== null;
+  const publicKey = useMemo(() => (wallet ? new PublicKey(wallet) : null), [wallet]);
   const [usdc, setUsdc] = useState<number | null>(null);
   const [sol, setSol] = useState<number | null>(null);
   const [saved, setSaved] = useState<string | null | undefined>(undefined);
@@ -57,6 +65,7 @@ export default function WalletBox({
   useEffect(() => {
     setUsdc(null);
     setSol(null);
+    setError(null); // a balance error belongs to the wallet it was for
     if (!publicKey) return;
     let cancelled = false;
     const load = async () => {
@@ -119,6 +128,16 @@ export default function WalletBox({
           <div className="side-action">
             <WalletButton lang={lang} />
           </div>
+          {pollar && (
+            <div className="side-pollar">
+              <p>{pollar.signedIn ? t.pollarCreating : t.pollarOr}</p>
+              {!pollar.signedIn && (
+                <button type="button" className="btn btn-small btn-ghost" onClick={pollar.openLogin}>
+                  {t.pollarCreate}
+                </button>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <>
@@ -146,6 +165,20 @@ export default function WalletBox({
           <p className="side-note" aria-live="polite">
             {justSaved && saved === wallet ? t.payoutSavedNow : ""}
           </p>
+          {fromPollar && pollar && (
+            <div className="side-pollar">
+              <p>{t.pollarSource}</p>
+              <p className="side-pollar-actions">
+                <button type="button" className="btn btn-small btn-ghost" onClick={pollar.openSend}>
+                  {t.pollarSend}
+                </button>
+                <button type="button" className="link-button" onClick={pollar.logout}>
+                  {t.pollarSignOut}
+                </button>
+              </p>
+              <p className="side-note">{t.pollarCashout}</p>
+            </div>
+          )}
         </>
       )}
       {(saveError ?? error) && (
