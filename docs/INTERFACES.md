@@ -320,6 +320,18 @@ Confirmed affiliate commissions go into the pool with `contribute`, so they rais
 
 **Funding:** the money comes from the agent's own USDC associated token account for `USDC_MINT` (§8). The agent creates it on its first round. The admin (Selim, the mint authority) sends test USDC to it. In production this is where the affiliate network's payouts would land after conversion to USDC.
 
+## 13. Pollar wallet for payouts — *Proposed (Barış, Nov 26); web by Selim (#56)*
+
+A payout wallet for shoppers who don't have a Solana wallet: they sign in with Google or email through Pollar (`@pollar/react`) and Pollar creates a Solana wallet for them.
+
+- **Nothing changes outside `web/`.** The agent creates and claims policies (§5), and `user` is a plain pubkey, so the Pollar wallet only receives USDC. Its address goes into `users.wallet_address` with the same call as any other wallet, and the extension, the policy worker and the program see an ordinary address.
+- **The address** is the entry in `usePollar().wallets` with `chain === "SOLANA"` (`wallet` alone is the Stellar one).
+- **wallet-adapter stays.** Pollar can't sign Anchor transactions, so LP `deposit`/`withdraw` and a user's own `claim` keep using Phantom/Solflare. Pollar sits next to it as a second way to set the payout wallet.
+- **Key:** a publishable `pub_testnet_…` key (test mode = Solana devnet), `NEXT_PUBLIC_POLLAR_API_KEY` in Vercel and `web/.env.local`. Publishable keys are meant for the browser, but keep it out of issues and the repo: the repo goes public.
+- **Pollar app (set up Nov 26, test mode):** Wallets feature on, Solana the only chain, wallet created at login, Pollar custody. Allowed origins and OAuth redirect URIs (exact hosts, no wildcards): `https://www.cashdiff.com`, `https://cashdiff.com`, `https://cashdiff.vercel.app`, `http://localhost:3000`, with `/app` as the redirect path. A new Vercel host must be added there before Pollar login works on it.
+- **USDC:** our test mint `71bjK78E…7Lf6Y` is enabled as a custom Solana token (decimals read from chain: 6), with transfer sponsorship on, so `sendPayment` needs no SOL. The app is on Pollar credits (1,000 free = $10): Pollar pays fees from its own wallets, so there's no GAS wallet to fund. New wallets get 0 SOL: receiving a refund needs none, because the agent's `claim` creates the token account.
+- **Cash-out:** Pollar lists no TRY ramp, and no Solana ramp works on devnet. The UI shows it as "coming", never as live.
+
 ## Store support (probed Sat Nov 14)
 
 | Store | Plain fetch | Price source | Collector |
