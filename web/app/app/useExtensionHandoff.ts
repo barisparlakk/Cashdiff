@@ -39,18 +39,23 @@ export function useExtensionHandoff(db: SupabaseClient | null, session: Session 
     const runtime = chromeRuntime();
     (async () => {
       const user = session?.user.id ?? null;
-      let memory = readHandoffMemory();
-      const remember = (m: HandoffMemory) => writeHandoffMemory((memory = m));
+      // Merge into what's stored now, not a copy from before the awaits below: the user may
+      // press Sign out meanwhile (rememberSignOut), and that has to stick (§7).
+      const remember = (patch: Partial<HandoffMemory>) => {
+        const now = readHandoffMemory();
+        if (now.signedOut && patch.linkedUser) return; // signed out meanwhile: don't link
+        writeHandoffMemory({ ...now, ...patch });
+      };
       // Signed in here again after a sign-out: pulling is allowed again.
-      if (user && memory.signedOut) remember({ ...memory, signedOut: false });
+      if (user && readHandoffMemory().signedOut) remember({ signedOut: false });
 
       const status = parseStatus(await askExtension({ type: MSG.status }, { id, runtime }));
       // Both sides on the same account (after a pull, or signed in on each side): linked.
       const email = session?.user.email?.toLowerCase();
-      if (user && status?.signedIn && email && status.email?.toLowerCase() === email && memory.linkedUser !== user)
-        remember({ ...memory, linkedUser: user });
+      if (user && status?.signedIn && email && status.email?.toLowerCase() === email && readHandoffMemory().linkedUser !== user)
+        remember({ linkedUser: user });
 
-      const action = handoffAction(user, status, memory);
+      const action = handoffAction(user, status, readHandoffMemory());
       if (action === "pull") {
         const code = parseSignInCode(
           await askExtension({ type: MSG.signInCode }, { id, runtime, timeoutMs: CODE_TIMEOUT_MS }),
@@ -61,7 +66,7 @@ export function useExtensionHandoff(db: SupabaseClient | null, session: Session 
         const reply = code
           ? await askExtension({ type: MSG.signIn, ...code }, { id, runtime, timeoutMs: CODE_TIMEOUT_MS })
           : null;
-        if ((reply as { ok?: unknown } | null)?.ok === true) remember({ ...memory, linkedUser: user });
+        if ((reply as { ok?: unknown } | null)?.ok === true) remember({ linkedUser: user });
       }
     })().catch((e) => console.warn("extension sign-in handoff", e));
   }, [db, session]);

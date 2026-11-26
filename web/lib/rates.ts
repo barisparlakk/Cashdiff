@@ -22,8 +22,11 @@ export async function loadRateHistory(days = DAYS): Promise<RatePoint[] | null> 
       },
     );
     if (!res.ok) throw new Error(`fx_rates: HTTP ${res.status}`);
-    const rows = (await res.json()) as { observed_at: string; kurus_per_usdc: number; posted: boolean }[];
-    return rows.map((r) => ({ at: r.observed_at, kurus: Number(r.kurus_per_usdc), posted: Boolean(r.posted) }));
+    const rows = (await res.json()) as { observed_at: string; kurus_per_usdc: number | null; posted: boolean }[];
+    // A round where the sources disagreed is stored without a rate; Number(null) would plot ₺0.
+    return rows
+      .filter((r) => r.kurus_per_usdc !== null && Number(r.kurus_per_usdc) > 0)
+      .map((r) => ({ at: r.observed_at, kurus: Number(r.kurus_per_usdc), posted: Boolean(r.posted) }));
   } catch (e) {
     console.warn("rate history:", e);
     return null;

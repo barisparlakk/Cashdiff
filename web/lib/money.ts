@@ -31,8 +31,9 @@ export const formatUsdc = (micro: number, lang: Lang) =>
 export const estimatePayout = (dropKurus: number, capUsdc: number, kurusPerUsdc = KURUS_PER_USDC) =>
   dropKurus <= 0 ? 0 : Math.min(Math.floor((dropKurus * 1e6) / kurusPerUsdc), capUsdc);
 
-export const formatDate = (iso: string, lang: Lang) =>
-  new Date(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short" });
+/** "18 Kas". In the viewer's time zone unless `timeZone` is given (server-rendered pages). */
+export const formatDate = (iso: string, lang: Lang, timeZone?: string) =>
+  new Date(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", timeZone });
 
 /** "14:05" today, "20 Kas 14:05" (en: "20 Nov 14:05") on any other day. Local time. */
 export function formatWhen(iso: string, lang: Lang, now = Date.now()) {
@@ -61,5 +62,5 @@ export const formatPercent = (ratio: number, lang: Lang) =>
   ratio.toLocaleString(LOCALE[lang], { style: "percent", maximumFractionDigits: 0 });
 
 /** Unix seconds → "18 Kas" */
-export const formatUnixDate = (secs: number, lang: Lang) =>
-  formatDate(new Date(secs * 1000).toISOString(), lang);
+export const formatUnixDate = (secs: number, lang: Lang, timeZone?: string) =>
+  formatDate(new Date(secs * 1000).toISOString(), lang, timeZone);

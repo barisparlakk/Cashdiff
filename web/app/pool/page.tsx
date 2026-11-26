@@ -291,7 +291,7 @@ function Pool({
               <tbody>
                 {policies.slice(0, RECENT).map((p) => (
                   <tr key={p.address}>
-                    <td>{formatUnixDate(p.startTs, lang)}</td>
+                    <td>{formatUnixDate(p.startTs, lang, "Europe/Istanbul")}</td>
                     <td className="num">{formatTry(p.purchasePrice, lang)}</td>
                     <td className="num hide-sm">{usdc(p.capUsdc)}</td>
                     <td>

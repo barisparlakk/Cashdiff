@@ -57,6 +57,7 @@ export default function WalletBox({
   useEffect(() => {
     setUsdc(null);
     setSol(null);
+    setError(null); // a balance error belongs to the wallet it was for
     if (!publicKey) return;
     let cancelled = false;
     const load = async () => {
