@@ -45,6 +45,13 @@ The same process runs the drop watcher every 60 s, backing off up to 10 min whil
 
 It also calls `expire_policy` on policies past expiry plus the grace period, and mirrors status changes to `policies`, `attestations` (`closed_at`, `close_tx`) and `claims`. The chain is the source of truth: after a crash the next tick picks up from the accounts on-chain.
 
+### Commission contributions
+
+Every minute the same process pays confirmed affiliate commissions into the pool with `contribute` (`src/contribute.ts`, `docs/INTERFACES.md` §12). It takes each order whose latest `affiliate_events` row is `confirmed` and has no `contributions` row yet. It converts the kuruş commission at the pool's live rate, rounding down like `claim`, and pays it from the agent's own USDC account.
+
+- It waits, writing nothing, while the pool has no LP shares or the agent's USDC account holds too little. It creates that account on its first round and logs the address to fund.
+- It inserts the `contributions` row as `sending` before sending, so the same order can't be paid twice. A rejected transaction releases the row for the next round. An unknown outcome (a timeout) keeps it as `sending` and is logged every round; check the explorer, then set it to `sent` or delete it.
+
 ## Scheduled runs (Mac LaunchAgent)
 
 Vatan and MediaMarkt return 403 to GitHub Actions (data-center IPs), so the 8h schedule runs on a Mac instead. It uses a dedicated clone outside Desktop/Documents, because iCloud stalls `node_modules` and macOS blocks background jobs from reading those folders.
@@ -80,6 +87,7 @@ The GitHub workflow (`.github/workflows/collect.yml`) is now manual-only, which 
 - `src/policy.ts` + `src/policy-worker.ts`: the policy worker (see above).
 - `src/rate.ts`: the rate keeper (INTERFACES §11). Every 10 min: Binance USDC/TRY and USDT/TRY, BtcTurk USDT/TRY → median (needs 2 sources within 2%) → `update_rate` when it moved ≥ 0.1% or is ≥ 30 min old, never more than the program's per-update limit. Every read goes to `fx_rates`. Until the program has `update_rate`, it only records.
 - `src/drops.ts` + `src/watch.ts`: the drop watcher (see above).
+- `src/contribute.ts`: commission contributions (see above).
 - `src/sink.ts`: writes to Supabase, or to a JSONL file for dry runs.
 - `src/shadow.ts`: the collector also reads Vatan and MediaMarkt products that testers recorded in shadow mode in the last 30 days (`shadow_purchases`, `docs/INTERFACES.md` §10), so their later prices are collected too.
 - `src/discover.ts`: builds candidate product URLs from store category pages and sitemaps (`npm run discover`).

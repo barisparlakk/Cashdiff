@@ -96,7 +96,7 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 | `migrate_pool` | admin | `max_rate_change_bps, max_rate_age_secs` | One-time: grows a pool created before the live rate (223 bytes) to the current layout (241 bytes), sets the two limits and `rate_updated_ts`. Fails with `AlreadyMigrated` on a current pool. Run it with `program/scripts/migrate-pool.ts` |
 | `deposit` | LP | `amount` | Mints shares at the current share price. The first deposit into a pool with no shares mints 1:1 and must be at least 1 USDC (`DepositTooSmall`), so a tiny first share can't be inflated by a contribution. Fails with `PoolDepleted` while shares exist but reserves are 0 |
 | `withdraw` | LP | `shares` | Fails if the remaining reserves would break the exposure limit |
-| `contribute` | anyone | `amount` | Adds USDC **without** minting shares. This is where confirmed affiliate commissions go. Fails with `NoShares` while no LP holds shares, since the next depositor would otherwise get the contribution: the commission job should leave the commission pending and retry later |
+| `contribute` | anyone | `amount` | Adds USDC **without** minting shares. This is where confirmed affiliate commissions go. Fails with `NoShares` while no LP holds shares, since the next depositor would otherwise get the contribution: the commission job (the agent, §12) leaves the commission pending and retries later |
 | `create_policy` | **agent** (+ `payer`, normally the agent) | `user, product_hash, order_ref_hash, purchase_price` | Fails with `ExposureLimit` if `outstanding_exposure + cap_usdc` breaks the limit (the backend's `503`). A repeated order fails because the policy account already exists (the backend's `409`, see the notes) |
 | `submit_attestation` | **agent** | `product_hash, price, observed_ts` | `observed_ts` must be within `[chain_now - 3600, chain_now + 60]`, so submit right after observing |
 | `claim` | **agent** or the policy's `user` (`claimer`) | none | Accounts: `claimer`, `vault`, `policy`, `attestation_a` (earlier), `attestation_b` (later), `user_token`. Rules in §4. Pays `min(converted difference, cap_usdc)`; a drop too large to convert still pays the cap. Fails with `RateStale` if the rate is older than `max_rate_age_secs` |
@@ -113,7 +113,7 @@ Program `cashdiff` (Anchor 0.31.1), source in `program/`. The IDL is the exact r
 - Each attestation is a new account (about 0.0015 SOL of rent). Call `close_attestation` once no active policy needs it, and when the price recovers (§4).
 - If the agent key is rotated with `update_pool`, attestations signed by the old key stop counting and can't be carried over: the PDA is already taken, and once the new key closes it only observations under 1h old can be submitted again. Set the final agent key before creating real attestations.
 - Events: `PolicyCreated`, `AttestationSubmitted`, `ClaimPaid`, `PolicyExpired`, `PoolFunded` (deposit or contribute), `PoolWithdrawn`. Their fields are in the IDL.
-- Error names the backend may want to map: `UnauthorizedAgent`, `UnauthorizedClaimer`, `ExposureLimit`, `BadObservedTs`, `AttestationMismatch`, `AttestationOutsideWindow`, `AttestationGapTooShort`, `NoPriceDrop`, `PolicyNotActive`, `PolicyNotExpired`, and `NoShares` for the commission job's `contribute`.
+- Error names the backend may want to map: `UnauthorizedAgent`, `UnauthorizedClaimer`, `ExposureLimit`, `BadObservedTs`, `AttestationMismatch`, `AttestationOutsideWindow`, `AttestationGapTooShort`, `NoPriceDrop`, `PolicyNotActive`, `PolicyNotExpired`, and `NoShares` for the commission job's `contribute` (§12).
 
 ## 4. Attestations — *Agreed; implemented in `program/` (Selim, Nov 15) and in the agent's drop watcher (Barış, Nov 18)*
 
@@ -218,6 +218,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `shadow_purchases` | Self-reported real-store purchases (§10). Users insert and read their own | `user_id`, `store` (`vatan`/`mediamarkt`/`hepsiburada`), `product_url` (the store's canonical URL), `title`, `paid_price` (kuruş, what the tester says they paid), `page_price` (kuruş on the page when recorded, may be null), `currency`, `category`, `seller`, `purchased_on` (date), `created_at`. Unique per user, product and date |
 | `waitlist` | Landing-page sign-ups (`web/`) | `email` (unique), `created_at` |
 | `fx_rates` | Every rate the agent read (§11). Readable by everyone (rate history on the pool page) | `observed_at`, `kurus_per_usdc`, `sources` (jsonb: each source's price), `spread_bps`, `posted` (bool), `tx_signature` (when posted on-chain), `skipped_reason` |
+| `contributions` | Confirmed commissions the agent paid into the pool (§12). Service role only | `order_ref_hash` (unique), `store`, `commission` (kuruş), `kurus_per_usdc` (the pool's rate when sent), `amount_usdc`, `status` (`sending`/`sent`), `tx_signature`, `created_at`, `updated_at` |
 
 - `order_ref_hash = sha256(store + ":" + order_id)`. The raw order ID isn't stored (KVKK: minimum data). It's enough to dedupe.
 - **RLS:**
@@ -302,6 +303,20 @@ Until the program has `update_rate`, the agent only records the rate in `fx_rate
 **Why the agent and not an oracle:** the agent is already the trusted key for prices, so this adds no new trust. The program's limits (5% per update, stale-rate check) cap the damage of a bad or stopped agent. A Pyth USD/TRY feed read inside the program is the trust-minimised next step after the hackathon (FX feeds pause on weekends, so it needs a fallback anyway).
 
 **Web:** show the pool's `kurus_per_usdc` (and `rate_updated_ts`) instead of a fixed value; estimates use the same rate the claim will use.
+
+## 12. Commission contributions — *Agreed on #44 (Nov 26): the agent runs it (Barış)*
+
+Confirmed affiliate commissions go into the pool with `contribute`, so they raise the value of LP shares without minting new ones (§3). The policy worker does it every minute, right after the rate keeper, so a commission converts at a fresh rate (`agent/src/contribute.ts`).
+
+1. Read `affiliate_events` and take the latest row per `order_ref_hash` (by `created_at`, then `id`). Only `confirmed` counts, since it's final. An order that already has a `contributions` row is skipped.
+2. Convert with the pool's live rate, the same way `claim` does: `amount_usdc = floor(commission × 1_000_000 / kurus_per_usdc)`. A commission that rounds to 0 is skipped.
+3. Wait, writing nothing, while the pool has no shares (`NoShares`) or the agent's USDC account is missing or holds less than the amount. These cases are logged once per round.
+4. Insert the `contributions` row with `status = 'sending'` **before** sending. The unique `order_ref_hash` makes that row the lock, so a crash or a second worker can't pay the same order twice.
+5. Send `contribute` from the agent's USDC account (`contributor` = the agent key), then set `status = 'sent'` and `tx_signature`.
+   - If the transaction was rejected (a program error or failed preflight), nothing was paid. The row is deleted and the order is tried again next round.
+   - If the outcome is unknown (timeout, dropped connection), the row stays `sending` and is logged every round, but it's never retried automatically. Check the agent's USDC account on the explorer, then set the row to `sent` with the signature, or delete it so it's retried.
+
+**Funding:** the money comes from the agent's own USDC associated token account for `USDC_MINT` (§8). The agent creates it on its first round. The admin (Selim, the mint authority) sends test USDC to it. In production this is where the affiliate network's payouts would land after conversion to USDC.
 
 ## Store support (probed Sat Nov 14)
 

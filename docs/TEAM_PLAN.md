@@ -66,7 +66,7 @@ These block each other, so lock them first and write them in `docs/INTERFACES.md
 | **Thu 19** | Dashboard: protected items list + price charts (from Supabase) | Agent: drop detector + attestation signing using the IDL |
 | **Fri 20** | Dashboard: payout history, claim status, tx links to Solana Explorer (devnet) | Agent: submit attestations + trigger `claim()` on devnet |
 | **Sat 21** | Pool page: reserves, exposure, payouts, drop-rate stats | Mock affiliate network in demo store (pending → confirmed / reversed webhooks) |
-| **Sun 22** | Wire confirmed commissions → pool deposit (devnet USDC) | Extension: 1–2 real Turkish stores (shadow mode), "Protect this purchase" button |
+| **Sun 22** | Wire confirmed commissions → pool deposit (devnet USDC). *Moved to Barış's agent on Nov 26 (#44, INTERFACES §12)* | Extension: 1–2 real Turkish stores (shadow mode), "Protect this purchase" button |
 | **Mon 23** | **Together:** full flow — demo purchase → policy → slider drop → attestations → payout → notification | **Together** |
 
 **Checkpoint Mon 23:** the demo script works end to end, twice in a row, without manual fixes.

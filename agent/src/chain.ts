@@ -2,7 +2,7 @@
 // the committed IDL, signed by the agent key from agent/.env. Devnet only for the hackathon.
 import { readFileSync } from 'node:fs';
 import anchor from '@coral-xyz/anchor';
-import { Connection, Keypair, PublicKey, SystemProgram, TransactionInstruction } from '@solana/web3.js';
+import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js';
 
 const { AnchorProvider, BN, Program, Wallet, utils } = anchor;
 type Idl = anchor.Idl;
@@ -20,6 +20,7 @@ export type PoolState = {
   claimGraceSecs: number;
   capUsdc: bigint;
   reserves: bigint;
+  totalShares: bigint;
   outstandingExposure: bigint;
   maxExposureRatioBps: number;
   /** Live-rate fields (INTERFACES §11); undefined until the program has update_rate. */
@@ -139,6 +140,7 @@ export class Chain {
       claimGraceSecs: Number(p.claimGraceSecs),
       capUsdc: big(p.capUsdc),
       reserves: big(p.reserves),
+      totalShares: big(p.totalShares),
       outstandingExposure: big(p.outstandingExposure),
       maxExposureRatioBps: Number(p.maxExposureRatioBps),
       rateUpdatedTs: p.rateUpdatedTs != null ? Number(p.rateUpdatedTs) : undefined,
@@ -248,6 +250,38 @@ export class Chain {
         userToken: ataAddress(policy.user, pool.usdcMint),
       })
       .preInstructions([createAtaIdempotent(this.agent.publicKey, policy.user, pool.usdcMint)])
+      .rpc();
+  }
+
+  /** The agent's own USDC account (where commissions are paid from, INTERFACES §12). */
+  agentUsdcAccount(pool: PoolState): PublicKey {
+    return ataAddress(this.agent.publicKey, pool.usdcMint);
+  }
+
+  /** Micro-USDC in the agent's USDC account, or null if the account doesn't exist yet. */
+  async agentUsdcBalance(pool: PoolState): Promise<bigint | null> {
+    const info = await this.connection.getAccountInfo(this.agentUsdcAccount(pool));
+    if (!info) return null;
+    const bal = await this.connection.getTokenAccountBalance(this.agentUsdcAccount(pool));
+    return BigInt(bal.value.amount);
+  }
+
+  /** Creates the agent's USDC account (the agent pays the rent) so it can be funded. */
+  async createAgentUsdcAccount(pool: PoolState): Promise<string> {
+    const tx = new Transaction().add(createAtaIdempotent(this.agent.publicKey, this.agent.publicKey, pool.usdcMint));
+    return (this.program.provider as InstanceType<typeof AnchorProvider>).sendAndConfirm(tx);
+  }
+
+  /** contribute: pays micro-USDC from the agent's USDC account into the pool, minting no shares. */
+  async contribute(amountUsdc: bigint, pool: PoolState): Promise<string> {
+    return (this.program.methods as any)
+      .contribute(new BN(amountUsdc.toString()))
+      .accountsPartial({
+        contributor: this.agent.publicKey,
+        pool: this.poolPda(),
+        vault: pool.vault,
+        contributorToken: this.agentUsdcAccount(pool),
+      })
       .rpc();
   }
 

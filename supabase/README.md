@@ -7,6 +7,7 @@ Database schema and Edge Functions for CashDiff. The contract is `docs/INTERFACE
   - `20261115000000_demo_store.sql`: `demo_products`, `demo_orders` (server-only).
   - `20261117000000_policy_requests.sql`: `policy_requests`, auto-created `users` rows on sign-up, wallet format check.
   - `20261121000000_fx_rates.sql`: `fx_rates`, every TRY→USDC rate the agent read (public read; INTERFACES §11). Applied Nov 21.
+  - `20261126000000_contributions.sql`: `contributions`, confirmed commissions the agent paid into the pool (service role only; INTERFACES §12). Applied Nov 26.
 - `functions/create-policy/`: `POST /functions/v1/create-policy`. Checks the signed-in user and the order, then saves a `pending` policy request for the agent. Logic in `handler.ts`, Deno entry in `index.ts`.
 - `functions/sign-in-code/`: `POST /functions/v1/sign-in-code`. For a signed-in user, a one-time email code for their own account (no email is sent), so the dashboard and the extension can sign each other in (INTERFACES §7). Deployed Nov 23 from the dashboard editor (single-file build of `index.ts` + `handler.ts`), JWT verification on.
 - `functions/_shared/normalize.ts`: a **copy** of `agent/src/normalize.ts` (Edge Functions can't import outside `functions/`). A test fails if they differ.
