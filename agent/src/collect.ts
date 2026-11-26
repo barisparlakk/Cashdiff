@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { normalizeUrl, productHash } from './normalize.js';
 import { storeForUrl, type StoreId } from './stores.js';
-import { politeFetch, delayFor, sleep } from './http.js';
+import { delayFor, sleep } from './http.js';
+import { Firecrawl, fetchPage, firecrawlConfigFromEnv } from './firecrawl.js';
 import { extractJsonLd } from './jsonld.js';
 import { extractWithSelector } from './selectors.js';
 import { extractWithLlm, llmConfigFromEnv } from './llm.js';
@@ -72,7 +73,13 @@ async function main() {
       ? new SupabaseSink(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
       : new JsonlSink(new URL('../data/observations.jsonl', import.meta.url).pathname);
   const llm = llmConfigFromEnv();
-  console.log(`collector: ${products.length} products → ${sink instanceof SupabaseSink ? 'Supabase' : 'data/observations.jsonl'}; LLM fallback: ${llm ? llm.model : 'off'}`);
+  const fcConfig = firecrawlConfigFromEnv();
+  const firecrawl = fcConfig ? new Firecrawl(fcConfig) : null;
+  console.log(
+    `collector: ${products.length} products → ${sink instanceof SupabaseSink ? 'Supabase' : 'data/observations.jsonl'}; ` +
+      `LLM fallback: ${llm ? llm.model : 'off'}; Firecrawl fallback: ${fcConfig ? `on (max ${fcConfig.maxPerDay}/day)` : 'off'}`,
+  );
+  let rescued = 0;
 
   const ids = await sink.upsertProducts(products.map((p) => ({ url: p.url, product_hash: p.hash, store: p.store })));
 
@@ -95,7 +102,9 @@ async function main() {
         if (i > 0) await sleep(await delayFor(origin));
         const id = ids.get(p.url)!;
         try {
-          const res = await politeFetch(p.url);
+          const hasPrice = (html: string) => !!(extractJsonLd(html) ?? extractWithSelector(p.store, html));
+          const res = await fetchPage(p.url, hasPrice, firecrawl);
+          if (res.via === 'firecrawl') rescued++;
           if (!res.ok) {
             await sink.failure(id, { stage: res.stage, http_status: res.status, error: res.error });
             bump(p.store, 'failed');
@@ -128,7 +137,8 @@ async function main() {
           }
           await sink.observation(id, price, source);
           bump(p.store, 'ok');
-          console.log(`✓ ${p.store} ${(price.price / 100).toFixed(2)} ${price.currency}${source === 'jsonld' ? '' : ` [${source}]`} ${price.title?.slice(0, 50) ?? ''}`);
+          const via = res.via === 'firecrawl' ? ' via firecrawl' : '';
+          console.log(`✓ ${p.store} ${(price.price / 100).toFixed(2)} ${price.currency}${source === 'jsonld' ? '' : ` [${source}]`}${via} ${price.title?.slice(0, 50) ?? ''}`);
         } catch (e) {
           // Never let one product crash the run.
           bump(p.store, 'failed');
@@ -147,6 +157,7 @@ async function main() {
     console.log(`${store.padEnd(12)} ${String(s.ok).padStart(3)} ${String(s.failed).padStart(7)}  ${String(rate).padStart(6)}%`);
   }
   console.log(`total        ${String(stats.ok).padStart(3)} ${String(stats.failed).padStart(7)}`);
+  if (firecrawl) console.log(`firecrawl: ${rescued} reads rescued, ${firecrawl.usedToday} calls today`);
 
   // A run where nothing worked (e.g. every store blocks this IP) should show up as a failed job.
   if (stats.total > 0 && stats.ok === 0) {
