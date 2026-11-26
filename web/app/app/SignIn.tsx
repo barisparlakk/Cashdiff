@@ -71,7 +71,8 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
             placeholder={t.codePlaceholder}
             aria-label={t.codeLabel}
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            // Digits only, so a pasted code with spaces or dashes still matches the pattern.
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
           />
         )}
         <button type="submit" className="btn" disabled={busy} aria-busy={busy}>

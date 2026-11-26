@@ -113,6 +113,7 @@ export function Row({
           <PriceChart
             prices={item.prices}
             purchasePrice={item.purchasePrice}
+            lowest={lowest}
             purchasedAt={item.purchasedAt}
             expiresAt={item.expiresAt}
             lang={lang}
@@ -139,8 +140,11 @@ export function Row({
                     ? t.paidOut(formatUsdc(item.payout.amountUsdc, lang))
                     : item.status === "paid"
                       ? null // paid, but the amount couldn't be read: show none rather than a guess
-                      : diff > 0
-                        ? t.estimate(formatUsdc(estimatePayout(diff, cap, rate), lang))
+                      : item.status === "active" && item.drop
+                        ? // Only a drop the agent is confirming: a dip that recovered pays nothing.
+                          t.estimate(
+                            formatUsdc(estimatePayout(item.purchasePrice - item.drop.price, cap, rate), lang),
+                          )
                         : t.cap(formatUsdc(cap, lang))}
                 </small>
               </dd>

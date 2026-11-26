@@ -4,6 +4,7 @@ import { decodePolicy } from "./pool";
 import {
   findDrop,
   findPayout,
+  lowestSince,
   type ChainPolicy,
   type ClaimRow,
   type Drop,
@@ -30,12 +31,15 @@ export type Item = {
   capUsdc: number | null;
   policyPubkey: string | null;
   createTx: string | null;
-  prices: PricePoint[]; // since purchase, oldest first
+  prices: PricePoint[]; // since purchase (plus the last reading before it), oldest first
+  lowestSeen: number | null; // lowest reading since purchase, from its own query (the history is capped)
   drop: Drop | null; // a lower price the agent is confirming (active policies)
   payout: Payout | null; // what was paid (paid policies)
 };
 
 const PRICE_HISTORY_DAYS = 45;
+/** Readings kept per product for the chart (Supabase returns at most 1000 rows a request). */
+const HISTORY_ROWS = 1000;
 
 /** Loads the signed-in user's purchases with their price history. */
 export async function loadItems(db: SupabaseClient): Promise<Item[]> {
@@ -82,6 +86,7 @@ export async function loadItems(db: SupabaseClient): Promise<Item[]> {
       policyPubkey: null,
       createTx: null,
       prices: [],
+      lowestSeen: null,
       drop: null,
       payout: null,
     });
@@ -103,6 +108,7 @@ export async function loadItems(db: SupabaseClient): Promise<Item[]> {
       policyPubkey: p.policy_pubkey,
       createTx: p.create_tx,
       prices: [],
+      lowestSeen: null,
       drop: null,
       payout: null,
     });
@@ -122,20 +128,23 @@ export async function loadItems(db: SupabaseClient): Promise<Item[]> {
   const productByUrl = new Map(prodRes.data.map((p) => [p.url, p]));
   const ids = prodRes.data.map((p) => p.id);
 
+  // One query per product, so a product read every minute can't push the others out of a
+  // shared row cap. Newest first, so the cap keeps the latest prices.
   const since = new Date(Date.now() - PRICE_HISTORY_DAYS * 86_400_000).toISOString();
-  const obsRes = ids.length
-    ? await db
+  const history = new Map<string, { price: number; observed_at: string }[]>();
+  await Promise.all(
+    ids.map(async (id) => {
+      const { data, error } = await db
         .from("price_observations")
-        .select("product_id, price, observed_at")
-        .in("product_id", ids)
+        .select("price, observed_at")
+        .eq("product_id", id)
         .gte("observed_at", since)
-        // Newest first, so the cap keeps the latest prices (and any drop): the agent reads
-        // demo-store products every 20 s, which is thousands of rows a day.
         .order("observed_at", { ascending: false })
-        .limit(5000)
-    : { data: [], error: null };
-  if (obsRes.error) throw obsRes.error;
-  const readings = [...obsRes.data].reverse(); // oldest first again
+        .limit(HISTORY_ROWS);
+      if (error) throw error;
+      history.set(id, [...data].reverse()); // oldest first again
+    }),
+  );
 
   for (const item of items) {
     const product = productByUrl.get(item.url);
@@ -143,11 +152,28 @@ export async function loadItems(db: SupabaseClient): Promise<Item[]> {
     item.title ||= product.title ?? "";
     item.productId ??= product.id;
     // Include the last reading before purchase so the line starts at the left edge.
-    const all = readings.filter((o) => o.product_id === product.id);
-    const firstAfter = all.findIndex((o) => o.observed_at >= item.purchasedAt);
+    const all = history.get(product.id) ?? [];
+    const bought = Date.parse(item.purchasedAt);
+    const firstAfter = all.findIndex((o) => Date.parse(o.observed_at) >= bought);
     const start = firstAfter === -1 ? Math.max(all.length - 1, 0) : Math.max(firstAfter - 1, 0);
     item.prices = all.slice(start).map((o) => ({ price: o.price, at: o.observed_at }));
   }
+
+  // The lowest price since each purchase, exactly: the capped history may have lost an old drop.
+  await Promise.all(
+    items.map(async (item) => {
+      if (!item.productId) return;
+      const { data, error } = await db
+        .from("price_observations")
+        .select("price")
+        .eq("product_id", item.productId)
+        .gte("observed_at", new Date(Date.parse(item.purchasedAt)).toISOString())
+        .order("price", { ascending: true })
+        .limit(1);
+      if (error) console.warn("lowest price", error);
+      else item.lowestSeen = data[0]?.price ?? null;
+    }),
+  );
   await attachProgress(db, items);
   return items;
 }
@@ -247,4 +273,7 @@ export const itemName = (item: Item) => item.title || item.url.replace(/^https?:
 
 /** Lowest price seen since purchase; the purchase price when there are no readings yet. */
 export const lowestPrice = (item: Item) =>
-  item.prices.length ? Math.min(...item.prices.map((p) => p.price)) : item.purchasePrice;
+  Math.min(
+    lowestSince(item.prices, item.purchasedAt, item.purchasePrice),
+    item.lowestSeen ?? Infinity,
+  );

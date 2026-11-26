@@ -18,6 +18,7 @@ const DAY = 86_400_000;
 export default function PriceChart({
   prices,
   purchasePrice,
+  lowest,
   purchasedAt,
   expiresAt,
   lang,
@@ -25,6 +26,8 @@ export default function PriceChart({
 }: {
   prices: PricePoint[];
   purchasePrice: number;
+  /** Lowest price since purchase (lowestPrice in lib/items.ts). */
+  lowest: number;
   purchasedAt: string;
   expiresAt: string | null;
   lang: Lang;
@@ -60,14 +63,15 @@ export default function PriceChart({
   const y = (v: number) => r(PAD_Y + (1 - (v - min) / (max - min)) * (H - 2 * PAD_Y));
 
   const yPaid = y(purchasePrice);
-  const lowest = prices.length ? Math.min(...prices.map((p) => p.price)) : purchasePrice;
 
+  const firstX = prices.length ? x(Date.parse(prices[0].at)) : 0;
   let line = "";
   const drops: { x: number; y: number }[] = [];
   prices.forEach((p, i) => {
     const px = x(Date.parse(p.at));
     const py = y(p.price);
-    line += i === 0 ? `M0,${py}` : `H${px}V${py}`;
+    // The first reading may be after the purchase when older ones were capped away.
+    line += i === 0 ? `M${px},${py}` : `H${px}V${py}`;
     if (i > 0 && p.price < prices[i - 1].price) drops.push({ x: px, y: py });
   });
   line += `H${x(now)}`;
@@ -108,7 +112,7 @@ export default function PriceChart({
               height={H}
             />
             {prices.length > 0 && (
-              <path d={`${line}V0H0Z`} fill={`url(#h${id})`} clipPath={`url(#c${id})`} />
+              <path d={`${line}V0H${firstX}Z`} fill={`url(#h${id})`} clipPath={`url(#c${id})`} />
             )}
             <line className="chart-paid" x1={0} x2={w} y1={yPaid} y2={yPaid} />
             {prices.length > 0 && <path className="chart-line" d={line} />}

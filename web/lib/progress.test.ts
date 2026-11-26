@@ -1,7 +1,14 @@
 // Run with `npm test` (node --test; Node 24 strips the types).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findDrop, findPayout, refreshDelay, type ClaimRow, type OpenAttestation } from "./progress.ts";
+import {
+  findDrop,
+  findPayout,
+  lowestSince,
+  refreshDelay,
+  type ClaimRow,
+  type OpenAttestation,
+} from "./progress.ts";
 
 const policy = {
   status: "active",
@@ -92,4 +99,15 @@ test("refreshDelay checks every 10 s while a drop is being confirmed", () => {
   assert.equal(refreshDelay([]), 30_000);
   assert.equal(refreshDelay([{ drop: null }]), 30_000);
   assert.equal(refreshDelay([{ drop: null }, { drop: { price: 1, seenAt: "x", payableAt: null } }]), 10_000);
+});
+
+test("lowestSince ignores the reading kept from before the purchase", () => {
+  const bought = "2026-11-25T10:00:00.000Z";
+  const before = { price: 114_900, at: "2026-11-25T09:59:00+00:00" };
+  // Only the pre-purchase reading: no drop yet, so the purchase price.
+  assert.equal(lowestSince([before], bought, 129_900), 129_900);
+  const after = [before, { price: 129_900, at: "2026-11-25T10:01:00+00:00" }, { price: 119_900, at: "2026-11-25T10:02:00+00:00" }];
+  assert.equal(lowestSince(after, bought, 129_900), 119_900);
+  // A reading at the purchase second counts; formats with and without a zone offset compare by time.
+  assert.equal(lowestSince([{ price: 100, at: "2026-11-25T10:00:00+00:00" }], bought, 129_900), 100);
 });

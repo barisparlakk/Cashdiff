@@ -50,6 +50,20 @@ export function findPayout(claim: ClaimRow | undefined, chain: ChainPolicy | und
   return null;
 }
 
+/**
+ * Lowest of the readings taken at or after the purchase; `fallback` when there are none.
+ * The reading kept from before the purchase only starts the chart line: it isn't a drop.
+ */
+export function lowestSince(
+  prices: { price: number; at: string }[],
+  purchasedAt: string,
+  fallback: number,
+): number {
+  const bought = Date.parse(purchasedAt);
+  const after = prices.filter((p) => Date.parse(p.at) >= bought).map((p) => p.price);
+  return after.length ? Math.min(...after) : fallback;
+}
+
 /** Check more often while a drop is being confirmed, so the payout shows up quickly. */
 export const refreshDelay = (items: { drop: Drop | null }[]) =>
   items.some((i) => i.drop) ? POLL_CONFIRMING_MS : POLL_MS;

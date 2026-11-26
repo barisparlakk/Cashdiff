@@ -62,10 +62,15 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
         (acc, i) => {
           const low = lowestPrice(i);
           acc.paid += i.purchasePrice;
-          acc.lowest += low;
-          // Paid purchases count what was paid (paidOut below), not an estimate.
-          if (i.status === "active") {
-            acc.payout += estimatePayout(i.purchasePrice - low, i.capUsdc ?? DEFAULT_CAP_USDC, rate);
+          acc.lowest += Math.min(low, i.purchasePrice); // a price rise isn't a negative difference
+          // Paid purchases count what was paid (paidOut below), not an estimate; active ones
+          // only while the agent is confirming a drop (a dip that recovered pays nothing).
+          if (i.status === "active" && i.drop) {
+            acc.payout += estimatePayout(
+              i.purchasePrice - i.drop.price,
+              i.capUsdc ?? DEFAULT_CAP_USDC,
+              rate,
+            );
           }
           return acc;
         },
