@@ -9,7 +9,7 @@ Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solan
 | | |
 |---|---|
 | **Website** | https://www.cashdiff.com |
-| **Dashboard** | https://www.cashdiff.com/app: sign in with an email code, see your protected purchases, price charts and payouts |
+| **Dashboard** | https://www.cashdiff.com/app: sign in with an email code, see your protected purchases, price charts and payouts. No crypto wallet? Open one with Google or email (Pollar) |
 | **Pool** | https://www.cashdiff.com/pool: reserves, room for new protections and recent payouts, read live from devnet |
 | **Demo store** | https://demo.cashdiff.com: a store we control, so a price can be dropped on stage |
 | **Extension** | [`extension/`](extension#readme): load it unpacked in Chrome |
@@ -42,6 +42,7 @@ flowchart TB
     COL["Collector<br/>(every 8 h)"]
     DW["Drop watcher<br/>(every 60 s)"]
     RK["Rate keeper<br/>(every 10 min)"]
+    CJ["Commission job<br/>(every minute)"]
   end
 
   subgraph Solana["Solana devnet"]
@@ -62,7 +63,9 @@ flowchart TB
   DW -- "submit_attestation ×2, claim" --> PROG
   RK -- "update_rate (TRY→USDC)" --> PROG
   PROG -- "payout" --> VAULT -- "USDC" --> WALLET
-  STORE -- "confirmed commissions" --> DB
+  STORE -- "affiliate events" --> DB
+  DB -- "confirmed commissions" --> CJ
+  CJ -- "contribute (USDC)" --> PROG
   WEB -- "reads" --> DB
   WEB -- "reads pool and payouts" --> PROG
 ```
@@ -70,7 +73,7 @@ flowchart TB
 - **Why the agent signs policies:** the user could otherwise claim any purchase price. The agent co-signs with the price it observed itself, within ±2% of what the user paid.
 - **Why two attestations:** a flash sale or a page error shouldn't pay out. The drop has to hold across two observations a full gap apart, both inside the 30-day window.
 - **Why a pool with an exposure limit:** every open policy reserves its cap. New policies are refused when open caps would exceed a share of the reserves, so a Black Friday wave of drops can't drain the pool.
-- **Where the money comes from:** affiliate commissions from the stores fund the pool, so protection is free for users. For the hackathon the affiliate network is simulated inside the demo store, and the devnet pool is seeded with test USDC.
+- **Where the money comes from:** affiliate commissions from the stores fund the pool, so protection is free for users. For the hackathon the affiliate network is simulated inside the demo store, and the agent pays each confirmed commission into the pool with `contribute`. The devnet pool was seeded with test USDC.
 
 The contracts between the parts (account layouts, units, the attestation rules, the API) are in [`docs/INTERFACES.md`](docs/INTERFACES.md).
 
@@ -122,6 +125,13 @@ cd agent && npm install && npm test
 - **The affiliate network.** Commissions are simulated inside the demo store (pending, then confirmed or reversed). On real Turkish stores the extension runs in **shadow mode**: it records real purchases and prices, without affiliate links, so we can compare the commission we would have earned with what we would have paid out.
 - **One trusted price feed.** The agent is a single signer. Its attestations are on-chain and the program checks them, but you trust the agent's reads.
 - **A shorter gap on devnet.** The real rule is 24 hours between the two attestations; the devnet pool uses 60 seconds so the demo fits on stage.
+
+## Built with
+
+- **[Solana](https://solana.com)**: the Anchor program holds the pool, the policies and the price attestations, and pays refunds in USDC (devnet).
+- **[Supabase](https://supabase.com)**: Postgres with row-level security for purchases, prices, claims and commissions; email-code auth shared by the dashboard and the extension; Edge Functions for `create-policy` and the sign-in handoff.
+- **[Firecrawl](https://firecrawl.dev)**: when a store blocks our crawler or renders its price with JavaScript, Firecrawl fetches the page and our own parser reads the price, so the read stays deterministic and attestable ([`agent/src/firecrawl.ts`](agent/src/firecrawl.ts)).
+- **[Pollar](https://pollar.xyz)**: shoppers without a crypto wallet sign in with Google or email and get a Solana wallet for their refunds ([`web/app/app/PollarWallet.tsx`](web/app/app/PollarWallet.tsx)).
 
 ## Team
 
