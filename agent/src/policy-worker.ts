@@ -12,7 +12,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { Chain } from './chain.js';
 import { delayFor, sleep } from './http.js';
-import { Firecrawl, fetchPage, firecrawlConfigFromEnv } from './firecrawl.js';
+import { fetchPage, firecrawlFromEnv } from './firecrawl.js';
 import { extractJsonLd } from './jsonld.js';
 import { extractWithSelector } from './selectors.js';
 import { storeForUrl } from './stores.js';
@@ -38,8 +38,7 @@ const attempts = new Map<string, number>();
 
 // Stores get the same polite spacing as in the collector, also across poll rounds.
 const lastFetch = new Map<string, number>();
-const fcConfig = firecrawlConfigFromEnv();
-const firecrawl = fcConfig ? new Firecrawl(fcConfig) : null;
+const firecrawl = firecrawlFromEnv();
 
 async function readPrice(url: string): Promise<PriceRead> {
   const origin = new URL(url).origin;
@@ -176,7 +175,7 @@ async function main() {
   // The balance is informational: an RPC outage at startup mustn't stop the worker (launchd would
   // restart it every 30 s and hammer the RPC; on Nov 20 that's what kept it rate-limited).
   const balance = await chain.balanceSol().then((b) => `${b.toFixed(3)} SOL`).catch((e) => `balance unknown (${(e as Error).message.slice(0, 80)})`);
-  console.log(`policy worker: agent ${chain.agentKey.toBase58()}, ${balance}${once ? ', once' : `, polling every ${POLL_SECS}s`}; Firecrawl fallback: ${fcConfig ? `on (max ${fcConfig.maxPerDay}/day)` : 'off'}`);
+  console.log(`policy worker: agent ${chain.agentKey.toBase58()}, ${balance}${once ? ', once' : `, polling every ${POLL_SECS}s`}; Firecrawl fallback: ${firecrawl ? `on (max ${firecrawl.cfg.maxPerDay}/day)` : 'off'}`);
 
   for (;;) {
     try {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Firecrawl, fetchPage, firecrawlConfigFromEnv, FIRECRAWL_BASE, type FirecrawlConfig } from './firecrawl.js';
-import type { FetchResult } from './http.js';
+import { Firecrawl, fetchPage, firecrawlConfigFromEnv, FIRECRAWL_BASE, MAX_SHELL_CHARS, type FirecrawlConfig } from './firecrawl.js';
+import { politeFetch, robotsFromFallback, setRobotsFallback, type FetchResult } from './http.js';
 
 const CFG: FirecrawlConfig = { apiKey: 'fc-test', baseUrl: FIRECRAWL_BASE, maxPerDay: 2 };
 const PRICED = '<html><script type="application/ld+json">{"price": 1}</script></html>';
@@ -95,6 +95,12 @@ test('fetchPage: page without a price (JS-rendered) is retried through Firecrawl
   assert.equal((await s.run()).via, 'firecrawl');
 });
 
+test('fetchPage: a full product page without a price (out of stock) is not sent to Firecrawl', async () => {
+  const s = setup({ ok: true, status: 200, html: `<html>${'x'.repeat(MAX_SHELL_CHARS)}</html>` });
+  assert.equal((await s.run()).via, 'direct');
+  assert.equal(s.calls.length, 0);
+});
+
 test('fetchPage: robots.txt refusals, gone pages, the demo store and no key stay direct', async () => {
   const robots = setup({ ok: false, stage: 'robots', status: null, error: 'disallowed by robots.txt' });
   assert.equal((await robots.run()).via, 'direct');
@@ -113,4 +119,49 @@ test('fetchPage: when Firecrawl fails too, the direct error is kept with its rea
   assert.equal(r.ok, false);
   assert.equal(!r.ok && r.status, 403);
   assert.equal(!r.ok && r.error, 'HTTP 403; firecrawl: Rate limit exceeded');
+});
+
+// robots.txt through the fallback: read and obeyed, never skipped.
+test('robotsFromFallback: plain robots.txt is parsed and obeyed', () => {
+  const rules = robotsFromFallback('https://s.com/robots.txt', { ok: true, status: 200, html: 'User-agent: *\nDisallow: /cart\n' });
+  assert.notEqual(rules, 'unavailable');
+  if (rules === 'unavailable') return;
+  assert.equal(rules.isAllowed('https://s.com/cart', 'CashDiffBot'), false);
+  assert.equal(rules.isAllowed('https://s.com/p/1', 'CashDiffBot'), true);
+});
+
+test('robotsFromFallback: a bot-wall HTML page or an error stays unavailable; 404 means allow all', () => {
+  const html = robotsFromFallback('https://s.com/robots.txt', { ok: true, status: 200, html: '<html><body>Access denied</body></html>' });
+  assert.equal(html, 'unavailable');
+  const noRules = robotsFromFallback('https://s.com/robots.txt', { ok: true, status: 200, html: 'Sitemap: https://s.com/sitemap.xml' });
+  assert.equal(noRules, 'unavailable');
+  const err = robotsFromFallback('https://s.com/robots.txt', { ok: false, stage: 'http', status: null, error: 'firecrawl: down' });
+  assert.equal(err, 'unavailable');
+  const missing = robotsFromFallback('https://s.com/robots.txt', { ok: false, stage: 'http', status: 404, error: 'HTTP 404' });
+  assert.notEqual(missing, 'unavailable');
+});
+
+test('politeFetch: a blocked robots.txt is read through the fallback, and its Disallow still wins', async () => {
+  const real = globalThis.fetch;
+  const pageCalls: string[] = [];
+  globalThis.fetch = (async (url: RequestInfo | URL) => {
+    if (String(url).endsWith('/robots.txt')) return new Response('denied', { status: 403 });
+    pageCalls.push(String(url));
+    return new Response(PRICED, { status: 200 });
+  }) as typeof globalThis.fetch;
+  try {
+    setRobotsFallback(async () => ({ ok: true, status: 200, html: 'User-agent: *\nDisallow: /private/\n' }));
+    const allowed = await politeFetch('https://blocked-robots.test/p/1');
+    assert.equal(allowed.ok, true);
+    const denied = await politeFetch('https://blocked-robots.test/private/2');
+    assert.deepEqual(denied, { ok: false, stage: 'robots', status: null, error: 'disallowed by robots.txt' });
+    assert.deepEqual(pageCalls, ['https://blocked-robots.test/p/1']);
+
+    setRobotsFallback(null); // no fallback: back to "don't crawl what we can't check"
+    const off = await politeFetch('https://blocked-robots.test/p/1');
+    assert.equal(!off.ok && off.error, 'robots.txt unavailable');
+  } finally {
+    globalThis.fetch = real;
+    setRobotsFallback(null);
+  }
 });

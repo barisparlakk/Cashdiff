@@ -8,7 +8,7 @@ import { createClient } from '@supabase/supabase-js';
 import { normalizeUrl, productHash } from './normalize.js';
 import { storeForUrl, type StoreId } from './stores.js';
 import { delayFor, sleep } from './http.js';
-import { Firecrawl, fetchPage, firecrawlConfigFromEnv } from './firecrawl.js';
+import { fetchPage, firecrawlFromEnv } from './firecrawl.js';
 import { extractJsonLd } from './jsonld.js';
 import { extractWithSelector } from './selectors.js';
 import { extractWithLlm, llmConfigFromEnv } from './llm.js';
@@ -73,11 +73,10 @@ async function main() {
       ? new SupabaseSink(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
       : new JsonlSink(new URL('../data/observations.jsonl', import.meta.url).pathname);
   const llm = llmConfigFromEnv();
-  const fcConfig = firecrawlConfigFromEnv();
-  const firecrawl = fcConfig ? new Firecrawl(fcConfig) : null;
+  const firecrawl = firecrawlFromEnv();
   console.log(
     `collector: ${products.length} products → ${sink instanceof SupabaseSink ? 'Supabase' : 'data/observations.jsonl'}; ` +
-      `LLM fallback: ${llm ? llm.model : 'off'}; Firecrawl fallback: ${fcConfig ? `on (max ${fcConfig.maxPerDay}/day)` : 'off'}`,
+      `LLM fallback: ${llm ? llm.model : 'off'}; Firecrawl fallback: ${firecrawl ? `on (max ${firecrawl.cfg.maxPerDay}/day)` : 'off'}`,
   );
   let rescued = 0;
 

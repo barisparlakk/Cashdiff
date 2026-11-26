@@ -1,9 +1,10 @@
 // Firecrawl as a fallback transport: when a store blocks our own fetch (403/429/timeout) or
 // serves a page without a readable price (e.g. rendered by JavaScript), Firecrawl fetches the
-// page and we run our own deterministic parsers on its raw HTML. Firecrawl never decides the
+// page and we run our own deterministic parsers on its raw HTML. If a store blocks our robots.txt
+// request, Firecrawl reads robots.txt too, and its rules are obeyed: a Disallow is never bypassed. Firecrawl never decides the
 // price, so those reads stay attestable (docs/INTERFACES.md §4: source stays jsonld/embedded).
 // Off unless FIRECRAWL_API_KEY is set. Never used for the demo store.
-import { politeFetch, delayFor, sleep, type FetchResult } from './http.js';
+import { politeFetch, delayFor, sleep, setRobotsFallback, type FetchResult } from './http.js';
 import { storeForUrl } from './stores.js';
 
 export const FIRECRAWL_BASE = 'https://api.firecrawl.dev';
@@ -22,12 +23,24 @@ export function firecrawlConfigFromEnv(env: NodeJS.ProcessEnv = process.env): Fi
   };
 }
 
+/**
+ * The process's Firecrawl client from the environment (null when off). Also used to read robots.txt
+ * when a store blocks ours, so a blocked robots.txt is still read and obeyed rather than skipped.
+ */
+export function firecrawlFromEnv(): Firecrawl | null {
+  const cfg = firecrawlConfigFromEnv();
+  if (!cfg) return null;
+  const fc = new Firecrawl(cfg);
+  setRobotsFallback((url) => fc.fetch(url));
+  return fc;
+}
+
 /** One Firecrawl client per process, with a daily call budget. */
 export class Firecrawl {
   private day = '';
   private used = 0;
   constructor(
-    private cfg: FirecrawlConfig,
+    readonly cfg: FirecrawlConfig,
     private fetchImpl: typeof globalThis.fetch = globalThis.fetch,
     private today: () => string = () => new Date().toISOString().slice(0, 10),
   ) {}
@@ -78,6 +91,14 @@ export function blocked(r: FetchResult): boolean {
   return !r.ok && r.stage === 'http' && (r.status === null || r.status === 403 || r.status === 429 || r.status === 503);
 }
 
+/**
+ * A page with no readable price that's worth a Firecrawl call: bot walls and JavaScript shells are
+ * small. A full product page (MediaMarkt's are ~850 KB) without a price is out of stock or delisted,
+ * and Firecrawl would only see the same thing, so don't pay for it every run.
+ */
+export const MAX_SHELL_CHARS = 100_000;
+const looksBlocked = (html: string) => html.length < MAX_SHELL_CHARS;
+
 export type PageResult = FetchResult & { via: 'direct' | 'firecrawl' };
 
 type Deps = { direct: (url: string) => Promise<FetchResult>; wait: (url: string) => Promise<void> };
@@ -90,7 +111,7 @@ const realDeps: Deps = {
 
 /**
  * Fetch a product page: our own polite fetch first (robots.txt, delays), Firecrawl only when that
- * was blocked or found no price (`hasPrice`). robots.txt refusals are respected, not bypassed,
+ * was blocked, or returned a small page with no price (`hasPrice`). robots.txt refusals are respected, not bypassed,
  * and gone pages (404/410) aren't retried.
  */
 export async function fetchPage(
@@ -103,6 +124,7 @@ export async function fetchPage(
   if (direct.ok && hasPrice(direct.html)) return { ...direct, via: 'direct' };
   if (!firecrawl || storeForUrl(url) === 'demo') return { ...direct, via: 'direct' };
   if (!direct.ok && !blocked(direct)) return { ...direct, via: 'direct' };
+  if (direct.ok && !looksBlocked(direct.html)) return { ...direct, via: 'direct' };
 
   await deps.wait(url); // Firecrawl hits the same store: keep the per-origin spacing
   const fc = await firecrawl.fetch(url);
