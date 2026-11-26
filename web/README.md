@@ -27,6 +27,7 @@ Without the Supabase variables the site still runs, and the waitlist answers "no
 | `NEXT_PUBLIC_PROGRAM_ID` | browser | CashDiff program ID (`docs/INTERFACES.md` §8) |
 | `NEXT_PUBLIC_USDC_MINT` | browser | Test USDC mint (`docs/INTERFACES.md` §8) |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser | Supabase project URL and anon key. The waitlist route uses them; RLS lets the anon key insert into `waitlist` and nothing else |
+| `NEXT_PUBLIC_POLLAR_API_KEY` | browser | Optional. Pollar's publishable `pub_testnet_…` key (`docs/INTERFACES.md` §13). Set, the dashboard offers a Google/email wallet for payouts next to Phantom/Solflare; unset, it doesn't. Pollar only works on the origins listed in its app (production hosts and `http://localhost:3000`) |
 
 No secret keys are used in `web/`: the service-role key stays with the agent.
 
