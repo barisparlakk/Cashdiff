@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { PollarProvider, usePollar } from "@pollar/react";
 import "@pollar/react/styles.css";
 
@@ -18,6 +18,9 @@ export type PollarWallet = {
   /** The user's Solana address, once signed in and the wallet exists. */
   address: string | null;
   signedIn: boolean;
+  /** Signed in, but creating the wallet failed: offer `retry`. */
+  failed: boolean;
+  retry: () => void;
   openLogin: () => void;
   openSend: () => void;
   logout: () => void;
@@ -43,27 +46,39 @@ function Bridge({ children }: { children: React.ReactNode }) {
     ? (p.wallets.find((w) => w.chain === "SOLANA")?.address ?? null)
     : null;
 
-  // The app creates wallets at login (§13); if one is still missing, create it once.
+  // The app creates wallets at login (§13); if one is still missing, create it once per session.
   const creating = useRef(false);
+  const [failed, setFailed] = useState(false);
   const { isAuthenticated, verified, hasWallet, createWallet } = p;
-  useEffect(() => {
-    if (!isAuthenticated || !verified || hasWallet || creating.current) return;
+  const create = useCallback(() => {
     creating.current = true;
+    setFailed(false);
     createWallet().catch((e) => {
       console.warn("pollar createWallet", e);
-      creating.current = false;
+      setFailed(true);
     });
-  }, [isAuthenticated, verified, hasWallet, createWallet]);
+  }, [createWallet]);
+  useEffect(() => {
+    if (!isAuthenticated) {
+      creating.current = false; // the next sign-in may need its own wallet
+      setFailed(false);
+      return;
+    }
+    if (!verified || hasWallet || creating.current) return;
+    create();
+  }, [isAuthenticated, verified, hasWallet, create]);
 
   const value = useMemo<PollarWallet>(
     () => ({
       address,
       signedIn: p.isAuthenticated,
+      failed,
+      retry: create,
       openLogin: p.openLoginModal,
       openSend: p.openSendModal,
       logout: p.logout,
     }),
-    [address, p.isAuthenticated, p.openLoginModal, p.openSendModal, p.logout],
+    [address, p.isAuthenticated, failed, create, p.openLoginModal, p.openSendModal, p.logout],
   );
   return <PollarContext.Provider value={value}>{children}</PollarContext.Provider>;
 }

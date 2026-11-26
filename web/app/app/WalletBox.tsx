@@ -9,7 +9,7 @@ import { rememberSignOut } from "@/lib/extension";
 import { explorerUrl, USDC_MINT } from "@/lib/solana";
 import type { Lang } from "../i18n-copy";
 import type { DashCopy } from "./copy";
-import { usePollarWallet } from "./PollarWallet";
+import { usePollarWallet, type PollarWallet } from "./PollarWallet";
 import WalletButton from "./WalletButton";
 
 const REFRESH_MS = 10_000;
@@ -34,8 +34,10 @@ export default function WalletBox({
   const { connection } = useConnection();
   const { publicKey: adapterKey } = useWallet();
   const pollar = usePollarWallet();
+  const pollarOwner = usePollarOwner(pollar, session.user.id);
+  const pollarWallet = pollarOwner === "mine" ? (pollar?.address ?? null) : null;
   const adapterWallet = adapterKey?.toBase58() ?? null;
-  const wallet = adapterWallet ?? pollar?.address ?? null;
+  const wallet = adapterWallet ?? pollarWallet;
   const fromPollar = !adapterWallet && wallet !== null;
   const publicKey = useMemo(() => (wallet ? new PublicKey(wallet) : null), [wallet]);
   const [usdc, setUsdc] = useState<number | null>(null);
@@ -130,11 +132,38 @@ export default function WalletBox({
           </div>
           {pollar && (
             <div className="side-pollar">
-              <p>{pollar.signedIn ? t.pollarCreating : t.pollarOr}</p>
-              {!pollar.signedIn && (
-                <button type="button" className="btn btn-small btn-ghost" onClick={pollar.openLogin}>
-                  {t.pollarCreate}
-                </button>
+              {!pollar.signedIn ? (
+                <>
+                  <p>{t.pollarOr}</p>
+                  <button
+                    type="button"
+                    className="btn btn-small btn-ghost"
+                    onClick={() => {
+                      claimPollar(session.user.id);
+                      pollar.openLogin();
+                    }}
+                  >
+                    {t.pollarCreate}
+                  </button>
+                </>
+              ) : (
+                pollarOwner === "mine" && (
+                  <>
+                    <p role={pollar.failed ? "alert" : undefined}>
+                      {pollar.failed ? t.pollarFailed : t.pollarCreating}
+                    </p>
+                    <p className="side-pollar-actions">
+                      {pollar.failed && (
+                        <button type="button" className="btn btn-small btn-ghost" onClick={pollar.retry}>
+                          {t.pollarRetry}
+                        </button>
+                      )}
+                      <button type="button" className="link-button" onClick={pollar.logout}>
+                        {t.pollarSignOut}
+                      </button>
+                    </p>
+                  </>
+                )
               )}
             </div>
           )}
@@ -190,6 +219,7 @@ export default function WalletBox({
         <span>{session.user.email}</span>
         <button type="button" className="link-button" onClick={() => {
             rememberSignOut(); // the extension's account doesn't sign the dashboard back in (§7)
+            pollar?.logout(); // the next account on this browser mustn't get this Pollar wallet
             // "local": end only this browser's session. The default ("global") ends every
             // session of the user, so the extension would be signed out too.
             db.auth.signOut({ scope: "local" });
@@ -200,4 +230,34 @@ export default function WalletBox({
       </p>
     </div>
   );
+}
+
+// Which CashDiff account opened the Pollar session in this browser. Pollar keeps its session
+// on its own, so without this a second account here would be offered the first one’s wallet.
+const POLLAR_OWNER_KEY = "cashdiff:pollar-user";
+
+function claimPollar(userId: string) {
+  try {
+    localStorage.setItem(POLLAR_OWNER_KEY, userId);
+  } catch {
+    // storage blocked: the session check below then signs Pollar out
+  }
+}
+
+function readPollarOwner(): string | null {
+  try {
+    return localStorage.getItem(POLLAR_OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** "mine" when this account opened the Pollar session; a session opened by anyone else is ended. */
+function usePollarOwner(pollar: PollarWallet | null, userId: string): "mine" | "none" {
+  const mine = !!pollar?.signedIn && readPollarOwner() === userId;
+  const stranger = !!pollar?.signedIn && !mine;
+  useEffect(() => {
+    if (stranger) pollar?.logout();
+  }, [stranger, pollar]);
+  return mine ? "mine" : "none";
 }
