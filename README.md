@@ -1,21 +1,129 @@
 # CashDiff
 
-Monorepo for CashDiff.
+**Price dropped? Get the diff.** You buy something; if its price drops within 30 days, CashDiff pays you the difference in USDC on Solana, up to a cap. No forms and no claims to file: a price agent watches the product, and an on-chain program pays out when the drop holds.
 
-## `web/` — landing page
+Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solana devnet** with test USDC.
 
-Next.js (App Router, TypeScript) app with the "Coming soon" page.
+## Try it
 
-```bash
-cd web
-npm install
-npm run dev
+| | |
+|---|---|
+| **Website** | https://www.cashdiff.com |
+| **Dashboard** | https://www.cashdiff.com/app: sign in with an email code, see your protected purchases, price charts and payouts |
+| **Pool** | https://www.cashdiff.com/pool: reserves, room for new protections and recent payouts, read live from devnet |
+| **Demo store** | https://demo.cashdiff.com: a store we control, so a price can be dropped on stage |
+| **Extension** | [`extension/`](extension#readme): load it unpacked in Chrome |
+
+### How the demo works
+
+1. **Buy** a product in the demo store. There's no payment; it's a demo checkout.
+2. On the order confirmation page, the CashDiff extension shows a **Korumaya al** (protect) card. One click sends the order to CashDiff.
+3. The **price agent** reads the product page itself, checks the price matches, and co-signs a **policy** on-chain. The policy uses the agent's price, not the user's.
+4. In the store's admin, the **price slider** drops the price.
+5. The agent sees the lower price and records it on-chain as a signed **attestation**. A drop only counts once a second attestation, at least the policy's gap later, still shows it (24 hours in the real rule, 60 seconds on devnet for the demo).
+6. The program's `claim` checks both attestations and pays `min(price difference, cap)` in USDC from the pool to the user's wallet, at the live TRY→USDC rate. The extension shows a notification and the dashboard shows the payout with its Solana Explorer link.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph Browser
+    EXT["Chrome extension<br/>(order page card, popup)"]
+    WEB["Web app (Vercel)<br/>/app dashboard · /pool"]
+  end
+
+  subgraph Supabase
+    EF["Edge Function<br/>create-policy"]
+    DB[("Postgres<br/>policy_requests · policies<br/>price_observations · claims<br/>fx_rates · affiliate_events")]
+  end
+
+  subgraph Agent["Price agent (Mac)"]
+    PW["Policy worker"]
+    COL["Collector<br/>(every 8 h)"]
+    DW["Drop watcher<br/>(every 60 s)"]
+    RK["Rate keeper<br/>(every 10 min)"]
+  end
+
+  subgraph Solana["Solana devnet"]
+    PROG["cashdiff program<br/>(Anchor)"]
+    VAULT[("Pool vault<br/>test USDC")]
+  end
+
+  STORE["Demo store<br/>admin price slider<br/>mock affiliate network"]
+  WALLET["User's wallet"]
+
+  STORE -- "order page" --> EXT
+  EXT -- "protect this order" --> EF --> DB
+  DB -- "pending request" --> PW
+  PW -- "reads product page" --> STORE
+  PW -- "create_policy (agent signs)" --> PROG
+  COL -- "price reads" --> DB
+  DW -- "re-reads price" --> STORE
+  DW -- "submit_attestation ×2, claim" --> PROG
+  RK -- "update_rate (TRY→USDC)" --> PROG
+  PROG -- "payout" --> VAULT -- "USDC" --> WALLET
+  STORE -- "confirmed commissions" --> DB
+  WEB -- "reads" --> DB
+  WEB -- "reads pool and payouts" --> PROG
 ```
 
-### Deploying to Vercel
+- **Why the agent signs policies:** the user could otherwise claim any purchase price. The agent co-signs with the price it observed itself, within ±2% of what the user paid.
+- **Why two attestations:** a flash sale or a page error shouldn't pay out. The drop has to hold across two observations a full gap apart, both inside the 30-day window.
+- **Why a pool with an exposure limit:** every open policy reserves its cap. New policies are refused when open caps would exceed a share of the reserves, so a Black Friday wave of drops can't drain the pool.
+- **Where the money comes from:** affiliate commissions from the stores fund the pool, so protection is free for users. For the hackathon the affiliate network is simulated inside the demo store, and the devnet pool is seeded with test USDC.
 
-1. Import this repository in Vercel.
-2. In **Project Settings → General**, set **Root Directory** to `web`.
-3. Leave the framework preset as **Next.js** and the build settings at their defaults, then deploy.
+The contracts between the parts (account layouts, units, the attestation rules, the API) are in [`docs/INTERFACES.md`](docs/INTERFACES.md).
 
-No `vercel.json` is needed.
+## Devnet addresses
+
+| | Address |
+|---|---|
+| Program | [`F4hYmbfuoiiu7JHu5Tn7E3EZyeqUbnFianqK92rRosJb`](https://explorer.solana.com/address/F4hYmbfuoiiu7JHu5Tn7E3EZyeqUbnFianqK92rRosJb?cluster=devnet) |
+| Pool | [`6Ax4w8VTuXi8tzZs8i613fsRYKnwTx6XM6gZtM8Pcs15`](https://explorer.solana.com/address/6Ax4w8VTuXi8tzZs8i613fsRYKnwTx6XM6gZtM8Pcs15?cluster=devnet) |
+| Vault | [`3c4ibbh5HSMAgVr1v2JHJFZui18WqMmjL6LLbvvggrpA`](https://explorer.solana.com/address/3c4ibbh5HSMAgVr1v2JHJFZui18WqMmjL6LLbvvggrpA?cluster=devnet) |
+| Test USDC mint | [`71bjK78Ev17vVR9v5sBKC4MGGFvLXqCRrhhNAtL7Lf6Y`](https://explorer.solana.com/address/71bjK78Ev17vVR9v5sBKC4MGGFvLXqCRrhhNAtL7Lf6Y?cluster=devnet) |
+| Agent | [`41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9eS`](https://explorer.solana.com/address/41bWnXuUpGY6vYEhD9fq4eY1TrpdgUVpLMcDW5CZm9eS?cluster=devnet) |
+
+The IDL is [`program/idl/cashdiff.json`](program/idl/cashdiff.json), with TypeScript types in [`program/idl/cashdiff.ts`](program/idl/cashdiff.ts).
+
+## Repo map
+
+| Folder | What |
+|---|---|
+| [`program/`](program#readme) | Anchor program: pool, LP shares, policies, attestations, claims; tests and devnet scripts |
+| [`web/`](web#readme) | Next.js site: landing page, dashboard, pool page |
+| [`agent/`](agent#readme) | Price agent: collector, policy worker, drop watcher, rate keeper |
+| [`supabase/`](supabase#readme) | Schema, migrations and Edge Functions |
+| [`extension/`](extension#readme) | Chrome extension (Manifest V3) |
+| [`demo-store/`](demo-store#readme) | Demo store with an admin price slider and a mock affiliate network |
+| [`docs/`](docs) | Product brief, team plan and the interfaces between folders |
+
+## Run it locally
+
+Each folder's README has the details. In short:
+
+```bash
+# Program: build and run the tests in Docker
+cd program && ./scripts/docker.sh "yarn install && anchor test"
+
+# Web app
+cd web && cp .env.example .env.local && npm install && npm run dev
+
+# Demo store
+cd demo-store && cp .env.example .env.local && npm install && npm run dev
+
+# Agent (unit tests)
+cd agent && npm install && npm test
+```
+
+## What's simulated for the hackathon
+
+- **Devnet and test USDC.** No real money moves. The test USDC mint is ours.
+- **The affiliate network.** Commissions are simulated inside the demo store (pending, then confirmed or reversed). On real Turkish stores the extension runs in **shadow mode**: it records real purchases and prices, without affiliate links, so we can compare the commission we would have earned with what we would have paid out.
+- **One trusted price feed.** The agent is a single signer. Its attestations are on-chain and the program checks them, but you trust the agent's reads.
+- **A shorter gap on devnet.** The real rule is 24 hours between the two attestations; the devnet pool uses 60 seconds so the demo fits on stage.
+
+## Team
+
+- **Selim** ([@fylexcon](https://github.com/fylexcon)): Solana program and web app
+- **Barış** ([@barisparlakk](https://github.com/barisparlakk)): agent, extension, demo store, data and pitch
