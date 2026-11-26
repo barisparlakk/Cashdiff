@@ -14,7 +14,7 @@ export type FetchResult =
   | { ok: true; status: number; html: string }
   | { ok: false; stage: 'robots' | 'http'; status: number | null; error: string };
 
-type Robots = { isAllowed(url: string, ua?: string): boolean | undefined; getCrawlDelay(ua?: string): number | undefined };
+export type Robots = { isAllowed(url: string, ua?: string): boolean | undefined; getCrawlDelay(ua?: string): number | undefined };
 const robotsCache = new Map<string, Promise<Robots | 'unavailable'>>();
 
 async function robotsFor(origin: string): Promise<Robots | 'unavailable'> {
@@ -26,15 +26,36 @@ async function robotsFor(origin: string): Promise<Robots | 'unavailable'> {
         try {
           const res = await fetch(robotsUrl, { headers: headers(), signal: AbortSignal.timeout(TIMEOUT_MS) });
           if (res.status === 404 || res.status === 410) return robotsParser(robotsUrl, ''); // no robots.txt = allow all
-          if (!res.ok) return 'unavailable'; // 403/5xx: don't crawl what we can't check
-          return robotsParser(robotsUrl, await res.text());
+          if (res.ok) return robotsParser(robotsUrl, await res.text());
         } catch {
-          return 'unavailable';
+          // fall through: unreachable this time
         }
+        // 403/5xx/timeout: a bot wall or a bad moment, not an answer. Read robots.txt through the
+        // fallback (Firecrawl) if there is one and obey it; otherwise don't crawl what we can't check.
+        return robotsFallback ? robotsFromFallback(robotsUrl, await robotsFallback(robotsUrl)) : 'unavailable';
       })(),
     );
   }
   return robotsCache.get(origin)!;
+}
+
+let robotsFallback: ((url: string) => Promise<FetchResult>) | null = null;
+
+/** Another way to read robots.txt when the store blocks ours (set to Firecrawl when configured). */
+export function setRobotsFallback(f: ((url: string) => Promise<FetchResult>) | null): void {
+  robotsFallback = f;
+  robotsCache.clear();
+}
+
+/**
+ * Turn a fallback read of robots.txt into rules. A bot-wall HTML page must not be parsed (the parser
+ * would read it as "allow everything"), so only a plain-text file with a User-agent line counts.
+ */
+export function robotsFromFallback(robotsUrl: string, r: FetchResult): Robots | 'unavailable' {
+  if (!r.ok) return r.status === 404 || r.status === 410 ? robotsParser(robotsUrl, '') : 'unavailable';
+  const text = r.html.trim();
+  if (text.startsWith('<') || !/^\s*user-agent\s*:/im.test(text)) return 'unavailable';
+  return robotsParser(robotsUrl, text);
 }
 
 /** Seconds to wait between requests to this origin: robots.txt Crawl-delay, or random 2–5s. */
