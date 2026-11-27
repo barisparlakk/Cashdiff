@@ -39,7 +39,7 @@ export const copy = {
         },
         {
           title: "Fark cüzdanına gelir",
-          body: "Fark, ödeme anındaki kurla USDC’ye çevrilip cüzdanına gönderilir. Alışveriş başına en fazla 5 USDC.",
+          body: "Fark, ödeme anındaki kurla USDC’ye çevrilip cüzdanına gönderilir. Alışveriş başına en fazla 5 USDC. Kripto cüzdanın yoksa Google veya e-postanla bir tane açabilirsin.",
         },
       ],
       chart: {
@@ -75,7 +75,7 @@ export const copy = {
       },
       app: {
         name: "Panel",
-        body: "Korunan alışverişlerin, fiyat grafikleri, düşüşün durumu ve ödemelerin.",
+        body: "Korunan alışverişlerin, fiyat grafikleri, düşüşün durumu ve ödemelerin. Ödeme cüzdanı olarak Phantom’u bağla ya da Google veya e-postayla yeni bir cüzdan aç.",
         link: "Paneli aç",
       },
       pool: {
@@ -179,7 +179,7 @@ export const copy = {
         },
         {
           title: "The difference lands in your wallet",
-          body: "It’s converted to USDC at the rate when the payout is made and sent to your wallet. Up to 5 USDC per purchase.",
+          body: "It’s converted to USDC at the rate when the payout is made and sent to your wallet. Up to 5 USDC per purchase. No crypto wallet? Open one with Google or email.",
         },
       ],
       chart: {
@@ -215,7 +215,7 @@ export const copy = {
       },
       app: {
         name: "Dashboard",
-        body: "Your protected purchases, price charts, drop progress and payouts.",
+        body: "Your protected purchases, price charts, drop progress and payouts. For payouts, connect Phantom or open a new wallet with Google or email.",
         link: "Open the dashboard",
       },
       pool: {

@@ -60,6 +60,14 @@ export const dashCopy = {
     // Wallet
     walletTitle: "Ödeme cüzdanı",
     connectBody: "Ödemeler cüzdanına USDC olarak gelir. Phantom veya Solflare’i devnet’te bağla.",
+    // Two equal ways to get a payout wallet (with Pollar configured, INTERFACES §13)
+    connectChoose: "Ödemeler cüzdanına USDC olarak gelir. İki yoldan birini seç:",
+    choiceHaveTitle: "Cüzdanın var",
+    choiceHaveBody: "Phantom veya Solflare’i devnet’te bağla.",
+    choiceNewTitle: "Cüzdanın yok",
+    choiceNewBody: "Google veya e-postanla giriş yap, Solana cüzdanın hemen açılsın. Kurulum yok.",
+    kindAdapter: (name: string) => `Bağlı cüzdan: ${name}`,
+    kindPollar: "Google veya e-postayla açılan cüzdan (Pollar)",
     testUsdc: "Test USDC",
     // A purchase is paid to the wallet saved when it was protected; changing it only affects new ones.
     payoutDifferent:
@@ -70,8 +78,7 @@ export const dashCopy = {
     payoutSavedNow: "Kaydedildi. Bundan sonraki alışverişlerin ödemesi bu cüzdana gelir.",
     payoutSaved: (addr: string) => `Kayıtlı cüzdan: ${addr}`,
     // Pollar wallet (INTERFACES §13)
-    pollarOr: "Cüzdanın yok mu? Google veya e-postanla giriş yap, Solana cüzdanın hemen açılsın.",
-    pollarCreate: "Cüzdan aç",
+    pollarCreate: "Google veya e-postayla aç",
     pollarCreating: "Cüzdanın hazırlanıyor…",
     pollarFailed: "Cüzdanın açılamadı.",
     pollarRetry: "Tekrar dene",
@@ -167,6 +174,13 @@ export const dashCopy = {
     signOut: "Sign out",
     walletTitle: "Payout wallet",
     connectBody: "Payouts arrive in your wallet as USDC. Connect Phantom or Solflare on devnet.",
+    connectChoose: "Payouts arrive in your wallet as USDC. Pick one of two ways:",
+    choiceHaveTitle: "You have a wallet",
+    choiceHaveBody: "Connect Phantom or Solflare on devnet.",
+    choiceNewTitle: "You don’t have one",
+    choiceNewBody: "Sign in with Google or email and get a Solana wallet right away. Nothing to install.",
+    kindAdapter: (name: string) => `Connected: ${name}`,
+    kindPollar: "Wallet opened with Google or email (Pollar)",
     testUsdc: "Test USDC",
     payoutDifferent:
       "Payouts for new purchases go to another wallet right now. Purchases already protected are paid to the wallet saved when you bought.",
@@ -176,8 +190,7 @@ export const dashCopy = {
     payoutSavedNow: "Saved. Purchases from now on are paid to this wallet.",
     payoutSaved: (addr: string) => `Saved wallet: ${addr}`,
     // Pollar wallet (INTERFACES §13)
-    pollarOr: "No wallet? Sign in with Google or email and get a Solana wallet right away.",
-    pollarCreate: "Create a wallet",
+    pollarCreate: "Open one with Google or email",
     pollarCreating: "Setting up your wallet…",
     pollarFailed: "Couldn’t create your wallet.",
     pollarRetry: "Try again",
