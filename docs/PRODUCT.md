@@ -100,7 +100,7 @@ Tables (start minimal, extend as needed):
 ### Out of scope / stretch
 
 - Expo mobile app (only if the hackathon requires mobile; otherwise extension + web).
-- ElevenLabs voice alert (stretch).
+- ElevenLabs "Ask CashDiff" voice agent (stretch, `docs/ASK_CASHDIFF.md`).
 - Receipt-screenshot OCR (replaced by the extension).
 
 ## Repo layout (monorepo)

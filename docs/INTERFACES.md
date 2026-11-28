@@ -332,6 +332,16 @@ A payout wallet for shoppers who don't have a Solana wallet: they sign in with G
 - **USDC:** our test mint `71bjK78E…7Lf6Y` is enabled as a custom Solana token (decimals read from chain: 6), with transfer sponsorship on, so `sendPayment` needs no SOL. The app is on Pollar credits (1,000 free = $10): Pollar pays fees from its own wallets, so there's no GAS wallet to fund. New wallets get 0 SOL: receiving a refund needs none, because the agent's `claim` creates the token account.
 - **Cash-out:** Pollar lists no TRY ramp, and no Solana ramp works on devnet. The UI shows it as "coming", never as live.
 
+## 14. Ask CashDiff voice agent — *Proposed (Barış, Nov 28); web by Barış, Selim skims*
+
+A voice answer to "why haven't I been paid yet?" on the dashboard, through an ElevenLabs agent. Plan: `docs/ASK_CASHDIFF.md`.
+
+- **Nothing changes outside `web/`.** No schema, agent or program change. The answer comes from the `Item` the dashboard already loaded (`web/lib/items.ts`), under the shopper's own RLS.
+- **Read-only.** The agent has one client tool, `get_protection_status`, with no arguments. It reads the row the shopper clicked **Ask** on. It can't pick another row and can't create, claim, change or sign anything.
+- **Tool output** holds only: product title, state (`pending | rejected | no_drop | confirming | paid | expired | cancelled`), purchase and lowest price, the drop (price, seen at, earliest payout, second check due), the payout (USDC, paid at), expiry. Never the URL, order ref, wallet address, tx signature, email or token.
+- **Session route** `POST /api/voice/session`: needs the Supabase access token, checks it with `auth.getUser`, returns an ElevenLabs conversation token. `ELEVENLABS_API_KEY` and `ELEVENLABS_AGENT_ID` are server-only Vercel env vars. Without them the route answers 503 and the dashboard hides the button.
+- **Limits** are set on the agent, not in `web/`: max duration 120 s, a daily call limit, a credit limit on the key, shortest retention.
+
 ## Store support (probed Sat Nov 14)
 
 | Store | Plain fetch | Price source | Collector |
