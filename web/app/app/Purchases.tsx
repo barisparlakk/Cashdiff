@@ -7,6 +7,8 @@ import type { Lang } from "../i18n-copy";
 import { DEMO_STORE_URL, type DashCopy, type Reason, type Status } from "./copy";
 import PriceChart from "./PriceChart";
 
+type VoiceState = "connecting" | "listening";
+
 export default function Purchases({
   items,
   error,
@@ -14,6 +16,10 @@ export default function Purchases({
   rate,
   lang,
   t,
+  onAsk,
+  activeKey,
+  voiceState,
+  voiceErrorKey,
 }: {
   items: Item[] | null;
   error: boolean;
@@ -21,6 +27,10 @@ export default function Purchases({
   rate?: number; // the pool's live kuruş per USDC, for estimates
   lang: Lang;
   t: DashCopy;
+  onAsk?: (key: string) => void;
+  activeKey?: string | null;
+  voiceState?: VoiceState;
+  voiceErrorKey?: string | null;
 }) {
   return (
     <section className="purchases" aria-labelledby="purchases-title">
@@ -53,6 +63,10 @@ export default function Purchases({
               rate={rate}
               lang={lang}
               t={t}
+              onAsk={onAsk ? () => onAsk(item.key) : undefined}
+              active={activeKey === item.key}
+              voiceState={voiceState}
+              voiceError={voiceErrorKey === item.key}
             />
           ))}
         </ul>
@@ -67,12 +81,20 @@ export function Row({
   rate,
   lang,
   t,
+  onAsk,
+  active = false,
+  voiceState,
+  voiceError = false,
 }: {
   item: Item;
   justPaid?: boolean;
   rate?: number;
   lang: Lang;
   t: DashCopy;
+  onAsk?: () => void;
+  active?: boolean;
+  voiceState?: VoiceState;
+  voiceError?: boolean;
 }) {
   const name = itemName(item);
   const rejected = item.status === "rejected";
@@ -156,6 +178,20 @@ export function Row({
       {shown === "confirming" && item.drop && (
         <p className="row-progress">{dropNote(item.drop, lang, t)}</p>
       )}
+
+      {!rejected && onAsk && (
+        <div className="row-voice">
+          <button type="button" className="btn btn-small btn-ghost" onClick={onAsk} aria-pressed={active}>
+            {active ? t.voiceEnd : t.voiceAsk}
+          </button>
+          {active && (
+            <span className="muted" role="status">
+              {voiceState === "listening" ? t.voiceListening : t.voiceConnecting}
+            </span>
+          )}
+        </div>
+      )}
+      {voiceError && <p className="row-note error" role="alert">{t.voiceUnavailable}</p>}
 
       {(item.policyPubkey || item.createTx) && (
         <p className="row-links">

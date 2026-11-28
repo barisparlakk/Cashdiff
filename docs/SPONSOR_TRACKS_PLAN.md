@@ -11,7 +11,7 @@
 | Supabase | $100 / member | Qualifies (schema, RLS, auth, scheduled jobs) | Barış (mention it in README + deck) |
 | **Firecrawl** | $1,197 / member | Needs integration, ~2–3 h | **Barış** (`agent/`) |
 | **Pollar** | $500 | Needs integration, ~4–6 h | **Selim** (`web/`), setup by Barış |
-| ElevenLabs | $897 / member | Stretch only, already in TEAM_PLAN | Barış, only if everything above is done |
+| ElevenLabs | $897 / member | Ask CashDiff voice agent, plan in `docs/ASK_CASHDIFF.md` (Nov 28) | **Barış** (`web/`, Selim skims) |
 | Solana Mobile, Byte | | Skip: no mobile app, not a game | |
 
 ---

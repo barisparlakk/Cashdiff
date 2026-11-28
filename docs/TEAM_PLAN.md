@@ -91,7 +91,7 @@ These block each other, so lock them first and write them in `docs/INTERFACES.md
 
 ## Stretch goals (only if ahead of schedule)
 
-- ElevenLabs voice alert (Barış)
+- ElevenLabs "Ask CashDiff" voice agent (Barış, `docs/ASK_CASHDIFF.md`)
 - Small mainnet layer: 5–10 real payouts of $2–5 (Selim on-chain, Barış picks testers)
 - Expo app (Selim, only if the hackathon requires mobile)
 

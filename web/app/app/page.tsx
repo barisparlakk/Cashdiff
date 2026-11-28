@@ -9,5 +9,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AppPage() {
   const lang = await getLang();
-  return <Dashboard key={lang} initialLang={lang} />;
+  const voiceEnabled = Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_AGENT_ID);
+  return <Dashboard key={lang} initialLang={lang} voiceEnabled={voiceEnabled} />;
 }
