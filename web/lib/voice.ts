@@ -1,7 +1,7 @@
 import type { Lang } from "../app/i18n-copy.ts";
 import type { Item } from "./items.ts";
 import { itemName, lowestPrice } from "./item-display.ts";
-import { formatDateTime, formatTry, formatUsdc } from "./money.ts";
+import { formatDate, formatDateTime, formatTry, formatUsdc } from "./money.ts";
 
 export function protectionStatus(item: Item, lang: Lang, now = Date.now()) {
   const state = item.payout
@@ -33,5 +33,35 @@ export function protectionStatus(item: Item, lang: Lang, now = Date.now()) {
     } : null,
     expiresAt: item.expiresAt ? when(item.expiresAt) : null,
     now: when(new Date(now).toISOString()),
+  };
+}
+
+/** The most recent purchases the agent sees in one call. */
+export const MAX_PURCHASES = 20;
+
+/**
+ * The tool output for a call about all of the shopper's purchases (docs/INTERFACES.md §14):
+ * newest first, at most MAX_PURCHASES, with one `now` for the whole list.
+ */
+export function protectionList(items: Item[], lang: Lang, now = Date.now()) {
+  const newest = [...items]
+    .sort((a, b) => Date.parse(b.purchasedAt) - Date.parse(a.purchasedAt))
+    .slice(0, MAX_PURCHASES);
+  return {
+    purchases: newest.map(item => {
+      const status = protectionStatus(item, lang, now);
+      return {
+        product: status.product,
+        // The date tells two purchases with the same (or a generic) name apart.
+        boughtOn: formatDate(item.purchasedAt, lang),
+        state: status.state,
+        paidTry: status.paidTry,
+        lowestTry: status.lowestTry,
+        drop: status.drop,
+        payout: status.payout,
+        expiresAt: status.expiresAt,
+      };
+    }),
+    now: formatDateTime(new Date(now).toISOString(), lang),
   };
 }
