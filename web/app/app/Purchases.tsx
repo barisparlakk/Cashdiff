@@ -163,7 +163,8 @@ export function Row({
         <p className="row-progress">{dropNote(item.drop, lang, t)}</p>
       )}
 
-      {!rejected && onAsk && (
+      {/* Not on pending rows: accepting one replaces its row, which would end the call. */}
+      {!rejected && item.status !== "pending" && onAsk && (
         <div className="row-voice">
           <button className="btn voice-button" type="button" aria-haspopup="dialog" onClick={(event) => {
             event.currentTarget.focus();

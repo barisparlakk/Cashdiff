@@ -27,7 +27,7 @@ export default function CallDialog({ item, itemsRef, lang, t, db, userId, close 
   const { startSession, endSession, getInputVolume, getOutputVolume } = useConversationControls();
   const { status } = useConversationStatus();
   const { isSpeaking } = useConversationMode();
-  const [result, setResult] = useState<"error" | "ended" | null>(null);
+  const [result, setResult] = useState<"error" | "mic" | "ended" | null>(null);
   const [connectedAt, setConnectedAt] = useState<number | null>(null);
   const [seconds, setSeconds] = useState(0);
   const connected = status === "connected" && !result;
@@ -43,7 +43,7 @@ export default function CallDialog({ item, itemsRef, lang, t, db, userId, close 
     const controller = new AbortController();
     const { signal } = controller;
     const latestItem = () => itemsRef.current?.find(row => row.key === key);
-    function finish(outcome: "error" | "ended") {
+    function finish(outcome: "error" | "mic" | "ended") {
       if (signal.aborted) return;
       controller.abort();
       setResult(outcome);
@@ -52,7 +52,14 @@ export default function CallDialog({ item, itemsRef, lang, t, db, userId, close 
 
     async function connect() {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (e) {
+          // Only a refusal says "blocked": no microphone, one in use or an insecure page is "unavailable".
+          const refused = e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError");
+          return finish(refused ? "mic" : "error");
+        }
         stream.getTracks().forEach(track => track.stop());
         if (signal.aborted) return;
         const { data, error } = await db.auth.getSession();
@@ -133,7 +140,7 @@ export default function CallDialog({ item, itemsRef, lang, t, db, userId, close 
     };
   }, [connected, isSpeaking, getInputVolume, getOutputVolume]);
 
-  const statusText = result === "error" ? t.voiceUnavailable : result === "ended" ? t.voiceEnded
+  const statusText = result === "mic" ? t.voiceMicBlocked : result === "error" ? t.voiceUnavailable : result === "ended" ? t.voiceEnded
     : !connected ? t.voiceConnecting : isSpeaking ? t.voiceSpeaking : t.voiceListening;
 
   return (
