@@ -18,13 +18,20 @@
   --bg-opacity: 0.32;
   --font-brand: var(--font-outfit), system-ui, sans-serif;
   /* Extra tones for the voice orb, around the brand navy and yellow. */
+  --orb-navy-deep: #071528;
   --orb-navy-light: #1f4372;
+  --orb-steel: #4f73a0;
   --orb-blue: #2f6fd6;
   --orb-sky: #8fc1ff;
-  --orb-gold: #d99a00;
+  --orb-teal: #2f7a7d;
+  --orb-bronze: #5b3a1c;
+  --orb-ochre: #9c7d4a;
+  --orb-gold: #cbb47e;
+  --orb-rust: #a4471d;
+  --orb-grey-dark: #4b525c;
   --orb-grey: #8a94a3;
   --orb-grey-light: #c9d0da;
-  --hangup: #d92d20; /* the same strong red in both themes */
+  --hangup: #141414; /* black with a white ring, in both themes */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -2356,35 +2363,41 @@ main.home {
 .voice-hint { font-size: 0.9rem; color: var(--muted); }
 .voice-time { font-variant-numeric: tabular-nums; color: var(--muted); }
 
-/* The orb. Colours follow the call state through --orb-a/b/c. */
-@property --orb-a { syntax: "<color>"; inherits: true; initial-value: #0b1f3a; }
+/* The orb. Colours follow the call state: --orb-a dark base, --orb-b mid tone, --orb-c light
+   bands, --orb-d edge glints. The shader (Orb.tsx) and the CSS fallback both read them. */
+@property --orb-a { syntax: "<color>"; inherits: true; initial-value: #071528; }
 @property --orb-b { syntax: "<color>"; inherits: true; initial-value: #1f4372; }
-@property --orb-c { syntax: "<color>"; inherits: true; initial-value: #2f6fd6; }
+@property --orb-c { syntax: "<color>"; inherits: true; initial-value: #4f73a0; }
+@property --orb-d { syntax: "<color>"; inherits: true; initial-value: #2f7a7d; }
 
 .voice-card {
-  --orb-a: var(--navy);
+  --orb-a: var(--orb-navy-deep);
   --orb-b: var(--orb-navy-light);
-  --orb-c: var(--orb-blue);
-  transition: --orb-a 0.8s, --orb-b 0.8s, --orb-c 0.8s;
+  --orb-c: var(--orb-steel);
+  --orb-d: var(--orb-teal);
+  transition: --orb-a 0.8s, --orb-b 0.8s, --orb-c 0.8s, --orb-d 0.8s;
 }
 
 .voice-card[data-state="listening"] {
   --orb-a: var(--navy);
   --orb-b: var(--orb-blue);
   --orb-c: var(--orb-sky);
+  --orb-d: var(--orb-teal);
 }
 
 .voice-card[data-state="speaking"] {
-  --orb-a: var(--orb-gold);
-  --orb-b: var(--yellow);
-  --orb-c: var(--accent-hover);
+  --orb-a: var(--orb-bronze);
+  --orb-b: var(--orb-ochre);
+  --orb-c: var(--orb-gold);
+  --orb-d: var(--orb-rust);
 }
 
 .voice-card[data-state="error"],
 .voice-card[data-state="ended"] {
-  --orb-a: var(--orb-grey);
-  --orb-b: var(--orb-grey-light);
-  --orb-c: var(--orb-grey);
+  --orb-a: var(--orb-grey-dark);
+  --orb-b: var(--orb-grey);
+  --orb-c: var(--orb-grey-light);
+  --orb-d: var(--orb-grey);
 }
 
 .voice-stage {
@@ -2393,7 +2406,7 @@ main.home {
 }
 
 .voice-orb-scale {
-  width: 10rem;
+  width: 11rem;
   aspect-ratio: 1;
   transition: transform 0.08s linear;
 }
@@ -2405,9 +2418,7 @@ main.home {
   overflow: hidden;
   border-radius: 50%;
   background: var(--orb-a);
-  box-shadow:
-    0 0 2.5rem color-mix(in srgb, var(--orb-b) 45%, transparent),
-    inset 0 -0.75rem 2rem color-mix(in srgb, var(--navy) 35%, transparent);
+  box-shadow: 0 0.75rem 2rem color-mix(in srgb, var(--orb-a) 30%, transparent);
 }
 
 /* Two blurred gradient layers turning against each other: the slow colour drift. */
@@ -2432,8 +2443,21 @@ main.home {
   animation-direction: reverse;
 }
 
-/* A soft highlight and a fine grain on top. */
-.voice-orb::before,
+/* The shader canvas covers the CSS layers; they only show if WebGL fails. */
+.voice-orb-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.voice-orb-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.voice-orb:has(canvas) .voice-orb-layer { animation: none; }
+
+/* A fine grain on top, like film. */
 .voice-orb::after {
   content: "";
   position: absolute;
@@ -2441,15 +2465,8 @@ main.home {
   z-index: 1;
   border-radius: inherit;
   pointer-events: none;
-}
-
-.voice-orb::before {
-  background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.45), transparent 42%);
-}
-
-.voice-orb::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.22;
+  opacity: 0.35;
   mix-blend-mode: overlay;
 }
 
@@ -2475,16 +2492,16 @@ main.home {
   width: 3.25rem;
   height: 3.25rem;
   padding: 0;
-  border: 3px solid var(--bg);
+  border: 3px solid #ffffff;
   border-radius: 50%;
   background: var(--hangup);
   color: #ffffff;
   cursor: pointer;
   transform: translateX(-50%);
-  transition: filter 0.15s;
+  transition: background-color 0.15s;
 }
 
-.voice-hangup:hover { filter: brightness(1.1); }
+.voice-hangup:hover { background: color-mix(in srgb, var(--hangup) 85%, #ffffff); }
 .voice-hangup svg { width: 22px; height: 22px; }
 
 @media (prefers-reduced-motion: reduce) {

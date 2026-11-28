@@ -9,6 +9,7 @@ import { protectionList, protectionStatus } from "@/lib/voice";
 import type { Lang } from "../i18n-copy";
 import Wordmark from "../Wordmark";
 import type { DashCopy } from "./copy";
+import Orb from "./Orb";
 import PhoneIcon from "./PhoneIcon";
 
 type Props = {
@@ -23,6 +24,7 @@ type Props = {
 /** The floating call card: an orb that follows the call, the status, the timer and a hang-up button. */
 export default function CallCard({ itemsRef, lang, t, db, userId, close }: Props) {
   const orbRef = useRef<HTMLDivElement>(null);
+  const levelRef = useRef(0);
   const { startSession, endSession, getInputVolume, getOutputVolume } = useConversationControls();
   const { status } = useConversationStatus();
   const { isSpeaking } = useConversationMode();
@@ -122,12 +124,14 @@ export default function CallCard({ itemsRef, lang, t, db, userId, close }: Props
     let frame = 0;
     function animate() {
       const volume = isSpeaking ? getOutputVolume() : getInputVolume();
+      levelRef.current = Number.isNaN(volume) ? 0 : Math.max(0, Math.min(1, volume));
       orb.style.transform = `scale(${orbScale(volume, isSpeaking)})`;
       frame = requestAnimationFrame(animate);
     }
     function update() {
       cancelAnimationFrame(frame);
       orb.style.removeProperty("transform");
+      levelRef.current = 0;
       if (!motion.matches) animate();
     }
     update();
@@ -135,6 +139,7 @@ export default function CallCard({ itemsRef, lang, t, db, userId, close }: Props
     return () => {
       cancelAnimationFrame(frame);
       orb.style.removeProperty("transform");
+      levelRef.current = 0;
       motion.removeEventListener("change", update);
     };
   }, [connected, isSpeaking, getInputVolume, getOutputVolume]);
@@ -154,11 +159,12 @@ export default function CallCard({ itemsRef, lang, t, db, userId, close }: Props
       }}>
       <Wordmark />
       <div className="voice-stage">
-        {/* The volume scales this wrapper; the colour layers drift inside it. */}
+        {/* The volume scales this wrapper. The shader orb draws over the CSS layers, its fallback. */}
         <div className="voice-orb-scale" ref={orbRef} aria-hidden="true">
           <div className="voice-orb">
             <span className="voice-orb-layer" />
             <span className="voice-orb-layer voice-orb-layer-2" />
+            <Orb level={levelRef} />
           </div>
         </div>
         <button autoFocus type="button" className="voice-hangup" onClick={close}
