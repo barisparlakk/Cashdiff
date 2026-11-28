@@ -2255,3 +2255,46 @@ main.home {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Ask CashDiff (voice agent, issue #64): a quiet panel inside the row, dashed like the other
+   "in progress" notes. The dot shows the microphone is live. */
+:where(.dash) .ask-button {
+  margin-top: 0.75rem;
+}
+
+.ask-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+
+:where(.dash) .ask-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fg);
+  font-size: 0.95rem;
+}
+
+:where(.dash) .ask-hint {
+  flex-basis: 100%;
+  order: 3;
+  font-size: 0.88rem;
+}
+
+.ask-panel .btn {
+  margin-left: auto;
+}
+
+.ask-mic {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--down);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--down) 30%, transparent);
+}

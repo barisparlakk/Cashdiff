@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Item } from "@/lib/items";
 import { itemName, lowestPrice } from "@/lib/items";
 import { DEFAULT_CAP_USDC, estimatePayout, formatDate, formatTry, formatUsdc, formatWhen } from "@/lib/money";
@@ -12,6 +13,7 @@ export default function Purchases({
   error,
   justPaid = [],
   rate,
+  ask = null,
   lang,
   t,
 }: {
@@ -19,6 +21,7 @@ export default function Purchases({
   error: boolean;
   justPaid?: string[]; // keys of purchases paid while the page was open
   rate?: number; // the pool's live kuruş per USDC, for estimates
+  ask?: AskProps | null; // "Ask CashDiff", when the voice agent is configured
   lang: Lang;
   t: DashCopy;
 }) {
@@ -51,6 +54,8 @@ export default function Purchases({
               item={item}
               justPaid={justPaid.includes(item.key)}
               rate={rate}
+              onAsk={ask ? () => ask.onAsk(item.key) : undefined}
+              askPanel={ask && ask.activeKey === item.key ? ask.panel : null}
               lang={lang}
               t={t}
             />
@@ -61,16 +66,23 @@ export default function Purchases({
   );
 }
 
+/** "Ask CashDiff": which row it's open for, how to open it, and the open panel. */
+export type AskProps = { activeKey: string | null; onAsk: (key: string) => void; panel: ReactNode };
+
 export function Row({
   item,
   justPaid = false,
   rate,
+  onAsk,
+  askPanel = null,
   lang,
   t,
 }: {
   item: Item;
   justPaid?: boolean;
   rate?: number;
+  onAsk?: () => void;
+  askPanel?: ReactNode;
   lang: Lang;
   t: DashCopy;
 }) {
@@ -176,6 +188,13 @@ export function Row({
           )}
         </p>
       )}
+
+      {onAsk && !askPanel && (
+        <button type="button" className="link-button ask-button" onClick={onAsk}>
+          {t.askButton}
+        </button>
+      )}
+      {askPanel}
     </li>
   );
 }

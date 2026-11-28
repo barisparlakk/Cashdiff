@@ -9,5 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AppPage() {
   const lang = await getLang();
-  return <Dashboard key={lang} initialLang={lang} />;
+  // "Ask CashDiff" shows only once both server-only ElevenLabs settings exist (issue #64).
+  const askEnabled = Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_AGENT_ID);
+  return <Dashboard key={lang} initialLang={lang} askEnabled={askEnabled} />;
 }

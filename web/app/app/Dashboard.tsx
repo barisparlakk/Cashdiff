@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useWallet } from "@solana/wallet-adapter-react";
@@ -27,7 +28,10 @@ const LANGS: Lang[] = ["tr", "en"];
 // headphones that dropped to ₺1.149.
 const EXAMPLE = { paid: 129_900, lowest: 114_900 };
 
-export default function Dashboard({ initialLang }: { initialLang: Lang }) {
+// The ElevenLabs SDK runs in the browser only, and only once someone asks.
+const AskPanel = dynamic(() => import("./AskPanel"), { ssr: false });
+
+export default function Dashboard({ initialLang, askEnabled = false }: { initialLang: Lang; askEnabled?: boolean }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const t = dashCopy[lang];
   const db = supabase();
@@ -36,6 +40,11 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
   const { items, error, justPaid } = useItems(db, session ?? null);
   const rate = useRate();
   useExtensionHandoff(db, session);
+  // The protection "Ask CashDiff" is open for (one at a time).
+  const [askKey, setAskKey] = useState<string | null>(null);
+  // Signing out (or in as someone else) closes it, so a later sign-in never starts talking.
+  const userId = session?.user.id ?? null;
+  useEffect(() => setAskKey(null), [userId]);
 
   useEffect(() => {
     if (!db) return;
@@ -137,6 +146,26 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
             error={error}
             justPaid={justPaid.map((i) => i.key)}
             rate={rate}
+            ask={
+              askEnabled && db
+                ? {
+                    activeKey: askKey,
+                    onAsk: setAskKey,
+                    panel: askKey && (
+                      // A new key per row, account and language: the old conversation ends.
+                      <AskPanel
+                        key={`${askKey}:${session.user.id}:${lang}`}
+                        db={db}
+                        session={session}
+                        itemKey={askKey}
+                        lang={lang}
+                        t={t}
+                        onEnd={() => setAskKey(null)}
+                      />
+                    ),
+                  }
+                : null
+            }
             lang={lang}
             t={t}
           />
