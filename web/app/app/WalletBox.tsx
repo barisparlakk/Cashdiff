@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
@@ -19,6 +19,8 @@ const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 /**
  * Where payouts go: the connected wallet, its test USDC balance, and the saved payout wallet.
  * The wallet is Phantom/Solflare when one is connected, else the user's Pollar wallet (§13).
+ * Payouts go to the saved wallet, so once one is saved it is shown even when no wallet is
+ * connected in this browser, and the ways to connect one sit behind "Change wallet".
  */
 export default function WalletBox({
   db,
@@ -35,15 +37,20 @@ export default function WalletBox({
   const { publicKey: adapterKey, wallet: adapter } = useWallet();
   const adapterName = adapter?.adapter.name ?? null; // "Phantom", "Solflare", ...
   const pollar = usePollarWallet();
-  const pollarOwner = usePollarOwner(pollar, session.user.id);
+  const [saved, setSaved] = useState<string | null | undefined>(undefined);
+  const pollarOwner = usePollarOwner(pollar, session.user.id, saved);
   const pollarWallet = pollarOwner === "mine" ? (pollar?.address ?? null) : null;
   const adapterWallet = adapterKey?.toBase58() ?? null;
-  const wallet = adapterWallet ?? pollarWallet;
-  const fromPollar = !adapterWallet && wallet !== null;
+  const live = adapterWallet ?? pollarWallet; // connected in this browser right now
+  const wallet = live ?? (saved || null); // the wallet shown: the live one, else the saved one
+  const fromPollar = !adapterWallet && pollarWallet !== null;
+  // Signed in to Pollar, wallet still being made (or failed): its progress is in the choices.
+  const pollarPending = !!pollar?.signedIn && pollarOwner === "mine" && !pollar.address;
+  const [changing, setChanging] = useState(false);
+  const showChoices = !live && (!saved || changing || pollarPending);
   const publicKey = useMemo(() => (wallet ? new PublicKey(wallet) : null), [wallet]);
   const [usdc, setUsdc] = useState<number | null>(null);
   const [sol, setSol] = useState<number | null>(null);
-  const [saved, setSaved] = useState<string | null | undefined>(undefined);
   const [justSaved, setJustSaved] = useState(false);
   const [error, setError] = useState<string | null>(null); // balances; cleared by each good poll
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -99,21 +106,31 @@ export default function WalletBox({
     };
   }, [connection, publicKey, t.balancesError]);
 
-  const saveWallet = async () => {
-    if (!wallet) return;
+  const saveWallet = async (address: string) => {
     const { error } = await db
       .from("users")
-      .update({ wallet_address: wallet })
+      .update({ wallet_address: address })
       .eq("id", session.user.id);
     if (error) {
       console.error("save wallet", error);
       setSaveError(t.saveWalletFailed);
     } else {
       setSaveError(null);
-      setSaved(wallet);
+      setSaved(address);
       setJustSaved(true);
+      setChanging(false);
     }
   };
+
+  // The first wallet connected becomes the payout wallet without another click. Replacing a
+  // saved one stays a choice (the notice below), since it changes where new payouts go.
+  const autoSaved = useRef<string | null>(null);
+  useEffect(() => {
+    if (!live || saved !== null || autoSaved.current === live) return;
+    autoSaved.current = live;
+    saveWallet(live);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live, saved]);
 
   const fmt = (n: number, digits: number) =>
     n.toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", {
@@ -124,7 +141,7 @@ export default function WalletBox({
   return (
     <div className="side-box">
       <h2>{t.walletTitle}</h2>
-      {!wallet ? (
+      {showChoices || !wallet ? (
         <>
           <p>{pollar ? t.connectChoose : t.connectBody}</p>
           {saved && <p className="side-note">{t.payoutSaved(short(saved))}</p>}
@@ -175,6 +192,11 @@ export default function WalletBox({
               </section>
             )}
           </div>
+          {changing && saved && (
+            <button type="button" className="link-button" onClick={() => setChanging(false)}>
+              {t.walletKeep}
+            </button>
+          )}
         </>
       ) : (
         <>
@@ -188,16 +210,16 @@ export default function WalletBox({
             {short(wallet)}
           </a>
           <p className={fromPollar ? "wallet-kind wallet-kind-pollar" : "wallet-kind"}>
-            {fromPollar ? t.kindPollar : t.kindAdapter(adapterName ?? "Solana")}
+            {!live ? t.kindSaved : fromPollar ? t.kindPollar : t.kindAdapter(adapterName ?? "Solana")}
           </p>
           <p className="balance" aria-live="polite">
             <b>{usdc === null ? "…" : fmt(usdc / 1e6, 2)}</b> {t.testUsdc}
             <span className="balance-sol">{sol === null ? "" : `${fmt(sol, 3)} SOL`}</span>
           </p>
-          {saved !== undefined && saved !== wallet && (
+          {live && saved !== undefined && saved !== live && (
             <div className="side-notice">
               <p>{saved ? t.payoutDifferent : t.payoutMissing}</p>
-              <button type="button" className="btn btn-small" onClick={saveWallet}>
+              <button type="button" className="btn btn-small" onClick={() => saveWallet(live)}>
                 {saved ? t.payoutSwitch : t.payoutSave}
               </button>
             </div>
@@ -218,6 +240,11 @@ export default function WalletBox({
               </p>
               <p className="side-note">{t.pollarCashout}</p>
             </div>
+          )}
+          {!live && (
+            <button type="button" className="link-button" onClick={() => setChanging(true)}>
+              {t.walletChange}
+            </button>
           )}
         </>
       )}
@@ -263,12 +290,24 @@ function readPollarOwner(): string | null {
   }
 }
 
-/** "mine" when this account opened the Pollar session; a session opened by anyone else is ended. */
-function usePollarOwner(pollar: PollarWallet | null, userId: string): "mine" | "none" {
-  const mine = !!pollar?.signedIn && readPollarOwner() === userId;
-  const stranger = !!pollar?.signedIn && !mine;
+/**
+ * "mine" when this account opened the Pollar session, or when the session's wallet is this
+ * account's saved payout wallet (a session opened elsewhere, e.g. from the extension). A session
+ * that is someone else's is ended. `saved` is undefined until the user row has loaded.
+ */
+function usePollarOwner(
+  pollar: PollarWallet | null,
+  userId: string,
+  saved: string | null | undefined,
+): "mine" | "none" {
+  const claimed = readPollarOwner() === userId;
+  const savedMatch = !!pollar?.address && pollar.address === saved;
+  const mine = !!pollar?.signedIn && (claimed || savedMatch);
+  // Decide "someone else's" only with the facts in: the saved wallet and the session's address.
+  const stranger = !!pollar?.signedIn && !mine && saved !== undefined && !!pollar.address;
   useEffect(() => {
+    if (mine && !claimed) claimPollar(userId);
     if (stranger) pollar?.logout();
-  }, [stranger, pollar]);
+  }, [mine, claimed, stranger, pollar, userId]);
   return mine ? "mine" : "none";
 }
