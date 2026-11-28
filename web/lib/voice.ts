@@ -17,7 +17,7 @@ export function protectionStatus(item: Item, lang: Lang, now = Date.now()) {
 
   return {
     // The dashboard's title fallback is a URL, which must never leave the browser here.
-    product: item.title.trim() ? itemName(item) : lang === "tr" ? "ürün" : "product",
+    product: item.title.trim() ? itemName(item, lang) : lang === "tr" ? "ürün" : "product",
     state,
     paidTry: formatTry(item.purchasePrice, lang),
     lowestTry: hasReadings ? formatTry(lowestPrice(item), lang) : null,

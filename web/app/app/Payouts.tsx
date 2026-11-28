@@ -18,7 +18,7 @@ export default function Payouts({ items, lang, t }: { items: Item[]; lang: Lang;
           <li key={i.key} className="payout-line">
             <span className="payout-date">{formatDate(when(i), lang)}</span>
             <span className="payout-name">
-              <span>{itemName(i)}</span>
+              <span>{itemName(i, lang)}</span>
             </span>
             <span className="payout-amount">{formatUsdc(i.payout!.amountUsdc, lang)}</span>
             {i.payout!.tx ? (
