@@ -132,6 +132,7 @@ cd agent && npm install && npm test
 - **[Supabase](https://supabase.com)**: Postgres with row-level security for purchases, prices, claims and commissions; email-code auth shared by the dashboard and the extension; Edge Functions for `create-policy` and the sign-in handoff.
 - **[Firecrawl](https://firecrawl.dev)**: when a store blocks our crawler or renders its price with JavaScript, Firecrawl fetches the page and our own parser reads the price, so the read stays deterministic and attestable ([`agent/src/firecrawl.ts`](agent/src/firecrawl.ts)).
 - **[Pollar](https://pollar.xyz)**: shoppers without a crypto wallet sign in with Google or email and get a Solana wallet for their refunds ([`web/app/app/PollarWallet.tsx`](web/app/app/PollarWallet.tsx)).
+- **[ElevenLabs](https://elevenlabs.io)**: Ask CashDiff, a voice agent on the dashboard that explains why a purchase hasn't been paid yet, from the same data the payout uses ([`web/app/app/AskCashDiff.tsx`](web/app/app/AskCashDiff.tsx), [`web/voice-agent.md`](web/voice-agent.md)).
 
 ## Team
 

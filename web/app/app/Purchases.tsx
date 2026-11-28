@@ -189,7 +189,7 @@ export function Row({
         </p>
       )}
 
-      {onAsk && !askPanel && (
+      {onAsk && !askPanel && item.status !== "rejected" && (
         <button type="button" className="link-button ask-button" onClick={onAsk}>
           {t.askButton}
         </button>

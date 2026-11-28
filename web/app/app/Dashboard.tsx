@@ -29,7 +29,7 @@ const LANGS: Lang[] = ["tr", "en"];
 const EXAMPLE = { paid: 129_900, lowest: 114_900 };
 
 // The ElevenLabs SDK runs in the browser only, and only once someone asks.
-const AskPanel = dynamic(() => import("./AskPanel"), { ssr: false });
+const AskCashDiff = dynamic(() => import("./AskCashDiff"), { ssr: false });
 
 export default function Dashboard({ initialLang, askEnabled = false }: { initialLang: Lang; askEnabled?: boolean }) {
   const [lang, setLang] = useState<Lang>(initialLang);
@@ -45,6 +45,14 @@ export default function Dashboard({ initialLang, askEnabled = false }: { initial
   // Signing out (or in as someone else) closes it, so a later sign-in never starts talking.
   const userId = session?.user.id ?? null;
   useEffect(() => setAskKey(null), [userId]);
+  // The agent's tool reads the live list, so a payout that lands mid-call is answered right.
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const askedItem = askKey ? (items?.find((i) => i.key === askKey) ?? null) : null;
+  // The row went away (for example after a reload): end the call.
+  useEffect(() => {
+    if (askKey && items && !items.some((i) => i.key === askKey)) setAskKey(null);
+  }, [askKey, items]);
 
   useEffect(() => {
     if (!db) return;
@@ -147,17 +155,17 @@ export default function Dashboard({ initialLang, askEnabled = false }: { initial
             justPaid={justPaid.map((i) => i.key)}
             rate={rate}
             ask={
-              askEnabled && db
+              askEnabled
                 ? {
                     activeKey: askKey,
                     onAsk: setAskKey,
                     panel: askKey && (
                       // A new key per row, account and language: the old conversation ends.
-                      <AskPanel
+                      <AskCashDiff
                         key={`${askKey}:${session.user.id}:${lang}`}
-                        db={db}
                         session={session}
-                        itemKey={askKey}
+                        getItem={() => itemsRef.current?.find((i) => i.key === askKey) ?? null}
+                        product={askedItem?.title || null}
                         lang={lang}
                         t={t}
                         onEnd={() => setAskKey(null)}

@@ -1,20 +1,29 @@
 "use client";
 
-// "Ask CashDiff" (ElevenLabs voice agent, issue #64), for one protection. Loaded in the browser
-// only (Dashboard imports it with ssr: false). The conversation starts when the panel mounts,
-// right after the shopper's click, and ends when it unmounts: End, sign-out, another row or a
-// language switch all unmount it.
+// Ask CashDiff (ElevenLabs voice agent, docs/INTERFACES.md §14), for the one row the shopper
+// clicked. Loaded in the browser only (Dashboard imports it with ssr: false). The conversation
+// starts when this mounts, right after the click, and ends when it unmounts: End, another row's
+// Ask, the row disappearing, a language switch and sign-out all unmount it (the SDK's provider
+// also ends a session that's still connecting).
 import { useEffect, useRef, useState } from "react";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
-import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import { protectionStatus } from "@/lib/ask";
-import { loadItems } from "@/lib/items";
+import type { Session } from "@supabase/supabase-js";
+import type { Item } from "@/lib/items";
+import { protectionStatus } from "@/lib/voice";
 import type { Lang } from "../i18n-copy";
 import type { DashCopy } from "./copy";
 
-type Props = { db: SupabaseClient; session: Session; itemKey: string; lang: Lang; t: DashCopy; onEnd: () => void };
+type Props = {
+  session: Session;
+  /** The row's current item, read from the dashboard's live list (so a payout mid-call counts). */
+  getItem: () => Item | null;
+  product: string | null;
+  lang: Lang;
+  t: DashCopy;
+  onEnd: () => void;
+};
 
-export default function AskPanel(props: Props) {
+export default function AskCashDiff(props: Props) {
   return (
     <ConversationProvider>
       <Conversation {...props} />
@@ -24,7 +33,7 @@ export default function AskPanel(props: Props) {
 
 type Problem = "mic" | "unavailable" | "busy" | null;
 
-function Conversation({ db, session, itemKey, lang, t, onEnd }: Props) {
+function Conversation({ session, getItem, product, lang, t, onEnd }: Props) {
   const [problem, setProblem] = useState<Problem>(null);
   const conversation = useConversation({
     onError: (message) => {
@@ -33,9 +42,8 @@ function Conversation({ db, session, itemKey, lang, t, onEnd }: Props) {
     },
   });
   const started = useRef(false);
-  // The latest values, read by the long-lived callbacks below.
-  const ctx = useRef({ db, itemKey, conversation });
-  ctx.current = { db, itemKey, conversation };
+  const latest = useRef({ getItem, conversation });
+  latest.current = { getItem, conversation };
 
   useEffect(() => {
     if (started.current) return; // React's dev double-run
@@ -50,7 +58,7 @@ function Conversation({ db, session, itemKey, lang, t, onEnd }: Props) {
         if (!cancelled) setProblem("mic");
         return;
       }
-      const res = await fetch("/api/ask/session", {
+      const res = await fetch("/api/voice/session", {
         method: "POST",
         headers: { Authorization: `Bearer ${session.access_token}` },
       }).catch(() => null);
@@ -59,32 +67,22 @@ function Conversation({ db, session, itemKey, lang, t, onEnd }: Props) {
         setProblem(res?.status === 429 ? "busy" : "unavailable");
         return;
       }
-      const { signedUrl } = (await res.json()) as { signedUrl: string };
+      const { token } = (await res.json()) as { token: string };
       if (cancelled) return;
-      ctx.current.conversation.startSession({
-        signedUrl,
-        connectionType: "websocket",
-        overrides: { agent: { language: lang } },
+      latest.current.conversation.startSession({
+        conversationToken: token,
+        connectionType: "webrtc",
+        overrides: { agent: { language: lang, firstMessage: t.askFirstMessage(product) } },
         clientTools: {
-          // Bound to this row: no parameters, always the protection the shopper picked, read
-          // fresh under their own session (RLS limits it to their own data).
-          get_protection_status: async () => {
-            try {
-              const items = await loadItems(ctx.current.db);
-              const item = items.find((i) => i.key === ctx.current.itemKey) ?? null;
-              return JSON.stringify(protectionStatus(item, Date.now()));
-            } catch {
-              return JSON.stringify(protectionStatus(null, Date.now()));
-            }
-          },
+          // No parameters: always the row the shopper clicked, from data they already loaded.
+          get_protection_status: () => JSON.stringify(protectionStatus(latest.current.getItem(), lang)),
         },
       });
     })();
     return () => {
       cancelled = true;
-      ctx.current.conversation.endSession();
     };
-    // Mount once per panel: the parent remounts it for another row, user or language.
+    // Once per mount: the dashboard remounts this for another row, user or language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

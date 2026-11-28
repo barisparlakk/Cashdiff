@@ -125,6 +125,8 @@ export const dashCopy = {
     askMicDenied: "Mikrofon izni olmadan sesli asistan çalışmaz. Panelin geri kalanı her zamanki gibi çalışıyor.",
     askUnavailable: "Sesli asistan şu an kullanılamıyor. Durumu yukarıda görebilirsin.",
     askBusy: "Kısa sürede çok fazla deneme oldu. Biraz sonra tekrar dene.",
+    askFirstMessage: (product: string | null) =>
+      product ? `Merhaba, ${product} siparişinle ilgili ne sormak istersin?` : "Merhaba, siparişinle ilgili ne sormak istersin?",
     chartLabel: (paid: string, low: string) => `Ödediğin ${paid}, en düşük fiyat ${low}`,
     store: (s: string) =>
       ({ demo: "Demo mağaza", vatan: "Vatan", mediamarkt: "MediaMarkt" })[s] ?? s,
@@ -246,6 +248,8 @@ export const dashCopy = {
     askMicDenied: "The voice assistant needs microphone access. The rest of the dashboard works as usual.",
     askUnavailable: "The voice assistant isn’t available right now. The status is shown above.",
     askBusy: "Too many tries in a short time. Try again in a bit.",
+    askFirstMessage: (product: string | null) =>
+      product ? `Hi, ask me anything about your ${product} order.` : "Hi, ask me anything about your order.",
     chartLabel: (paid: string, low: string) => `You paid ${paid}, lowest price ${low}`,
     store: (s: string) =>
       ({ demo: "Demo store", vatan: "Vatan", mediamarkt: "MediaMarkt" })[s] ?? s,
