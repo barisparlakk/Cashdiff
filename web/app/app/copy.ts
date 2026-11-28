@@ -68,6 +68,9 @@ export const dashCopy = {
     choiceNewBody: "Google veya e-postanla giriş yap, Solana cüzdanın hemen açılsın. Kurulum yok.",
     kindAdapter: (name: string) => `Bağlı cüzdan: ${name}`,
     kindPollar: "Google veya e-postayla açılan cüzdan (Pollar)",
+    kindSaved: "Kayıtlı ödeme cüzdanın",
+    walletChange: "Cüzdanı değiştir",
+    walletKeep: "Vazgeç, kayıtlı cüzdanı kullan",
     testUsdc: "Test USDC",
     // A purchase is paid to the wallet saved when it was protected; changing it only affects new ones.
     payoutDifferent:
@@ -188,6 +191,9 @@ export const dashCopy = {
     choiceNewBody: "Sign in with Google or email and get a Solana wallet right away. Nothing to install.",
     kindAdapter: (name: string) => `Connected: ${name}`,
     kindPollar: "Wallet opened with Google or email (Pollar)",
+    kindSaved: "Your saved payout wallet",
+    walletChange: "Change wallet",
+    walletKeep: "Cancel, keep the saved wallet",
     testUsdc: "Test USDC",
     payoutDifferent:
       "Payouts for new purchases go to another wallet right now. Purchases already protected are paid to the wallet saved when you bought.",
