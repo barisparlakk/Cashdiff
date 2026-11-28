@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useConversationControls, useConversationMode, useConversationStatus } from "@elevenlabs/react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Item } from "@/lib/items";
 import { formatCallTime, orbScale } from "@/lib/call";
-import { protectionStatus } from "@/lib/voice";
+import { protectionList, protectionStatus } from "@/lib/voice";
 import type { Lang } from "../i18n-copy";
 import Wordmark from "../Wordmark";
 import type { DashCopy } from "./copy";
+import Orb from "./Orb";
 import PhoneIcon from "./PhoneIcon";
 
 type Props = {
-  item: Item;
   itemsRef: RefObject<Item[] | null>;
   lang: Lang;
   t: DashCopy;
@@ -21,9 +21,10 @@ type Props = {
   close: () => void;
 };
 
-export default function CallDialog({ item, itemsRef, lang, t, db, userId, close }: Props) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+/** The floating call card: an orb that follows the call, the status, the timer and a hang-up button. */
+export default function CallCard({ itemsRef, lang, t, db, userId, close }: Props) {
   const orbRef = useRef<HTMLDivElement>(null);
+  const levelRef = useRef(0);
   const { startSession, endSession, getInputVolume, getOutputVolume } = useConversationControls();
   const { status } = useConversationStatus();
   const { isSpeaking } = useConversationMode();
@@ -31,18 +32,10 @@ export default function CallDialog({ item, itemsRef, lang, t, db, userId, close 
   const [connectedAt, setConnectedAt] = useState<number | null>(null);
   const [seconds, setSeconds] = useState(0);
   const connected = status === "connected" && !result;
-  const key = item.key;
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const latestItem = () => itemsRef.current?.find(row => row.key === key);
     function finish(outcome: "error" | "mic" | "ended") {
       if (signal.aborted) return;
       controller.abort();
@@ -73,15 +66,23 @@ export default function CallDialog({ item, itemsRef, lang, t, db, userId, close 
         if (!response.ok) return finish("error");
         const { token } = await response.json();
         if (signal.aborted) return;
-        const latest = latestItem();
-        if (!latest || typeof token !== "string" || !token) return finish("error");
+        if (typeof token !== "string" || !token) return finish("error");
+        // Read at connect time, not as a dependency: the list refreshes every few seconds.
+        const items = itemsRef.current ?? [];
         startSession({
           conversationToken: token,
-          overrides: { agent: { language: lang, firstMessage: t.voiceFirstMessage(protectionStatus(latest, lang).product) } },
+          overrides: {
+            agent: {
+              language: lang,
+              firstMessage: items.length === 1
+                ? t.voiceFirstMessage(protectionStatus(items[0], lang).product)
+                : t.voiceFirstMessageMany,
+            },
+          },
           clientTools: {
             get_protection_status: async () => {
-              const row = latestItem();
-              return JSON.stringify(!signal.aborted && row ? protectionStatus(row, lang) : { error: "not_available" });
+              const latest = itemsRef.current;
+              return JSON.stringify(!signal.aborted && latest ? protectionList(latest, lang) : { error: "not_available" });
             },
           },
           onConnect: () => { if (!signal.aborted) setConnectedAt(performance.now()); },
@@ -102,7 +103,7 @@ export default function CallDialog({ item, itemsRef, lang, t, db, userId, close 
       controller.abort();
       endSession();
     };
-  }, [db, userId, key, itemsRef, lang, t, startSession, endSession]);
+  }, [db, userId, itemsRef, lang, t, startSession, endSession]);
 
   useEffect(() => {
     if (result !== "ended") return;
@@ -123,12 +124,14 @@ export default function CallDialog({ item, itemsRef, lang, t, db, userId, close 
     let frame = 0;
     function animate() {
       const volume = isSpeaking ? getOutputVolume() : getInputVolume();
+      levelRef.current = Number.isNaN(volume) ? 0 : Math.max(0, Math.min(1, volume));
       orb.style.transform = `scale(${orbScale(volume, isSpeaking)})`;
       frame = requestAnimationFrame(animate);
     }
     function update() {
       cancelAnimationFrame(frame);
       orb.style.removeProperty("transform");
+      levelRef.current = 0;
       if (!motion.matches) animate();
     }
     update();
@@ -136,30 +139,42 @@ export default function CallDialog({ item, itemsRef, lang, t, db, userId, close 
     return () => {
       cancelAnimationFrame(frame);
       orb.style.removeProperty("transform");
+      levelRef.current = 0;
       motion.removeEventListener("change", update);
     };
   }, [connected, isSpeaking, getInputVolume, getOutputVolume]);
 
+  const state = result === "mic" || result === "error" ? "error" : result === "ended" ? "ended"
+    : !connected ? "connecting" : isSpeaking ? "speaking" : "listening";
   const statusText = result === "mic" ? t.voiceMicBlocked : result === "error" ? t.voiceUnavailable : result === "ended" ? t.voiceEnded
     : !connected ? t.voiceConnecting : isSpeaking ? t.voiceSpeaking : t.voiceListening;
 
   return (
-    <dialog ref={dialogRef} className="voice-dialog" role="dialog" aria-modal="true" aria-labelledby="call-product"
-      onCancel={event => { event.preventDefault(); close(); }}
+    <section className="voice-card" data-state={state} aria-label={t.voiceCardLabel}
       onKeyDown={event => {
-        // The call action is the dialog's only tab stop.
-        if (event.key === "Tab") event.preventDefault();
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          close();
+        }
       }}>
       <Wordmark />
-      <h2 id="call-product">{protectionStatus(item, lang).product}</h2>
-      <div className="voice-orb" data-speaking={connected && isSpeaking} ref={orbRef} aria-hidden="true" />
+      <div className="voice-stage">
+        {/* The volume scales this wrapper. The shader orb draws over the CSS layers, its fallback. */}
+        <div className="voice-orb-scale" ref={orbRef} aria-hidden="true">
+          <div className="voice-orb">
+            <span className="voice-orb-layer" />
+            <span className="voice-orb-layer voice-orb-layer-2" />
+            <Orb level={levelRef} />
+          </div>
+        </div>
+        <button autoFocus type="button" className="voice-hangup" onClick={close}
+          aria-label={result ? t.voiceClose : t.voiceEnd}>
+          <PhoneIcon hangUp />
+        </button>
+      </div>
       <p role="status">{statusText}</p>
       {!connected && !result && <p className="voice-hint">{t.voiceMicHint}</p>}
       {connectedAt !== null && <time className="voice-time">{formatCallTime(seconds)}</time>}
-      <button autoFocus type="button" className="btn voice-button voice-end" onClick={close}>
-        <PhoneIcon hangUp />
-        {result ? t.voiceClose : t.voiceEnd}
-      </button>
-    </dialog>
+    </section>
   );
 }

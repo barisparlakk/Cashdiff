@@ -1,30 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type ComponentProps } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import { ConversationProvider } from "@elevenlabs/react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import CallDialog from "./CallDialog";
+import CallCard from "./CallCard";
+import PhoneIcon from "./PhoneIcon";
 import Purchases from "./Purchases";
 
 type Props = ComponentProps<typeof Purchases> & {
   db: SupabaseClient;
   session: Session;
-  activeKey: string | null;
-  setActiveKey: (key: string | null) => void;
 };
 
-export default function AskCashDiff({ db, session, activeKey, setActiveKey, ...props }: Props) {
+/** The purchases plus one floating button that calls the voice agent about all of them. */
+export default function AskCashDiff({ db, session, ...props }: Props) {
   const { items, lang, t } = props;
   const itemsRef = useRef(items);
   itemsRef.current = items;
-  const selected = items?.find(item => item.key === activeKey && item.status !== "rejected");
-  const close = useCallback(() => setActiveKey(null), [setActiveKey]);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const wasOpen = useRef(false);
+  const close = useCallback(() => setOpen(false), []);
 
+  // Hang-up, Esc, a language switch and sign-out all end the call; unmounting does too.
   useEffect(() => close, [lang, close]);
-
-  useEffect(() => {
-    if (activeKey && !selected) close();
-  }, [activeKey, selected, close]);
 
   useEffect(() => {
     const { data } = db.auth.onAuthStateChange((_event, next) => {
@@ -33,13 +32,25 @@ export default function AskCashDiff({ db, session, activeKey, setActiveKey, ...p
     return () => data.subscription.unsubscribe();
   }, [db, session.user.id, close]);
 
+  // Focus goes back to the button once the card collapses.
+  useEffect(() => {
+    if (wasOpen.current && !open) buttonRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
   return (
     <>
-      <Purchases {...props} onAsk={setActiveKey} />
-      {selected && (
-        <ConversationProvider key={selected.key}>
-          <CallDialog item={selected} itemsRef={itemsRef} lang={lang} t={t}
-            db={db} userId={session.user.id} close={close} />
+      <Purchases {...props} />
+      {items && items.length > 0 && (
+        <button ref={buttonRef} type="button" className="voice-fab" hidden={open}
+          aria-label={t.voiceCallLabel} onClick={() => setOpen(true)}>
+          <PhoneIcon />
+        </button>
+      )}
+      {/* Tied to `open` only, so a refresh of the list never ends the call. */}
+      {open && (
+        <ConversationProvider>
+          <CallCard itemsRef={itemsRef} lang={lang} t={t} db={db} userId={session.user.id} close={close} />
         </ConversationProvider>
       )}
     </>

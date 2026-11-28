@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Item } from "./items.ts";
-import { protectionStatus } from "./voice.ts";
-import { formatDateTime, formatTry, formatUsdc } from "./money.ts";
+import { MAX_PURCHASES, protectionList, protectionStatus } from "./voice.ts";
+import { formatDate, formatDateTime, formatTry, formatUsdc } from "./money.ts";
 
 const now = Date.parse("2026-11-28T12:00:00.000Z");
 const item: Item = {
@@ -130,4 +130,52 @@ test("now carries today's date, so the agent can count the days left", () => {
   assert.equal(result.expiresAt, "28 Kas 18:30");
   assert.equal(result.drop?.seenAt, "28 Kas 14:05");
   assert.equal(result.drop?.earliestPayoutAt, "29 Kas 14:05");
+});
+
+// Purchases one day apart, numbered so the newest is "Item 1". Local noon, so the dates
+// read the same in any time zone.
+const bought = (day: number) => new Date(2026, 10, day, 12, 0).toISOString();
+const many = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({ ...item, key: `k${i}`, title: `Item ${count - i}`, purchasedAt: bought(count - i) }));
+
+test("protectionList is newest first and capped", () => {
+  const items = many(MAX_PURCHASES + 5).reverse(); // oldest first, to check the sort
+  const before = items.map(row => row.key);
+  const result = protectionList(items, "en", now);
+  assert.equal(result.purchases.length, MAX_PURCHASES);
+  assert.equal(result.purchases[0].product, `Item ${MAX_PURCHASES + 5}`);
+  assert.equal(result.purchases.at(-1)!.product, "Item 6");
+  assert.deepEqual(items.map(row => row.key), before, "the dashboard's list is not sorted in place");
+});
+
+test("protectionList entries carry boughtOn, one shared now and the same fields", () => {
+  for (const lang of ["en", "tr"] as const) {
+    const row = { ...item, purchasedAt: bought(27), drop, payout };
+    const result = protectionList([row], lang, now);
+    const { now: listNow, ...single } = protectionStatus(row, lang, now);
+    assert.equal(result.now, listNow);
+    assert.deepEqual(result.purchases[0], { ...single, boughtOn: formatDate(row.purchasedAt, lang) });
+    assert.deepEqual(Object.keys(result), ["purchases", "now"]);
+    assert.deepEqual(Object.keys(result.purchases[0]), ["product", "boughtOn", "state", "paidTry", "lowestTry", "drop", "payout", "expiresAt"]);
+  }
+  assert.equal(protectionList([{ ...item, purchasedAt: bought(27) }], "tr", now).purchases[0].boughtOn, "27 Kas");
+});
+
+test("protectionList includes pending and rejected purchases", () => {
+  const states = protectionList([{ ...item, status: "pending" }, { ...item, status: "rejected" }], "en", now)
+    .purchases.map(entry => entry.state);
+  assert.deepEqual(states, ["pending", "rejected"]);
+});
+
+test("protectionList includes no private purchase fields", () => {
+  const rows = [{ ...item, payout, drop }, { ...item, title: "", key: "other-private-key" }];
+  const json = JSON.stringify(protectionList(rows, "tr", now));
+  for (const privateValue of [item.url, item.url.replace(/^https?:\/\//, ""), item.policyPubkey!, item.createTx!, payout.tx, item.key, "other-private-key", item.productId!]) {
+    assert.equal(json.includes(privateValue), false);
+  }
+  assert.doesNotMatch(json, /\d{4}-\d{2}-\d{2}T/);
+});
+
+test("protectionList of no purchases is an empty list", () => {
+  assert.deepEqual(protectionList([], "en", now).purchases, []);
 });
