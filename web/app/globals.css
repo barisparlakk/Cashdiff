@@ -2389,7 +2389,7 @@ main.home {
 
 .voice-stage {
   position: relative;
-  margin: 1rem 0 2.25rem;
+  margin: 1.75rem 0 2.25rem; /* room for the orb to grow 1.35x */
 }
 
 .voice-orb-scale {
