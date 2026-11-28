@@ -104,7 +104,8 @@ export const dashCopy = {
     txLink: "İşlem",
     payoutLink: "Ödeme",
     noReadings: "Henüz fiyat okuması yok. İlk okuma kısa süre içinde burada görünür.",
-    voiceAsk: "CashDiff'i ara",
+    voiceCallLabel: "Sesli asistanı ara: alışverişlerinin durumunu sor",
+    voiceCardLabel: "Sesli asistan araması",
     voiceEnd: "Aramayı bitir",
     voiceListening: "Dinliyor",
     voiceConnecting: "Bağlanıyor…",
@@ -115,6 +116,7 @@ export const dashCopy = {
     voiceEnded: "Arama bitti.",
     voiceClose: "Kapat",
     voiceFirstMessage: (product: string) => `Merhaba, ${product} siparişinle ilgili ne sormak istersin?`,
+    voiceFirstMessageMany: "Merhaba, hangi alışverişin hakkında konuşmak istersin?",
     // Drop progress and payouts
     dropSeen: (price: string, seen: string, due: string) =>
       `Daha düşük bir fiyat gördük: ${price} (${seen}). Fiyat düşük kalırsa ödeme zamanı: ${due}.`,
@@ -226,7 +228,8 @@ export const dashCopy = {
     txLink: "Transaction",
     payoutLink: "Payout",
     noReadings: "No price readings yet. The first one will show up here shortly.",
-    voiceAsk: "Call CashDiff",
+    voiceCallLabel: "Call our voice assistant to ask about your purchases",
+    voiceCardLabel: "Voice assistant call",
     voiceEnd: "End call",
     voiceListening: "Listening",
     voiceConnecting: "Connecting…",
@@ -237,6 +240,7 @@ export const dashCopy = {
     voiceEnded: "Call ended.",
     voiceClose: "Close",
     voiceFirstMessage: (product: string) => `Hi, ask me anything about your ${product} order.`,
+    voiceFirstMessageMany: "Hi, which purchase would you like to ask about?",
     dropSeen: (price: string, seen: string, due: string) =>
       `We saw a lower price: ${price} (${seen}). If it stays low, you’re paid at ${due}.`,
     dropSeenNoGap: (price: string, seen: string) =>

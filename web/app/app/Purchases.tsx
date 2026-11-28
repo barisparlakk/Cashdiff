@@ -5,7 +5,6 @@ import type { Drop } from "@/lib/progress";
 import { explorerUrl } from "@/lib/solana";
 import type { Lang } from "../i18n-copy";
 import { DEMO_STORE_URL, type DashCopy, type Reason, type Status } from "./copy";
-import PhoneIcon from "./PhoneIcon";
 import PriceChart from "./PriceChart";
 
 export default function Purchases({
@@ -15,7 +14,6 @@ export default function Purchases({
   rate,
   lang,
   t,
-  onAsk,
 }: {
   items: Item[] | null;
   error: boolean;
@@ -23,7 +21,6 @@ export default function Purchases({
   rate?: number; // the pool's live kuruş per USDC, for estimates
   lang: Lang;
   t: DashCopy;
-  onAsk?: (key: string) => void;
 }) {
   return (
     <section className="purchases" aria-labelledby="purchases-title">
@@ -56,7 +53,6 @@ export default function Purchases({
               rate={rate}
               lang={lang}
               t={t}
-              onAsk={onAsk ? () => onAsk(item.key) : undefined}
             />
           ))}
         </ul>
@@ -71,14 +67,12 @@ export function Row({
   rate,
   lang,
   t,
-  onAsk,
 }: {
   item: Item;
   justPaid?: boolean;
   rate?: number;
   lang: Lang;
   t: DashCopy;
-  onAsk?: () => void;
 }) {
   const name = itemName(item);
   const rejected = item.status === "rejected";
@@ -161,19 +155,6 @@ export function Row({
 
       {shown === "confirming" && item.drop && (
         <p className="row-progress">{dropNote(item.drop, lang, t)}</p>
-      )}
-
-      {/* Not on pending rows: accepting one replaces its row, which would end the call. */}
-      {!rejected && item.status !== "pending" && onAsk && (
-        <div className="row-voice">
-          <button className="btn voice-button" type="button" aria-haspopup="dialog" onClick={(event) => {
-            event.currentTarget.focus();
-            onAsk();
-          }}>
-            <PhoneIcon />
-            {t.voiceAsk}
-          </button>
-        </div>
       )}
 
       {(item.policyPubkey || item.createTx) && (

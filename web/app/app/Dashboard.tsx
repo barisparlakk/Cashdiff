@@ -31,7 +31,6 @@ const EXAMPLE = { paid: 129_900, lowest: 114_900 };
 
 export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: Lang; voiceEnabled: boolean }) {
   const [lang, setLang] = useState<Lang>(initialLang);
-  const [activeKey, setActiveKey] = useState<string | null>(null);
   const t = dashCopy[lang];
   const db = supabase();
   const { publicKey } = useWallet();
@@ -139,8 +138,6 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
             key={session.user.id}
             db={db}
             session={session}
-            activeKey={activeKey}
-            setActiveKey={setActiveKey}
             items={items}
             error={error}
             justPaid={justPaid.map((i) => i.key)}

@@ -17,6 +17,14 @@
   --grid: rgba(11, 31, 58, 0.05);
   --bg-opacity: 0.32;
   --font-brand: var(--font-outfit), system-ui, sans-serif;
+  /* Extra tones for the voice orb, around the brand navy and yellow. */
+  --orb-navy-light: #1f4372;
+  --orb-blue: #2f6fd6;
+  --orb-sky: #8fc1ff;
+  --orb-gold: #d99a00;
+  --orb-grey: #8a94a3;
+  --orb-grey-light: #c9d0da;
+  --hangup: #d92d20; /* the same strong red in both themes */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1191,14 +1199,6 @@ p {
 }
 
 /* The row's own sum */
-.row-voice {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  font-size: 0.85rem;
-}
-
 .row-sum {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2264,71 +2264,245 @@ main.home {
   }
 }
 
-.voice-dialog {
-  width: min(26rem, 90vw);
-  padding: 2.5rem 2rem;
+/* Ask CashDiff: one floating call button that expands into a call card. */
+.dash:has(.voice-fab) {
+  /* Room under the last row, so the button never covers its links. */
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
+
+.voice-fab,
+.voice-card {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 50;
+}
+
+.voice-fab {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--navy);
+  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--navy) 35%, transparent);
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s;
+}
+
+.voice-fab[hidden] { display: none; }
+.voice-fab:hover { background: var(--accent-hover); }
+.voice-fab:active { transform: scale(0.95); }
+.voice-fab svg { width: 24px; height: 24px; }
+
+/* The label as a tooltip, on hover and keyboard focus. Touch screens rely on the aria-label. */
+.voice-fab::after {
+  content: attr(aria-label);
+  position: absolute;
+  right: calc(100% + 0.75rem);
+  top: 50%;
+  width: max-content;
+  max-width: min(18rem, 70vw);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(0.25rem, -50%);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.voice-fab:hover::after,
+.voice-fab:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+@media (hover: none) {
+  .voice-fab::after { display: none; }
+}
+
+.voice-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  width: 20rem;
+  padding: 1.25rem 1.5rem 1.5rem;
   border: 1px solid var(--line);
   border-radius: 1.5rem;
   background: var(--bg);
   color: var(--fg);
+  box-shadow: 0 1rem 3rem color-mix(in srgb, var(--navy) 30%, transparent);
   font-family: var(--font-brand);
   text-align: center;
+  transform-origin: bottom right;
+  animation: voice-card-in 0.22s ease-out;
 }
 
-.voice-dialog[open] {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 0.75rem;
+@keyframes voice-card-in {
+  from { opacity: 0; transform: scale(0.2); }
 }
 
-.voice-dialog::backdrop {
-  background: color-mix(in srgb, var(--navy) 75%, transparent);
+.voice-card .wordmark { font-size: 1.15rem; }
+.voice-card p { margin: 0; }
+.voice-card [role="status"] { font-size: 1.1rem; font-weight: 600; }
+.voice-hint { font-size: 0.9rem; color: var(--muted); }
+.voice-time { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* The orb. Colours follow the call state through --orb-a/b/c. */
+@property --orb-a { syntax: "<color>"; inherits: true; initial-value: #0b1f3a; }
+@property --orb-b { syntax: "<color>"; inherits: true; initial-value: #1f4372; }
+@property --orb-c { syntax: "<color>"; inherits: true; initial-value: #2f6fd6; }
+
+.voice-card {
+  --orb-a: var(--navy);
+  --orb-b: var(--orb-navy-light);
+  --orb-c: var(--orb-blue);
+  transition: --orb-a 0.8s, --orb-b 0.8s, --orb-c 0.8s;
 }
 
-.voice-dialog .wordmark { font-size: 1.6rem; }
-.voice-dialog h2 { margin: 0; font-size: 1.35rem; overflow-wrap: anywhere; }
-.voice-dialog p { margin: 0; }
-.voice-dialog .voice-hint { font-size: 0.95rem; }
-.voice-time { font-variant-numeric: tabular-nums; }
+.voice-card[data-state="listening"] {
+  --orb-a: var(--navy);
+  --orb-b: var(--orb-blue);
+  --orb-c: var(--orb-sky);
+}
+
+.voice-card[data-state="speaking"] {
+  --orb-a: var(--orb-gold);
+  --orb-b: var(--yellow);
+  --orb-c: var(--accent-hover);
+}
+
+.voice-card[data-state="error"],
+.voice-card[data-state="ended"] {
+  --orb-a: var(--orb-grey);
+  --orb-b: var(--orb-grey-light);
+  --orb-c: var(--orb-grey);
+}
+
+.voice-stage {
+  position: relative;
+  margin: 1rem 0 2.25rem;
+}
+
+.voice-orb-scale {
+  width: 10rem;
+  aspect-ratio: 1;
+  transition: transform 0.08s linear;
+}
 
 .voice-orb {
-  width: 7rem;
-  aspect-ratio: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   border-radius: 50%;
-  margin: 2rem;
-  background: radial-gradient(circle at 32% 26%, var(--accent-hover), var(--yellow) 36%, var(--navy) 88%);
-  box-shadow: 0 0 2rem color-mix(in srgb, var(--yellow) 24%, transparent);
+  background: var(--orb-a);
+  box-shadow:
+    0 0 2.5rem color-mix(in srgb, var(--orb-b) 45%, transparent),
+    inset 0 -0.75rem 2rem color-mix(in srgb, var(--navy) 35%, transparent);
 }
 
-.btn.voice-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 44px;
+/* Two blurred gradient layers turning against each other: the slow colour drift. */
+.voice-orb-layer {
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(circle at 30% 30%, var(--orb-c), transparent 30%),
+    radial-gradient(circle at 72% 58%, var(--orb-b), transparent 34%),
+    radial-gradient(circle at 38% 82%, var(--orb-c), transparent 26%);
+  filter: blur(10px);
+  animation: voice-orb-drift 14s linear infinite;
 }
 
-.btn.voice-end {
-  margin-top: 1rem;
-  background: var(--down);
-  color: var(--bg);
-  border-color: var(--down);
+.voice-orb-layer-2 {
+  background:
+    radial-gradient(circle at 64% 24%, var(--orb-b), transparent 36%),
+    radial-gradient(circle at 24% 64%, var(--orb-a), transparent 40%),
+    radial-gradient(circle at 78% 80%, var(--orb-c), transparent 30%);
+  opacity: 0.85;
+  animation-duration: 21s;
+  animation-direction: reverse;
 }
+
+/* A soft highlight and a fine grain on top. */
+.voice-orb::before,
+.voice-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.voice-orb::before {
+  background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.45), transparent 42%);
+}
+
+.voice-orb::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+}
+
+@keyframes voice-orb-drift {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.12); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.voice-card[data-state="error"] .voice-orb-layer,
+.voice-card[data-state="ended"] .voice-orb-layer {
+  animation-play-state: paused;
+}
+
+/* The hang-up button sits over the bottom of the orb, outside the scaled wrapper. */
+.voice-hangup {
+  position: absolute;
+  left: 50%;
+  bottom: -1.6rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--hangup);
+  color: #ffffff;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: filter 0.15s;
+}
+
+.voice-hangup:hover { filter: brightness(1.1); }
+.voice-hangup svg { width: 22px; height: 22px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .voice-orb { opacity: 0.9; }
-  .voice-orb[data-speaking="true"] { opacity: 1; }
+  .voice-card { animation: none; }
+  .voice-orb-layer { animation: none; }
+  .voice-orb-scale { transition: none; }
 }
 
+/* Under 600px, the card is a bottom sheet. */
 @media (width < 600px) {
-  .voice-dialog {
-    width: 100%;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
+  .voice-card {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    transform-origin: bottom center;
   }
 }
