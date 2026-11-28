@@ -75,7 +75,24 @@ html .home-receipt {
 }
 
 html .home-receipt .ledger-total dd {
+  margin-left: auto;
+  font-size: clamp(2.6rem, 5.2vw, 4.2rem);
   text-decoration: none;
+}
+
+/* The receipt is narrower inside the yellow block: when "Difference" and the total don't
+   fit on one line, the total moves under its label instead of running over it. */
+html .home-receipt .ledger-total {
+  flex-wrap: wrap;
+}
+
+html .home-receipt .ledger-total dt {
+  flex: 1 0 auto;
+}
+
+/* A bigger wordmark in the landing header. */
+html .home-header .wordmark-link {
+  font-size: 2.2rem;
 }
 
 /* Section headings: big, no rule, led by the dropped triangle. */
@@ -191,7 +208,8 @@ html .hero-sum > .ledger {
 
 html .hero-sum > .ledger dl {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.35fr;
+  /* minmax(0, …): long English labels wrap instead of widening their column. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 0.75rem;
 }
 
@@ -210,6 +228,7 @@ html .hero-sum > .ledger .ledger-row {
 
 html .hero-sum > .ledger .ledger-row dt {
   font-size: 0.9rem;
+  white-space: normal;
 }
 
 html .hero-sum > .ledger .ledger-row dt::after,
@@ -354,9 +373,18 @@ html .rules {
   gap: 1rem;
 }
 
-/* Pool: the USDC total is longer than a lira one. */
+/* Each tile sizes its figure to its own width, so "227.63 USDC" always fits. */
+html .hero-sum > .ledger .ledger-row {
+  container-type: inline-size;
+}
+
+html .hero-sum > .ledger .ledger-total dd {
+  font-size: clamp(1.6rem, 19cqi, 2.7rem);
+}
+
 html .hero-sum > .ledger .ledger-total-usdc dd {
-  font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+  margin-left: 0;
+  font-size: clamp(1.3rem, 14cqi, 2.1rem);
 }
 
 html .hero-sum > .ledger .ledger-total-usdc {
