@@ -3,6 +3,7 @@ import { Outfit } from "next/font/google";
 import { getLang } from "./i18n";
 import { keywords, pageMetadata, SITE_URL } from "./seo";
 import "./globals.css";
+import "./blocks.css";
 
 // Brand font for the wordmark, headings and the dashboard (docs/PRODUCT.md, "Brand").
 const outfit = Outfit({
