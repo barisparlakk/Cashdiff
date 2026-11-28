@@ -332,14 +332,24 @@ A payout wallet for shoppers who don't have a Solana wallet: they sign in with G
 - **USDC:** our test mint `71bjK78E…7Lf6Y` is enabled as a custom Solana token (decimals read from chain: 6), with transfer sponsorship on, so `sendPayment` needs no SOL. The app is on Pollar credits (1,000 free = $10): Pollar pays fees from its own wallets, so there's no GAS wallet to fund. New wallets get 0 SOL: receiving a refund needs none, because the agent's `claim` creates the token account.
 - **Cash-out:** Pollar lists no TRY ramp, and no Solana ramp works on devnet. The UI shows it as "coming", never as live.
 
-## 14. Ask CashDiff voice agent — *Proposed (Barış, Nov 28); web by Barış, Selim skims*
+## 14. Ask CashDiff voice agent — *Proposed (Barış, Nov 28; list of purchases Nov 29); web by Barış, Selim skims*
 
 A voice answer to "why haven't I been paid yet?" on the dashboard, through an ElevenLabs agent. Plan: `docs/ASK_CASHDIFF.md`.
 
 - **Nothing changes outside `web/`.** No schema, agent or program change. The answer comes from the `Item` the dashboard already loaded (`web/lib/items.ts`), under the shopper's own RLS.
-- **Read-only.** The agent has one client tool, `get_protection_status`, with no arguments. It reads the row the shopper clicked **Ask** on. It can't pick another row and can't create, claim, change or sign anything.
-- **Tool output** holds only: product title, state (`pending | rejected | no_drop | confirming | paid | expired | cancelled`), purchase and lowest price, the drop (price, seen at, earliest payout, second check due), the payout (USDC, paid at), expiry. Never the URL, order ref, wallet address, tx signature, email or token.
-- **Session route** `POST /api/voice/session`: needs the Supabase access token, checks it with `auth.getUser`, returns an ElevenLabs conversation token. `ELEVENLABS_API_KEY` and `ELEVENLABS_AGENT_ID` are server-only Vercel env vars. Without them the route answers 503 and the dashboard hides the button.
+- **One call button.** A single floating button on the dashboard starts the call. The call is about all of the signed-in shopper's purchases, not one row.
+- **Read-only.** The agent has one client tool, `get_protection_status`, with no arguments. It can't create, claim, change or sign anything.
+- **Tool output** is the shopper's purchases, newest first (by purchase date), at most the 20 most recent, plus the current local time:
+
+  ```json
+  { "purchases": [{ "product": "…", "boughtOn": "27 Kas", "state": "…", "paidTry": "…", "lowestTry": "…",
+                    "drop": { … } | null, "payout": { … } | null, "expiresAt": "…" | null }],
+    "now": "29 Kas 14:05" }
+  ```
+
+  Each entry holds only: product title, purchase date (`boughtOn`, so two purchases with the same name can be told apart), state (`pending | rejected | no_drop | confirming | paid | expired | cancelled`), purchase and lowest price, the drop (price, seen at, earliest payout, second check due), the payout (USDC, paid at), expiry. Each entry is built field by field. Never the URL, order ref, wallet address, tx signature, policy address, email or token.
+- **Data source.** Only the purchases the dashboard already loaded, read at the moment of the tool call. No new query and no new route.
+- **Session route** `POST /api/voice/session`: needs the Supabase access token, checks it with `auth.getUser`, returns an ElevenLabs conversation token. `ELEVENLABS_API_KEY` and `ELEVENLABS_AGENT_ID` are server-only Vercel env vars. Without them the route answers 503 and the dashboard hides the call button.
 - **Limits** are set on the agent, not in `web/`: max duration 120 s, a daily call limit, a credit limit on the key, shortest retention.
 
 ## Store support (probed Sat Nov 14)
