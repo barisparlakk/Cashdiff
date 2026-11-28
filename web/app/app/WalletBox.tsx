@@ -32,7 +32,8 @@ export default function WalletBox({
   t: DashCopy;
 }) {
   const { connection } = useConnection();
-  const { publicKey: adapterKey } = useWallet();
+  const { publicKey: adapterKey, wallet: adapter } = useWallet();
+  const adapterName = adapter?.adapter.name ?? null; // "Phantom", "Solflare", ...
   const pollar = usePollarWallet();
   const pollarOwner = usePollarOwner(pollar, session.user.id);
   const pollarWallet = pollarOwner === "mine" ? (pollar?.address ?? null) : null;
@@ -125,48 +126,55 @@ export default function WalletBox({
       <h2>{t.walletTitle}</h2>
       {!wallet ? (
         <>
-          <p>{t.connectBody}</p>
+          <p>{pollar ? t.connectChoose : t.connectBody}</p>
           {saved && <p className="side-note">{t.payoutSaved(short(saved))}</p>}
-          <div className="side-action">
-            <WalletButton lang={lang} />
-          </div>
-          {pollar && (
-            <div className="side-pollar">
-              {!pollar.signedIn ? (
-                <>
-                  <p>{t.pollarOr}</p>
-                  <button
-                    type="button"
-                    className="btn btn-small btn-ghost"
-                    onClick={() => {
-                      claimPollar(session.user.id);
-                      pollar.openLogin();
-                    }}
-                  >
-                    {t.pollarCreate}
-                  </button>
-                </>
-              ) : (
-                pollarOwner === "mine" && (
+          <div className="wallet-choices">
+            <section className="wallet-choice" aria-labelledby="choice-have">
+              <h3 id="choice-have">{t.choiceHaveTitle}</h3>
+              {pollar && <p>{t.choiceHaveBody}</p>}
+              <div className="side-action">
+                <WalletButton lang={lang} />
+              </div>
+            </section>
+            {pollar && (
+              <section className="wallet-choice" aria-labelledby="choice-new">
+                <h3 id="choice-new">{t.choiceNewTitle}</h3>
+                {!pollar.signedIn ? (
                   <>
-                    <p role={pollar.failed ? "alert" : undefined}>
-                      {pollar.failed ? t.pollarFailed : t.pollarCreating}
-                    </p>
-                    <p className="side-pollar-actions">
-                      {pollar.failed && (
-                        <button type="button" className="btn btn-small btn-ghost" onClick={pollar.retry}>
-                          {t.pollarRetry}
-                        </button>
-                      )}
-                      <button type="button" className="link-button" onClick={pollar.logout}>
-                        {t.pollarSignOut}
-                      </button>
-                    </p>
+                    <p>{t.choiceNewBody}</p>
+                    <button
+                      type="button"
+                      className="btn wallet-choice-btn"
+                      onClick={() => {
+                        claimPollar(session.user.id);
+                        pollar.openLogin();
+                      }}
+                    >
+                      {t.pollarCreate}
+                    </button>
                   </>
-                )
-              )}
-            </div>
-          )}
+                ) : (
+                  pollarOwner === "mine" && (
+                    <>
+                      <p role={pollar.failed ? "alert" : undefined}>
+                        {pollar.failed ? t.pollarFailed : t.pollarCreating}
+                      </p>
+                      <p className="side-pollar-actions">
+                        {pollar.failed && (
+                          <button type="button" className="btn btn-small btn-ghost" onClick={pollar.retry}>
+                            {t.pollarRetry}
+                          </button>
+                        )}
+                        <button type="button" className="link-button" onClick={pollar.logout}>
+                          {t.pollarSignOut}
+                        </button>
+                      </p>
+                    </>
+                  )
+                )}
+              </section>
+            )}
+          </div>
         </>
       ) : (
         <>
@@ -179,6 +187,9 @@ export default function WalletBox({
           >
             {short(wallet)}
           </a>
+          <p className={fromPollar ? "wallet-kind wallet-kind-pollar" : "wallet-kind"}>
+            {fromPollar ? t.kindPollar : t.kindAdapter(adapterName ?? "Solana")}
+          </p>
           <p className="balance" aria-live="polite">
             <b>{usdc === null ? "…" : fmt(usdc / 1e6, 2)}</b> {t.testUsdc}
             <span className="balance-sol">{sol === null ? "" : `${fmt(sol, 3)} SOL`}</span>
