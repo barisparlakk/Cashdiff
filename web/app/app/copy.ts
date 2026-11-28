@@ -104,6 +104,12 @@ export const dashCopy = {
     txLink: "İşlem",
     payoutLink: "Ödeme",
     noReadings: "Henüz fiyat okuması yok. İlk okuma kısa süre içinde burada görünür.",
+    voiceAsk: "Sor",
+    voiceEnd: "Bitir",
+    voiceListening: "● Dinliyor",
+    voiceConnecting: "Bağlanıyor…",
+    voiceUnavailable: "Sesli yardım şu an kullanılamıyor.",
+    voiceFirstMessage: (product: string) => `Merhaba, ${product} siparişinle ilgili ne sormak istersin?`,
     // Drop progress and payouts
     dropSeen: (price: string, seen: string, due: string) =>
       `Daha düşük bir fiyat gördük: ${price} (${seen}). Fiyat düşük kalırsa ödeme zamanı: ${due}.`,
@@ -215,6 +221,12 @@ export const dashCopy = {
     txLink: "Transaction",
     payoutLink: "Payout",
     noReadings: "No price readings yet. The first one will show up here shortly.",
+    voiceAsk: "Ask",
+    voiceEnd: "End",
+    voiceListening: "● Listening",
+    voiceConnecting: "Connecting…",
+    voiceUnavailable: "Voice isn't available right now.",
+    voiceFirstMessage: (product: string) => `Hi, ask me anything about your ${product} order.`,
     dropSeen: (price: string, seen: string, due: string) =>
       `We saw a lower price: ${price} (${seen}). If it stays low, you’re paid at ${due}.`,
     dropSeenNoGap: (price: string, seen: string) =>

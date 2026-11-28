@@ -1191,6 +1191,14 @@ p {
 }
 
 /* The row's own sum */
+.row-voice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+
 .row-sum {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

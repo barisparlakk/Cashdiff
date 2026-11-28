@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { itemName, loadItems, lowestPrice, type Item } from "@/lib/items";
@@ -22,13 +23,15 @@ import WalletButton from "./WalletButton";
 import { useExtensionHandoff } from "./useExtensionHandoff";
 
 const LANGS: Lang[] = ["tr", "en"];
+const AskCashDiff = dynamic(() => import("./AskCashDiff"), { ssr: false });
 
 // Shown before sign-in, and while there's nothing protected yet: a ₺1.299 pair of
 // headphones that dropped to ₺1.149.
 const EXAMPLE = { paid: 129_900, lowest: 114_900 };
 
-export default function Dashboard({ initialLang }: { initialLang: Lang }) {
+export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: Lang; voiceEnabled: boolean }) {
   const [lang, setLang] = useState<Lang>(initialLang);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
   const t = dashCopy[lang];
   const db = supabase();
   const { publicKey } = useWallet();
@@ -131,7 +134,21 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
           </aside>
         </section>
 
-        {session && (
+        {session && (voiceEnabled && db ? (
+          <AskCashDiff
+            key={session.user.id}
+            db={db}
+            session={session}
+            activeKey={activeKey}
+            setActiveKey={setActiveKey}
+            items={items}
+            error={error}
+            justPaid={justPaid.map((i) => i.key)}
+            rate={rate}
+            lang={lang}
+            t={t}
+          />
+        ) : (
           <Purchases
             items={items}
             error={error}
@@ -140,7 +157,7 @@ export default function Dashboard({ initialLang }: { initialLang: Lang }) {
             lang={lang}
             t={t}
           />
-        )}
+        ))}
         {session && items && <Payouts items={items} lang={lang} t={t} />}
         <p className="sr-only" aria-live="polite">
           {justPaid.map((i) => t.payoutAnnounce(itemName(i), formatUsdc(i.payout!.amountUsdc, lang))).join(" ")}
