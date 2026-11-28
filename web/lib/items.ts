@@ -4,7 +4,6 @@ import { decodePolicy } from "./pool";
 import {
   findDrop,
   findPayout,
-  lowestSince,
   type ChainPolicy,
   type ClaimRow,
   type Drop,
@@ -12,6 +11,8 @@ import {
   type Payout,
 } from "./progress";
 import { PROGRAM_ID, RPC_URL } from "./solana";
+
+export { itemName, lowestPrice } from "./item-display";
 
 export type PricePoint = { price: number; at: string };
 
@@ -267,13 +268,3 @@ async function readPolicies(pubkeys: string[]): Promise<Map<string, ChainPolicy>
   }
   return out;
 }
-
-/** The product title, or its URL until the agent has read one. */
-export const itemName = (item: Item) => item.title || item.url.replace(/^https?:\/\//, "");
-
-/** Lowest price seen since purchase; the purchase price when there are no readings yet. */
-export const lowestPrice = (item: Item) =>
-  Math.min(
-    lowestSince(item.prices, item.purchasedAt, item.purchasePrice),
-    item.lowestSeen ?? Infinity,
-  );
