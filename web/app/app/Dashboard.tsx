@@ -157,7 +157,7 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
         ))}
         {session && items && <Payouts items={items} lang={lang} t={t} />}
         <p className="sr-only" aria-live="polite">
-          {justPaid.map((i) => t.payoutAnnounce(itemName(i), formatUsdc(i.payout!.amountUsdc, lang))).join(" ")}
+          {justPaid.map((i) => t.payoutAnnounce(itemName(i, lang), formatUsdc(i.payout!.amountUsdc, lang))).join(" ")}
         </p>
       </main>
     </div>

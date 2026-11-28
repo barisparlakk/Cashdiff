@@ -74,7 +74,7 @@ export function Row({
   lang: Lang;
   t: DashCopy;
 }) {
-  const name = itemName(item);
+  const name = itemName(item, lang);
   const rejected = item.status === "rejected";
   const lowest = lowestPrice(item);
   const diff = Math.max(item.purchasePrice - lowest, 0);
