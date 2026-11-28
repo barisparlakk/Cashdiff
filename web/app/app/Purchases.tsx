@@ -5,11 +5,8 @@ import type { Drop } from "@/lib/progress";
 import { explorerUrl } from "@/lib/solana";
 import type { Lang } from "../i18n-copy";
 import { DEMO_STORE_URL, type DashCopy, type Reason, type Status } from "./copy";
+import PhoneIcon from "./PhoneIcon";
 import PriceChart from "./PriceChart";
-
-type VoiceState = "connecting" | "listening";
-/** Why the voice call on one row failed: the microphone was blocked, or voice is unavailable. */
-export type VoiceError = { key: string; kind: "mic" | "unavailable" };
 
 export default function Purchases({
   items,
@@ -19,9 +16,6 @@ export default function Purchases({
   lang,
   t,
   onAsk,
-  activeKey,
-  voiceState,
-  voiceError,
 }: {
   items: Item[] | null;
   error: boolean;
@@ -30,9 +24,6 @@ export default function Purchases({
   lang: Lang;
   t: DashCopy;
   onAsk?: (key: string) => void;
-  activeKey?: string | null;
-  voiceState?: VoiceState;
-  voiceError?: VoiceError | null;
 }) {
   return (
     <section className="purchases" aria-labelledby="purchases-title">
@@ -66,9 +57,6 @@ export default function Purchases({
               lang={lang}
               t={t}
               onAsk={onAsk ? () => onAsk(item.key) : undefined}
-              active={activeKey === item.key}
-              voiceState={voiceState}
-              voiceError={voiceError?.key === item.key ? voiceError.kind : null}
             />
           ))}
         </ul>
@@ -84,9 +72,6 @@ export function Row({
   lang,
   t,
   onAsk,
-  active = false,
-  voiceState,
-  voiceError = null,
 }: {
   item: Item;
   justPaid?: boolean;
@@ -94,9 +79,6 @@ export function Row({
   lang: Lang;
   t: DashCopy;
   onAsk?: () => void;
-  active?: boolean;
-  voiceState?: VoiceState;
-  voiceError?: VoiceError["kind"] | null;
 }) {
   const name = itemName(item);
   const rejected = item.status === "rejected";
@@ -184,20 +166,14 @@ export function Row({
       {/* Not on pending rows: accepting one replaces its row, which would end the call. */}
       {!rejected && item.status !== "pending" && onAsk && (
         <div className="row-voice">
-          <button type="button" className="btn btn-small btn-ghost" onClick={onAsk} aria-pressed={active}>
-            {active ? t.voiceEnd : t.voiceAsk}
+          <button className="btn voice-button" type="button" aria-haspopup="dialog" onClick={(event) => {
+            event.currentTarget.focus();
+            onAsk();
+          }}>
+            <PhoneIcon />
+            {t.voiceAsk}
           </button>
-          {active && (
-            <span className="muted" role="status">
-              {voiceState === "listening" ? t.voiceListening : t.voiceConnecting}
-            </span>
-          )}
         </div>
-      )}
-      {voiceError && (
-        <p className="row-note error" role="alert">
-          {voiceError === "mic" ? t.voiceMicBlocked : t.voiceUnavailable}
-        </p>
       )}
 
       {(item.policyPubkey || item.createTx) && (

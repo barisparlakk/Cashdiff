@@ -2263,3 +2263,72 @@ main.home {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.voice-dialog {
+  width: min(26rem, 90vw);
+  padding: 2.5rem 2rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-brand);
+  text-align: center;
+}
+
+.voice-dialog[open] {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+}
+
+.voice-dialog::backdrop {
+  background: color-mix(in srgb, var(--navy) 75%, transparent);
+}
+
+.voice-dialog .wordmark { font-size: 1.6rem; }
+.voice-dialog h2 { margin: 0; font-size: 1.35rem; overflow-wrap: anywhere; }
+.voice-dialog p { margin: 0; }
+.voice-dialog .voice-hint { font-size: 0.95rem; }
+.voice-time { font-variant-numeric: tabular-nums; }
+
+.voice-orb {
+  width: 7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 2rem;
+  background: radial-gradient(circle at 32% 26%, var(--accent-hover), var(--yellow) 36%, var(--navy) 88%);
+  box-shadow: 0 0 2rem color-mix(in srgb, var(--yellow) 24%, transparent);
+}
+
+.btn.voice-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+
+.btn.voice-end {
+  margin-top: 1rem;
+  background: var(--down);
+  color: var(--bg);
+  border-color: var(--down);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-orb { opacity: 0.9; }
+  .voice-orb[data-speaking="true"] { opacity: 1; }
+}
+
+@media (width < 600px) {
+  .voice-dialog {
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
