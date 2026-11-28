@@ -109,6 +109,7 @@ export const dashCopy = {
     voiceListening: "● Dinliyor",
     voiceConnecting: "Bağlanıyor…",
     voiceUnavailable: "Sesli yardım şu an kullanılamıyor.",
+    voiceMicBlocked: "Mikrofon izni kapalı. Tarayıcıdan izin verip yeniden dene.",
     voiceFirstMessage: (product: string) => `Merhaba, ${product} siparişinle ilgili ne sormak istersin?`,
     // Drop progress and payouts
     dropSeen: (price: string, seen: string, due: string) =>
@@ -226,6 +227,7 @@ export const dashCopy = {
     voiceListening: "● Listening",
     voiceConnecting: "Connecting…",
     voiceUnavailable: "Voice isn't available right now.",
+    voiceMicBlocked: "Microphone access is blocked. Allow it in your browser and try again.",
     voiceFirstMessage: (product: string) => `Hi, ask me anything about your ${product} order.`,
     dropSeen: (price: string, seen: string, due: string) =>
       `We saw a lower price: ${price} (${seen}). If it stays low, you’re paid at ${due}.`,

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentProps } from "r
 import { ConversationProvider, useConversationControls, useConversationStatus } from "@elevenlabs/react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { protectionStatus } from "@/lib/voice";
-import Purchases from "./Purchases";
+import Purchases, { type VoiceError } from "./Purchases";
 
 type Props = ComponentProps<typeof Purchases> & {
   db: SupabaseClient;
@@ -25,7 +25,7 @@ function VoicePurchases({ db, session, activeKey, setActiveKey, ...props }: Prop
   const { items, lang, t } = props;
   const { startSession, endSession } = useConversationControls();
   const { status } = useConversationStatus();
-  const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [error, setError] = useState<VoiceError | null>(null);
   const itemsRef = useRef(items ?? []);
   const activeKeyRef = useRef<string | null>(null);
   const attemptRef = useRef(0);
@@ -66,20 +66,33 @@ function VoicePurchases({ db, session, activeKey, setActiveKey, ...props }: Prop
     stop();
     if (ending) return;
     const item = itemsRef.current.find((i) => i.key === key);
-    if (!item || item.status === "rejected") return;
+    if (!item || item.status === "rejected" || item.status === "pending") return;
 
     activeKeyRef.current = key;
     setActiveKey(key);
-    setErrorKey(null);
+    setError(null);
     const attempt = attemptRef.current;
     const current = () => attemptRef.current === attempt && activeKeyRef.current === key;
-    const fail = () => {
+    const fail = (kind: VoiceError["kind"] = "unavailable") => {
       if (!current()) return;
-      setErrorKey(key);
+      setError({ key, kind });
       stop();
     };
     const controller = new AbortController();
     requestRef.current = controller;
+
+    // The microphone first: if it's blocked, say so, and don't spend a conversation token.
+    // The SDK asks again on start; the browser remembers the answer, so there's no second prompt.
+    // Only a refusal says "blocked": no microphone, one in use or an insecure page is "unavailable".
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+    } catch (e) {
+      const refused = e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError");
+      fail(refused ? "mic" : "unavailable");
+      return;
+    }
+    if (!current()) return;
 
     try {
       const { data, error } = await db.auth.getSession();
@@ -114,7 +127,7 @@ function VoicePurchases({ db, session, activeKey, setActiveKey, ...props }: Prop
             return JSON.stringify(current() && latest ? protectionStatus(latest, lang) : { error: "not_available" });
           },
         },
-        onError: fail,
+        onError: () => fail(),
         onDisconnect: (details) => {
           if (!current()) return;
           if (details.reason === "error") fail();
@@ -132,7 +145,7 @@ function VoicePurchases({ db, session, activeKey, setActiveKey, ...props }: Prop
       onAsk={ask}
       activeKey={activeKey}
       voiceState={status === "connected" ? "listening" : "connecting"}
-      voiceErrorKey={errorKey}
+      voiceError={error}
     />
   );
 }

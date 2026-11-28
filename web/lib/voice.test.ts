@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Item } from "./items.ts";
 import { protectionStatus } from "./voice.ts";
-import { formatTry, formatUsdc } from "./money.ts";
+import { formatDateTime, formatTry, formatUsdc } from "./money.ts";
 
 const now = Date.parse("2026-11-28T12:00:00.000Z");
 const item: Item = {
@@ -46,8 +46,8 @@ test("protectionStatus reports no_drop and empty readings", () => {
     lowestTry: null,
     drop: null,
     payout: null,
-    expiresAt: item.expiresAt,
-    now: "2026-11-28T12:00:00.000Z",
+    expiresAt: formatDateTime(item.expiresAt!, "en"),
+    now: formatDateTime("2026-11-28T12:00:00.000Z", "en"),
   });
 });
 
@@ -56,8 +56,8 @@ test("protectionStatus reports confirming and the second check due at the bounda
   assert.equal(result.state, "confirming");
   assert.deepEqual(result.drop, {
     priceTry: formatTry(drop.price, "en"),
-    seenAt: drop.seenAt,
-    earliestPayoutAt: drop.payableAt,
+    seenAt: formatDateTime(drop.seenAt, "en"),
+    earliestPayoutAt: formatDateTime(drop.payableAt, "en"),
     secondCheckDue: true,
   });
 });
@@ -99,4 +99,35 @@ test("the tool includes no private purchase fields or URL fallback", () => {
       assert.deepEqual(Object.keys(result), ["product", "state", "paidTry", "lowestTry", "drop", "payout", "expiresAt", "now"]);
     }
   }
+});
+
+test("times are local and in the conversation language, never raw UTC", () => {
+  const paidAt = "2026-11-29T09:30:00.000Z";
+  for (const lang of ["en", "tr"] as const) {
+    const result = protectionStatus({ ...item, drop, payout: { ...payout, paidAt } }, lang, now);
+    assert.equal(result.drop?.seenAt, formatDateTime(drop.seenAt, lang));
+    assert.equal(result.payout?.paidAt, formatDateTime(paidAt, lang));
+    assert.equal(result.expiresAt, formatDateTime(item.expiresAt!, lang));
+    assert.equal(result.now, formatDateTime(new Date(now).toISOString(), lang));
+    assert.doesNotMatch(JSON.stringify(result), /\d{4}-\d{2}-\d{2}T/);
+  }
+});
+
+test("a row without an expiry reports none", () => {
+  assert.equal(protectionStatus({ ...item, expiresAt: null }, "en", now).expiresAt, null);
+});
+
+test("now carries today's date, so the agent can count the days left", () => {
+  // Local times, so the test passes in any time zone.
+  const local = (day: number, h: number, m: number) => new Date(2026, 10, day, h, m).toISOString();
+  const today = new Date(2026, 10, 28, 15, 0).getTime();
+  const result = protectionStatus(
+    { ...item, expiresAt: local(28, 18, 30), drop: { ...drop, seenAt: local(28, 14, 5), payableAt: local(29, 14, 5) } },
+    "tr",
+    today,
+  );
+  assert.equal(result.now, "28 Kas 15:00");
+  assert.equal(result.expiresAt, "28 Kas 18:30");
+  assert.equal(result.drop?.seenAt, "28 Kas 14:05");
+  assert.equal(result.drop?.earliestPayoutAt, "29 Kas 14:05");
 });

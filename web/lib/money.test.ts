@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { estimatePayout, formatWhen } from "./money.ts";
+import { estimatePayout, formatDateTime, formatWhen } from "./money.ts";
 
 test("estimatePayout converts at the rate it's given, rounds down and caps", () => {
   // 89 TL at 50.75 TL/USDC = 1.753694... USDC (the program floors to micro-USDC).
@@ -23,4 +23,9 @@ test("formatWhen shows only the time today", () => {
 test("formatWhen adds the date on another day", () => {
   assert.equal(formatWhen(at(20, 14, 5), "tr", now), "20 Kas 14:05");
   assert.equal(formatWhen(at(20, 14, 5), "en", now), "20 Nov 14:05");
+});
+
+test("formatDateTime always has the date, today too", () => {
+  assert.equal(formatDateTime(at(19, 9, 0), "tr"), "19 Kas 09:00");
+  assert.equal(formatDateTime(at(19, 9, 0), "en"), "19 Nov 09:00");
 });
