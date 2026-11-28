@@ -35,11 +35,17 @@ export const estimatePayout = (dropKurus: number, capUsdc: number, kurusPerUsdc 
 export const formatDate = (iso: string, lang: Lang, timeZone?: string) =>
   new Date(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", timeZone });
 
+const formatTime = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleTimeString(LOCALE[lang], { hour: "2-digit", minute: "2-digit" });
+
+/** "20 Kas 14:05" (en: "20 Nov 14:05"), always with the date. Local time. */
+export const formatDateTime = (iso: string, lang: Lang) => `${formatDate(iso, lang)} ${formatTime(iso, lang)}`;
+
 /** "14:05" today, "20 Kas 14:05" (en: "20 Nov 14:05") on any other day. Local time. */
 export function formatWhen(iso: string, lang: Lang, now = Date.now()) {
-  const d = new Date(iso);
-  const time = d.toLocaleTimeString(LOCALE[lang], { hour: "2-digit", minute: "2-digit" });
-  return d.toDateString() === new Date(now).toDateString() ? time : `${formatDate(iso, lang)} ${time}`;
+  return new Date(iso).toDateString() === new Date(now).toDateString()
+    ? formatTime(iso, lang)
+    : formatDateTime(iso, lang);
 }
 
 /** Seconds → "30 gün" / "24 saat" / "1 dakika" (en: "30 days" / "24 hours" / "1 minute"). */

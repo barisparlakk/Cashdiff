@@ -8,6 +8,8 @@ import { DEMO_STORE_URL, type DashCopy, type Reason, type Status } from "./copy"
 import PriceChart from "./PriceChart";
 
 type VoiceState = "connecting" | "listening";
+/** Why the voice call on one row failed: the microphone was blocked, or voice is unavailable. */
+export type VoiceError = { key: string; kind: "mic" | "unavailable" };
 
 export default function Purchases({
   items,
@@ -19,7 +21,7 @@ export default function Purchases({
   onAsk,
   activeKey,
   voiceState,
-  voiceErrorKey,
+  voiceError,
 }: {
   items: Item[] | null;
   error: boolean;
@@ -30,7 +32,7 @@ export default function Purchases({
   onAsk?: (key: string) => void;
   activeKey?: string | null;
   voiceState?: VoiceState;
-  voiceErrorKey?: string | null;
+  voiceError?: VoiceError | null;
 }) {
   return (
     <section className="purchases" aria-labelledby="purchases-title">
@@ -66,7 +68,7 @@ export default function Purchases({
               onAsk={onAsk ? () => onAsk(item.key) : undefined}
               active={activeKey === item.key}
               voiceState={voiceState}
-              voiceError={voiceErrorKey === item.key}
+              voiceError={voiceError?.key === item.key ? voiceError.kind : null}
             />
           ))}
         </ul>
@@ -84,7 +86,7 @@ export function Row({
   onAsk,
   active = false,
   voiceState,
-  voiceError = false,
+  voiceError = null,
 }: {
   item: Item;
   justPaid?: boolean;
@@ -94,7 +96,7 @@ export function Row({
   onAsk?: () => void;
   active?: boolean;
   voiceState?: VoiceState;
-  voiceError?: boolean;
+  voiceError?: VoiceError["kind"] | null;
 }) {
   const name = itemName(item);
   const rejected = item.status === "rejected";
@@ -179,7 +181,8 @@ export function Row({
         <p className="row-progress">{dropNote(item.drop, lang, t)}</p>
       )}
 
-      {!rejected && onAsk && (
+      {/* Not on pending rows: accepting one replaces its row, which would end the call. */}
+      {!rejected && item.status !== "pending" && onAsk && (
         <div className="row-voice">
           <button type="button" className="btn btn-small btn-ghost" onClick={onAsk} aria-pressed={active}>
             {active ? t.voiceEnd : t.voiceAsk}
@@ -191,7 +194,11 @@ export function Row({
           )}
         </div>
       )}
-      {voiceError && <p className="row-note error" role="alert">{t.voiceUnavailable}</p>}
+      {voiceError && (
+        <p className="row-note error" role="alert">
+          {voiceError === "mic" ? t.voiceMicBlocked : t.voiceUnavailable}
+        </p>
+      )}
 
       {(item.policyPubkey || item.createTx) && (
         <p className="row-links">
