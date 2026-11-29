@@ -1,6 +1,6 @@
 # CashDiff — Product Brief
 
-> Product context for the team and for Claude Code. Referenced from `CLAUDE.md`. Schedule and ownership: `docs/TEAM_PLAN.md`.
+> Product context for the team. Schedule and ownership: `docs/TEAM_PLAN.md`.
 
 ## One-liner
 
@@ -174,7 +174,7 @@ docs/         this file and other docs
 
 - **Dev A — backend & on-chain:** price collector/agent, Anchor program + tests, Supabase schema/jobs, pool math and data analysis.
 - **Dev B — frontend & product:** Chrome extension, demo store + mock affiliate flow, web app (dashboard, wallet, payouts), pitch deck, demo video, test-user recruiting.
-- Work in separate folders to avoid merge conflicts; keep shared conventions in `CLAUDE.md`.
+- Work in separate folders to avoid merge conflicts; keep shared conventions written down in `docs/`.
 
 ## Plan (remaining)
 
