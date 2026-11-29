@@ -4,6 +4,8 @@
 
 Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solana devnet** with test USDC.
 
+**Follow the project on X: [@cashdiffapp](https://x.com/cashdiffapp)** · Website: [cashdiff.com](https://www.cashdiff.com)
+
 ## Demo
 
 [![CashDiff demo video](https://img.youtube.com/vi/a9BSD2cNGzs/maxresdefault.jpg)](https://www.youtube.com/watch?v=a9BSD2cNGzs)
@@ -26,6 +28,7 @@ Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solan
 | **Pool** | https://www.cashdiff.com/pool: reserves, room for new protections and recent payouts, read live from devnet |
 | **Demo store** | https://demo.cashdiff.com: a store we control, so a price can be dropped on stage |
 | **Extension** | [`extension/`](extension#readme): load it unpacked in Chrome |
+| **X / Twitter** | [@cashdiffapp](https://x.com/cashdiffapp): the project's account |
 
 ### How the demo works
 
@@ -35,6 +38,13 @@ Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solan
 4. In the store's admin, the **price slider** drops the price.
 5. The agent sees the lower price and records it on-chain as a signed **attestation**. A drop only counts once a second attestation, at least the policy's gap later, still shows it (24 hours in the real rule, 60 seconds on devnet for the demo).
 6. The program's `claim` checks both attestations and pays `min(price difference, cap)` in USDC from the pool to the user's wallet, at the live TRY→USDC rate. The extension shows a notification and the dashboard shows the payout with its Solana Explorer link.
+
+## Building in public
+
+- **Real store data, not a mockup.** Since Nov 14 the collector has read real product pages three times a day: **3,673 price reads of 96 products** at Vatan, MediaMarkt and Amazon (as of Nov 29). The drop numbers above come from the first pass on the 79-product Vatan and MediaMarkt basket ([`docs/DROP_ANALYSIS.md`](docs/DROP_ANALYSIS.md)).
+- **End to end on devnet.** Policies, attestations and payouts are on-chain and public: see the [program on Solana Explorer](https://explorer.solana.com/address/F4hYmbfuoiiu7JHu5Tn7E3EZyeqUbnFianqK92rRosJb?cluster=devnet) and the live [pool page](https://www.cashdiff.com/pool).
+- **Built in the open.** This repo is public with its full history: [170+ commits](https://github.com/barisparlakk/Cashdiff/commits/main) and [65+ merged pull requests](https://github.com/barisparlakk/Cashdiff/pulls?q=is%3Apr+is%3Amerged) since Nov 14, each skimmed by the other teammate.
+- **Updates on X:** [@cashdiffapp](https://x.com/cashdiffapp).
 
 ## Architecture
 
@@ -151,3 +161,5 @@ cd agent && npm install && npm test
 
 - **Selim** ([@fylexcon](https://github.com/fylexcon)): Solana program and web app
 - **Barış** ([@barisparlakk](https://github.com/barisparlakk)): agent, extension, demo store, data and pitch
+
+Project account on X: [@cashdiffapp](https://x.com/cashdiffapp)
