@@ -1,7 +1,7 @@
 # Sponsor tracks plan: Firecrawl + Pollar
 
 > Written Thu Nov 26. For Barış and Selim. Goal: qualify for two extra tracks without risking the demo path.
-> Hard stop: both integrations merged to `main` by **Fri Nov 27, 20:00**. Sat 28 is demo recording, so anything unfinished by then is cut (CLAUDE.md: cut scope, never the demo path).
+> Hard stop: both integrations merged to `main` by **Fri Nov 27, 20:00**. Sat 28 is demo recording, so anything unfinished by then is cut (team rule: cut scope, never the demo path).
 
 ## Tracks we enter
 

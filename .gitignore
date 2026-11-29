@@ -11,3 +11,8 @@ target/
 
 # OS
 .DS_Store
+
+# Local assistant files
+CLAUDE.md
+**/CLAUDE.md
+.claude/

@@ -30,7 +30,7 @@ Owns:
 ### Shared
 - Demo script, demo video, rehearsal
 - Final README, architecture diagram, making the repo public
-- Both build with Claude Code; shared `CLAUDE.md` + `docs/PRODUCT.md`
+- Shared conventions + `docs/PRODUCT.md`
 
 ## Interfaces to agree on Day 1 (Sat Nov 14 – Sun Nov 15)
 
