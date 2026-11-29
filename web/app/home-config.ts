@@ -4,7 +4,7 @@
  * The demo video (recorded Sat Nov 28): a YouTube embed URL
  * ("https://www.youtube.com/embed/<id>") or a link to an .mp4. Null shows the placeholder.
  */
-export const DEMO_VIDEO_URL: string | null = null;
+export const DEMO_VIDEO_URL: string | null = "https://www.youtube-nocookie.com/embed/a9BSD2cNGzs";
 
 /** Testers who recorded real purchases (from Tue Nov 24). Null hides the line. */
 export const TESTER_COUNT: number | null = null;
