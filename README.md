@@ -4,6 +4,19 @@
 
 Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solana devnet** with test USDC.
 
+## Demo
+
+[![CashDiff demo video](https://img.youtube.com/vi/a9BSD2cNGzs/maxresdefault.jpg)](https://www.youtube.com/watch?v=a9BSD2cNGzs)
+
+**▶ [Watch the demo on YouTube (2:46)](https://www.youtube.com/watch?v=a9BSD2cNGzs)**: a purchase in the demo store gets protected by the extension, the store drops the price, the voice agent explains the wait, and the refund lands in the shopper's wallet in USDC, every step on devnet.
+
+| Landing | Dashboard | Pool |
+|---|---|---|
+| [![CashDiff landing page](docs/images/landing.png)](https://www.cashdiff.com) | [![Dashboard with a paid-out purchase](docs/images/dashboard.png)](https://www.cashdiff.com/app) | [![Pool page read live from devnet](docs/images/pool.png)](https://www.cashdiff.com/pool) |
+| "Price dropped? Get the diff." | Protected purchases, price charts and payouts | Reserves, rules and payouts, read live from devnet |
+
+**Why it matters:** we tracked 79 products at Vatan and MediaMarkt. About **1 in 4 purchases** saw a lower price within 3 days, and about half of those dips bounced back within a day. Paying only for drops that hold, CashDiff pays out on **4–5%** of purchases, at a cost of **0.06–0.10% of the price**: well inside a store's affiliate commission. Details in [`docs/DROP_ANALYSIS.md`](docs/DROP_ANALYSIS.md).
+
 ## Try it
 
 | | |
