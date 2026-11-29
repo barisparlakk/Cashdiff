@@ -2237,8 +2237,13 @@ main.home {
   font-size: 0.9rem;
 }
 
-.home-footer a {
+.home-footer-links {
+  display: flex;
+  gap: 1.25rem;
   margin-left: auto;
+}
+
+.home-footer a {
   color: var(--muted);
   font-size: 0.9rem;
 }

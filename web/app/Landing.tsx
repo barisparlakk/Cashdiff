@@ -6,7 +6,7 @@ import { DEFAULT_CAP_USDC, formatTry, formatUsdc } from "@/lib/money";
 import { DEMO_STORE_URL } from "./app/copy";
 import { SkipLink } from "./AppNav";
 import DropRuleChart from "./DropRuleChart";
-import { DEMO_VIDEO_URL, EXTENSION_URL, REPO_URL, TESTER_COUNT } from "./home-config";
+import { DEMO_VIDEO_URL, EXTENSION_URL, REPO_URL, TESTER_COUNT, X_URL } from "./home-config";
 import { copy, LANG_COOKIE, type Lang } from "./i18n-copy";
 import WaitlistForm from "./WaitlistForm";
 import Wordmark from "./Wordmark";
@@ -279,9 +279,14 @@ export default function Landing({
       <footer className="home-footer">
         <Wordmark />
         <p>{t.footer.made}</p>
-        <a href={REPO_URL} target="_blank" rel="noreferrer">
-          {t.footer.code}
-        </a>
+        <nav className="home-footer-links">
+          <a href={X_URL} target="_blank" rel="noreferrer">
+            X @cashdiffapp
+          </a>
+          <a href={REPO_URL} target="_blank" rel="noreferrer">
+            {t.footer.code}
+          </a>
+        </nav>
       </footer>
     </div>
   );
