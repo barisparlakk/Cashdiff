@@ -44,6 +44,7 @@ Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solan
 - **Real store data, not a mockup.** Since Nov 14 the collector has read real product pages three times a day: **3,673 price reads of 96 products** at Vatan, MediaMarkt and Amazon (as of Nov 29). The drop numbers above come from the first pass on the 79-product Vatan and MediaMarkt basket ([`docs/DROP_ANALYSIS.md`](docs/DROP_ANALYSIS.md)).
 - **End to end on devnet.** Policies, attestations and payouts are on-chain and public: see the [program on Solana Explorer](https://explorer.solana.com/address/F4hYmbfuoiiu7JHu5Tn7E3EZyeqUbnFianqK92rRosJb?cluster=devnet) and the live [pool page](https://www.cashdiff.com/pool).
 - **Built in the open.** This repo is public with its full history: [170+ commits](https://github.com/barisparlakk/Cashdiff/commits/main) and [65+ merged pull requests](https://github.com/barisparlakk/Cashdiff/pulls?q=is%3Apr+is%3Amerged) since Nov 14, each skimmed by the other teammate.
+- **Waitlist:** **27 signups** on [cashdiff.com](https://www.cashdiff.com), 26 of them on Nov 29 alone.
 - **Updates on X:** [@cashdiffapp](https://x.com/cashdiffapp).
 
 ## Architecture
