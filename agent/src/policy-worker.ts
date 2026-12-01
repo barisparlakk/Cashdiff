@@ -122,7 +122,8 @@ async function record(req: PolicyRequest, out: Outcome): Promise<void> {
   if (error) throw new Error(`update request: ${error.message}`);
 }
 
-async function processOne(req: PolicyRequest): Promise<void> {
+/** Returns true when the request became an on-chain policy. */
+async function processOne(req: PolicyRequest): Promise<boolean> {
   let out: Outcome;
   try {
     out = await decide(req, { readPrice, chain });
@@ -145,10 +146,12 @@ async function processOne(req: PolicyRequest): Promise<void> {
   if (out.kind === 'accepted') {
     attempts.delete(req.id);
     console.log(`✓ ${req.id.slice(0, 8)} ${req.store} accepted at ${out.observedPrice} kuruş → ${out.policyPubkey}${out.recovered ? ' (recovered)' : ''} ${out.txSignature ?? ''}`);
+    return true;
   } else if (out.kind === 'rejected') {
     attempts.delete(req.id);
     console.log(`✗ ${req.id.slice(0, 8)} ${req.store} rejected: ${out.reason} (${out.detail})`);
   }
+  return false;
 }
 
 async function pending(): Promise<PolicyRequest[]> {
@@ -181,7 +184,12 @@ async function main() {
     try {
       for (const req of await pending()) {
         try {
-          await processOne(req);
+          if (await processOne(req)) {
+            // A policy just went on-chain, so the RPC works: watch it now instead of waiting out
+            // a backoff left by an earlier outage (on Dec 1 a new demo policy waited ~8 min).
+            watchFailures = 0;
+            nextWatch = 0;
+          }
         } catch (e) {
           console.error(`! ${req.id.slice(0, 8)} ${(e as Error).message}`); // never crash the loop
         }
