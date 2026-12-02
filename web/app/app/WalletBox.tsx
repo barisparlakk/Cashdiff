@@ -5,7 +5,6 @@ import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
-import { rememberSignOut } from "@/lib/extension";
 import { explorerUrl, USDC_MINT } from "@/lib/solana";
 import type { Lang } from "../i18n-copy";
 import type { DashCopy } from "./copy";
@@ -209,9 +208,13 @@ export default function WalletBox({
           >
             {short(wallet)}
           </a>
-          <p className="wallet-kind">
-            {live && fromPollar && <GoogleIcon />}
-            {!live ? t.kindSaved : fromPollar ? t.kindPollar : t.kindAdapter(adapterName ?? "Solana")}
+          <p className="wallet-kind-row">
+            <span className="wallet-kind">
+              {live && fromPollar && <GoogleIcon />}
+              {!live ? t.kindSaved : fromPollar ? t.kindPollar : t.kindAdapter(adapterName ?? "Solana")}
+            </span>
+            {/* Says who holds the wallet: Pollar, our embedded-wallet partner (INTERFACES §13). */}
+            {live && fromPollar && <span className="wallet-badge">Pollar</span>}
           </p>
           <p className="balance" aria-live="polite">
             <b>{usdc === null ? "…" : fmt(usdc / 1e6, 2)}</b> {t.usdcUnit}
@@ -232,10 +235,15 @@ export default function WalletBox({
           </p>
           {fromPollar && pollar && (
             <div className="side-pollar">
-              {/* No separate Pollar sign-out here: "Sign out" below ends both sessions. */}
               <p className="side-pollar-actions">
                 <button type="button" className="btn btn-small btn-ghost" onClick={pollar.openSend}>
                   {t.pollarSend}
+                </button>
+                {/* Ends only the Pollar session: the user stays signed in to CashDiff, the card
+                    falls back to the saved wallet with "Change wallet", and payouts keep going
+                    to the saved address until another wallet is saved. */}
+                <button type="button" className="link-button" onClick={pollar.logout}>
+                  {t.pollarSignOut}
                 </button>
               </p>
               <p className="side-note">{t.pollarCashout}</p>
@@ -253,18 +261,9 @@ export default function WalletBox({
           {saveError ?? error}
         </p>
       )}
+      {/* The CashDiff account this card belongs to. Signing out of it is in the header. */}
       <p className="side-account">
         <span>{session.user.email}</span>
-        <button type="button" className="link-button" onClick={() => {
-            rememberSignOut(); // the extension's account doesn't sign the dashboard back in (§7)
-            pollar?.logout(); // the next account on this browser mustn't get this Pollar wallet
-            // "local": end only this browser's session. The default ("global") ends every
-            // session of the user, so the extension would be signed out too.
-            db.auth.signOut({ scope: "local" });
-          }}
-        >
-          {t.signOut}
-        </button>
       </p>
     </div>
   );

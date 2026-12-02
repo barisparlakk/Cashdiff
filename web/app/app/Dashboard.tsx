@@ -20,6 +20,8 @@ import Purchases from "./Purchases";
 import SignIn from "./SignIn";
 import WalletBox from "./WalletBox";
 import WalletButton from "./WalletButton";
+import { usePollarWallet } from "./PollarWallet";
+import { rememberSignOut } from "@/lib/extension";
 import { useExtensionHandoff } from "./useExtensionHandoff";
 
 const LANGS: Lang[] = ["tr", "en"];
@@ -34,6 +36,7 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
   const t = dashCopy[lang];
   const db = supabase();
   const { publicKey } = useWallet();
+  const pollar = usePollarWallet();
   const [session, setSession] = useState<Session | null | undefined>(db ? undefined : null);
   const { items, error, justPaid } = useItems(db, session ?? null);
   const rate = useRate();
@@ -100,6 +103,22 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
         </nav>
         {/* Once connected, the header button shows the wallet and lets you disconnect. */}
         {publicKey && <WalletButton lang={lang} />}
+        {db && session && (
+          <button
+            type="button"
+            className="link-button header-signout"
+            title={session.user.email ?? undefined}
+            onClick={() => {
+              rememberSignOut(); // the extension's account doesn't sign the dashboard back in (§7)
+              pollar?.logout(); // the next account on this browser mustn't get this Pollar wallet
+              // "local": end only this browser's session. The default ("global") ends every
+              // session of the user, so the extension would be signed out too.
+              db.auth.signOut({ scope: "local" });
+            }}
+          >
+            {t.signOut}
+          </button>
+        )}
       </header>
 
       <main className="dash" id="main">
