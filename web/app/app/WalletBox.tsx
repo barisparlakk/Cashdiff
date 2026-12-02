@@ -209,12 +209,13 @@ export default function WalletBox({
           >
             {short(wallet)}
           </a>
-          <p className={fromPollar ? "wallet-kind wallet-kind-pollar" : "wallet-kind"}>
+          <p className="wallet-kind">
             {!live ? t.kindSaved : fromPollar ? t.kindPollar : t.kindAdapter(adapterName ?? "Solana")}
           </p>
           <p className="balance" aria-live="polite">
             <b>{usdc === null ? "…" : fmt(usdc / 1e6, 2)}</b> {t.testUsdc}
-            <span className="balance-sol">{sol === null ? "" : `${fmt(sol, 3)} SOL`}</span>
+            {/* SOL only matters to someone who manages their own wallet (Phantom/Solflare). */}
+            {!fromPollar && <span className="balance-sol">{sol === null ? "" : `${fmt(sol, 3)} SOL`}</span>}
           </p>
           {live && saved !== undefined && saved !== live && (
             <div className="side-notice">
@@ -229,13 +230,10 @@ export default function WalletBox({
           </p>
           {fromPollar && pollar && (
             <div className="side-pollar">
-              <p>{t.pollarSource}</p>
+              {/* No separate Pollar sign-out here: "Sign out" below ends both sessions. */}
               <p className="side-pollar-actions">
                 <button type="button" className="btn btn-small btn-ghost" onClick={pollar.openSend}>
                   {t.pollarSend}
-                </button>
-                <button type="button" className="link-button" onClick={pollar.logout}>
-                  {t.pollarSignOut}
                 </button>
               </p>
               <p className="side-note">{t.pollarCashout}</p>
