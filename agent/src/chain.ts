@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import anchor from '@coral-xyz/anchor';
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js';
+import { HttpConfirmConnection } from './confirm.js';
 
 const { AnchorProvider, BN, Program, Wallet, utils } = anchor;
 type Idl = anchor.Idl;
@@ -106,7 +107,8 @@ export class Chain {
 
   constructor(secretKeyBase58: string, rpcUrl = DEFAULT_RPC) {
     this.agent = Keypair.fromSecretKey(utils.bytes.bs58.decode(secretKeyBase58));
-    this.connection = new Connection(rpcUrl, 'confirmed');
+    // Confirms over HTTP polling, never a websocket (see confirm.ts).
+    this.connection = new HttpConfirmConnection(rpcUrl, 'confirmed');
     const provider = new AnchorProvider(this.connection, new Wallet(this.agent), { commitment: 'confirmed' });
     const idl = JSON.parse(readFileSync(IDL_PATH, 'utf8')) as Idl;
     this.program = new Program(idl, provider);
