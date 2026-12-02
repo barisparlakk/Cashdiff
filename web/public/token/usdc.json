@@ -1,0 +1,6 @@
+{
+  "name": "CashDiff Test USDC",
+  "symbol": "USDC",
+  "description": "Test USDC on Solana devnet. CashDiff pays its price-drop refunds in it. It has no value.",
+  "image": "https://www.cashdiff.com/token/usdc.png"
+}

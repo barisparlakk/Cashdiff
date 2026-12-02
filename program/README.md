@@ -12,6 +12,7 @@ The contract with the agent, web app and extension is [`docs/INTERFACES.md`](../
 | `tests/cashdiff.ts` | Integration tests on a local validator |
 | `idl/` | The built IDL and types, committed so the agent and web can use them |
 | `scripts/setup-devnet.ts` | Devnet setup and config changes (test USDC mint, pool, liquidity) |
+| `scripts/token-metadata.ts` | Gives the test USDC mint a name, symbol and logo in wallets |
 | `scripts/docker.sh` | Runs Anchor inside Docker (no local Rust/Solana install needed) |
 | `scripts/check-deps.js` | Flags dependencies that are too new for Solana's Rust 1.84 |
 | `Dockerfile` | The toolchain image: Ubuntu 24.04, Rust, Solana 2.3.13, Anchor 0.31.1, Node 22 |
@@ -65,6 +66,19 @@ The test pool uses a 2-second attestation gap and short policy windows so the 24
 ```
 
 Lower `MIN_ATTESTATION_GAP_SECS` for the stage demo **before** creating the demo policy: each policy keeps the gap it was created with.
+
+### Token name and logo
+
+Without Metaplex metadata, wallets show the test USDC mint as "Unknown Token" with the symbol `null`. `scripts/token-metadata.ts` creates the metadata (name "CashDiff Test USDC", symbol `USDC`) and points it at `https://www.cashdiff.com/token/usdc.json`, which `web/public/token/` serves along with the logo. Deploy the web app first, so wallets can load the logo the first time they read the metadata. Then:
+
+```bash
+# Optional: simulate on devnet first (no key needed)
+./scripts/docker.sh "DRY_RUN=1 anchor run token-metadata --provider.cluster devnet"
+
+./scripts/docker.sh "anchor run token-metadata --provider.cluster devnet"
+```
+
+It signs with the admin wallet (the mint authority) and costs about 0.012 SOL (rent plus Metaplex's fee). It's safe to re-run: after a change to the name, symbol or URI in the script, it updates the metadata, and otherwise it does nothing.
 
 ## Keys
 
