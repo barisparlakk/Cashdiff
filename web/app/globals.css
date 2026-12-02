@@ -353,6 +353,13 @@ p {
   flex: 1;
 }
 
+/* Signing out of the CashDiff account (the wallet card only signs out of Pollar). */
+.header-signout {
+  margin: 0;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
 .wordmark-link {
   font-size: 1.5rem;
   line-height: 1;
@@ -788,6 +795,24 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+.wallet-kind-icon {
+  flex: none;
+  padding: 1px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* Small "devnet" tag next to the balance: honest, without "Test" in the big line. */
+.balance-net {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
 .balance-sol {
   flex-basis: 100%;
   font-size: 0.85rem;
@@ -862,10 +887,31 @@ p {
 }
 
 /* Which kind of wallet is connected, under its address. */
-.wallet-kind {
-  display: block;
-  width: fit-content;
+.wallet-kind-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
   margin: 0.4rem 0 0;
+}
+
+/* "Pollar": who holds the wallet, next to how it was opened. */
+.wallet-badge {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+  color: var(--fg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.wallet-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  margin: 0;
   padding: 0.15rem 0.6rem;
   border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
   border-radius: 999px;
