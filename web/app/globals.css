@@ -788,6 +788,24 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+.wallet-kind-icon {
+  flex: none;
+  padding: 1px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* Small "devnet" tag next to the balance: honest, without "Test" in the big line. */
+.balance-net {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
 .balance-sol {
   flex-basis: 100%;
   font-size: 0.85rem;
@@ -863,7 +881,9 @@ p {
 
 /* Which kind of wallet is connected, under its address. */
 .wallet-kind {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   width: fit-content;
   margin: 0.4rem 0 0;
   padding: 0.15rem 0.6rem;

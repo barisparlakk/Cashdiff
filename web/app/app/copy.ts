@@ -71,7 +71,8 @@ export const dashCopy = {
     kindSaved: "Kayıtlı ödeme cüzdanın",
     walletChange: "Cüzdanı değiştir",
     walletKeep: "Vazgeç, kayıtlı cüzdanı kullan",
-    testUsdc: "Test USDC",
+    usdcUnit: "USDC",
+    devnetTag: "devnet",
     // A purchase is paid to the wallet saved when it was protected; changing it only affects new ones.
     payoutDifferent:
       "Yeni alışverişlerin ödemesi şu an başka bir cüzdana gidiyor. Korunan alışverişlerin ödemesi ise aldığın sırada kayıtlı olan cüzdana gider.",
@@ -199,7 +200,8 @@ export const dashCopy = {
     kindSaved: "Your saved payout wallet",
     walletChange: "Change wallet",
     walletKeep: "Cancel, keep the saved wallet",
-    testUsdc: "Test USDC",
+    usdcUnit: "USDC",
+    devnetTag: "devnet",
     payoutDifferent:
       "Payouts for new purchases go to another wallet right now. Purchases already protected are paid to the wallet saved when you bought.",
     payoutMissing: "Purchases aren’t protected until you save a payout wallet.",
