@@ -256,6 +256,8 @@ The pool, vault, test USDC mint and current agent key are written to the committ
 
 One test mint for both of us, 6 decimals. Its mint authority is Selim's admin wallet (also the program's upgrade authority and pool admin), so ask Selim for test USDC. `USDC_MINT = 71bjK78Ev17vVR9v5sBKC4MGGFvLXqCRrhhNAtL7Lf6Y`
 
+Wallets show the mint as "CashDiff Test USDC" (`USDC`) from its Metaplex metadata account `3xzzBhx1hRAyGgiJtMRfoEX7CSfTLJ7kSfeXZ3WPoYaz`, created by `program/scripts/token-metadata.ts`. Its update authority is the admin wallet. The on-chain URI is `https://www.cashdiff.com/token/usdc.json`, served with the logo from `web/public/token/`: keep those paths, or update the URI in the script and re-run it.
+
 `POOL = 6Ax4w8VTuXi8tzZs8i613fsRYKnwTx6XM6gZtM8Pcs15` · `VAULT = 3c4ibbh5HSMAgVr1v2JHJFZui18WqMmjL6LLbvvggrpA`
 
 Pool config on devnet (Nov 22, after the live-rate upgrade): `kurus_per_usdc` is live (5072 at the migration; the agent keeps it current), `max_rate_change_bps = 500`, `max_rate_age_secs = 86400` until the agent is posting the rate (then `3600`), `cap_usdc = 5_000_000`, 30-day policies, 60 s gap for new policies (lowered for the demo on Nov 19; older policies keep 24h), 24h claim grace, `max_exposure_ratio_bps = 5000`, about 498 test USDC of reserves.
