@@ -106,7 +106,8 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
         {db && session && (
           <button
             type="button"
-            className="link-button header-signout"
+            className="header-signout"
+            aria-label={t.signOut}
             title={session.user.email ?? undefined}
             onClick={() => {
               rememberSignOut(); // the extension's account doesn't sign the dashboard back in (§7)
@@ -116,7 +117,12 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
               db.auth.signOut({ scope: "local" });
             }}
           >
-            {t.signOut}
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
+              <path d="M10 17l-5-5 5-5" />
+              <path d="M5 12h11" />
+            </svg>
+            <span className="header-signout-label">{t.signOut}</span>
           </button>
         )}
       </header>

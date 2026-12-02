@@ -353,11 +353,54 @@ p {
   flex: 1;
 }
 
-/* Signing out of the CashDiff account (the wallet card only signs out of Pollar). */
+/* Signing out of the CashDiff account (the wallet card only signs out of Pollar).
+   A pill the same height and outline as the TR/EN switch next to it. */
 .header-signout {
-  margin: 0;
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: calc(2rem + 0.3rem + 2px);
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.header-signout svg {
+  color: var(--muted);
+}
+
+.header-signout:hover {
+  border-color: var(--accent);
+}
+
+.header-signout:hover svg {
+  color: var(--accent);
+}
+
+.header-signout:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Phones: icon only, a round button that stays on the row with TR/EN. */
+@media (max-width: 560px) {
+  .header-signout {
+    justify-content: center;
+    width: calc(2rem + 0.3rem + 2px);
+    padding: 0;
+  }
+
+  .header-signout-label {
+    display: none;
+  }
 }
 
 .wordmark-link {
