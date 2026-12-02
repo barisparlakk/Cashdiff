@@ -92,7 +92,7 @@ test('attestations no active policy can use are closed', () => {
   assert.deepEqual(unneededAttestations([], [inside]), [inside], 'no active policy left');
 });
 
-test('watcher backs off when the RPC fails: 60 s, then doubling, at most 10 min', async () => {
+test('watcher runs every 20 s, and backs off when the RPC fails: 120 s, doubling, at most 10 min', async () => {
   const { watchDelaySecs } = await import('./watch.js');
-  assert.deepEqual([0, 1, 2, 3, 4, 10].map(watchDelaySecs), [60, 120, 240, 480, 600, 600]);
+  assert.deepEqual([0, 1, 2, 3, 4, 10].map(watchDelaySecs), [20, 120, 240, 480, 600, 600]);
 });

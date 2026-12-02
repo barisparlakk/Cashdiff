@@ -9,16 +9,20 @@ import type { PriceRead } from './policy.js';
 import type { Sink } from './sink.js';
 
 /** How often a product with an active policy is re-read. The demo store is ours; real stores get polite spacing. */
-const READ_EVERY_SECS: Record<string, number> = { demo: 60 };
+// 20 s, matching the pool's 20 s attestation gap (lowered for Demo Day, Dec 2), so a demo payout
+// lands about 25–50 s after the price drop.
+const READ_EVERY_SECS: Record<string, number> = { demo: 20 };
 
 /**
- * Seconds until the next watcher round: every 60 s normally (each round lists every policy and
- * attestation account, which the public devnet RPC rate-limits), doubling after each failed round
- * up to 10 minutes.
+ * Seconds until the next watcher round: every 20 s normally. Each round lists every policy and
+ * attestation account, which the public devnet RPC rate-limits, so after a failed round it backs
+ * off exactly as before: 120 s, doubling, up to 10 minutes.
  */
-export const WATCH_EVERY_SECS = 60;
+export const WATCH_EVERY_SECS = 20;
+const BACKOFF_SECS = 60;
 export function watchDelaySecs(failures: number): number {
-  return Math.min(600, WATCH_EVERY_SECS * 2 ** Math.max(0, failures));
+  if (failures <= 0) return WATCH_EVERY_SECS;
+  return Math.min(600, BACKOFF_SECS * 2 ** failures);
 }
 const READ_EVERY_DEFAULT_SECS = 2 * 3600;
 
