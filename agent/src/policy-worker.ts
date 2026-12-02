@@ -4,7 +4,7 @@
 //  - every 10 min it reads the TRY→USDC rate from public tickers and posts it to the pool when it
 //    moved or is getting old (rate.ts, INTERFACES §11);
 //  - every 60 s it pays confirmed affiliate commissions into the pool (contribute.ts, INTERFACES §12);
-//  - every 60 s it runs the drop watcher (watch.ts): re-reads products with active policies when
+//  - every 20 s it runs the drop watcher (watch.ts): re-reads products with active policies when
 //    due, attests drops, closes stale attestations, claims payouts and expires old policies. When
 //    the Solana RPC fails it backs off (up to 10 min), so an outage or rate limit isn't made worse.
 // Usage: npm run policy-worker            (keeps running; the LaunchAgent restarts it)
@@ -214,12 +214,17 @@ async function main() {
         watchFailures = 0;
       } catch (e) {
         watchFailures++;
-        console.error(`! watch: ${(e as Error).message.slice(0, 160)} (next try in ${watchDelaySecs(watchFailures)} s)`);
+        // "fetch failed" alone doesn't say why the RPC was unreachable (timeout, reset, DNS), so add the cause.
+        const cause = (e as { cause?: { code?: string; message?: string } }).cause;
+        const why = cause ? ` [${cause.code ?? cause.message?.slice(0, 80)}]` : '';
+        console.error(`! watch: ${(e as Error).message.slice(0, 160)}${why} (next try in ${watchDelaySecs(watchFailures)} s)`);
       }
       nextWatch = Date.now() + watchDelaySecs(watchFailures) * 1000;
     }
     if (once || Date.now() - started > MAX_RUNTIME_SECS * 1000) return;
-    await sleep(POLL_SECS);
+    // Wake for whichever is due first: the next poll or the next watcher round. A flat 15 s sleep
+    // turned the watcher's 20 s into ~40 s between demo reads (Dec 2), and a payout needs two reads.
+    await sleep(Math.max(1, Math.min(POLL_SECS, (nextWatch - Date.now()) / 1000)));
   }
 }
 

@@ -36,9 +36,9 @@ Store or RPC trouble is retried up to 5 times before the request is rejected. Ne
 
 ### Drop watcher
 
-The same process runs the drop watcher every 60 s, backing off up to 10 min while the Solana RPC fails (`src/watch.ts`, rules in `src/drops.ts`, `docs/INTERFACES.md` §4). For every product with an active policy on-chain it:
+The same process runs the drop watcher every 20 s, backing off (120 s, doubling, up to 10 min) while the Solana RPC fails (`src/watch.ts`, rules in `src/drops.ts`, `docs/INTERFACES.md` §4). For every product with an active policy on-chain it:
 1. **Claims** any policy that already has a valid pair of attestations (the pair that pays most).
-2. **Re-reads the page** when due: the demo store every 60 s, real stores every 2 hours. JSON-LD or the store selector only, never the LLM. Each read is stored in `price_observations`.
+2. **Re-reads the page** when due: the demo store every 20 s, real stores every 2 hours. JSON-LD or the store selector only, never the LLM. Each read is stored in `price_observations`.
 3. **Closes stale attestations:** if the price is back at or above a purchase price, attestations that were below it are closed first, so two separate dips can't be paired. Attestations no active policy can use are closed too (rent goes back to the agent).
 4. **Attests** the read only when it's below a policy's purchase price and starts a pair or completes one (at least the policy's gap after the latest attestation), so a drop costs two attestations, not one per read. An out-of-stock page or a different seller than at purchase doesn't count.
 5. **Claims again** if the new attestation completed a pair, creating the user's USDC account in the same transaction.
