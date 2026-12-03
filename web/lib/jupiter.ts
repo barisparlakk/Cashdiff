@@ -43,3 +43,28 @@ export function executeBody(b: unknown): { ok: true; body: { signedTransaction: 
 /** micro-USDC for an amount in lira at the current USDC/TRY price; 0 when unknown. */
 export const microUsdcForTry = (lira: number, usdcTry: number | null) =>
   usdcTry && usdcTry > 0 && lira > 0 ? Math.floor((lira / usdcTry) * 1e6) : 0;
+
+/**
+ * The no-wallet price on each card: the server gets one reference quote per option for
+ * REF_MICRO_USDC (cached a minute, so 3 Jupiter calls a minute however many people visit), and
+ * the card scales it to the amount typed in. The pools are deep for refund-sized amounts, so
+ * scaling is close; the real quote is fetched again when the user taps swap.
+ */
+export const REF_MICRO_USDC = 10_000_000;
+
+export type RefQuote = { inMicroUsdc: number; outRaw: number };
+
+/** Raw output units for `microUsdc`, scaled from a reference quote. Null without a usable quote. */
+export function scaleQuote(ref: RefQuote | null | undefined, microUsdc: number): number | null {
+  if (!ref || !(ref.inMicroUsdc > 0) || !(ref.outRaw > 0) || !(microUsdc > 0)) return null;
+  return Math.floor((ref.outRaw * microUsdc) / ref.inMicroUsdc);
+}
+
+/** Reads a reference quote out of a Jupiter /order answer. */
+export function refQuoteFrom(order: unknown): RefQuote | null {
+  const o = (order ?? {}) as Record<string, unknown>;
+  const inAmt = Number(o.inAmount);
+  const outAmt = Number(o.outAmount);
+  if (!Number.isFinite(inAmt) || !Number.isFinite(outAmt) || inAmt <= 0 || outAmt <= 0) return null;
+  return { inMicroUsdc: inAmt, outRaw: outAmt };
+}

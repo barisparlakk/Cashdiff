@@ -399,6 +399,7 @@ A refund arrives as USDC. The save page shows it in lira and lets the shopper ke
 2. The page shows "for ₺X you get about Y". On confirm, the **user's own wallet** signs the transaction (`signTransaction`).
 3. The browser sends **`POST /api/swap/execute {signedTransaction, requestId}`**. The proxy checks both fields (`bad_transaction`, `bad_request_id`) and forwards them to Jupiter's `/execute`, which lands it and returns `status`, `signature` and `outputAmountResult`. The page links the signature on Solscan.
 
+- **Price before a wallet:** **`GET /api/swap/quotes`** asks Jupiter for one quote per option for 10 USDC, with no `taker`, one after another, cached for a minute (at most 3 Jupiter calls a minute). Each card scales it to the typed amount (`scaleQuote`) and shows "₺X ≈ Y right now, per Jupiter". The real quote is still fetched in step 1 when the user taps swap.
 - **No custody.** CashDiff never holds the funds or a key. The proxy only exists so `JUPITER_API_KEY` (optional; keyless is 0.5 requests a second) stays on the server, and its checks stop it being used as a general swap API.
 - **Wallets:** Phantom and Solflare through wallet-adapter. Pollar wallets (§13) can't sign this transaction as far as we know; asked Pollar on Dec 4. Until they confirm, a Pollar user sees the prices and the quote only.
 - **Network errors** from Jupiter come back as 502 `jupiter_unreachable`.

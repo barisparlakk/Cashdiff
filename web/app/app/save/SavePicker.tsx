@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useState } from "react";
 import { rateChart } from "@/lib/rate-chart";
-import { microUsdcForTry } from "@/lib/jupiter";
+import { microUsdcForTry, type RefQuote } from "@/lib/jupiter";
 import { formatTry } from "@/lib/money";
-import { liquidity, seriesChange, trustNotes, whatIf, type OptionData, type Snapshot } from "@/lib/savings";
+import { liquidity, seriesChange, trustNotes, whatIf, type OptionData, type OptionId, type Snapshot } from "@/lib/savings";
 import type { Lang } from "../../i18n-copy";
 import { saveCopy, type SaveCopy } from "./copy";
 import SwapBox from "./SwapBox";
@@ -29,6 +29,14 @@ export default function SavePicker({ snapshot, lang }: { snapshot: Snapshot; lan
     const a = Number(new URLSearchParams(window.location.search).get("amount"));
     if (Number.isFinite(a) && a > 0 && a < 1e7) setRaw(String(Math.round(a)));
   }, []);
+  // Jupiter's price for each option without a wallet (/api/swap/quotes, cached a minute).
+  const [quotes, setQuotes] = useState<Partial<Record<OptionId, RefQuote | null>>>({});
+  useEffect(() => {
+    fetch("/api/swap/quotes")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j?.quotes && setQuotes(j.quotes))
+      .catch(() => {});
+  }, []);
   const amount = Math.max(0, Number(raw.replace(",", ".")) || 0);
   const amountUsd = snapshot.usdcTry ? amount / snapshot.usdcTry : 0;
   const when = new Date(snapshot.at).toLocaleString(LOCALE[lang], { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
@@ -51,7 +59,7 @@ export default function SavePicker({ snapshot, lang }: { snapshot: Snapshot; lan
 
       <ul className="save-options">
         {snapshot.options.map((o) => (
-          <OptionCard key={o.id} o={o} amount={amount} amountUsd={amountUsd} microUsdc={microUsdcForTry(amount, snapshot.usdcTry)} lang={lang} t={t} />
+          <OptionCard key={o.id} o={o} refQuote={quotes[o.id] ?? null} amount={amount} amountUsd={amountUsd} microUsdc={microUsdcForTry(amount, snapshot.usdcTry)} lang={lang} t={t} />
         ))}
       </ul>
       <p className="save-updated">{t.updated(when)}</p>
@@ -61,6 +69,7 @@ export default function SavePicker({ snapshot, lang }: { snapshot: Snapshot; lan
 
 function OptionCard({
   o,
+  refQuote,
   amount,
   amountUsd,
   microUsdc,
@@ -68,6 +77,7 @@ function OptionCard({
   t,
 }: {
   o: OptionData;
+  refQuote: RefQuote | null;
   amount: number;
   amountUsd: number;
   microUsdc: number;
@@ -125,7 +135,7 @@ function OptionCard({
         </div>
       )}
 
-      {o.id !== "usd" && <SwapBox o={o} microUsdc={microUsdc} liraValue={amount} lang={lang} t={t} />}
+      {o.id !== "usd" && <SwapBox o={o} refQuote={refQuote} microUsdc={microUsdc} liraValue={amount} lang={lang} t={t} />}
     </li>
   );
 }

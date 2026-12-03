@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { executeBody, jupiterHeaders, microUsdcForTry, orderUrl } from "./jupiter.ts";
+import { executeBody, jupiterHeaders, microUsdcForTry, orderUrl, refQuoteFrom, scaleQuote } from "./jupiter.ts";
 import { SAVE_OPTIONS, USDC_MINT } from "./savings.ts";
 
 const GOLD = SAVE_OPTIONS.find((o) => o.id === "gold")!.mint;
@@ -39,4 +39,15 @@ test("the Jupiter key only goes in a header, and lira converts to micro-USDC", (
   assert.equal(microUsdcForTry(200, 50), 4_000_000);
   assert.equal(microUsdcForTry(200, null), 0);
   assert.equal(microUsdcForTry(0, 50), 0);
+});
+
+test("no-wallet price: a reference quote scales to the amount typed in", () => {
+  const ref = refQuoteFrom({ inAmount: "10000000", outAmount: "2690", transaction: null });
+  assert.deepEqual(ref, { inMicroUsdc: 10_000_000, outRaw: 2690 });
+  assert.equal(scaleQuote(ref, 4_000_000), 1076); // $4 → 1076 raw XAUt0, as Jupiter quoted on Dec 4
+  assert.equal(scaleQuote(ref, 0), null);
+  assert.equal(scaleQuote(null, 4_000_000), null);
+  assert.equal(refQuoteFrom({ errorMessage: "Route not found" }), null);
+  assert.equal(refQuoteFrom({ inAmount: "0", outAmount: "5" }), null);
+  assert.equal(refQuoteFrom(null), null);
 });

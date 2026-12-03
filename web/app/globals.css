@@ -2816,6 +2816,11 @@ main.home {
   gap: 0.5rem;
 }
 
+.save-swap-preview {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .save-swap-done {
   color: var(--up);
   font-weight: 700;

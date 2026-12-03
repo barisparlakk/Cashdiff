@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { VersionedTransaction } from "@solana/web3.js";
-import { MAX_MICRO_USDC, MIN_MICRO_USDC } from "@/lib/jupiter";
+import { MAX_MICRO_USDC, MIN_MICRO_USDC, scaleQuote, type RefQuote } from "@/lib/jupiter";
 import type { OptionData } from "@/lib/savings";
 import { formatTry } from "@/lib/money";
 import type { Lang } from "../../i18n-copy";
@@ -26,7 +26,17 @@ const bytesToB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharC
  * Swap the amount (in USDC) into this option: quote from Jupiter, sign in the user's own wallet,
  * Jupiter lands it (docs/INTERFACES.md §15). Needs a wallet that can sign: Phantom, Solflare.
  */
-export default function SwapBox({ o, microUsdc, liraValue, lang, t }: { o: OptionData; microUsdc: number; liraValue: number; lang: Lang; t: SaveCopy }) {
+export default function SwapBox({
+  o,
+  refQuote,
+  microUsdc,
+  liraValue,
+  lang,
+  t,
+}: {
+  o: OptionData;
+  refQuote: RefQuote | null;
+  microUsdc: number; liraValue: number; lang: Lang; t: SaveCopy }) {
   const { publicKey, signTransaction } = useWallet();
   const { setVisible } = useWalletModal();
   const [st, setSt] = useState<State>({ s: "idle" });
@@ -84,8 +94,14 @@ export default function SwapBox({ o, microUsdc, liraValue, lang, t }: { o: Optio
     );
   }
 
+  // Before a wallet is involved: Jupiter's reference price scaled to this amount.
+  const preview = st.s === "quoted" || tooSmall || tooBig ? null : scaleQuote(refQuote, microUsdc);
+
   return (
     <div className="save-swap">
+      {preview !== null && preview > 0 && (
+        <p className="save-swap-preview">{t.swap.preview(formatTry(Math.round(liraValue * 100), lang), fmtOut(String(preview)), o.symbol)}</p>
+      )}
       {st.s === "quoted" ? (
         <>
           <p>

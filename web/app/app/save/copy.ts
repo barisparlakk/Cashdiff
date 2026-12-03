@@ -37,6 +37,7 @@ export const saveCopy = {
     swap: {
       connect: "Cüzdan bağla",
       cta: { usd: "", gold: "Altına çevir", btc: "Bitcoin’e çevir", sol: "SOL’a çevir" } satisfies Record<OptionId, string>,
+      preview: (amount: string, out: string, symbol: string) => `Jupiter’e göre şu an ${amount} ≈ ${out} ${symbol}`,
       quoting: "Fiyat alınıyor…",
       signing: "Cüzdanında onayla…",
       quote: (amount: string, out: string, symbol: string) => `${amount} karşılığı yaklaşık ${out} ${symbol} alırsın.`,
@@ -86,6 +87,7 @@ export const saveCopy = {
     swap: {
       connect: "Connect wallet",
       cta: { usd: "", gold: "Swap to gold", btc: "Swap to Bitcoin", sol: "Swap to SOL" } satisfies Record<OptionId, string>,
+      preview: (amount: string, out: string, symbol: string) => `${amount} ≈ ${out} ${symbol} right now, per Jupiter`,
       quoting: "Getting a price…",
       signing: "Approve in your wallet…",
       quote: (amount: string, out: string, symbol: string) => `For ${amount} you get about ${out} ${symbol}.`,
