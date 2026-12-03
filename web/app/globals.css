@@ -2617,3 +2617,206 @@ main.home {
     transform-origin: bottom center;
   }
 }
+
+/* Save page (/app/save, docs/INTERFACES.md §14) */
+.save-head h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.save-head .lead {
+  max-width: 40rem;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.save-amount {
+  display: inline-grid;
+  gap: 0.35rem;
+  margin-top: 1.75rem;
+  font-weight: 600;
+}
+
+.save-amount-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid var(--fg);
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.save-amount-box:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.save-amount input {
+  width: 7ch;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.save-amount small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.save-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.save-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.save-card h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.save-symbol,
+.save-price span,
+.save-small,
+.save-updated {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.save-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.save-price b {
+  font-size: 1.35rem;
+}
+
+.save-card .up {
+  color: var(--up);
+}
+
+.save-card .down {
+  color: var(--down);
+}
+
+.save-spark {
+  width: 100%;
+  height: 70px;
+  color: var(--fg);
+}
+
+.save-gold .save-spark {
+  color: #b8860b;
+}
+
+.save-btc .save-spark {
+  color: #f7931a;
+}
+
+.save-sol .save-spark {
+  color: #9945ff;
+}
+
+.save-whatif {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.save-check {
+  margin: 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.save-check h3 {
+  margin: 0 0 0.2rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.save-check p {
+  margin: 0;
+}
+
+.save-check p + p {
+  margin-top: 0.25rem;
+}
+
+.liq-thin {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.save-updated {
+  margin-top: 1rem;
+}
+
+.save-foot {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.save-foot p {
+  margin: 0.25rem 0;
+}
+
+.save-foot .attribution a {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.save-swap {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.save-swap p {
+  margin: 0;
+}
+
+.save-swap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.save-swap-done {
+  color: var(--up);
+  font-weight: 700;
+}
