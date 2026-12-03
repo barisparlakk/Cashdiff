@@ -6,14 +6,14 @@ import dynamic from "next/dynamic";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { itemName, loadItems, lowestPrice, type Item } from "@/lib/items";
-import { DEFAULT_CAP_USDC, estimatePayout, formatUsdc, KURUS_PER_USDC } from "@/lib/money";
+import { DEFAULT_CAP_USDC, estimatePayout, formatTry, formatUsdc, KURUS_PER_USDC } from "@/lib/money";
 import { loadRate } from "@/lib/pool";
 import { refreshDelay } from "@/lib/progress";
 import { supabase } from "@/lib/supabase";
 import { LANG_COOKIE, type Lang } from "../i18n-copy";
 import AppNav, { SkipLink } from "../AppNav";
 import Wordmark from "../Wordmark";
-import { dashCopy } from "./copy";
+import { dashCopy, type DashCopy } from "./copy";
 import Ledger from "./Ledger";
 import Payouts from "./Payouts";
 import Purchases from "./Purchases";
@@ -140,6 +140,7 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
               lang={lang}
               t={t}
             />
+            {paidOut > 0 && <SaveLine paidOut={paidOut} rate={rate} lang={lang} t={t} />}
           </div>
           <aside className="hero-side">
             {!db ? (
@@ -258,4 +259,20 @@ function useRate() {
     };
   }, []);
   return rate ?? KURUS_PER_USDC;
+}
+
+/**
+ * What the paid refunds are worth in lira at the pool's rate, and a link to the save page with
+ * that amount filled in (docs/INTERFACES.md §14).
+ */
+function SaveLine({ paidOut, rate, lang, t }: { paidOut: number; rate: number; lang: Lang; t: DashCopy }) {
+  const kurus = Math.round((paidOut * rate) / 1e6);
+  return (
+    <p className="save-line">
+      {t.gotBack(formatTry(kurus, lang))}{" "}
+      <Link href={`/app/save?amount=${Math.round(kurus / 100)}`} className="save-line-link">
+        {t.saveIt} <span aria-hidden="true">→</span>
+      </Link>
+    </p>
+  );
 }

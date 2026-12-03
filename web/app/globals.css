@@ -2820,3 +2820,30 @@ main.home {
   color: var(--up);
   font-weight: 700;
 }
+
+.save-line {
+  margin: 0.9rem 0 0;
+  font-size: 0.98rem;
+}
+
+.save-line-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.25rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.save-line-link:hover {
+  background: var(--accent-hover);
+}
+
+.save-line-link:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}

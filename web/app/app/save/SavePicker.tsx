@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { rateChart } from "@/lib/rate-chart";
 import { microUsdcForTry } from "@/lib/jupiter";
 import { formatTry } from "@/lib/money";
@@ -24,6 +24,11 @@ const usdShort = (usd: number, lang: Lang) =>
 export default function SavePicker({ snapshot, lang }: { snapshot: Snapshot; lang: Lang }) {
   const t = saveCopy[lang];
   const [raw, setRaw] = useState(String(DEFAULT_TRY));
+  // The dashboard links here with the refunds' lira value (?amount=412).
+  useEffect(() => {
+    const a = Number(new URLSearchParams(window.location.search).get("amount"));
+    if (Number.isFinite(a) && a > 0 && a < 1e7) setRaw(String(Math.round(a)));
+  }, []);
   const amount = Math.max(0, Number(raw.replace(",", ".")) || 0);
   const amountUsd = snapshot.usdcTry ? amount / snapshot.usdcTry : 0;
   const when = new Date(snapshot.at).toLocaleString(LOCALE[lang], { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
