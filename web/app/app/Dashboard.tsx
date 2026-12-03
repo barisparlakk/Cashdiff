@@ -263,7 +263,7 @@ function useRate() {
 
 /**
  * What the paid refunds are worth in lira at the pool's rate, and a link to the save page with
- * that amount filled in (docs/INTERFACES.md §14).
+ * that amount filled in (docs/INTERFACES.md §15).
  */
 function SaveLine({ paidOut, rate, lang, t }: { paidOut: number; rate: number; lang: Lang; t: DashCopy }) {
   const kurus = Math.round((paidOut * rate) / 1e6);

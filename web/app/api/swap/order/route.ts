@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { jupiterHeaders, orderUrl } from "@/lib/jupiter";
 
 // GET /api/swap/order?outputMint&amount&taker: a Jupiter quote, and with `taker` a transaction
-// for that wallet to sign (docs/INTERFACES.md §14). USDC → save options only.
+// for that wallet to sign (docs/INTERFACES.md §15). USDC → save options only.
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const check = orderUrl({ outputMint: q.get("outputMint"), amount: q.get("amount"), taker: q.get("taker") });

@@ -1,9 +1,9 @@
-// Coingecko API on the server (docs/INTERFACES.md §14). The key never reaches the browser.
+// Coingecko API on the server (docs/INTERFACES.md §15). The key never reaches the browser.
 //   COINGECKO_API_KEY       a paid key (the Long Tail hackathon's Analyst key): pro-api.coingecko.com
 //   COINGECKO_DEMO_API_KEY  a free demo key: api.coingecko.com
 //   neither                 the keyless public API (low rate limit; fine for local development)
 // Every read is cached by Next.js for 5 minutes, so the page costs about 13 calls per 5 minutes.
-import { dailyCloses, SAVE_OPTIONS, type OptionData, type Snapshot } from "./savings.ts";
+import { dailyCloses, realReserveUsd, SAVE_OPTIONS, type OptionData, type Snapshot } from "./savings.ts";
 
 const REVALIDATE_SECS = 300;
 const TIMEOUT_MS = 8_000;
@@ -50,13 +50,15 @@ export async function loadSavings(): Promise<Snapshot> {
 
   const options = await Promise.all(
     SAVE_OPTIONS.map(async (o): Promise<OptionData> => {
-      const [chart, token, info] = await Promise.all([
+      const [chart, pools, info] = await Promise.all([
         get<{ prices: [number, number][] }>(api, `${api.base}/coins/${o.coinId}/market_chart?vs_currency=try&days=30`).catch(
           (e) => (console.warn("savings chart:", e.message), null),
         ),
-        get<{ data: { attributes: Record<string, unknown> } }>(api, `${api.onchain}/networks/solana/tokens/${o.mint}`).catch(
-          (e) => (console.warn("savings token:", e.message), null),
-        ),
+        // Top pools rather than the token's total_reserve_in_usd, which counts spam pools (realReserveUsd).
+        get<{ data: { attributes: { reserve_in_usd?: unknown; volume_usd?: { h24?: unknown } } }[] }>(
+          api,
+          `${api.onchain}/networks/solana/tokens/${o.mint}/pools`,
+        ).catch((e) => (console.warn("savings pools:", e.message), null)),
         get<{ data: { attributes: Record<string, any> } }>(api, `${api.onchain}/networks/solana/tokens/${o.mint}/info`).catch(
           (e) => (console.warn("savings info:", e.message), null),
         ),
@@ -68,7 +70,9 @@ export async function loadSavings(): Promise<Snapshot> {
         priceTry: num(p?.try),
         change24h: num(p?.try_24h_change),
         series: chart ? dailyCloses(chart.prices).slice(-31) : [],
-        reserveUsd: num(token?.data.attributes.total_reserve_in_usd),
+        reserveUsd: pools
+          ? realReserveUsd(pools.data.map((p) => ({ reserveUsd: num(p.attributes.reserve_in_usd), volume24hUsd: num(p.attributes.volume_usd?.h24) })))
+          : null,
         holders: num(a?.holders?.count),
         top10Pct: num(a?.holders?.distribution_percentage?.top_10),
         mintAuthority: yes(a?.mint_authority),

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { executeBody, JUPITER_BASE, jupiterHeaders } from "@/lib/jupiter";
 
 // POST /api/swap/execute {signedTransaction, requestId}: Jupiter lands the transaction the user's
-// wallet signed for an order from /api/swap/order (docs/INTERFACES.md §14).
+// wallet signed for an order from /api/swap/order (docs/INTERFACES.md §15).
 export async function POST(req: Request) {
   const check = executeBody(await req.json().catch(() => null));
   if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 });

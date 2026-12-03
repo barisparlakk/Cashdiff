@@ -354,6 +354,66 @@ A voice answer to "why haven't I been paid yet?" on the dashboard, through an El
 - **Session route** `POST /api/voice/session`: needs the Supabase access token, checks it with `auth.getUser`, returns an ElevenLabs conversation token. `ELEVENLABS_API_KEY` and `ELEVENLABS_AGENT_ID` are server-only Vercel env vars. Without them the route answers 503 and the dashboard hides the call button.
 - **Limits** are set on the agent, not in `web/`: max duration 120 s, a daily call limit, a credit limit on the key, shortest retention.
 
+## 15. Refund → savings (`/app/save`) — *Proposed (Selim, Dec 3) for the Long Tail hackathon (#95); web by Selim (#96), Barış skims*
+
+A refund arrives as USDC. The save page shows it in lira and lets the shopper keep it in dollars or swap it into gold, Bitcoin or SOL, after comparing them on CoinGecko data. It's the feature built from Dec 1 that the Long Tail entry rests on.
+
+- **Mainnet, apart from the pool.** Prices and swaps are Solana **mainnet**; the CashDiff pool stays on devnet (§8). Nothing here touches the program, the agent or a policy. The page says so in its footer.
+- **Options** (`web/lib/savings.ts`, `SAVE_OPTIONS`):
+
+  | Option | Token | Mint | CoinGecko id |
+  |---|---|---|---|
+  | Dollar | USDC | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | `usd-coin` |
+  | Gold | XAUt0 | `AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P` | `tether-gold` |
+  | Bitcoin | cbBTC | `cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij` | `coinbase-wrapped-btc` |
+  | SOL | SOL (wrapped) | `So11111111111111111111111111111111111111112` | `solana` |
+
+  Dollar is "keep as it is"; the other three can be swapped into.
+
+### CoinGecko reads (`web/lib/coingecko.ts`, server only)
+
+| Call | Used for |
+|---|---|
+| `/simple/price?ids=…&vs_currencies=try&include_24hr_change=true` (one call for all four) | Price in lira and the 24 h change. USDC's lira price is also the rate for turning the lira amount into USDC. |
+| `/coins/{id}/market_chart?vs_currency=try&days=30` | The 30-day chart, and "₺X put in 30 days ago would be ₺Y today" (daily closes, `whatIf`). |
+| onchain `/networks/solana/tokens/{mint}/pools` | The token's top Solana pools, for the "easy to swap?" check. Their reserves are summed, leaving out any pool whose reserve is over 50× its 24 h volume (`realReserveUsd`). Not `total_reserve_in_usd`: it counts spam pools, and on Dec 4 it put SOL at $16 B. |
+| onchain `/networks/solana/tokens/{mint}/info` | Holders, top-10 share, mint and freeze authority, for "good to know". |
+
+- **Key:** `COINGECKO_API_KEY` (pro host, `x-cg-pro-api-key`), else `COINGECKO_DEMO_API_KEY` (`x-cg-demo-api-key`), else the keyless public API and GeckoTerminal. Server-only, also in Vercel. The hackathon key ends Dec 31; the keyless fallback keeps the page up after that.
+- **Cache:** every read is cached for 5 minutes (`revalidate: 300`), 8 s timeout. One page refresh is 13 calls, so at most 13 calls per 5 minutes however many people visit.
+- **Failure:** a failed part comes back `null` and the card says it couldn't read it. With no price at all, the page shows an error instead of the cards.
+- **Attribution:** "Data by CoinGecko API", linked, on the page.
+
+### Plain-language checks (`web/lib/savings.ts`, pure, tested)
+
+- **Liquidity:** estimated price impact `a / (r/2 + a)`, with `a` the amount in USD and `r` the pool reserves in USD (half of a pool is the side being bought). Under 0.5% is "deep", under 2% "ok", otherwise "thin"; no reserve data is "unknown".
+- **Trust notes:** "issuer controls" when the mint or freeze authority is set; "concentrated" when the top 10 wallets hold over 80%; "few holders" under 1,000 holders.
+
+### Swap (Jupiter Swap API V2, `https://api.jup.ag/swap/v2`)
+
+1. The browser asks **`GET /api/swap/order?outputMint&amount&taker`**. The proxy checks the request (`web/lib/jupiter.ts`) and forwards it to Jupiter's `/order` with `inputMint` = USDC.
+   - `outputMint` must be one of the three swap options (`unsupported_token`).
+   - `amount` is in micro-USDC, from **0.10 to 500 USDC** (`bad_amount`, `amount_out_of_range`). The lira amount converts at USDC's CoinGecko lira price.
+   - `taker` is the connected wallet's address (`bad_wallet`).
+   - Jupiter answers with `transaction` (base64), `requestId` and `outAmount`, or with `errorMessage` (for example "Insufficient funds").
+2. The page shows "for ₺X you get about Y". On confirm, the **user's own wallet** signs the transaction (`signTransaction`).
+3. The browser sends **`POST /api/swap/execute {signedTransaction, requestId}`**. The proxy checks both fields (`bad_transaction`, `bad_request_id`) and forwards them to Jupiter's `/execute`, which lands it and returns `status`, `signature` and `outputAmountResult`. The page links the signature on Solscan.
+
+- **No custody.** CashDiff never holds the funds or a key. The proxy only exists so `JUPITER_API_KEY` (optional; keyless is 0.5 requests a second) stays on the server, and its checks stop it being used as a general swap API.
+- **Wallets:** Phantom and Solflare through wallet-adapter. Pollar wallets (§13) can't sign this transaction as far as we know; asked Pollar on Dec 4. Until they confirm, a Pollar user sees the prices and the quote only.
+- **Network errors** from Jupiter come back as 502 `jupiter_unreachable`.
+
+### Entry points
+
+- **Nav:** "Biriktir / Save" in `AppNav`.
+- **Dashboard:** with at least one paid refund, "You've got back ₺X so far. Save it →" under the sum. ₺X is the paid USDC at the pool's rate; the link is `/app/save?amount=X`, which fills in the amount.
+- **Extension (Barış, #95):** after a payout, the refund in lira and a "Save it" link to `https://www.cashdiff.com/app/save`.
+
+### Planned (Barış, #95)
+
+- **Rate source:** CoinGecko `usd-coin` in `try` as a third source for §11, next to Binance and BtcTurk.
+- **`savings_swaps` table:** wallet, from and to mint, amounts, quote, tx signature, `created_at`. The web inserts a row after a confirmed swap; a user reads only their own rows (§6).
+
 ## Store support (probed Sat Nov 14)
 
 | Store | Plain fetch | Price source | Collector |

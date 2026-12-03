@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dailyCloses, liquidity, priceImpact, SAVE_OPTIONS, seriesChange, trustNotes, whatIf } from "./savings.ts";
+import { dailyCloses, liquidity, priceImpact, realReserveUsd, SAVE_OPTIONS, seriesChange, trustNotes, whatIf } from "./savings.ts";
 import { coingeckoApi } from "./coingecko.ts";
 
 const H = 3_600_000;
@@ -39,6 +39,21 @@ test("liquidity: a ₺200 refund into a deep pool is fine, into a tiny one it is
   assert.equal(liquidity(4, 200), "thin"); // ~3.8%
   assert.equal(liquidity(4, null), "unknown");
   assert.equal(liquidity(4, 0), "unknown");
+});
+
+test("real reserve: spam pools that claim billions with little trading are left out", () => {
+  // SOL's top pools on Dec 4: fake MONERO / SOL pools, then the real SOL / USDC pool.
+  const pools = [
+    { reserveUsd: 2_222_463_674, volume24hUsd: 2_896_693 },
+    { reserveUsd: 2_278_258_046, volume24hUsd: 2_581_192 },
+    { reserveUsd: 17_422_258, volume24hUsd: 219_808_012 },
+    { reserveUsd: 338_406, volume24hUsd: 58_495 }, // quiet but real (5.8×)
+    { reserveUsd: null, volume24hUsd: 10 },
+    { reserveUsd: 5, volume24hUsd: null },
+  ];
+  assert.equal(realReserveUsd(pools), 17_422_258 + 338_406);
+  assert.equal(realReserveUsd([]), null);
+  assert.equal(realReserveUsd([{ reserveUsd: 1e9, volume24hUsd: 1 }]), null);
 });
 
 test("trust notes: issuer control is a note; concentration and few holders are flagged", () => {

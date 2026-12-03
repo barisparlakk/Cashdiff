@@ -1,4 +1,4 @@
-// "Refund → savings" (/app/save, docs/INTERFACES.md §14): what a refund can be kept in, and the
+// "Refund → savings" (/app/save, docs/INTERFACES.md §15): what a refund can be kept in, and the
 // pure maths behind the page: daily closes, the 30-day "what if", and a plain-language liquidity
 // and trust check. The data comes from Coingecko API (lib/coingecko.ts). Pure, tested.
 
@@ -32,7 +32,7 @@ export type OptionData = SaveOption & {
   change24h: number | null;
   /** Daily closes in lira over the last 30 days, oldest first. */
   series: DayPrice[];
-  /** Total liquidity of the token's Solana pools, in USD. */
+  /** Liquidity of the token's real Solana pools, in USD (realReserveUsd). */
   reserveUsd: number | null;
   holders: number | null;
   /** Share of the supply the 10 largest holders own, 0–100. */
@@ -81,6 +81,26 @@ export function whatIf(amountTry: number, series: DayPrice[]): number | null {
 export function priceImpact(amountUsd: number, reserveUsd: number | null): number | null {
   if (reserveUsd === null || !(reserveUsd > 0) || !(amountUsd >= 0)) return null;
   return amountUsd / (reserveUsd / 2 + amountUsd);
+}
+
+/** A pool whose reserve is more than this many times its 24 h volume is treated as fake or dead. */
+export const MAX_RESERVE_PER_VOLUME = 50;
+
+/**
+ * The token's real liquidity on Solana: the sum of its top pools' reserves, leaving out pools
+ * whose reserve dwarfs their trading. Spam pools quote a fake price for a worthless token and
+ * claim billions in reserve (on Dec 4, four "MONERO / SOL" pools claimed $2.2 B each, making
+ * SOL's `total_reserve_in_usd` $16 B). Leaving out a real but quiet pool only understates depth.
+ * Null when no pool counts.
+ */
+export function realReserveUsd(pools: { reserveUsd: number | null; volume24hUsd: number | null }[]): number | null {
+  let sum = 0;
+  for (const p of pools) {
+    if (p.reserveUsd === null || !(p.reserveUsd > 0) || p.volume24hUsd === null) continue;
+    if (p.reserveUsd > p.volume24hUsd * MAX_RESERVE_PER_VOLUME) continue;
+    sum += p.reserveUsd;
+  }
+  return sum > 0 ? sum : null;
 }
 
 export type Liquidity = "deep" | "ok" | "thin" | "unknown";

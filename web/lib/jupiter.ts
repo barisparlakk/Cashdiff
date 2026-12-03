@@ -1,4 +1,4 @@
-// Swaps for the save page (docs/INTERFACES.md §14) through Jupiter's Swap API V2, proxied by
+// Swaps for the save page (docs/INTERFACES.md §15) through Jupiter's Swap API V2, proxied by
 // /api/swap/* so an optional JUPITER_API_KEY stays on the server. Only USDC → one of the save
 // options is allowed, within a small amount range: the proxy can't be used as a general swap API.
 // The user's own wallet signs; CashDiff never holds the funds. Pure, tested.

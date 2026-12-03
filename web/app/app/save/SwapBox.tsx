@@ -24,7 +24,7 @@ const bytesToB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharC
 
 /**
  * Swap the amount (in USDC) into this option: quote from Jupiter, sign in the user's own wallet,
- * Jupiter lands it (docs/INTERFACES.md §14). Needs a wallet that can sign: Phantom, Solflare.
+ * Jupiter lands it (docs/INTERFACES.md §15). Needs a wallet that can sign: Phantom, Solflare.
  */
 export default function SwapBox({ o, microUsdc, liraValue, lang, t }: { o: OptionData; microUsdc: number; liraValue: number; lang: Lang; t: SaveCopy }) {
   const { publicKey, signTransaction } = useWallet();
