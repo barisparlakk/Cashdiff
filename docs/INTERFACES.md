@@ -296,7 +296,7 @@ Goal: real unit-economics data without affiliate accounts. Testers record their 
 The rate used to be a fixed `4800` (48.00 TL). On Nov 21 the market was about 50.8, so every payout was about 6% too high. Now the agent keeps the pool's rate current, the same way it already reports prices.
 
 **Agent (policy worker), every 10 minutes:**
-1. Read USDC/TRY from public tickers, no API keys: Binance `USDCTRY`, Binance `USDTTRY`, BtcTurk `USDTTRY` (USDT ≈ USDC).
+1. Read USDC/TRY from four sources: Binance `USDCTRY`, Binance `USDTTRY`, BtcTurk `USDTTRY` (USDT ≈ USDC), and CoinGecko `/api/v3/simple/price?ids=usd-coin&vs_currencies=try` (`coingecko_usdc_try`, added Dec 4 for the Long Tail entry, #95). CoinGecko uses `pro-api.coingecko.com` with the `x-cg-pro-api-key` header when `COINGECKO_API_KEY` is set in `agent/.env`, else the keyless `api.coingecko.com`. The hackathon key ends Dec 31, so the keyless fallback stays.
 2. Need at least 2 answers. Take the **median**; if the sources differ by more than **2%** (`(max − min) / median`), skip this round and log it.
 3. Convert: `kurus_per_usdc = round(median × 100)`.
 4. Post `update_rate` when the rate moved by **≥ 0.1%** from the pool's rate, or the last update is **≥ 30 minutes** old (keeps it well inside `max_rate_age_secs`). A move larger than `max_rate_change_bps` isn't sent; it's logged for the admin.
