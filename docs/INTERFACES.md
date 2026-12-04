@@ -221,11 +221,13 @@ The migration is in `supabase/migrations/`. Summary:
 | `waitlist` | Landing-page sign-ups (`web/`) | `email` (unique), `created_at` |
 | `fx_rates` | Every rate the agent read (§11). Readable by everyone (rate history on the pool page) | `observed_at`, `kurus_per_usdc`, `sources` (jsonb: each source's price), `spread_bps`, `posted` (bool), `tx_signature` (when posted on-chain), `skipped_reason` |
 | `contributions` | Confirmed commissions the agent paid into the pool (§12). Service role only | `order_ref_hash` (unique), `store`, `commission` (kuruş), `kurus_per_usdc` (the pool's rate when sent), `amount_usdc`, `status` (`sending`/`sent`), `tx_signature`, `created_at`, `updated_at` |
+| `savings_swaps` | Refund → savings swaps on mainnet (§15, Long Tail #95). Users insert and read their own; no update or delete | `user_id` (auth user), `wallet` (the signing mainnet wallet), `input_mint` (USDC only), `output_mint` (XAUt0, cbBTC or wrapped SOL only), `in_amount` (micro-USDC), `out_amount` (raw units of the output token), `lira_value_kurus` (the amount the user typed), `request_id` (Jupiter's), `tx_signature` (unique), `created_at` |
 
 - `order_ref_hash = sha256(store + ":" + order_id)`. The raw order ID isn't stored (KVKK: minimum data). It's enough to dedupe.
 - **RLS:**
   - `products` and `price_observations` are readable by everyone (price charts).
   - `policies` and `claims` are readable only by their owner.
+  - `shadow_purchases` and `savings_swaps`: a signed-in user inserts and reads only their own rows.
   - `waitlist` is insert-only for anon.
   - Everything else is service-role only. The agent and Edge Functions use the service-role key.
 
