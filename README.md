@@ -2,9 +2,56 @@
 
 **Price dropped? Get the diff.** You buy something; if its price drops within 30 days, CashDiff pays you the difference in USDC on Solana, up to a cap. No forms and no claims to file: a price agent watches the product, and an on-chain program pays out when the drop holds.
 
-Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solana devnet** with test USDC.
+Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solana devnet** with test USDC, except the new save page (below), which uses Solana mainnet.
 
 **Follow the project on X: [@cashdiffapp](https://x.com/cashdiffapp)** · Website: [cashdiff.com](https://www.cashdiff.com)
+
+## New since Dec 1: Refund → savings (Long Tail hackathon)
+
+> Our entry to **Long Tail** (CoinGecko API × Superteam, Consumer Apps track). Everything above and below this section is the CashDiff we built for Dev3pack in November; this section is the new, separate feature built from Dec 1.
+
+A CashDiff refund lands as USDC. For a Turkish shopper that is a dollar, and Turkish savers already think in dollars and gold. The new **save page** ([cashdiff.com/app/save](https://www.cashdiff.com/app/save)) shows the refund in lira and lets the shopper keep it in dollars or swap it into **gold (XAUt0), Bitcoin (cbBTC) or SOL**, after comparing them in plain language:
+
+[![The save page: four options, each with its lira price, a 30-day chart, a what-if, a liquidity check and holder notes](docs/images/save.png)](https://www.cashdiff.com/app/save)
+
+- **What it would have done:** "₺500 put in 30 days ago would be ₺481.69 today", from each option's 30-day chart in lira.
+- **Is it easy to swap?** "Yes. This amount barely moves the price", from the token's real liquidity on Solana.
+- **Good to know:** whether the issuer can freeze or mint the token, how many wallets hold it, and whether a few wallets hold most of it.
+- **Swap in one tap:** a quote in lira ("for ₺500 you get about 0.0026 XAUt0"), signed in the shopper's own wallet. CashDiff never holds the money.
+- **From the dashboard:** once refunds are paid, the dashboard says "You've got back ₺X so far. Save it →" and opens the page with that amount.
+
+### How CoinGecko is used
+
+CoinGecko data is the page: without it there's nothing to compare. All reads are on the server, cached for 5 minutes, and attributed on the page ("Data by CoinGecko API"). Code: [`web/lib/coingecko.ts`](web/lib/coingecko.ts), with the plain-language checks in [`web/lib/savings.ts`](web/lib/savings.ts) (unit-tested).
+
+| Endpoint | What it powers |
+|---|---|
+| `/simple/price` (`vs_currencies=try`, 24 h change) | Each option's price in lira. USDC's lira price also converts the refund into USDC for the swap. |
+| `/coins/{id}/market_chart` (`vs_currency=try`, 30 days) | The 30-day chart and the "₺X 30 days ago would be ₺Y today" line. |
+| Onchain `/networks/solana/tokens/{mint}/pools` | "Easy to swap?": estimated price impact of this amount, from the reserves of the token's real Solana pools. Spam pools that claim billions with little trading are left out. |
+| Onchain `/networks/solana/tokens/{mint}/info` | "Good to know": holders, top-10 share, mint and freeze authority. |
+
+### How Solana is used
+
+- **Mainnet tokens:** USDC, XAUt0 (Tether Gold), cbBTC (Coinbase Wrapped BTC) and SOL, all SPL tokens on Solana mainnet.
+- **Swaps through Jupiter** (Swap API V2): our server asks Jupiter for an order, the shopper's wallet (Phantom or Solflare) signs it, and Jupiter lands it. The page links the transaction on Solscan. Our proxy only allows USDC into these three tokens, for 0.10–500 USDC, so it can't be used as a general swap API ([`web/lib/jupiter.ts`](web/lib/jupiter.ts), [`web/app/api/swap/`](web/app/api/swap)).
+- **The refund pool stays on devnet.** The save page is mainnet; the CashDiff program, policies and payouts are unchanged.
+
+The full contract is §15 of [`docs/INTERFACES.md`](docs/INTERFACES.md).
+
+### Run it
+
+```bash
+cd web && cp .env.example .env.local && npm install && npm run dev
+# then open http://localhost:3000/app/save
+```
+
+In `web/.env.local` (server-only; never committed):
+
+| Variable | |
+|---|---|
+| `COINGECKO_API_KEY` | A paid CoinGecko key (the hackathon's Analyst key). Or set `COINGECKO_DEMO_API_KEY` to a free demo key. With neither, the page uses the keyless public API, which is rate-limited. |
+| `JUPITER_API_KEY` | Optional. Without it, Jupiter allows 0.5 requests a second. |
 
 ## Demo
 
@@ -118,7 +165,7 @@ The IDL is [`program/idl/cashdiff.json`](program/idl/cashdiff.json), with TypeSc
 | Folder | What |
 |---|---|
 | [`program/`](program#readme) | Anchor program: pool, LP shares, policies, attestations, claims; tests and devnet scripts |
-| [`web/`](web#readme) | Next.js site: landing page, dashboard, pool page |
+| [`web/`](web#readme) | Next.js site: landing page, dashboard, pool page, save page |
 | [`agent/`](agent#readme) | Price agent: collector, policy worker, drop watcher, rate keeper |
 | [`supabase/`](supabase#readme) | Schema, migrations and Edge Functions |
 | [`extension/`](extension#readme) | Chrome extension (Manifest V3) |
@@ -145,7 +192,7 @@ cd agent && npm install && npm test
 
 ## What's simulated for the hackathon
 
-- **Devnet and test USDC.** No real money moves. The test USDC mint is ours.
+- **Devnet and test USDC.** No real money moves in the refund flow. The test USDC mint is ours. The save page is the exception: its prices and swaps are real, on mainnet, with the shopper's own USDC.
 - **The affiliate network.** Commissions are simulated inside the demo store (pending, then confirmed or reversed). On real Turkish stores the extension runs in **shadow mode**: it records real purchases and prices, without affiliate links, so we can compare the commission we would have earned with what we would have paid out.
 - **One trusted price feed.** The agent is a single signer. Its attestations are on-chain and the program checks them, but you trust the agent's reads.
 - **A shorter gap on devnet.** The real rule is 24 hours between the two attestations; the devnet pool uses 60 seconds so the demo fits on stage.
@@ -153,6 +200,8 @@ cd agent && npm install && npm test
 ## Built with
 
 - **[Solana](https://solana.com)**: the Anchor program holds the pool, the policies and the price attestations, and pays refunds in USDC (devnet).
+- **[CoinGecko API](https://www.coingecko.com/en/api)**: prices in lira, 30-day charts, Solana pool liquidity and token holder data for the save page ([`web/lib/coingecko.ts`](web/lib/coingecko.ts)).
+- **[Jupiter](https://jup.ag)**: the save page's swaps on Solana mainnet, signed in the shopper's own wallet ([`web/lib/jupiter.ts`](web/lib/jupiter.ts)).
 - **[Supabase](https://supabase.com)**: Postgres with row-level security for purchases, prices, claims and commissions; email-code auth shared by the dashboard and the extension; Edge Functions for `create-policy` and the sign-in handoff.
 - **[Firecrawl](https://firecrawl.dev)**: when a store blocks our crawler or renders its price with JavaScript, Firecrawl fetches the page and our own parser reads the price, so the read stays deterministic and attestable ([`agent/src/firecrawl.ts`](agent/src/firecrawl.ts)).
 - **[Pollar](https://pollar.xyz)**: shoppers without a crypto wallet sign in with Google or email and get a Solana wallet for their refunds ([`web/app/app/PollarWallet.tsx`](web/app/app/PollarWallet.tsx)).
