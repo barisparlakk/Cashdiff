@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createApi, ApiError } from '../lib/api.js';
 import { isSolanaAddress } from '../lib/wallet.js';
-import { formatUsdc, newPayouts, payoutMessage, productLabel } from '../lib/payouts.js';
+import { formatTry, formatUsdc, newPayouts, payoutLinks, payoutMessage, payoutNotificationId, productLabel, refundLira, saveUrl } from '../lib/payouts.js';
 import { answerHandoff } from '../lib/handoff.js';
 
 // ---- wallet ------------------------------------------------------------------------------------
@@ -357,3 +357,40 @@ test('handoff: the dashboard signs a signed-out extension in, never a signed-in 
   assert.deepEqual(await answerHandoff({ type: 'cashdiff/sign-in', email: 'b@example.com', code: '123456' }, SITE, api), { ok: false, error: 'already_signed_in' });
   assert.deepEqual(await answerHandoff({ type: 'nope' }, SITE, api), { error: 'unknown_message' });
 });
+
+// ---- "Save it" link after a payout (docs/INTERFACES.md §15) --------------------------------------
+
+test('refundLira rounds like the dashboard SaveLine', () => {
+  // 1.85 USDC at 51.01 TL: 9436.85 kuruş → 9437 → ₺94 in the link.
+  assert.deepEqual(refundLira(1_850_000, 5101), { kurus: 9437, amount: 94 });
+  assert.deepEqual(refundLira(3_920_000, 5101), { kurus: 19996, amount: 200 });
+  assert.equal(refundLira(1_850_000, null), null, 'no rate, no line');
+  assert.equal(refundLira(0, 5101), null);
+  assert.equal(saveUrl(94), 'https://www.cashdiff.com/app/save?amount=94');
+  assert.match(formatTry(9437, 'tr'), /^₺94,37$/);
+  assert.match(formatTry(9437, 'en'), /^₺94\.37$/);
+});
+
+test('payout notification ids carry the buttons, even after the worker restarts', () => {
+  const sig = '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
+  const both = payoutNotificationId({ id: 7, txSignature: sig }, 94);
+  assert.equal(both, `payout:${sig}|94`);
+  assert.deepEqual(payoutLinks(both).map((l) => l.kind), ['tx', 'save']);
+  assert.equal(payoutLinks(both)[1].url, 'https://www.cashdiff.com/app/save?amount=94');
+  assert.deepEqual(payoutLinks(payoutNotificationId({ id: 7, txSignature: null }, 94)).map((l) => l.kind), ['save'], 'no tx: Save it is button 0');
+  assert.deepEqual(payoutLinks(payoutNotificationId({ id: 7, txSignature: sig })).map((l) => l.kind), ['tx'], 'no rate: no Save it');
+  assert.deepEqual(payoutLinks(`payout:${sig}`).map((l) => l.kind), ['tx'], 'ids from before this change still work');
+  assert.deepEqual(payoutLinks('payout:7'), []);
+  assert.deepEqual(payoutLinks('other:1|5'), []);
+});
+
+test('poolRate reads the latest posted rate, null when unreadable', async () => {
+  const urls = [];
+  const fake = (rows, ok = true) => async (url) => (urls.push(url), new Response(JSON.stringify(rows), { status: ok ? 200 : 500 }));
+  const storage = { get: async () => null, set: async () => {}, remove: async () => {} };
+  assert.equal(await createApi({ url: 'https://x', anonKey: 'k', fetch: fake([{ kurus_per_usdc: 5101 }]), storage }).poolRate(), 5101);
+  assert.match(urls[0], /fx_rates\?.*posted=eq\.true.*order=observed_at\.desc&limit=1/);
+  assert.equal(await createApi({ url: 'https://x', anonKey: 'k', fetch: fake([]), storage }).poolRate(), null);
+  assert.equal(await createApi({ url: 'https://x', anonKey: 'k', fetch: fake({ message: 'x' }, false), storage }).poolRate(), null);
+});
+
