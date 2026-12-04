@@ -1,5 +1,5 @@
-// Live TRY→USDC rate (docs/INTERFACES.md §11). Every 10 minutes the policy worker reads public
-// exchange tickers, takes the median, and posts it to the pool with `update_rate` when it moved
+// Live TRY→USDC rate (docs/INTERFACES.md §11). Every 10 minutes the policy worker reads exchange
+// tickers and CoinGecko, takes the median, and posts it to the pool with `update_rate` when it moved
 // enough or the last update is getting old. Every read is recorded in `fx_rates`.
 // The decisions are pure functions (tested in rate.test.ts); RateKeeper does the I/O.
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -12,13 +12,26 @@ export const MIN_MOVE_BPS = 10; // post when the rate moved ≥ 0.1% ...
 export const REFRESH_SECS = 30 * 60; // ... or the pool's rate is ≥ 30 min old (claims need < 1 h)
 export const DEFAULT_MAX_CHANGE_BPS = 500; // the program's limit per update, if the pool doesn't say
 
-type Source = { name: string; url: string; price: (body: any) => unknown };
+type Source = { name: string; url: string; headers?: Record<string, string>; price: (body: any) => unknown };
 
-/** Public tickers, no API keys. USDT/TRY stands in for USDC/TRY (both track the dollar). */
+/**
+ * CoinGecko's USDC price in lira. With `COINGECKO_API_KEY` it uses the paid host and sends the key;
+ * without one, the keyless public API (rate-limited, but 6 calls an hour is far inside it).
+ */
+export function coingeckoSource(key?: string): Source {
+  const path = '/api/v3/simple/price?ids=usd-coin&vs_currencies=try';
+  const price = (b: any) => b?.['usd-coin']?.try;
+  return key
+    ? { name: 'coingecko_usdc_try', url: `https://pro-api.coingecko.com${path}`, headers: { 'x-cg-pro-api-key': key }, price }
+    : { name: 'coingecko_usdc_try', url: `https://api.coingecko.com${path}`, price };
+}
+
+/** Exchange tickers plus CoinGecko. USDT/TRY stands in for USDC/TRY (both track the dollar). */
 export const RATE_SOURCES: Source[] = [
   { name: 'binance_usdc_try', url: 'https://api.binance.com/api/v3/ticker/price?symbol=USDCTRY', price: (b) => b?.price },
   { name: 'binance_usdt_try', url: 'https://api.binance.com/api/v3/ticker/price?symbol=USDTTRY', price: (b) => b?.price },
   { name: 'btcturk_usdt_try', url: 'https://api.btcturk.com/api/v2/ticker?pairSymbol=USDTTRY', price: (b) => b?.data?.[0]?.last },
+  coingeckoSource(process.env.COINGECKO_API_KEY || undefined),
 ];
 
 /** A ticker value as TL per USDC, or null if it isn't a sane number. */
@@ -62,20 +75,20 @@ export function shouldPost(next: number, current: number, lastUpdateSecs: number
   return { post: false, why: 'unchanged' };
 }
 
-type FetchJson = (url: string) => Promise<unknown>;
+type FetchJson = (url: string, headers?: Record<string, string>) => Promise<unknown>;
 
-const fetchJson: FetchJson = async (url) => {
-  const res = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { accept: 'application/json' } });
+const fetchJson: FetchJson = async (url, headers) => {
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { accept: 'application/json', ...headers } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 };
 
 /** Reads every source; a failing source is just left out. */
-export async function readQuotes(get: FetchJson = fetchJson): Promise<Record<string, number>> {
+export async function readQuotes(get: FetchJson = fetchJson, sources: Source[] = RATE_SOURCES): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
   await Promise.all(
-    RATE_SOURCES.map(async (s) => {
-      const q = parseQuote(s.price(await get(s.url).catch(() => null)));
+    sources.map(async (s) => {
+      const q = parseQuote(s.price(await get(s.url, s.headers).catch(() => null)));
       if (q != null) out[s.name] = q;
     }),
   );
