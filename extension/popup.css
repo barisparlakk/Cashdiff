@@ -126,6 +126,9 @@ button.link { border: 0; background: none; color: var(--muted); font-weight: 600
 .balance-amount { font-family: var(--brand-font); font-weight: 700; font-size: 38px; letter-spacing: -0.03em; line-height: 1.1; }
 .balance-amount small { font-size: 16px; color: var(--muted); letter-spacing: 0; }
 .balance-sub { color: var(--muted); font-size: 12.5px; }
+.save-line { font-size: 12.5px; font-weight: 600; }
+.save-line[hidden] { display: none; }
+.save-line a { color: var(--navy); font-weight: 700; }
 
 .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .action {

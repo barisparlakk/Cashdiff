@@ -57,6 +57,8 @@
     paidBody: (name, drop) => `${name} fiyatı ${drop} düştü. Farkı cüzdanına gönderdik.`,
     paidBodyNoDrop: (name) => `${name} fiyatı düştü. Farkı cüzdanına gönderdik.`,
     viewTx: 'İşlemi gör',
+    gotBack: (lira) => `${lira} geri aldın`,
+    saveIt: 'Biriktir →',
     locale: 'tr-TR',
 
     errNetwork: 'Bağlantı hatası. İnternetini kontrol et.',
@@ -169,6 +171,8 @@
     paidBody: (name, drop) => `The price of ${name} dropped ${drop}. We sent the difference to your wallet.`,
     paidBodyNoDrop: (name) => `The price of ${name} dropped. We sent the difference to your wallet.`,
     viewTx: 'View transaction',
+    gotBack: (lira) => `You got back ${lira}`,
+    saveIt: 'Save it →',
     locale: 'en-GB',
 
     errNetwork: 'Connection error. Check your internet.',
