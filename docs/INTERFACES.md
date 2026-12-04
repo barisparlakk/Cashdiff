@@ -410,12 +410,12 @@ A refund arrives as USDC. The save page shows it in lira and lets the shopper ke
 
 - **Nav:** "Biriktir / Save" in `AppNav`.
 - **Dashboard:** with at least one paid refund, "You've got back ₺X so far. Save it →" under the sum. ₺X is the paid USDC at the pool's rate; the link is `/app/save?amount=X`, which fills in the amount.
-- **Extension (Barış, #95):** after a payout, the refund in lira and a "Save it" link to `https://www.cashdiff.com/app/save`.
+- **Extension (Barış, #100):** after a payout, the notification and the popup show "₺X geri aldın · Biriktir →", linking to `/app/save?amount=X`. ₺X uses the latest rate the agent posted (`fx_rates`, `posted = true`), rounded like the dashboard line.
 
-### Planned (Barış, #95)
+### Done (Barış, #95)
 
-- **Rate source:** CoinGecko `usd-coin` in `try` as a third source for §11, next to Binance and BtcTurk.
-- **`savings_swaps` table:** wallet, from and to mint, amounts, quote, tx signature, `created_at`. The web inserts a row after a confirmed swap; a user reads only their own rows (§6).
+- **Rate source (#98):** CoinGecko `usd-coin` in `try` is a fourth source for §11, next to Binance and BtcTurk.
+- **`savings_swaps` table (#99):** one row per confirmed swap, inserted by the web with the user's session; a user reads only their own rows (§6). The web insert is still to do (Selim).
 
 ## Store support (probed Sat Nov 14)
 
