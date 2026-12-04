@@ -17,7 +17,7 @@ A CashDiff refund lands as USDC. For a Turkish shopper that is a dollar, and Tur
 - **What it would have done:** "₺500 put in 30 days ago would be ₺481.69 today", from each option's 30-day chart in lira.
 - **Is it easy to swap?** "Yes. This amount barely moves the price", from the token's real liquidity on Solana.
 - **Good to know:** whether the issuer can freeze or mint the token, how many wallets hold it, and whether a few wallets hold most of it.
-- **Swap in one tap:** a quote in lira ("for ₺500 you get about 0.0026 XAUt0"), signed in the shopper's own wallet. CashDiff never holds the money.
+- **Swap in one tap:** every card shows Jupiter's live price for the amount before any wallet is connected ("₺500 ≈ 0.002641 XAUt0 right now, per Jupiter"); the swap is signed in the shopper's own wallet. CashDiff never holds the money.
 - **From the dashboard:** once refunds are paid, the dashboard says "You've got back ₺X so far. Save it →" and opens the page with that amount.
 
 ### How CoinGecko is used
