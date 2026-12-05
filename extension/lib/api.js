@@ -180,20 +180,6 @@ export function createApi({ url, anonKey, fetch, storage, now = () => Date.now()
     },
 
     /**
-     * The TRY→USDC rate the pool holds: the latest rate the agent posted on-chain (fx_rates is
-     * public, §11). kuruş per USDC, or null if there is none or it can't be read.
-     */
-    async poolRate() {
-      try {
-        const { data } = await call('/rest/v1/fx_rates?select=kurus_per_usdc&posted=eq.true&kurus_per_usdc=not.is.null&order=observed_at.desc&limit=1');
-        const k = Number(data?.[0]?.kurus_per_usdc);
-        return k > 0 ? k : null;
-      } catch {
-        return null;
-      }
-    },
-
-    /**
      * The user's confirmed payouts, newest first (RLS: own claims only; attestations and products
      * are public). paidOnPrice is the higher of the two attested prices, the one the payout used.
      */

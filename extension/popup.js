@@ -2,7 +2,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { createApi, ApiError } from './lib/api.js';
 import { isSolanaAddress } from './lib/wallet.js';
 import { readProduct, shadowStoreFor, toKurus } from './lib/product.js';
-import { DASHBOARD_URL, explorerTx, formatTry, formatUsdc, productLabel, refundLira, saveUrl } from './lib/payouts.js';
+import { DASHBOARD_URL, explorerTx, formatUsdc, productLabel } from './lib/payouts.js';
 
 const { KEY: LANG_KEY, STRINGS, pickLang, formatTL } = globalThis.CashDiffI18n; // lib/i18n.js
 
@@ -21,7 +21,7 @@ let lang = 'tr';
 let t = STRINGS.tr;
 const tl = (k) => formatTL(k, lang);
 // What the last load fetched, so switching language repaints without fetching again.
-const state = { session: null, wallet: null, requests: [], claims: [], shadow: null, rate: null };
+const state = { session: null, wallet: null, requests: [], claims: [], shadow: null };
 
 // ---- Language ------------------------------------------------------------------------------------
 
@@ -136,17 +136,15 @@ $('shadow-save').addEventListener('click', (ev) =>
 async function load() {
   state.session = await api.session().catch(() => null);
   if (state.session) {
-    const [wallet, requests, claims, rate] = await Promise.all([
+    const [wallet, requests, claims] = await Promise.all([
       api.getWallet().catch(() => null),
       api.recentRequests(20).catch(() => []),
       api.recentClaims().catch(() => []),
-      api.poolRate(),
       loadShadow(),
     ]);
     state.wallet = wallet;
     state.requests = requests;
     state.claims = claims;
-    state.rate = rate;
     $('wallet').value = wallet ?? '';
   }
   paint();
@@ -200,10 +198,6 @@ function paint() {
   // Home: total refunded, counts, quick links.
   const total = state.claims.reduce((sum, c) => sum + c.amountUsdc, 0);
   $('total-paid').textContent = formatUsdc(total, lang);
-  // "₺94 geri aldın · Biriktir →": the refunds in lira, and the save page with that amount (§15).
-  const back = refundLira(total, state.rate);
-  $('save-line').hidden = !back;
-  if (back) $('save-line').replaceChildren(`${t.gotBack(formatTry(back.kurus, lang))} · `, link(saveUrl(back.amount), t.saveIt));
   const active = state.requests.filter((r) => r.status === 'accepted' && !paidByPolicy.has(r.policy_id)).length;
   const checking = state.requests.filter((r) => r.status === 'pending').length;
   $('balance-sub').textContent = t.balanceSub(active, checking);
@@ -246,8 +240,6 @@ function paint() {
           const drop = c.purchasePrice != null && c.paidOnPrice != null ? c.purchasePrice - c.paidOnPrice : null;
           const meta = el('span', 'meta', [drop > 0 ? t.dropped(tl(drop)) : null, new Date(c.createdAt).toLocaleDateString(t.locale)].filter(Boolean).join(' · '));
           if (c.txSignature) meta.append(' · ', link(explorerTx(c.txSignature), t.viewTx));
-          const lira = refundLira(c.amountUsdc, state.rate);
-          if (lira) meta.append(' · ', link(saveUrl(lira.amount), t.saveIt));
           li.append(el('span', 'coin', '$'), el('span', 'name', productLabel(c) ?? t.product), el('span', 'amount', `+${formatUsdc(c.amountUsdc, lang)} USDC`), meta);
           return li;
         })),

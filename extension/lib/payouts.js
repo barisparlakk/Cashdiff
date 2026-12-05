@@ -4,43 +4,6 @@
 export const SEEN_KEY = 'seenPayouts';
 export const DASHBOARD_URL = 'https://www.cashdiff.com/app';
 export const explorerTx = (sig) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
-export const SAVE_URL = 'https://www.cashdiff.com/app/save';
-
-/**
- * A refund in lira at the pool's rate, rounded like the dashboard's "Save it" line
- * (web/app/app/Dashboard.tsx, SaveLine; docs/INTERFACES.md §15): kuruş to show, whole lira for the link.
- * null when the rate is unknown or nothing was paid.
- */
-export function refundLira(microUsdc, kurusPerUsdc) {
-  if (!(microUsdc > 0) || !(kurusPerUsdc > 0)) return null;
-  const kurus = Math.round((microUsdc * kurusPerUsdc) / 1e6);
-  return { kurus, amount: Math.round(kurus / 100) };
-}
-
-export const saveUrl = (amount) => `${SAVE_URL}?amount=${amount}`;
-
-/** "₺1.234,56" / "₺1,234.56", like the web's formatTry. */
-export const formatTry = (kurus, lang) =>
-  (kurus / 100).toLocaleString(lang === 'en' ? 'en-US' : 'tr-TR', { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' });
-
-/**
- * A payout notification's id carries what its buttons need, since the service worker may have
- * stopped by the time someone clicks: "payout:<tx signature or claim id>" plus "|<lira>" when the
- * refund's lira amount is known.
- */
-export function payoutNotificationId(claim, amount) {
-  return `payout:${claim.txSignature ?? claim.id}${amount != null ? `|${amount}` : ''}`;
-}
-
-/** The buttons' links for a notification id, in button order: the transaction, then "Save it". */
-export function payoutLinks(id) {
-  if (!id.startsWith('payout:')) return [];
-  const [ref, lira] = id.slice('payout:'.length).split('|');
-  const links = [];
-  if (ref && !/^\d+$/.test(ref)) links.push({ kind: 'tx', url: explorerTx(ref) });
-  if (/^\d+$/.test(lira ?? '') && Number(lira) > 0) links.push({ kind: 'save', url: saveUrl(Number(lira)) });
-  return links;
-}
 
 /**
  * Claims not seen before. The first check for a user only remembers what's already there, so
