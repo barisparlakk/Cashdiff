@@ -3,7 +3,7 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { createApi, ApiError } from './lib/api.js';
 import './lib/i18n.js'; // defines globalThis.CashDiffI18n
-import { DASHBOARD_URL, SEEN_KEY, formatTry, newPayouts, payoutLinks, payoutMessage, payoutNotificationId, refundLira } from './lib/payouts.js';
+import { DASHBOARD_URL, SEEN_KEY, explorerTx, newPayouts, payoutMessage } from './lib/payouts.js';
 import { answerHandoff } from './lib/handoff.js';
 
 const storage = {
@@ -48,8 +48,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 // ---- Payout notifications ------------------------------------------------------------------------
 // Every 30 s while signed in, look for confirmed claims we haven't seen and show a notification:
-// "💸 You've been paid 1.85 USDC · The price of … dropped 89.00 TL.", then "You got back ₺94 · Save it →"
-// with a button to the save page (docs/INTERFACES.md §15). Only our own Supabase is called.
+// "💸 You've been paid 1.85 USDC · The price of … dropped 89.00 TL." Only our own Supabase is called.
 
 const PAYOUT_ALARM = 'payouts';
 
@@ -84,18 +83,15 @@ async function findNewPayouts() {
   const { STRINGS, KEY, pickLang, formatTL } = globalThis.CashDiffI18n;
   const lang = pickLang(await storage.get(KEY), navigator.language);
   const t = STRINGS[lang];
-  const rate = await api.poolRate();
   for (const c of fresh.slice(0, 3)) {
     const { title, message } = payoutMessage(c, t, lang, formatTL);
-    const lira = refundLira(c.amountUsdc, rate);
-    const id = payoutNotificationId(c, lira?.amount);
-    chrome.notifications.create(id, {
+    chrome.notifications.create(`payout:${c.txSignature ?? c.id}`, {
       type: 'basic',
       iconUrl: chrome.runtime.getURL('icons/128.png'),
       title,
       message,
-      contextMessage: lira ? `${t.gotBack(formatTry(lira.kurus, lang))} · ${t.saveIt}` : 'CashDiff · devnet',
-      buttons: payoutLinks(id).map((l) => ({ title: l.kind === 'tx' ? t.viewTx : t.saveIt })),
+      contextMessage: 'CashDiff · devnet',
+      buttons: c.txSignature ? [{ title: t.viewTx }] : [],
       priority: 2,
       requireInteraction: true, // stays until dismissed, so it isn't missed
     });
@@ -106,15 +102,17 @@ async function findNewPayouts() {
   return fresh.length;
 }
 
+const payoutTx = (id) => (id.startsWith('payout:') && !/^payout:\d+$/.test(id) ? id.slice('payout:'.length) : null);
+
 chrome.notifications.onClicked.addListener((id) => {
   if (!id.startsWith('payout:')) return;
   chrome.tabs.create({ url: DASHBOARD_URL });
   chrome.notifications.clear(id);
 });
 
-chrome.notifications.onButtonClicked.addListener((id, index) => {
-  const link = payoutLinks(id)[index];
-  if (link) chrome.tabs.create({ url: link.url });
+chrome.notifications.onButtonClicked.addListener((id) => {
+  const sig = payoutTx(id);
+  if (sig) chrome.tabs.create({ url: explorerTx(sig) });
   chrome.notifications.clear(id);
 });
 
