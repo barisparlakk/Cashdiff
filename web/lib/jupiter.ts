@@ -68,3 +68,51 @@ export function refQuoteFrom(order: unknown): RefQuote | null {
   if (!Number.isFinite(inAmt) || !Number.isFinite(outAmt) || inAmt <= 0 || outAmt <= 0) return null;
   return { inMicroUsdc: inAmt, outRaw: outAmt };
 }
+
+/** A `savings_swaps` row (supabase/migrations/20261204000000_savings_swaps.sql). */
+export type SwapRow = {
+  wallet: string;
+  input_mint: string;
+  output_mint: string;
+  in_amount: number;
+  out_amount: number;
+  lira_value_kurus: number;
+  request_id: string | null;
+  tx_signature: string;
+};
+
+const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
+const posInt = (v: unknown) => {
+  const n = Number(v);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+};
+
+/**
+ * The row to save after Jupiter's /execute returns Success. Amounts come from the execute answer
+ * (what actually landed), falling back to the order. Null when anything would fail the table's checks.
+ */
+export function swapRow(s: {
+  wallet: string;
+  outputMint: string;
+  liraValue: number;
+  order: { requestId?: string; inAmount?: unknown; outAmount?: unknown };
+  result: { signature?: string; inputAmountResult?: unknown; outputAmountResult?: unknown };
+}): SwapRow | null {
+  const inAmount = posInt(s.result.inputAmountResult) ?? posInt(s.order.inAmount);
+  const outAmount = posInt(s.result.outputAmountResult) ?? posInt(s.order.outAmount);
+  const kurus = Math.round(s.liraValue * 100);
+  const sig = s.result.signature ?? "";
+  if (!BASE58.test(s.wallet) || !OUTPUTS.has(s.outputMint) || !SIGNATURE.test(sig)) return null;
+  if (inAmount === null || outAmount === null || !(kurus > 0)) return null;
+  const id = s.order.requestId && s.order.requestId.length <= 200 ? s.order.requestId : null;
+  return {
+    wallet: s.wallet,
+    input_mint: USDC_MINT,
+    output_mint: s.outputMint,
+    in_amount: inAmount,
+    out_amount: outAmount,
+    lira_value_kurus: kurus,
+    request_id: id,
+    tx_signature: sig,
+  };
+}

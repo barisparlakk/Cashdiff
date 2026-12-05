@@ -39,7 +39,8 @@ export default function SavePicker({ snapshot, lang }: { snapshot: Snapshot; lan
   }, []);
   const amount = Math.max(0, Number(raw.replace(",", ".")) || 0);
   const amountUsd = snapshot.usdcTry ? amount / snapshot.usdcTry : 0;
-  const when = new Date(snapshot.at).toLocaleString(LOCALE[lang], { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
+  // Turkey time on both sides: the server (UTC on Vercel) and the browser must render the same text.
+  const when = new Date(snapshot.at).toLocaleString(LOCALE[lang], { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short", timeZone: "Europe/Istanbul" });
 
   return (
     <>

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { executeBody, jupiterHeaders, microUsdcForTry, orderUrl, refQuoteFrom, scaleQuote } from "./jupiter.ts";
+import { executeBody, jupiterHeaders, microUsdcForTry, orderUrl, refQuoteFrom, scaleQuote, swapRow } from "./jupiter.ts";
 import { SAVE_OPTIONS, USDC_MINT } from "./savings.ts";
 
 const GOLD = SAVE_OPTIONS.find((o) => o.id === "gold")!.mint;
@@ -50,4 +50,21 @@ test("no-wallet price: a reference quote scales to the amount typed in", () => {
   assert.equal(refQuoteFrom({ errorMessage: "Route not found" }), null);
   assert.equal(refQuoteFrom({ inAmount: "0", outAmount: "5" }), null);
   assert.equal(refQuoteFrom(null), null);
+});
+
+test("savings_swaps row: from what landed, or null when the table would refuse it", () => {
+  const SIG = "5".repeat(88);
+  const base = { wallet: WALLET, outputMint: GOLD, liraValue: 100, order: { requestId: "req-1", inAmount: "1960000", outAmount: "520" }, result: { signature: SIG, inputAmountResult: "1960000", outputAmountResult: "523" } };
+  assert.deepEqual(swapRow(base), {
+    wallet: WALLET, input_mint: USDC_MINT, output_mint: GOLD, in_amount: 1960000, out_amount: 523,
+    lira_value_kurus: 10000, request_id: "req-1", tx_signature: SIG,
+  });
+  // Execute without amounts: fall back to the order.
+  assert.equal(swapRow({ ...base, result: { signature: SIG } })?.out_amount, 520);
+  assert.equal(swapRow({ ...base, outputMint: USDC_MINT }), null);
+  assert.equal(swapRow({ ...base, result: { ...base.result, signature: "nope" } }), null);
+  assert.equal(swapRow({ ...base, wallet: "0xabc" }), null);
+  assert.equal(swapRow({ ...base, liraValue: 0 }), null);
+  assert.equal(swapRow({ ...base, order: {}, result: { signature: SIG } }), null);
+  assert.equal(swapRow({ ...base, order: { ...base.order, requestId: "x".repeat(201) } })?.request_id, null);
 });

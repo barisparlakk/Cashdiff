@@ -4,13 +4,14 @@ import { useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { VersionedTransaction } from "@solana/web3.js";
-import { MAX_MICRO_USDC, MIN_MICRO_USDC, scaleQuote, type RefQuote } from "@/lib/jupiter";
+import { MAX_MICRO_USDC, MIN_MICRO_USDC, scaleQuote, swapRow, type RefQuote, type SwapRow } from "@/lib/jupiter";
 import type { OptionData } from "@/lib/savings";
 import { formatTry } from "@/lib/money";
+import { supabase } from "@/lib/supabase";
 import type { Lang } from "../../i18n-copy";
 import type { SaveCopy } from "./copy";
 
-type Order = { requestId: string; transaction: string | null; outAmount: string; inUsdValue?: number; outUsdValue?: number; error?: string; errorMessage?: string };
+type Order = { requestId: string; transaction: string | null; inAmount?: string; outAmount: string; inUsdValue?: number; outUsdValue?: number; error?: string; errorMessage?: string };
 type State =
   | { s: "idle" }
   | { s: "quoting" }
@@ -21,6 +22,24 @@ type State =
 
 const b64ToBytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const bytesToB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join(""));
+
+/**
+ * Records a landed swap in `savings_swaps` with the user's own session (RLS: own rows only).
+ * Best effort: without a session there's nothing to save it to, and a failure never hides the
+ * swap, which is already on-chain. 23505 means the row is already there.
+ */
+async function saveSwap(row: SwapRow) {
+  const db = supabase();
+  if (!db) return;
+  try {
+    const { data } = await db.auth.getSession();
+    if (!data.session) return;
+    const { error } = await db.from("savings_swaps").insert(row);
+    if (error && error.code !== "23505") console.error("savings_swaps:", error.message);
+  } catch (e) {
+    console.error("savings_swaps:", e);
+  }
+}
 
 /**
  * Swap the amount (in USDC) into this option: quote from Jupiter, sign in the user's own wallet,
@@ -73,8 +92,10 @@ export default function SwapBox({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ signedTransaction: bytesToB64(signed.serialize()), requestId: order.requestId }),
       });
-      const r = (await res.json()) as { status?: string; signature?: string; outputAmountResult?: string; error?: string };
+      const r = (await res.json()) as { status?: string; signature?: string; inputAmountResult?: string; outputAmountResult?: string; error?: string };
       if (r.status !== "Success" || !r.signature) return setSt({ s: "error", msg: t.swap.failed });
+      const row = publicKey && swapRow({ wallet: publicKey.toBase58(), outputMint: o.mint, liraValue, order, result: r });
+      if (row) void saveSwap(row);
       setSt({ s: "done", signature: r.signature, out: fmtOut(r.outputAmountResult ?? order.outAmount) });
     } catch (e) {
       // Closing the wallet popup rejects; that isn't an error worth shouting about.
