@@ -127,9 +127,6 @@ export const dashCopy = {
       `Daha düşük bir fiyat gördük: ${price} (${seen}). Fiyat düşük kalırsa ödeme yapılır.`,
     dropHeld: "Düşüş sürdü, ödeme yapılıyor…",
     paidOut: (usdc: string) => `${usdc} ödendi`,
-    // Save page link (/app/save, docs/INTERFACES.md §15)
-    gotBack: (tl: string) => `Şimdiye kadar ${tl} geri aldın.`,
-    saveIt: "Biriktir",
     payoutsTitle: "Ödemelerin",
     payoutAnnounce: (name: string, usdc: string) => `${name} için ${usdc} ödendi.`,
     chartLabel: (paid: string, low: string) => `Ödediğin ${paid}, en düşük fiyat ${low}`,
@@ -256,9 +253,6 @@ export const dashCopy = {
       `We saw a lower price: ${price} (${seen}). If it stays low, you’ll be paid.`,
     dropHeld: "The drop held. Paying out…",
     paidOut: (usdc: string) => `${usdc} paid`,
-    // Save page link (/app/save, docs/INTERFACES.md §15)
-    gotBack: (tl: string) => `You've got back ${tl} so far.`,
-    saveIt: "Save it",
     payoutsTitle: "Your payouts",
     payoutAnnounce: (name: string, usdc: string) => `${usdc} paid for ${name}.`,
     chartLabel: (paid: string, low: string) => `You paid ${paid}, lowest price ${low}`,
