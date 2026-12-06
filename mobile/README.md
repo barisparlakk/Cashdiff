@@ -36,6 +36,13 @@ On Windows:
 
 - If the emulator closes right after it starts, start it with software graphics: `emulator -avd cashdiff -gpu swiftshader_indirect`.
 - If `adb devices` shows `unauthorized`, run `adb kill-server`, then `adb devices`.
+- **Build fails with "Filename longer than 260 characters":** the SDK's default CMake 3.22.1 comes with a ninja that ignores Windows long paths. Fix it like this:
+  1. Turn on long paths once (`LongPathsEnabled` = 1).
+  2. Install a newer CMake: `sdkmanager "cmake;3.31.6"`.
+  3. Add `cmake.dir=C:/Users/<you>/AppData/Local/Android/Sdk/cmake/3.31.6` to `android/local.properties`. Use forward slashes there, because a backslash escapes the next character in a `.properties` file.
+  4. Delete the old `.cxx` folders and build again.
+- Build only what the emulator runs while testing: `cd android && gradlew assembleRelease -PreactNativeArchitectures=x86_64`. The first build takes about 25 minutes.
+- If the emulator freezes during a build, give it less memory (`hw.ramSize=4096` in its `config.ini`), or run `gradlew --stop` first.
 
 ## Testing
 
