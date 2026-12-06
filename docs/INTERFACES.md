@@ -354,6 +354,89 @@ A voice answer to "why haven't I been paid yet?" on the dashboard, through an El
 - **Session route** `POST /api/voice/session`: needs the Supabase access token, checks it with `auth.getUser`, returns an ElevenLabs conversation token. `ELEVENLABS_API_KEY` and `ELEVENLABS_AGENT_ID` are server-only Vercel env vars. Without them the route answers 503 and the dashboard hides the call button.
 - **Limits** are set on the agent, not in `web/`: max duration 120 s, a daily call limit, a credit limit on the key, shortest retention.
 
+## 15. Seeker app (`mobile/`) — *Proposed (Barış, Dec 6); app by Selim and Barış, #107*
+
+A native Android app for the Long Tail **Seeker Mobile Apps with CoinGecko Data** track. Plan and dates: #107. Nothing changes in `program/`.
+
+**Who owns what in `mobile/`.**
+- Selim: the app shell, the wallet, Refunds, Product and the Genesis Token check.
+- Barış: the share-to-track screen (`app/track.tsx`, `features/track/`) and push registration (`features/push/`).
+- Each person touches only their own files. A shared file (`copy.ts`, `app/_layout.tsx`) is changed in a small PR the other person skims.
+
+**What ships in the APK.**
+- `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`, which are public anyway. Nothing else.
+- The CoinGecko key lives only in the `market` Edge Function's secrets (below).
+
+**Sign-in and wallet.**
+- Supabase email code, the same as the extension (§7). The session is stored on the device with AsyncStorage.
+- **Wallet:**
+  1. MWA connect, then Sign In With Solana.
+  2. The app saves `users.wallet_address` with the user's own session (RLS "update own wallet", §6, unchanged).
+- The signature proves ownership only to the app. The table still trusts the user's session, as it does for the web and the extension.
+
+### Market data: `GET /functions/v1/market` (Barış)
+
+CoinGecko's USDC price in lira, now and per day, in our units (§1).
+- **Request:** `?days=N`, where N is 1–365 (default 30).
+- **Auth:** the anon key is enough (`Authorization: Bearer <anon key>`, JWT verification on). A signed-in user's token works too.
+
+Response `200`:
+```json
+{
+  "kurus_per_usdc": 5095,
+  "at": "2026-12-06T13:00:00.000Z",
+  "history": [{ "day": "2026-11-06", "kurus_per_usdc": 5032 }, …],
+  "attribution": { "text": "Data by CoinGecko", "url": "https://www.coingecko.com/en/coins/usd-coin" }
+}
+```
+
+- **`kurus_per_usdc`:** an integer, the same unit as the pool's rate (§1, §11). It's TL per USDC × 100, rounded.
+- **`at`:** CoinGecko's own update time.
+- **`history`:** one value per UTC day, oldest first, the last price CoinGecko has for that day. Today is included.
+- **`attribution`:** the app shows `attribution.text` linked to `attribution.url` on every screen that uses these numbers (CoinGecko's attribution guide).
+- **Errors:** `{ "error", "message" }`. They are `400 bad_input` (days out of range), `405 method_not_allowed`, and `502 upstream_failed` (CoinGecko is down or rate-limited, and there's nothing in the cache).
+- **Cache:** 5 minutes per `days` value inside the function, plus `Cache-Control: public, max-age=300`.
+- **Keys and fallbacks:**
+  - With `COINGECKO_API_KEY` (the hackathon's Analyst key, a function secret): `pro-api.coingecko.com` with `x-cg-pro-api-key`.
+  - With `COINGECKO_DEMO_API_KEY`: `api.coingecko.com` with `x-cg-demo-api-key`.
+  - With neither: keyless `api.coingecko.com`. The Analyst key ends Dec 31, so the fallback matters.
+- **CoinGecko calls:**
+  - `/simple/price?ids=usd-coin&vs_currencies=try&include_last_updated_at=true` for the current rate.
+  - `/coins/usd-coin/market_chart?vs_currency=try&days=N&interval=daily` for the history.
+
+### What the app computes with it (Selim)
+
+**Product in TRY and USD ("the price didn't drop, the lira did").**
+- **Data:** read the product's `price_observations` (public, §6) for `product_id`, ordered by `observed_at`. Take `product_id` from the user's own `policies` row.
+- **Formula:** each price in micro-USDC = `price × 1_000_000 / kurus_per_usdc`, using that UTC day's rate. If a day has no rate, use the nearest earlier day. This is the same integer formula as the payout (§1).
+
+**What a refund is really worth.**
+- **Data:** the user's own `claims` (`status = 'confirmed'`).
+- **Paid then:** `amount_usdc × rate(created_at day) / 1_000_000` kuruş.
+- **Worth now:** `amount_usdc × kurus_per_usdc / 1_000_000` kuruş.
+- **Shown:** both numbers, plus the difference. Kept in lira, the refund would still be the "then" amount.
+
+### Share to track (Barış)
+
+1. **Entry:** an Android `SEND` intent with `text/plain` (the store app's Share menu), or the deep link `cashdiff://track?url=<encoded product URL>`.
+2. **URL:** the app takes the first `https://` URL in the shared text. If the store isn't a policy store (§5: `demo`, `vatan`, `mediamarkt`), it says so and stops; Trendyol and Hepsiburada links get "not supported yet".
+3. **Form:** the user confirms the price they paid (TL) and the order number. The app sends `create-policy` (§5, unchanged), so `purchased_at` is now unless the user changes it.
+4. **Status:** the app watches its `policy_requests` row until it's `accepted` or `rejected`, and shows the reason.
+- The order number is sent once and never stored on the device (KVKK: only `order_ref_hash` is kept, by the function).
+
+### Push on payout (Barış)
+
+- **Table `push_tokens`:**
+  - Columns: `id`, `user_id` (default `auth.uid()`), `expo_token` (unique), `created_at`, `updated_at`.
+  - RLS: a user inserts, reads and deletes only their own rows. The agent reads with the service role.
+- **Registration:** the app registers after sign-in, and deletes its token on sign-out.
+- **Sending:** when the agent sees a claim go `confirmed`, it sends one Expo push (`https://exp.host/--/api/v2/push/send`) to each of the policy owner's tokens:
+  - title "Fiyat düştü" / "Price dropped"
+  - body "₺X fark, Y USDC cüzdanında" / "₺X back, Y USDC in your wallet"
+  - `data: { "type": "refund", "policy_id" }`
+- **Failures:** a failed push is logged and never retried in a loop. A `DeviceNotRegistered` answer deletes that token.
+- **Release builds:** Android pushes need FCM credentials in EAS. Without them, the Refunds screen still shows the payout on its next refresh.
+
 ## Store support (probed Sat Nov 14)
 
 | Store | Plain fetch | Price source | Collector |

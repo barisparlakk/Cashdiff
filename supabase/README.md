@@ -10,6 +10,7 @@ Database schema and Edge Functions for CashDiff. The contract is `docs/INTERFACE
   - `20261126000000_contributions.sql`: `contributions`, confirmed commissions the agent paid into the pool (service role only; INTERFACES §12). Applied Nov 26.
 - `functions/create-policy/`: `POST /functions/v1/create-policy`. Checks the signed-in user and the order, then saves a `pending` policy request for the agent. Logic in `handler.ts`, Deno entry in `index.ts`.
 - `functions/sign-in-code/`: `POST /functions/v1/sign-in-code`. For a signed-in user, a one-time email code for their own account (no email is sent), so the dashboard and the extension can sign each other in (INTERFACES §7). Deployed Nov 23 from the dashboard editor (single-file build of `index.ts` + `handler.ts`), JWT verification on.
+- `functions/market/`: `GET /functions/v1/market?days=N`. CoinGecko's USDC price in lira, now and per UTC day, in kuruş per USDC, for the Seeker app (INTERFACES §15). The CoinGecko key stays in the function's secrets: `COINGECKO_API_KEY` (paid) or `COINGECKO_DEMO_API_KEY` (free). Without either, it calls CoinGecko's keyless public API. Cached 5 minutes. Keep JWT verification on: the app calls it with the anon key.
 - `functions/_shared/normalize.ts`: a **copy** of `agent/src/normalize.ts` (Edge Functions can't import outside `functions/`). A test fails if they differ.
 
 ## Apply migrations
