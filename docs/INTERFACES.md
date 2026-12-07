@@ -219,6 +219,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `affiliate_events` | Simulated affiliate network (`demo-store/lib/affiliate.ts`) | `order_ref_hash`, `store`, `sale_amount`, `commission` (kuruş, 4%), `status` (`sale_pending`/`confirmed`/`reversed`). Append-only: one row per status change, the latest row is the current status. `confirmed` is final and is what gets contributed to the pool |
 | `shadow_purchases` | Self-reported real-store purchases (§10). Users insert and read their own | `user_id`, `store` (`vatan`/`mediamarkt`/`hepsiburada`), `product_url` (the store's canonical URL), `title`, `paid_price` (kuruş, what the tester says they paid), `page_price` (kuruş on the page when recorded, may be null), `currency`, `category`, `seller`, `purchased_on` (date), `created_at`. Unique per user, product and date |
 | `waitlist` | Landing-page sign-ups (`web/`) | `email` (unique), `created_at` |
+| `feedback` | Front-page feedback form (`web/` `/api/feedback`, `lib/feedback.ts`) — *Proposed (Selim, Dec 7)* | `kind` (`idea`/`bug`/`question`), `message` (5–2000 characters), `email` (only if the visitor wants an answer, else null), `lang` (`tr`/`en`), `created_at` |
 | `fx_rates` | Every rate the agent read (§11). Readable by everyone (rate history on the pool page) | `observed_at`, `kurus_per_usdc`, `sources` (jsonb: each source's price), `spread_bps`, `posted` (bool), `tx_signature` (when posted on-chain), `skipped_reason` |
 | `contributions` | Confirmed commissions the agent paid into the pool (§12). Service role only | `order_ref_hash` (unique), `store`, `commission` (kuruş), `kurus_per_usdc` (the pool's rate when sent), `amount_usdc`, `status` (`sending`/`sent`), `tx_signature`, `created_at`, `updated_at` |
 
@@ -226,7 +227,7 @@ The migration is in `supabase/migrations/`. Summary:
 - **RLS:**
   - `products` and `price_observations` are readable by everyone (price charts).
   - `policies` and `claims` are readable only by their owner.
-  - `waitlist` is insert-only for anon.
+  - `waitlist` and `feedback` are insert-only for anon. Feedback is read with the service role (Supabase dashboard).
   - Everything else is service-role only. The agent and Edge Functions use the service-role key.
 
 ## 7. Auth between extension and web — *Extension sign-in implemented (Barış, Nov 17); sign-in handoff implemented (web: Selim, Nov 22; Edge Function and extension: Barış, Nov 23)*
