@@ -9,11 +9,11 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 
 ## Tabs
 
-| Tab                      | File                                                   | What it shows                                         |
-| ------------------------ | ------------------------------------------------------ | ----------------------------------------------------- |
-| Alışverişler (Purchases) | [`app/(tabs)/index.tsx`](<app/(tabs)/index.tsx>)       | Tracked products, filled by share-to-track            |
-| İadeler (Refunds)        | [`app/(tabs)/refunds.tsx`](<app/(tabs)/refunds.tsx>)   | Payouts, and what each refund is really worth         |
-| Ayarlar (Settings)       | [`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>) | The wallet. For now, this is the template's MWA panel |
+| Tab                      | File                                                   | What it shows                                 |
+| ------------------------ | ------------------------------------------------------ | --------------------------------------------- |
+| Alışverişler (Purchases) | [`app/(tabs)/index.tsx`](<app/(tabs)/index.tsx>)       | Tracked products, filled by share-to-track    |
+| İadeler (Refunds)        | [`app/(tabs)/refunds.tsx`](<app/(tabs)/refunds.tsx>)   | Payouts, and what each refund is really worth |
+| Ayarlar (Settings)       | [`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>) | Email sign-in and the payout wallet           |
 
 All user-facing text is in [`constants/copy.ts`](constants/copy.ts). It's Turkish first, with English under the same keys.
 
@@ -22,6 +22,23 @@ All user-facing text is in [`constants/copy.ts`](constants/copy.ts). It's Turkis
 Copy `.env.example` to `.env` and fill in the project URL and anon key. Both are public. The CoinGecko key is not in the app; it lives in the Supabase `market` function's secrets. Without `.env`, screens that need the server say so instead of crashing.
 
 There's one Supabase client, [`utils/supabase.ts`](utils/supabase.ts). It keeps the session in AsyncStorage, and `useSession()` gives the signed-in session to any screen.
+
+## Sign-in and payout wallet
+
+Settings ([`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>)) uses the code in [`features/wallet/`](features/wallet/).
+
+1. **Email code** ([`email-sign-in.tsx`](features/wallet/email-sign-in.tsx)). This is the same Supabase one-time code as the web and the extension (INTERFACES §7). Sign-out is `scope: 'local'`, so the web and extension stay signed in.
+2. **Payout wallet** ([`wallet-feature.tsx`](features/wallet/wallet-feature.tsx)). "Cüzdanla giriş yap" connects through Mobile Wallet Adapter and asks for Sign In With Solana in the same wallet launch.
+   - Before saving, the app checks three things:
+     - the address is the key that signed
+     - the signed text carries this sign-in's random nonce
+     - the Ed25519 signature is valid
+   - Then it saves `users.wallet_address` with the user's own session.
+   - If another wallet is connected later, the app offers to switch.
+   - A wallet already linked to another account gets "Bu cüzdan başka bir CashDiff hesabına bağlı".
+   - Signing is free and needs no SOL, so it works with an empty wallet.
+
+The pure rules (email, code, sign-in check, what to show) are in [`wallet-logic.ts`](features/wallet/wallet-logic.ts) and tested in `wallet-logic.test.ts`.
 
 ## Share to track
 
@@ -87,11 +104,11 @@ npm run test:coverage  # run once with a coverage report
 
 L1 and L2 both run on every commit and need nothing but Node. L3 drives the built app on an emulator against a real wallet app, so it runs when you ask for it.
 
-| Layer  | Scope                                         | Example                                                                             |
-| ------ | --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **L1** | Pure functions, no React                      | [`ellipsify.test.ts`](utils/ellipsify.test.ts)                                      |
-| **L2** | Components and hooks, wallet transport mocked | [`account-feature-index.test.tsx`](features/account/account-feature-index.test.tsx) |
-| **L3** | The built app, a real emulator, a real wallet | [`e2e/fakewallet.sh`](e2e/fakewallet.sh)                                            |
+| Layer  | Scope                                         | Example                                                           |
+| ------ | --------------------------------------------- | ----------------------------------------------------------------- |
+| **L1** | Pure functions, no React                      | [`ellipsify.test.ts`](utils/ellipsify.test.ts)                    |
+| **L2** | Components and hooks, wallet transport mocked | [`track-feature.test.tsx`](features/track/track-feature.test.tsx) |
+| **L3** | The built app, a real emulator, a real wallet | [`e2e/fakewallet.sh`](e2e/fakewallet.sh)                          |
 
 **L1** tests import a function and assert on its output — the formatting helpers in [`utils/`](utils) are the whole of it, because that is the whole of this template's logic that does not need React.
 
@@ -121,8 +138,8 @@ A few conventions worth knowing before you add to the suite.
 **`render` is async.** React Native Testing Library v14 returns a promise from `render`, `fireEvent` and `rerender`. Await them, and query through the awaited result rather than the `screen` global:
 
 ```tsx
-const screen = await renderWithProviders(<AccountFeatureIndex />)
-await fireEvent.press(screen.getByRole('button', { name: /sign transaction/i }))
+const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+await fireEvent.press(screen.getByText(/^ayarlara git$/i))
 ```
 
 The `screen` export is reassigned internally by `render`, which a static ESM import will not observe — so it stays stuck on the "render has not been called" stub. The awaited render result carries the same queries and always works.
