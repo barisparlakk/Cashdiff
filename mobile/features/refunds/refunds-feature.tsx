@@ -1,7 +1,7 @@
 // The Refunds tab (docs/INTERFACES.md §15): the payout wallet's USDC, every confirmed refund, and
 // "what your refund is really worth": the USDC in lira today next to the same money kept in lira.
 import { useFocusEffect, useRouter } from 'expo-router'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { EmptyState } from '@/components/empty-state'
@@ -28,6 +28,13 @@ export function RefundsFeature({ userId }: { userId: string | null }) {
     await Promise.all([payouts.refetch(), saved ? balance.refetch() : null, market.refetch()])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saved])
+
+  // A new refund from the 30 s poll means new USDC in the wallet, so read the balance again then too.
+  const payoutCount = payouts.data?.length
+  useEffect(() => {
+    if (payoutCount && saved) void balance.refetch()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payoutCount, saved])
 
   // Coming back to the tab re-reads everything, so a refund paid meanwhile shows up.
   useFocusEffect(
