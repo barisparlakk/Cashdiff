@@ -38,12 +38,14 @@ async function registerForPush(): Promise<void> {
       importance: Notifications.AndroidImportance.HIGH,
     })
   }
+  // Without a project id there's no token to get, so don't ask for permission for nothing.
+  const projectId = easProjectId(Constants)
+  if (!projectId) return console.warn('push: no EAS project id in this build (run `eas init`)')
+
   let { status } = await Notifications.getPermissionsAsync()
   if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status
   if (status !== 'granted') return
 
-  const projectId = easProjectId(Constants)
-  if (!projectId) return console.warn('push: no EAS project id in this build (run `eas init`)')
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId })
   await saveToken(supabase, AsyncStorage, token)
 }
