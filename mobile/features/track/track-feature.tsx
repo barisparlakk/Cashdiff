@@ -159,13 +159,19 @@ function RequestStatus({
   accessToken: string
   onAnother: () => void
 }) {
-  const { data: row, isError } = useTrackRequest(requestId, accessToken)
+  const { data: row, isError, timedOut, checkAgain } = useTrackRequest(requestId, accessToken)
   const card = [appStyles.card, appStyles.stack, { padding: 16, margin: 8 }]
 
   if (!row || row.status === 'pending') {
     return (
       <View style={card}>
-        {isError && !row ? (
+        {timedOut ? (
+          <>
+            <Text style={{ fontWeight: '600' }}>{t.track.stillPending}</Text>
+            <Text style={muted}>{t.track.stillPendingHint}</Text>
+            <Button title={t.track.checkAgain} onPress={checkAgain} />
+          </>
+        ) : isError && !row ? (
           <Text style={appStyles.textDanger}>{t.track.statusFailed}</Text>
         ) : (
           <>

@@ -1,6 +1,7 @@
 import { fireEvent } from '@testing-library/react-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TrackFeature } from '@/features/track/track-feature'
+import { POLL_LIMIT_MS } from '@/features/track/use-track-request'
 import { renderWithProviders } from '@/test/test-utils'
 
 const state = vi.hoisted(() => ({ session: null as { access_token: string } | null | undefined }))
@@ -77,5 +78,30 @@ describe('TrackFeature', () => {
     // The first read says pending; the next poll (3 s later) says accepted.
     expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
     expect(screen.getByText(/12\.999,90 ₺ altına düşerse/)).toBeTruthy()
+  }, 10_000)
+
+  it('stops polling after 2 minutes and lets the user check again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const pending = { status: 'pending', reason: null, observed_price: null }
+      rows = Array.from({ length: 100 }, () => ({ ...pending }))
+      const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+      await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+      await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+      await fireEvent.press(screen.getByText(/^koru$/i))
+      expect(await screen.findByText('Fiyat kontrol ediliyor…')).toBeTruthy()
+
+      await vi.advanceTimersByTimeAsync(POLL_LIMIT_MS)
+      expect(await screen.findByText('Hâlâ kontrol ediliyor')).toBeTruthy()
+      const reads = fetchMock.mock.calls.length
+      await vi.advanceTimersByTimeAsync(30_000)
+      expect(fetchMock.mock.calls.length).toBe(reads)
+
+      rows = [{ status: 'accepted', reason: null, observed_price: 1_299_990 }]
+      await fireEvent.press(screen.getByText(/^tekrar kontrol et$/i))
+      expect(await screen.findByText('Korunuyor')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
   }, 10_000)
 })

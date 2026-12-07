@@ -396,14 +396,14 @@ Response `200`:
 - **`history`:** one value per UTC day, oldest first, the last price CoinGecko has for that day. Today is included.
 - **`attribution`:** the app shows `attribution.text` linked to `attribution.url` on every screen that uses these numbers (CoinGecko's attribution guide).
 - **Errors:** `{ "error", "message" }`. They are `400 bad_input` (days out of range), `405 method_not_allowed`, and `502 upstream_failed` (CoinGecko is down or rate-limited, and there's nothing in the cache).
-- **Cache:** 5 minutes per `days` value inside the function, plus `Cache-Control: public, max-age=300`.
+- **Cache:** the function always fetches the full 365 days and slices it for each `days` value, so one cached answer (5 minutes) serves every request and cycling `days` costs no extra CoinGecko calls. Plus `Cache-Control: public, max-age=300`.
 - **Keys and fallbacks:**
   - With `COINGECKO_API_KEY` (the hackathon's Analyst key, a function secret): `pro-api.coingecko.com` with `x-cg-pro-api-key`.
   - With `COINGECKO_DEMO_API_KEY`: `api.coingecko.com` with `x-cg-demo-api-key`.
   - With neither: keyless `api.coingecko.com`. The Analyst key ends Dec 31, so the fallback matters.
 - **CoinGecko calls:**
   - `/simple/price?ids=usd-coin&vs_currencies=try&include_last_updated_at=true` for the current rate.
-  - `/coins/usd-coin/market_chart?vs_currency=try&days=N&interval=daily` for the history.
+  - `/coins/usd-coin/market_chart?vs_currency=try&days=365&interval=daily` for the history.
 
 ### What the app computes with it (Selim)
 
