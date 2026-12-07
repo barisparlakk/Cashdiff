@@ -4,8 +4,9 @@ import { useCallback, useState } from 'react'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { EmptyState } from '@/components/empty-state'
-import { appStyles } from '@/constants/app-styles'
+import { Pill, PillTone } from '@/components/pill'
 import { t } from '@/constants/copy'
+import { colors, ui } from '@/constants/theme'
 import { formatUsdc } from '@/features/refunds/refunds-logic'
 import { formatKurus } from '@/features/track/track-url'
 import { Purchase } from './product-api'
@@ -28,7 +29,7 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
 
   if (!userId) {
     return (
-      <View style={[appStyles.stack, { paddingVertical: 16 }]}>
+      <View style={ui.content}>
         <EmptyState title={t.purchases.empty} hint={t.purchases.signInHint} />
         {track}
       </View>
@@ -38,7 +39,7 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
   const list = purchases.data ?? []
   return (
     <ScrollView
-      contentContainerStyle={[appStyles.stack, { gap: 12, paddingVertical: 16 }]}
+      contentContainerStyle={ui.content}
       refreshControl={
         <RefreshControl
           onRefresh={async () => {
@@ -47,52 +48,69 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
             setRefreshing(false)
           }}
           refreshing={refreshing}
+          colors={[colors.navy]}
+          progressBackgroundColor={colors.yellow}
+          tintColor={colors.yellow}
         />
       }
     >
       {track}
       {purchases.isPending ? (
-        <ActivityIndicator />
+        <ActivityIndicator color={colors.yellow} />
       ) : purchases.isError ? (
-        <Text style={appStyles.textDanger}>{t.purchases.readFailed}</Text>
+        <Text style={ui.danger}>{t.purchases.readFailed}</Text>
       ) : list.length === 0 ? (
         <EmptyState title={t.purchases.empty} hint={t.purchases.hint} />
       ) : (
-        list.map((p) => (
-          <PurchaseRow
-            key={p.policyId}
-            onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.policyId } })}
-            purchase={p}
-          />
-        ))
+        <>
+          <Text style={[ui.label, { marginTop: 6 }]}>{t.purchases.title}</Text>
+          {list.map((p) => (
+            <PurchaseRow
+              key={p.policyId}
+              onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.policyId } })}
+              purchase={p}
+            />
+          ))}
+        </>
       )}
     </ScrollView>
   )
 }
 
+const tone: Record<Purchase['status'], PillTone> = {
+  pending: 'muted',
+  active: 'up',
+  paid: 'yellow',
+  expired: 'muted',
+  cancelled: 'muted',
+}
+
 function PurchaseRow({ onPress, purchase: p }: { onPress: () => void; purchase: Purchase }) {
-  const status = t.purchases.status[p.status]
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [appStyles.card, appStyles.stack, { opacity: pressed ? 0.7 : 1, padding: 12 }]}
+      style={({ pressed }) => [ui.card, pressed && { backgroundColor: colors.cardRaised }]}
     >
-      <Text numberOfLines={2} style={{ fontWeight: '600' }}>
-        {p.title ?? t.product.title}
-      </Text>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={{ color: '#555555' }}>
-          {t.purchases.paidPrice.replace('{price}', formatKurus(p.purchasePrice))}
+      <View style={[ui.row, { alignItems: 'flex-start' }]}>
+        <Text numberOfLines={2} style={[ui.h3, { flex: 1 }]}>
+          {p.title ?? t.product.title}
         </Text>
-        <Text style={p.status === 'active' || p.status === 'paid' ? appStyles.textSuccess : { color: '#555555' }}>
-          {status}
-        </Text>
+        <Text style={{ color: colors.muted, fontSize: 22, lineHeight: 22 }}>›</Text>
+      </View>
+      <View style={ui.row}>
+        <Text style={ui.muted}>{t.purchases.paidPrice.replace('{price}', formatKurus(p.purchasePrice))}</Text>
+        <Pill label={t.purchases.status[p.status]} tone={tone[p.status]} />
       </View>
       {p.paidUsdc !== null ? (
-        <Text style={appStyles.textSuccess}>{t.purchases.paidUsdc.replace('{amount}', formatUsdc(p.paidUsdc))}</Text>
+        <>
+          <View style={ui.divider} />
+          <Text style={[ui.strong, { color: colors.yellow }]}>
+            {t.purchases.paidUsdc.replace('{amount}', formatUsdc(p.paidUsdc))}
+          </Text>
+        </>
       ) : p.status === 'active' ? (
-        <Text style={{ color: '#555555' }}>{t.purchases.until.replace('{date}', localDate(p.expiresAt))}</Text>
+        <Text style={ui.small}>{t.purchases.until.replace('{date}', localDate(p.expiresAt))}</Text>
       ) : null}
     </Pressable>
   )

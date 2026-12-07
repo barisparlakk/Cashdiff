@@ -27,7 +27,7 @@ vi.mock('@/features/product/use-product', () => ({
   useMarketFor: () => state.market,
 }))
 vi.mock('expo-router', () => ({ useRouter: () => router, useFocusEffect: () => {} }))
-vi.mock('react-native-svg', () => ({ default: () => null, Line: () => null, Polyline: () => null }))
+vi.mock('react-native-svg', () => ({ default: () => null, Circle: () => null, Line: () => null, Polyline: () => null }))
 
 const purchase: Purchase = {
   policyId: 'pol-1',

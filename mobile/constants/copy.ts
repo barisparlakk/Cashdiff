@@ -3,6 +3,7 @@
 
 export const copy = {
   tr: {
+    brand: { network: 'Devnet' },
     tabs: { purchases: 'Alışverişler', refunds: 'İadeler', settings: 'Ayarlar' },
     purchases: {
       title: 'Alışverişler',
@@ -29,7 +30,7 @@ export const copy = {
       yourPrice: 'Ödediğin fiyat',
       todayPrice: 'Bugünkü fiyat',
       chartTitle: 'Fiyat: lira mı, dolar mı?',
-      chartHint: 'İki çizgi de 100’den başlar. Kırmızı TL fiyatı, yeşil aynı fiyatın dolar (USDC) karşılığı.',
+      chartHint: 'İki çizgi de 100’den başlar. Kırmızı TL fiyatı, sarı aynı fiyatın dolar (USDC) karşılığı.',
       tryLine: 'TL fiyatı',
       usdLine: 'Dolar fiyatı',
       changeTry: 'TL’de',
@@ -161,6 +162,7 @@ export const copy = {
     },
   },
   en: {
+    brand: { network: 'Devnet' },
     tabs: { purchases: 'Purchases', refunds: 'Refunds', settings: 'Settings' },
     purchases: {
       title: 'Purchases',
@@ -187,7 +189,7 @@ export const copy = {
       yourPrice: 'You paid',
       todayPrice: 'Price today',
       chartTitle: 'The price: lira or dollars?',
-      chartHint: 'Both lines start at 100. Red is the price in lira, green is the same price in dollars (USDC).',
+      chartHint: 'Both lines start at 100. Red is the price in lira, yellow is the same price in dollars (USDC).',
       tryLine: 'Price in lira',
       usdLine: 'Price in dollars',
       changeTry: 'In lira',

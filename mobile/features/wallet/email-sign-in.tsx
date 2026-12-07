@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import { Text, TextInput, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
-import { appStyles } from '@/constants/app-styles'
 import { t } from '@/constants/copy'
+import { colors, ui } from '@/constants/theme'
 import { supabase } from '@/utils/supabase'
 import { isEmail, normalizeCode, verifyErrorKind } from './wallet-logic'
 
@@ -45,12 +45,12 @@ export function EmailSignIn() {
   }
 
   return (
-    <View style={appStyles.stack}>
-      <Text style={appStyles.title}>{t.settings.signInTitle}</Text>
+    <View style={{ gap: 10 }}>
+      <Text style={ui.h2}>{t.settings.signInTitle}</Text>
       {sentTo === null ? (
         <>
-          <Text style={{ color: '#555555' }}>{t.settings.signInHint}</Text>
-          <Text>{t.settings.emailLabel}</Text>
+          <Text style={ui.muted}>{t.settings.signInHint}</Text>
+          <Text style={ui.label}>{t.settings.emailLabel}</Text>
           <TextInput
             accessibilityLabel={t.settings.emailLabel}
             autoCapitalize="none"
@@ -59,15 +59,16 @@ export function EmailSignIn() {
             onChangeText={setEmail}
             onSubmitEditing={sendCode}
             placeholder={t.settings.emailPlaceholder}
-            style={inputStyle}
+            placeholderTextColor={colors.faint}
+            style={ui.input}
             value={email}
           />
           <AppButton disabled={busy} onPress={sendCode} title={busy ? t.settings.sending : t.settings.sendCode} />
         </>
       ) : (
         <>
-          <Text style={{ color: '#555555' }}>{t.settings.codeSent.replace('{email}', sentTo)}</Text>
-          <Text>{t.settings.codeLabel}</Text>
+          <Text style={ui.muted}>{t.settings.codeSent.replace('{email}', sentTo)}</Text>
+          <Text style={ui.label}>{t.settings.codeLabel}</Text>
           <TextInput
             accessibilityLabel={t.settings.codeLabel}
             autoComplete="one-time-code"
@@ -75,7 +76,7 @@ export function EmailSignIn() {
             maxLength={12}
             onChangeText={setCode}
             onSubmitEditing={verify}
-            style={inputStyle}
+            style={ui.input}
             value={code}
           />
           <AppButton disabled={busy} onPress={verify} title={busy ? t.settings.verifying : t.settings.verify} />
@@ -90,16 +91,7 @@ export function EmailSignIn() {
           />
         </>
       )}
-      {error ? <Text style={appStyles.textDanger}>{error}</Text> : null}
+      {error ? <Text style={ui.danger}>{error}</Text> : null}
     </View>
   )
 }
-
-export const inputStyle = {
-  borderColor: '#d1d1d1',
-  borderRadius: 6,
-  borderWidth: 1,
-  fontSize: 16,
-  paddingHorizontal: 12,
-  paddingVertical: 10,
-} as const

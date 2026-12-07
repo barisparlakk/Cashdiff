@@ -3,14 +3,13 @@
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
-import { appStyles } from '@/constants/app-styles'
+import { Pill } from '@/components/pill'
 import { t } from '@/constants/copy'
+import { brandFont, colors, ui } from '@/constants/theme'
 import { formatKurus } from '@/features/track/track-url'
 import { PriceChart, TRY_COLOR, USD_COLOR } from './price-chart'
 import { formatPercent, formatUsd, series, summarize } from './product-logic'
 import { useMarketFor, useObservations, usePurchase } from './use-product'
-
-const muted = { color: '#555555' } as const
 
 export function ProductFeature({ policyId }: { policyId: string }) {
   const purchase = usePurchase(policyId)
@@ -18,11 +17,11 @@ export function ProductFeature({ policyId }: { policyId: string }) {
   const market = useMarketFor(observations.data)
 
   if (purchase.isPending || (purchase.data && observations.isPending))
-    return <ActivityIndicator style={{ marginTop: 24 }} />
+    return <ActivityIndicator color={colors.yellow} style={{ marginTop: 24 }} />
   if (purchase.isError || observations.isError) {
     return (
-      <View style={[appStyles.stack, { padding: 16 }]}>
-        <Text style={appStyles.textDanger}>{t.product.readFailed}</Text>
+      <View style={ui.content}>
+        <Text style={ui.danger}>{t.product.readFailed}</Text>
         <AppButton
           kind="secondary"
           onPress={() => {
@@ -35,7 +34,12 @@ export function ProductFeature({ policyId }: { policyId: string }) {
     )
   }
   const p = purchase.data
-  if (!p) return <Text style={{ padding: 16 }}>{t.product.notFound}</Text>
+  if (!p)
+    return (
+      <View style={ui.content}>
+        <Text style={ui.text}>{t.product.notFound}</Text>
+      </View>
+    )
 
   const obs = observations.data ?? []
   const latest = obs.length ? obs[obs.length - 1].price : null
@@ -43,47 +47,54 @@ export function ProductFeature({ policyId }: { policyId: string }) {
   const summary = summarize(points)
 
   return (
-    <ScrollView contentContainerStyle={[appStyles.stack, { gap: 16, padding: 8, paddingVertical: 16 }]}>
-      <View style={[appStyles.card, appStyles.stack, { padding: 16 }]}>
-        <Text style={{ fontSize: 18, fontWeight: '700' }}>{p.title ?? t.product.title}</Text>
-        <Text style={appStyles.textSuccess}>{t.purchases.status[p.status]}</Text>
-        <Row label={t.product.yourPrice} value={formatKurus(p.purchasePrice)} />
-        {latest !== null ? <Row label={t.product.todayPrice} value={formatKurus(latest)} strong /> : null}
+    <ScrollView contentContainerStyle={ui.content}>
+      <View style={ui.card}>
+        <Pill
+          label={t.purchases.status[p.status]}
+          tone={p.status === 'paid' ? 'yellow' : p.status === 'active' ? 'up' : 'muted'}
+        />
+        <Text style={ui.h2}>{p.title ?? t.product.title}</Text>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+          <Stat label={t.product.yourPrice} value={formatKurus(p.purchasePrice)} />
+          {latest !== null ? <Stat highlight label={t.product.todayPrice} value={formatKurus(latest)} /> : null}
+        </View>
         {p.url ? (
           <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(p.url!)}>
-            <Text style={appStyles.textSuccess}>{t.product.openStore}</Text>
+            <Text style={ui.link}>{t.product.openStore} ›</Text>
           </Pressable>
         ) : null}
       </View>
 
-      <View style={[appStyles.card, appStyles.stack, { padding: 16 }]}>
-        <Text style={appStyles.title}>{t.product.chartTitle}</Text>
+      <View style={ui.card}>
+        <Text style={ui.label}>{t.product.chartTitle}</Text>
         {market.isError ? (
-          <Text style={muted}>{t.product.rateUnavailable}</Text>
+          <Text style={ui.muted}>{t.product.rateUnavailable}</Text>
         ) : market.isPending ? (
-          <ActivityIndicator />
+          <ActivityIndicator color={colors.yellow} />
         ) : !summary ? (
-          <Text style={muted}>{t.product.notEnough}</Text>
+          <Text style={ui.muted}>{t.product.notEnough}</Text>
         ) : (
           <>
-            <Text style={{ fontSize: 16, fontWeight: '600' }}>{t.product.verdict[summary.verdict]}</Text>
-            <Text style={muted}>{t.product.since.replace('{date}', dayLabel(summary.first.day))}</Text>
-            <Change
-              color={TRY_COLOR}
-              from={formatKurus(summary.first.kurus)}
-              label={t.product.changeTry}
-              percent={summary.tryChange}
-              to={formatKurus(summary.last.kurus)}
-            />
-            <Change
-              color={USD_COLOR}
-              from={formatUsd(summary.first.microUsd)}
-              label={t.product.changeUsd}
-              percent={summary.usdChange}
-              to={formatUsd(summary.last.microUsd)}
-            />
+            <Text style={ui.h2}>{t.product.verdict[summary.verdict]}</Text>
+            <Text style={ui.small}>{t.product.since.replace('{date}', dayLabel(summary.first.day))}</Text>
+            <View style={{ gap: 8, marginVertical: 4 }}>
+              <Change
+                color={TRY_COLOR}
+                from={formatKurus(summary.first.kurus)}
+                label={t.product.changeTry}
+                percent={summary.tryChange}
+                to={formatKurus(summary.last.kurus)}
+              />
+              <Change
+                color={USD_COLOR}
+                from={formatUsd(summary.first.microUsd)}
+                label={t.product.changeUsd}
+                percent={summary.usdChange}
+                to={formatUsd(summary.last.microUsd)}
+              />
+            </View>
             <PriceChart points={points} tryLabel={t.product.tryLine} usdLabel={t.product.usdLine} />
-            <Text style={[muted, { fontSize: 12 }]}>{t.product.chartHint}</Text>
+            <Text style={ui.small}>{t.product.chartHint}</Text>
           </>
         )}
         {market.data ? <CoinGeckoAttribution attribution={market.data.attribution} /> : null}
@@ -92,23 +103,33 @@ export function ProductFeature({ policyId }: { policyId: string }) {
   )
 }
 
-function Row({ label, strong, value }: { label: string; strong?: boolean; value: string }) {
+function Stat({ highlight, label, value }: { highlight?: boolean; label: string; value: string }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-      <Text style={muted}>{label}</Text>
-      <Text style={{ fontWeight: strong ? '700' : '400' }}>{value}</Text>
+    <View
+      style={{
+        backgroundColor: highlight ? colors.yellow : colors.navyDeep,
+        borderRadius: 14,
+        flex: 1,
+        gap: 4,
+        padding: 12,
+      }}
+    >
+      <Text style={{ color: highlight ? colors.navy : colors.muted, fontSize: 12, fontWeight: '600' }}>{label}</Text>
+      <Text style={[ui.h2, { color: highlight ? colors.navy : colors.text }]}>{value}</Text>
     </View>
   )
 }
 
 function Change(props: { color: string; from: string; label: string; percent: number; to: string }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-      <Text style={muted}>{props.label}</Text>
-      <Text>
-        {props.from} → {props.to}{' '}
-        <Text style={{ color: props.color, fontWeight: '700' }}>{formatPercent(props.percent)}</Text>
-      </Text>
+    <View style={[ui.row, { backgroundColor: colors.navyDeep, borderRadius: 12, padding: 12 }]}>
+      <View style={{ gap: 2 }}>
+        <Text style={ui.small}>{props.label}</Text>
+        <Text style={ui.text}>
+          {props.from} → {props.to}
+        </Text>
+      </View>
+      <Text style={{ color: props.color, fontFamily: brandFont, fontSize: 18 }}>{formatPercent(props.percent)}</Text>
     </View>
   )
 }

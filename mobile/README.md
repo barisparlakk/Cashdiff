@@ -17,6 +17,20 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 
 All user-facing text is in [`constants/copy.ts`](constants/copy.ts). It's Turkish first, with English under the same keys.
 
+## Design
+
+The app uses the CashDiff brand (docs/PRODUCT.md, "Brand"), the same as the web dashboard's dark mode:
+
+- navy screens
+- yellow for the one number a screen is about
+- Outfit Bold for the wordmark and headings
+
+- **Colors and text styles** are in [`constants/theme.ts`](constants/theme.ts). Use `ui.*` and `colors.*` there instead of hex codes.
+- **Shared pieces** are in `components/`: `Wordmark`, `Pill` (status chips), `TabIcon`, `AppButton` and `EmptyState`.
+- **The font** is [`assets/fonts/Outfit-Bold.ttf`](assets/fonts/Outfit-Bold.ttf) (SIL Open Font License, [`OFL.txt`](assets/fonts/OFL.txt)), bundled by the `expo-font` plugin in `app.json`. It is a Bold copy cut from Google Fonts' `Outfit[wght].ttf`. It has no ₺ sign, so Android draws that one character in the system font.
+- **The app icon and splash** are the brand mark, a yellow "dropped dot" triangle on navy.
+- **Share to track** (`app/track.tsx`) still uses the old light styles from `constants/app-styles.ts`, so the root layout gives it a light header and background.
+
 ## Supabase settings
 
 Copy `.env.example` to `.env` and fill in the project URL and anon key. Both are public. The CoinGecko key is not in the app; it lives in the Supabase `market` function's secrets. Without `.env`, screens that need the server say so instead of crashing.
@@ -97,6 +111,7 @@ On Windows:
   2. Install a newer CMake: `sdkmanager "cmake;3.31.6"`.
   3. Add `cmake.dir=C:/Users/<you>/AppData/Local/Android/Sdk/cmake/3.31.6` to `android/local.properties`. Use forward slashes there, because a backslash escapes the next character in a `.properties` file.
   4. Delete the old `.cxx` folders and build again.
+- `npx expo prebuild` deletes `android/local.properties` with its `cmake.dir` line, so write that file again after a prebuild, for example after changing `app.json`.
 - Build only what the emulator runs while testing: `cd android && gradlew assembleRelease -PreactNativeArchitectures=x86_64`. The first build takes about 25 minutes.
 - If the emulator freezes during a build, give it less memory (`hw.ramSize=4096` in its `config.ini`), or run `gradlew --stop` first.
 
