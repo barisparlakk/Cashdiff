@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CACHE_MS, coingeckoApi, dailyKurus, handle, toKurus, type Deps } from '../market/handler.ts';
+import { CACHE_MS, coingeckoApi, dailyKurus, handle, lastDays, toKurus, type Deps } from '../market/handler.ts';
 
 const DAY = 86_400_000;
 const T0 = Date.UTC(2026, 11, 6, 13, 0, 0); // Dec 6, 13:00 UTC
@@ -25,7 +25,7 @@ function deps(opts: { keys?: Deps['keys']; priceOk?: boolean; chartOk?: boolean;
     }
     throw new Error('unexpected ' + input);
   }) as typeof fetch;
-  const d: Deps = { keys: opts.keys ?? {}, fetch, now: () => now, cache: new Map() };
+  const d: Deps = { keys: opts.keys ?? {}, fetch, now: () => now, cache: {} };
   return { calls, d, setNow: (n: number) => (now = n) };
 }
 
@@ -48,10 +48,10 @@ test('rate now and per day in kuruş per USDC, with CoinGecko attribution', asyn
   });
 });
 
-test('days defaults to 30 and is passed to CoinGecko; bad values are a 400 without a call', async () => {
+test('CoinGecko is always asked for 365 days; bad values are a 400 without a call', async () => {
   const { calls, d } = deps();
   await handle(get(), d);
-  assert.ok(calls.some((c) => c.url.includes('days=30&interval=daily')));
+  assert.ok(calls.some((c) => c.url.includes('days=365&interval=daily')));
   for (const q of ['?days=0', '?days=366', '?days=2.5', '?days=abc']) {
     const x = deps();
     const res = await handle(get(q), x.d);
@@ -78,16 +78,26 @@ test('the pro key is sent as a header, never in the URL or the answer', async ()
   assert.ok(!(await res.text()).includes('secret-key'));
 });
 
-test('cached for 5 minutes per days value', async () => {
+test('one cached answer for 5 minutes serves every days value', async () => {
   const { calls, d, setNow } = deps();
   await handle(get('?days=7'), d);
   await handle(get('?days=7'), d);
   assert.equal(calls.length, 2, 'second call came from the cache');
-  await handle(get('?days=30'), d);
-  assert.equal(calls.length, 4, 'another days value is its own entry');
+  for (let n = 1; n <= 365; n++) await handle(get(`?days=${n}`), d);
+  assert.equal(calls.length, 2, 'cycling days costs no CoinGecko calls');
   setNow(T0 + CACHE_MS);
   await handle(get('?days=7'), d);
-  assert.equal(calls.length, 6, 'refetched after 5 minutes');
+  assert.equal(calls.length, 4, 'refetched after 5 minutes');
+});
+
+test('days slices the history to the last N UTC days, today included', async () => {
+  const { d } = deps();
+  const days = async (q: string) => (await (await handle(get(q), d)).json()).history.map((h: { day: string }) => h.day);
+  assert.deepEqual(await days('?days=1'), ['2026-12-06']);
+  assert.deepEqual(await days('?days=2'), ['2026-12-05', '2026-12-06']);
+  assert.deepEqual(await days('?days=30'), ['2026-12-04', '2026-12-05', '2026-12-06']);
+  const body = { kurus_per_usdc: 1, at: '2026-03-01T10:00:00.000Z', history: [{ day: '2026-02-27', kurus_per_usdc: 1 }, { day: '2026-02-28', kurus_per_usdc: 1 }, { day: '2026-03-01', kurus_per_usdc: 1 }], attribution: { text: '', url: '' } };
+  assert.deepEqual(lastDays(body, 2).history.map((h) => h.day), ['2026-02-28', '2026-03-01'], 'across a month end');
 });
 
 test('CoinGecko down: the last answer is served if there is one, else 502', async () => {

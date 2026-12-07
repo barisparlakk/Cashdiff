@@ -3,18 +3,20 @@
 // function's secrets and never ships in the APK.
 //
 // Keys, in order: COINGECKO_API_KEY (paid, pro-api), COINGECKO_DEMO_API_KEY (free demo key), neither
-// (keyless public API). Answers are cached for 5 minutes per `days`; if CoinGecko fails, the last
-// answer is served even when it's older than that.
+// (keyless public API). The function always fetches the full 365 days and slices it for each `days`
+// value, so one cached answer (5 minutes) serves every request: cycling `days` can't burn the quota.
+// If CoinGecko fails, the last answer is served even when it's older than that.
 //
 // Uses only web-standard APIs, so it runs on the Edge runtime (Deno) and in Node tests.
 
 export type Keys = { pro?: string; demo?: string };
 type Cached = { storedAt: number; body: MarketBody };
+export type Cache = { full?: Cached };
 export type Deps = {
   keys: Keys;
   fetch: typeof fetch;
   now?: () => number;
-  cache?: Map<number, Cached>;
+  cache?: Cache;
 };
 
 export type MarketBody = {
@@ -40,7 +42,8 @@ const json = (status: number, body: unknown, cache = 'no-store') =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': cache } });
 const fail = (status: number, error: string, message: string) => json(status, { error, message });
 
-const sharedCache = new Map<number, Cached>();
+const sharedCache: Cache = {};
+const DAY_MS = 86_400_000;
 
 export function coingeckoApi(keys: Keys): { base: string; headers: Record<string, string> } {
   if (keys.pro) return { base: 'https://pro-api.coingecko.com/api/v3', headers: { 'x-cg-pro-api-key': keys.pro } };
@@ -70,7 +73,7 @@ export function dailyKurus(points: unknown): { day: string; kurus_per_usdc: numb
   return [...byDay.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([day, v]) => ({ day, kurus_per_usdc: v.kurus }));
 }
 
-async function load(days: number, deps: Deps): Promise<MarketBody> {
+async function load(deps: Deps): Promise<MarketBody> {
   const api = coingeckoApi(deps.keys);
   const get = async (path: string) => {
     const res = await deps.fetch(`${api.base}${path}`, {
@@ -82,7 +85,7 @@ async function load(days: number, deps: Deps): Promise<MarketBody> {
   };
   const [price, chart] = await Promise.all([
     get('/simple/price?ids=usd-coin&vs_currencies=try&include_last_updated_at=true'),
-    get(`/coins/usd-coin/market_chart?vs_currency=try&days=${days}&interval=daily`),
+    get(`/coins/usd-coin/market_chart?vs_currency=try&days=${MAX_DAYS}&interval=daily`),
   ]);
   const now = toKurus(price?.['usd-coin']?.try);
   if (now == null) throw new Error('CoinGecko: no usd-coin/try price');
@@ -99,6 +102,13 @@ async function load(days: number, deps: Deps): Promise<MarketBody> {
   return { kurus_per_usdc: now, at, history, attribution: ATTRIBUTION };
 }
 
+/** The answer with only the last `days` UTC days of history, ending on the answer's own day. */
+export function lastDays(body: MarketBody, days: number): MarketBody {
+  const end = Date.parse(body.at.slice(0, 10));
+  const from = new Date(end - (days - 1) * DAY_MS).toISOString().slice(0, 10);
+  return { ...body, history: body.history.filter((h) => h.day >= from) };
+}
+
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method !== 'GET') return fail(405, 'method_not_allowed', 'Use GET.');
@@ -111,16 +121,16 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
   const cache = deps.cache ?? sharedCache;
   const now = (deps.now ?? Date.now)();
-  const hit = cache.get(days);
-  if (hit && now - hit.storedAt < CACHE_MS) return json(200, hit.body, 'public, max-age=300');
+  const hit = cache.full;
+  if (hit && now - hit.storedAt < CACHE_MS) return json(200, lastDays(hit.body, days), 'public, max-age=300');
 
   try {
-    const body = await load(days, deps);
-    cache.set(days, { storedAt: now, body });
-    return json(200, body, 'public, max-age=300');
+    const body = await load(deps);
+    cache.full = { storedAt: now, body };
+    return json(200, lastDays(body, days), 'public, max-age=300');
   } catch (e) {
     console.warn('market:', e instanceof Error ? e.message : e);
-    if (hit) return json(200, hit.body, 'public, max-age=60');
+    if (hit) return json(200, lastDays(hit.body, days), 'public, max-age=60');
     return fail(502, 'upstream_failed', 'Market data is unavailable right now. Try again in a minute.');
   }
 }
