@@ -2,13 +2,18 @@
 #
 # L3 end-to-end tests: the real app, on a real emulator, driving a real wallet.
 #
-#   npm run e2e
+#   npm run e2e                 # the screens and every wallet failure; saves nothing
+#   E2E_SAVE=1 npm run e2e      # also signs in with fakewallet and SAVES it as the payout wallet
 #
-# Runs every Mobile Wallet Adapter flow the demo exposes, plus the failure paths, against
-# fakewallet from the mobile-wallet-adapter repo. See ./README.md for setup.
+# Runs the app's one wallet flow, Settings > "sign in with the wallet" (Sign In With Solana over
+# Mobile Wallet Adapter), against fakewallet from the mobile-wallet-adapter repo, plus the paths
+# where the wallet declines or fails. See ./README.md for setup.
 #
-# Why fakewallet and not a shipping wallet: it needs no passcode, no slide-to-approve and no
-# "unknown site" trust prompt, and it can be told to fail on demand. Nothing here needs SOL.
+# The app must be signed in (Settings, email code) before the run: the wallet flow saves to the
+# signed-in account, and without one the button is disabled.
+#
+# E2E_SAVE=1 replaces the account's payout wallet with fakewallet's address, and fakewallet makes
+# a new keypair every time it starts. Use a test account for it, never one whose refunds matter.
 #
 # Three things this script does deliberately, each of which produced confidently wrong results
 # when it was written the obvious way instead:
@@ -16,26 +21,51 @@
 #   * Foreground checks are scoped to the RESUMED activity. The wallet stays in the task stack
 #     after a flow, so grepping all of `dumpsys activity activities` reports it as foreground
 #     forever, and the reset routine taps buttons that are not on screen.
-#   * Assertions require a TRANSITION, not a state. "the connect button is visible" passes
-#     vacuously when the app was already disconnected, so a flow that never ran looks green.
+#   * Assertions require a TRANSITION, not a state. "the error is visible" passes vacuously when
+#     an earlier flow left it there, so each flow checks that the wallet really opened and that
+#     the saved address did (or did not) change.
 #   * Unhandled-rejection detection compares LogBox ids. The overlay is sticky, so one left by
 #     an earlier flow is still on screen during the next and gets blamed on the wrong test.
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-ADB="${ADB:-${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb}"
+# Git Bash on Windows would rewrite /sdcard/... into a Windows path.
+export MSYS_NO_PATHCONV=1
+
+if [ -z "${ADB:-}" ]; then
+  for d in "${ANDROID_HOME:-}" "${LOCALAPPDATA:-}/Android/Sdk" "$HOME/Library/Android/sdk" "$HOME/Android/Sdk"; do
+    for f in "$d/platform-tools/adb" "$d/platform-tools/adb.exe"; do [ -x "$f" ] && ADB="$f" && break 2; done
+  done
+fi
+ADB="${ADB:-adb}"
 # Read from app.json so a renamed project keeps working. Override with APP=... to point elsewhere.
 APP="${APP:-$(node -p "require('./app.json').expo.android.package" 2>/dev/null)}"
 FW=com.solana.mobilewalletadapter.fakewallet
 SNAP="${TMPDIR:-/tmp}/e2e-uisnap.xml"
 PASS=0; FAIL=0; FAILED=()
 
+# The app's own words, read from constants/copy.ts, so a copy change can't silently break a check.
+declare -A T
+while IFS=$'\t' read -r k v; do T[$k]="$v"; done < <(node --no-warnings -e "
+  import('./constants/copy.ts').then(({ t }) => {
+    const s = t.settings
+    const out = {
+      tabPurchases: t.tabs.purchases, tabRefunds: t.tabs.refunds, tabSettings: t.tabs.settings,
+      track: t.track.openTrack, balance: t.refunds.balanceTitle, chart: t.product.chartTitle,
+      signedIn: s.signedInAs.split('{email}')[1], connect: s.walletConnect, change: s.walletChange,
+      savedPrefix: s.walletSaved, justSaved: s.walletJustSaved,
+      signFailed: s.walletSignFailed, badSignature: s.walletBadSignature, saveFailed: s.walletSaveFailed,
+    }
+    for (const [k, v] of Object.entries(out)) console.log(k + '\t' + v)
+  })")
+
 snap() {
+  $ADB shell rm -f /sdcard/e2e-ui.xml >/dev/null 2>&1
   $ADB shell uiautomator dump /sdcard/e2e-ui.xml >/dev/null 2>&1
-  $ADB shell cat /sdcard/e2e-ui.xml 2>/dev/null | tr '<' '\n<' > "$SNAP"
+  $ADB shell cat /sdcard/e2e-ui.xml 2>/dev/null | tr '<' '\n' > "$SNAP"
 }
-hasg()      { grep -q -- "$1" "$SNAP"; }
+hasg()      { grep -qF -- "$1" "$SNAP"; }
 in_wallet() { $ADB shell dumpsys activity activities 2>/dev/null \
                 | grep -oE 'topResumedActivity=[^}]*' | grep -q "$FW/"; }
 app_front() { $ADB shell am start -n "$APP/.MainActivity" >/dev/null 2>&1; sleep 2; }
@@ -44,7 +74,7 @@ rn_err()    { grep -oE 'text="[^"]*(Uncaught|Unhandled)[^"]*"' "$SNAP" | head -1
 rn_err_id() { grep -oE 'Uncaught \(in promise, id: [0-9]+' "$SNAP" | grep -oE '[0-9]+$' | tail -1; }
 rn_err_new() { local now; now=$(rn_err_id); [ -n "$now" ] && [ "$now" != "${1:-}" ] && rn_err; }
 
-wait_for() {  # pattern [timeout_s]
+wait_for() {  # fixed-string [timeout_s]
   local end=$(( SECONDS + ${2:-20} ))
   while [ "$SECONDS" -lt "$end" ]; do
     snap; hasg "$1" && return 0
@@ -53,10 +83,10 @@ wait_for() {  # pattern [timeout_s]
   return 1
 }
 
-tap() {  # pattern
+tap() {  # fixed-string
   local c x y
   snap
-  c=$(grep -- "$1" "$SNAP" | head -1 \
+  c=$(grep -F -- "$1" "$SNAP" | head -1 \
       | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\].*/\1 \2 \3 \4/p')
   [ -z "$c" ] && return 1
   x=$(echo "$c" | awk '{print int(($1+$3)/2)}')
@@ -67,8 +97,15 @@ tap() {  # pattern
 ok()  { echo "  PASS   $1"; PASS=$((PASS+1)); }
 bad() { echo "  FAIL   $1 -- $2"; FAIL=$((FAIL+1)); FAILED+=("$1"); }
 
-CONNECTED='text="Connected to fakewallet account 0"'
-DISCONNECTED='text="SIGN IN AND CONNECT"'
+# Tabs are matched by content-desc: the header repeats the tab's title as plain text.
+tab() { tap "content-desc=\"$1\"" && sleep 3; }
+
+# The saved payout address as Settings shows it ("4y39…mBWF"): on the walletSaved line itself
+# (when another wallet is connected) or on the line after it. Empty when none is saved.
+saved_address() {
+  grep -oE 'text="[^"]*"' "$SNAP" | sed 's/^text="//; s/"$//' \
+    | grep -A1 -F -- "${T[savedPrefix]}" | grep -oE '[1-9A-HJ-NP-Za-km-z]{4}…[1-9A-HJ-NP-Za-km-z]{4}' | head -1
+}
 
 # Seeker Connect draws its own error card over the app after a failed wallet flow. It is the
 # failure the user sees, and it has to be closed before the screen underneath can be read. The
@@ -82,126 +119,124 @@ sc_card_text() {
 }
 sc_close() { tap 'text="Close"' >/dev/null 2>&1; sleep 2; }
 
-ensure_disconnected() {
-  app_front
+# Back to the Settings tab with nothing on top: no wallet screen, no Seeker Connect card.
+settings_clean() {
   for _ in 1 2 3 4; do
-    snap
-    if sc_card;                  then sc_close; continue; fi
-    if hasg "$DISCONNECTED" && ! hasg "$CONNECTED"; then return 0; fi
-    if in_wallet;                then tap 'id/btn_decline"'   >/dev/null 2>&1; sleep 2; app_front; continue; fi
-    if hasg 'text="DISCONNECT"'; then tap 'text="DISCONNECT"' >/dev/null 2>&1; sleep 3; app_front; continue; fi
+    if in_wallet; then
+      tap 'id/btn_decline"' >/dev/null 2>&1 || $ADB shell input keyevent KEYCODE_BACK
+      sleep 3; continue
+    fi
+    app_front; snap
+    if sc_card; then sc_close; continue; fi
+    tab "${T[tabSettings]}"; snap
+    hasg "${T[signedIn]}" && return 0
     sleep 2
   done
-  snap; hasg "$DISCONNECTED" && ! hasg "$CONNECTED"
+  return 1
 }
 
-# Trigger an app action and answer the wallet. Fails when the wallet never appears, so a handoff
-# that silently did not happen cannot pass.
-drive() {  # <app-button-text> <wallet-fragment-id> <wallet-button-id>
-  tap "text=\"$1\"" || { echo "         (app button not found: $1)"; return 1; }
-  wait_for "id/$2\"" 25 || { echo "         (wallet never reached fragment: $2)"; return 2; }
-  tap "id/$3\"" || { echo "         (wallet button not found: $3)"; return 3; }
-  sleep 3; app_front
+# The wallet button reads "connect" with no saved wallet and "change" with one.
+wallet_button() { snap; if hasg "text=\"${T[change]}\""; then echo "${T[change]}"; else echo "${T[connect]}"; fi; }
+
+# Start the wallet flow and answer the wallet with <button>. The app drops any stored session first,
+# so the wallet always opens on its Sign In With Solana screen (id/sign_in): connecting and signing
+# are one request. Fails when that screen never appears, so a handoff that silently did not happen
+# can't pass.
+drive() {  # <wallet-button-id>
+  local b; b=$(wallet_button)
+  tap "text=\"$b\"" || { echo "         (app button not found: $b)"; return 1; }
+  wait_for 'id/btn_sign_in"' 25 || { echo "         (the wallet never showed its sign-in screen)"; return 2; }
+  tap "id/$1\"" || { echo "         (wallet button not found: $1)"; return 3; }
+  sleep 4; app_front
 }
 
-# A wallet-side failure must leave the app unbound, show the user something, and not leak an
-# unhandled rejection.
-injection_test() {  # <label> <wallet-button-id>
-  local label="$1" btn="$2" base e shown
-  ensure_disconnected || { bad "$label" "could not reach a disconnected baseline"; return; }
-  snap; base=$(rn_err_id)
-  drive 'Connect with Seeker' authorize "$btn" || { bad "$label" "flow did not execute"; return; }
+# A wallet-side failure must keep the saved payout wallet, show the user something, and not leak
+# an unhandled rejection.
+failure_test() {  # <label> <wallet-button-id>
+  local label="$1" before after base e shown=""
+  settings_clean || { bad "$label" "could not get back to Settings"; return; }
+  before=$(saved_address); base=$(rn_err_id)
+  drive "$2" || { bad "$label" "flow did not execute"; return; }
   snap
-  shown=""
   if sc_card; then shown=$(sc_card_text); sc_close; snap; fi
-  hasg "$CONNECTED"     && { bad "$label" "an account was bound despite $btn"; return; }
-  hasg "$DISCONNECTED"  || { bad "$label" "app left in an unknown state"; return; }
   e=$(rn_err_new "$base")
-  [ -z "$shown" ] && shown=$(grep -oE 'text="[^"]*[Ff]ailed[^"]*"' "$SNAP" | head -1)
-  if   [ -n "$e" ];     then bad "$label" "unhandled rejection leaked: $e"
-  elif [ -z "$shown" ]; then bad "$label" "the failure was swallowed, nothing shown to the user"
-  else ok "$label ($shown)"; fi
+  after=$(saved_address)
+  local app_msg=""
+  for m in "${T[signFailed]}" "${T[badSignature]}" "${T[saveFailed]}"; do hasg "text=\"$m\"" && app_msg="$m"; done
+  if   [ "$before" != "$after" ]; then bad "$label" "the payout wallet changed ($before -> $after)"
+  elif [ -n "$e" ];               then bad "$label" "unhandled rejection leaked: $e"
+  elif [ -z "$shown$app_msg" ];   then bad "$label" "the failure was swallowed, nothing shown to the user"
+  else ok "$label (${shown:+card $shown, }app: ${app_msg:-none})"; fi
 }
 
 echo "=== preflight ==="
-[ -x "$ADB" ] || { echo "adb not found at $ADB -- set ADB or ANDROID_HOME"; exit 1; }
+command -v "$ADB" >/dev/null 2>&1 || [ -x "$ADB" ] || { echo "adb not found -- set ADB or ANDROID_HOME"; exit 1; }
 [ -n "$APP" ] || { echo "could not read expo.android.package from app.json -- set APP"; exit 1; }
+[ -n "${T[connect]:-}" ] || { echo "could not read constants/copy.ts -- needs Node 22.18+ (type stripping)"; exit 1; }
 case "$($ADB devices | sed -n '2p' | wc -l | tr -d ' ')" in 0) echo "no device; run: npm run android"; exit 1;; esac
 $ADB shell pm list packages 2>/dev/null | grep -q "$FW"  || { echo "fakewallet not installed -- see e2e/README.md"; exit 1; }
 $ADB shell pm list packages 2>/dev/null | grep -q "$APP" || { echo "$APP not installed -- run: npm run android"; exit 1; }
 echo "  app:    $APP"
 echo "  wallet: $FW"
-ensure_disconnected || { echo "FATAL: cannot reach a disconnected baseline; is the dev server running?"; exit 1; }
-echo "  baseline: disconnected"
+$ADB shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+settings_clean || { echo "FATAL: Settings does not show a signed-in account. Sign in with an email code first."; exit 1; }
+snap; START=$(saved_address)
+echo "  baseline: signed in, payout wallet ${START:-none}"
 
 echo
-echo "=== flows ==="
+echo "=== screens ==="
+tab "${T[tabPurchases]}"; snap
+hasg 'content-desc="CashDiff"' && hasg "text=\"${T[track]}\"" \
+  && ok "Purchases shows the wordmark and the share-to-track button" \
+  || bad "Purchases" "no wordmark or no track button"
 
-if drive 'Connect with Seeker' authorize btn_authorize && wait_for "$CONNECTED" 20; then
-  ok "connect binds an account"
-  snap; hasg 'text="Balance: 0 SOL"' && ok "balance is read" || bad "balance is read" "no balance rendered"
+# The first purchase row is the first button below the track button; it opens the Product screen.
+row=$(grep -F 'clickable="true"' "$SNAP" | grep -vF -e "${T[track]}" -e "content-desc=\"${T[tabPurchases]}\"" \
+        -e "content-desc=\"${T[tabRefunds]}\"" -e "content-desc=\"${T[tabSettings]}\"" | grep -F 'content-desc="' | head -1)
+if [ -n "$row" ]; then
+  tap "$(echo "$row" | grep -oE 'bounds="[^"]+"')"
+  if wait_for "text=\"${T[chart]}\"" 20; then ok "a purchase opens the Product screen"; else bad "Product screen" "never showed the chart card"; fi
+  $ADB shell input keyevent KEYCODE_BACK; sleep 2
 else
-  bad "connect binds an account" "flow failed"
+  echo "  SKIP   Product screen (this account has no purchases)"
 fi
 
-snap
-if hasg 'text="SIGN MESSAGE"'; then
-  if drive "SIGN MESSAGE" sign_payloads btn_authorize && wait_for 'Signed a message with' 20; then
-    ok "sign message reports success"
+tab "${T[tabRefunds]}"
+if wait_for "text=\"${T[balance]}\"" 20; then
+  if [ -n "$START" ]; then
+    wait_for ' USDC"' 20 && ok "Refunds shows the wallet's USDC" || bad "Refunds" "no USDC balance rendered"
   else
-    bad "sign message" "no success shown in the UI"
+    ok "Refunds shows the wallet card"
   fi
 else
-  bad "sign message" "precondition: the sign message button is not on screen"
-fi
-
-if drive "SIGN IN WITH FAKEWALLET ACCOUNT 0" sign_payloads btn_authorize && wait_for 'Signed in with' 20; then
-  ok "sign in reports success"
-else
-  bad "sign in" "no success shown in the UI"
-fi
-
-if tap 'text="CONNECT TO TESTNET"' && wait_for 'text="Connected to Testnet"' 20; then
-  ok "cluster switches to testnet"
-  tap 'text="CONNECT TO DEVNET"' && wait_for 'text="Connected to Devnet"' 20 \
-    && ok "cluster switches back to devnet" || bad "cluster switches back to devnet" "never switched back"
-else
-  bad "cluster switches to testnet" "never switched"
-fi
-
-snap
-if hasg 'text="DISCONNECT"'; then
-  tap 'text="DISCONNECT"'
-  if wait_for "$DISCONNECTED" 15 && snap && ! hasg "$CONNECTED"; then
-    ok "disconnect clears the account"
-  else
-    bad "disconnect clears the account" "an account is still bound"
-  fi
-else
-  bad "disconnect clears the account" "precondition: not connected"
+  bad "Refunds" "no wallet card"
 fi
 
 echo
-echo "=== wallet-side failures ==="
-injection_test "declined authorization" btn_decline
-injection_test "wallet internal error"  btn_simulate_internal_error
-injection_test "unsupported cluster"    btn_simulate_cluster_not_supported
+echo "=== wallet-side failures (nothing is saved) ==="
+failure_test "declined in the wallet"     btn_decline
+failure_test "wallet internal error"      btn_simulate_internal_error
+failure_test "sign-in not supported"      btn_simulate_sign_in_not_supported
 
-if ensure_disconnected && drive 'Connect with Seeker' authorize btn_authorize && wait_for "$CONNECTED" 20; then
-  snap; IP_BASE=$(rn_err_id)
-  if drive "SIGN MESSAGE" sign_payloads btn_simulate_invalid_payloads; then
-    snap
-    e=$(rn_err_new "$IP_BASE")
-    shown=$(grep -oiE 'text="[^"]*sign message failed[^"]*"' "$SNAP" | head -1)
-    if [ -z "$shown" ] && sc_card; then shown=$(sc_card_text); sc_close; fi
-    if   [ -n "$e" ];     then bad "invalid payload" "unhandled rejection leaked: $e"
-    elif [ -z "$shown" ]; then bad "invalid payload" "the failure was swallowed"
-    else ok "invalid payload ($shown)"; fi
+echo
+echo "=== save (E2E_SAVE=1) ==="
+if [ "${E2E_SAVE:-}" = 1 ]; then
+  if settings_clean; then
+    base=$(rn_err_id)
+    if drive btn_sign_in && wait_for "text=\"${T[justSaved]}\"" 20; then
+      after=$(saved_address); e=$(rn_err_new "$base")
+      if   [ -n "$e" ];      then bad "sign in and save" "unhandled rejection leaked: $e"
+      elif [ -z "$after" ];  then bad "sign in and save" "no saved address on screen"
+      else ok "sign in and save (payout wallet ${START:-none} -> $after)"; fi
+    else
+      snap; sc_card && { echo "         (card: $(sc_card_text))"; sc_close; }
+      bad "sign in and save" "\"${T[justSaved]}\" never appeared"
+    fi
   else
-    bad "invalid payload" "flow did not execute"
+    bad "sign in and save" "could not get back to Settings"
   fi
 else
-  bad "invalid payload" "could not establish a session"
+  echo "  SKIP   sign in and save: it replaces the payout wallet; run with E2E_SAVE=1 on a test account"
 fi
 
 echo

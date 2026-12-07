@@ -25,7 +25,7 @@ import { checkSignInResult, newNonce, shortAddress, signInPayload, walletView } 
 type Status = { kind: 'idle' } | { kind: 'working' } | { kind: 'saved' } | { kind: 'error'; message: string }
 
 export function WalletFeature({ userId }: { userId: string | null }) {
-  const { account, chain, identity, signIn } = useSeekerWallet()
+  const { account, chain, disconnect, identity, signIn } = useSeekerWallet()
   const { saved, save } = useSavedWallet(userId)
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
   const view = walletView(userId ? saved : null, account?.address ?? null)
@@ -36,6 +36,10 @@ export function WalletFeature({ userId }: { userId: string | null }) {
     const nonce = newNonce(crypto.getRandomValues(new Uint8Array(16)))
     let result
     try {
+      // A stored session can outlive the wallet's side of it (the wallet app was reinstalled or
+      // reset), and then the wallet refuses every request without even opening. Signing in drops
+      // it first, so the wallet always asks afresh, and "connect another wallet" can pick another.
+      if (account) await disconnect().catch(() => {})
       result = await signIn(
         signInPayload({
           uri: identity.uri!,
