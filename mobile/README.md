@@ -9,11 +9,11 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 
 ## Tabs
 
-| Tab                      | File                                                   | What it shows                                 |
-| ------------------------ | ------------------------------------------------------ | --------------------------------------------- |
-| Alışverişler (Purchases) | [`app/(tabs)/index.tsx`](<app/(tabs)/index.tsx>)       | Tracked products, filled by share-to-track    |
-| İadeler (Refunds)        | [`app/(tabs)/refunds.tsx`](<app/(tabs)/refunds.tsx>)   | Payouts, and what each refund is really worth |
-| Ayarlar (Settings)       | [`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>) | Email sign-in and the payout wallet           |
+| Tab                      | File                                                   | What it shows                                                   |
+| ------------------------ | ------------------------------------------------------ | --------------------------------------------------------------- |
+| Alışverişler (Purchases) | [`app/(tabs)/index.tsx`](<app/(tabs)/index.tsx>)       | Tracked products, filled by share-to-track                      |
+| İadeler (Refunds)        | [`app/(tabs)/refunds.tsx`](<app/(tabs)/refunds.tsx>)   | The USDC balance, payouts, and what each refund is really worth |
+| Ayarlar (Settings)       | [`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>) | Email sign-in and the payout wallet                             |
 
 All user-facing text is in [`constants/copy.ts`](constants/copy.ts). It's Turkish first, with English under the same keys.
 
@@ -39,6 +39,18 @@ Settings ([`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>)) uses the code 
    - Signing is free and needs no SOL, so it works with an empty wallet.
 
 The pure rules (email, code, sign-in check, what to show) are in [`wallet-logic.ts`](features/wallet/wallet-logic.ts) and tested in `wallet-logic.test.ts`.
+
+## Refunds
+
+The Refunds tab ([`app/(tabs)/refunds.tsx`](<app/(tabs)/refunds.tsx>)) uses the code in [`features/refunds/`](features/refunds/).
+
+- **Balance.** The saved payout wallet's test-USDC balance, read from the devnet RPC for the mint in `program/devnet.json`.
+- **Refunds.** Confirmed `claims` (RLS returns only the user's own) with the product title and an explorer link.
+- **What a refund is worth** (INTERFACES §15).
+  - It compares the refund in lira on the UTC day it was paid with the same USDC in lira today.
+  - Rates come from the `market` function, and the card shows "Data by CoinGecko".
+  - If the rate can't be read, the refunds still show.
+- **Refresh.** Refunds are read again every 30 s, when you come back to the tab, and when you pull down, so a refund shows up even without push. The balance isn't polled, because the public devnet RPC rate-limits.
 
 ## Share to track
 
