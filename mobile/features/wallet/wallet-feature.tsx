@@ -16,8 +16,8 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { appStyles } from '@/constants/app-styles'
 import { t } from '@/constants/copy'
+import { colors, ui } from '@/constants/theme'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
 import { useSavedWallet } from './use-saved-wallet'
 import { checkSignInResult, newNonce, shortAddress, signInPayload, walletView } from './wallet-logic'
@@ -84,14 +84,14 @@ export function WalletFeature({ userId }: { userId: string | null }) {
 
   const working = status.kind === 'working'
   return (
-    <View style={appStyles.stack}>
-      <Text style={appStyles.title}>{t.settings.walletTitle}</Text>
-      <Text style={{ color: '#555555' }}>{t.settings.walletHint}</Text>
+    <View style={{ gap: 10 }}>
+      <Text style={ui.h2}>{t.settings.walletTitle}</Text>
+      <Text style={ui.muted}>{t.settings.walletHint}</Text>
 
       {view.kind === 'saved' ? (
-        <View style={[appStyles.card, { padding: 12 }]}>
-          <Text>{t.settings.walletSaved}</Text>
-          <Text selectable style={{ fontWeight: 'bold' }}>
+        <View style={box}>
+          <Text style={ui.small}>{t.settings.walletSaved}</Text>
+          <Text selectable style={[ui.h2, { color: colors.yellow }]}>
             {shortAddress(view.address)}
           </Text>
           <SeekerBadge wallet={view.address} />
@@ -99,10 +99,10 @@ export function WalletFeature({ userId }: { userId: string | null }) {
       ) : null}
 
       {view.kind === 'different' ? (
-        <View style={[appStyles.card, appStyles.stack, { padding: 12 }]}>
-          <Text>{t.settings.walletDifferent}</Text>
-          <Text>
-            {t.settings.walletSaved} <Text style={{ fontWeight: 'bold' }}>{shortAddress(view.saved)}</Text>
+        <View style={box}>
+          <Text style={ui.text}>{t.settings.walletDifferent}</Text>
+          <Text style={ui.muted}>
+            {t.settings.walletSaved} <Text style={ui.strong}>{shortAddress(view.saved)}</Text>
           </Text>
           <SeekerBadge wallet={view.saved} />
           <AppButton
@@ -128,12 +128,14 @@ export function WalletFeature({ userId }: { userId: string | null }) {
         />
       ) : null}
 
-      {!userId ? <Text style={{ color: '#555555' }}>{t.settings.walletSignInFirst}</Text> : null}
-      {status.kind === 'saved' ? <Text style={appStyles.textSuccess}>{t.settings.walletJustSaved}</Text> : null}
-      {status.kind === 'error' ? <Text style={appStyles.textDanger}>{status.message}</Text> : null}
+      {!userId ? <Text style={ui.muted}>{t.settings.walletSignInFirst}</Text> : null}
+      {status.kind === 'saved' ? <Text style={ui.success}>{t.settings.walletJustSaved}</Text> : null}
+      {status.kind === 'error' ? <Text style={ui.danger}>{status.message}</Text> : null}
     </View>
   )
 }
+
+const box = { backgroundColor: colors.navyDeep, borderRadius: 14, gap: 6, padding: 14 } as const
 
 /** Ed25519 check of the Sign In With Solana signature, with WebCrypto (react-native-quick-crypto). */
 async function signatureIsValid(address: string, signature: Uint8Array, message: Uint8Array): Promise<boolean> {

@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { appStyles } from '@/constants/app-styles'
+import { ui } from '@/constants/theme'
 import { t } from '@/constants/copy'
 import { ProductFeature } from '@/features/product/product-feature'
 
@@ -8,7 +8,7 @@ import { ProductFeature } from '@/features/product/product-feature'
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   return (
-    <SafeAreaView edges={['bottom']} style={[appStyles.screen, { paddingHorizontal: 0 }]}>
+    <SafeAreaView edges={['bottom']} style={ui.screen}>
       <Stack.Screen options={{ title: t.product.title }} />
       <ProductFeature policyId={id} />
     </SafeAreaView>
