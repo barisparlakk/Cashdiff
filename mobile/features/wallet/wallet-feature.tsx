@@ -18,6 +18,7 @@ import { AppButton } from '@/components/app-button'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { appStyles } from '@/constants/app-styles'
 import { t } from '@/constants/copy'
+import { SeekerBadge } from '@/features/genesis/seeker-badge'
 import { useSavedWallet } from './use-saved-wallet'
 import { checkSignInResult, newNonce, shortAddress, signInPayload, walletView } from './wallet-logic'
 
@@ -93,6 +94,7 @@ export function WalletFeature({ userId }: { userId: string | null }) {
           <Text selectable style={{ fontWeight: 'bold' }}>
             {shortAddress(view.address)}
           </Text>
+          <SeekerBadge wallet={view.address} />
         </View>
       ) : null}
 
@@ -102,6 +104,7 @@ export function WalletFeature({ userId }: { userId: string | null }) {
           <Text>
             {t.settings.walletSaved} <Text style={{ fontWeight: 'bold' }}>{shortAddress(view.saved)}</Text>
           </Text>
+          <SeekerBadge wallet={view.saved} />
           <AppButton
             disabled={working}
             onPress={() => switchTo(view.connected)}
