@@ -1,0 +1,81 @@
+import { fireEvent } from '@testing-library/react-native'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TrackFeature } from '@/features/track/track-feature'
+import { renderWithProviders } from '@/test/test-utils'
+
+const state = vi.hoisted(() => ({ session: null as { access_token: string } | null | undefined }))
+const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }))
+
+vi.mock('@/utils/supabase', () => ({
+  SUPABASE_URL: 'https://p.supabase.co',
+  SUPABASE_ANON_KEY: 'anon',
+  useSession: () => state.session,
+}))
+vi.mock('expo-router', () => ({ useRouter: () => router }))
+
+const DEMO = 'Şuna bak https://cashdiff-demo-store.vercel.app/p/kulaklik'
+
+describe('TrackFeature', () => {
+  let rows: { status: string; reason: string | null; observed_price: number | null }[]
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+    if (url.endsWith('/functions/v1/create-policy')) {
+      return new Response(JSON.stringify({ request_id: 'req-1', status: 'pending' }), { status: 202 })
+    }
+    return new Response(JSON.stringify([{ id: 'req-1', ...rows.shift() }]), { status: 200 })
+  })
+
+  beforeEach(() => {
+    state.session = { access_token: 'user-token' }
+    rows = [
+      { status: 'pending', reason: null, observed_price: null },
+      { status: 'accepted', reason: null, observed_price: 1_299_990 },
+    ]
+    vi.stubGlobal('fetch', fetchMock)
+    fetchMock.mockClear()
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('asks a signed-out user to sign in first', async () => {
+    state.session = null
+    const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+    expect(screen.getByText(/Ayarlar’dan giriş yap/)).toBeTruthy()
+    await fireEvent.press(screen.getByText(/^ayarlara git$/i))
+    expect(router.replace).toHaveBeenCalledWith('/settings')
+  })
+
+  it('says a Trendyol link isn’t supported yet and shows no form', async () => {
+    const screen = await renderWithProviders(<TrackFeature sharedText="https://www.trendyol.com/x-p-1" />)
+    expect(screen.getByText(/Trendyol henüz desteklenmiyor/)).toBeTruthy()
+    expect(screen.queryByText(/^koru$/i)).toBeNull()
+  })
+
+  it('checks the price before sending', async () => {
+    const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), 'abc')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    expect(screen.getByText(/12\.999,90 gibi yaz/)).toBeTruthy()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('sends a shared demo-store product and follows the request until it is protected', async () => {
+    const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+    expect(screen.getByText('CashDiff Demo Store')).toBeTruthy()
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+
+    expect(await screen.findByText('Fiyat kontrol ediliyor…')).toBeTruthy()
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body))
+    expect(body).toMatchObject({
+      product_url: 'https://cashdiff-demo-store.vercel.app/p/kulaklik',
+      order_ref: 'CD-1042',
+      purchase_price: 1_299_990,
+      currency: 'TRY',
+    })
+
+    // The first read says pending; the next poll (3 s later) says accepted.
+    expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+    expect(screen.getByText(/12\.999,90 ₺ altına düşerse/)).toBeTruthy()
+  }, 10_000)
+})

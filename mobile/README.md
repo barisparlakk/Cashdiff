@@ -17,6 +17,33 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 
 All user-facing text is in [`constants/copy.ts`](constants/copy.ts). It's Turkish first, with English under the same keys.
 
+## Supabase settings
+
+Copy `.env.example` to `.env` and fill in the project URL and anon key. Both are public. The CoinGecko key is not in the app; it lives in the Supabase `market` function's secrets. Without `.env`, screens that need the server say so instead of crashing.
+
+There's one Supabase client, [`utils/supabase.ts`](utils/supabase.ts). It keeps the session in AsyncStorage, and `useSession()` gives the signed-in session to any screen.
+
+## Share to track
+
+[`app/track.tsx`](app/track.tsx) and [`features/track/`](features/track/) handle this.
+
+1. **Opening it.** The screen opens three ways:
+   - A store app's Share menu → CashDiff. [`expo-share-intent`](https://github.com/achorein/expo-share-intent) adds an Android `SEND` filter for `text/*`, and `ShareIntentRouter` in the root layout opens `/track` with the shared text.
+   - The deep link `cashdiff://track?url=<encoded link>`.
+   - The "Ürün linki yapıştır" button on the Purchases tab.
+2. **Checking the link.** The screen takes the first link in the text and checks the store:
+   - Vatan, MediaMarkt and the demo store can be protected.
+   - Trendyol (including `ty.gl` links), Hepsiburada, n11, Teknosa and Amazon get "not supported yet".
+3. **Sending.** The user enters the price paid, the order number and the day, and the app sends `create-policy` (INTERFACES §5).
+4. **Status.** It re-reads the `policy_requests` row every 3 s until it's accepted or rejected.
+
+To try it on an emulator without a store app:
+
+```bash
+adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://cashdiff-demo-store.vercel.app/" com.cashdiff.app
+adb shell am start -a android.intent.action.VIEW -d "cashdiff://track?url=https%3A%2F%2Fcashdiff-demo-store.vercel.app%2F"
+```
+
 ## Run it on an emulator
 
 You need Node 20+, JDK 17 and the Android SDK. `npx -y solana-mobile@latest doctor` checks all three.
