@@ -8,7 +8,7 @@ import { brandFont, colors } from '@/constants/theme'
 export function Wordmark({ size = 22 }: { size?: number }) {
   const text = { color: colors.text, fontFamily: brandFont, fontSize: size, letterSpacing: -0.03 * size }
   return (
-    <View accessibilityLabel="CashDiff" accessibilityRole="header" style={{ flexDirection: 'row' }}>
+    <View accessibilityLabel="CashDiff" accessibilityRole="header" accessible style={{ flexDirection: 'row' }}>
       <Text style={text}>cashd</Text>
       <View>
         <Text style={[text, { letterSpacing: 0 }]}>ı</Text>

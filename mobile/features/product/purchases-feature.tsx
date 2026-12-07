@@ -96,7 +96,9 @@ function PurchaseRow({ onPress, purchase: p }: { onPress: () => void; purchase: 
         <Text numberOfLines={2} style={[ui.h3, { flex: 1 }]}>
           {p.title ?? t.product.title}
         </Text>
-        <Text style={{ color: colors.muted, fontSize: 22, lineHeight: 22 }}>›</Text>
+        <Text importantForAccessibility="no" style={{ color: colors.muted, fontSize: 22, lineHeight: 22 }}>
+          ›
+        </Text>
       </View>
       <View style={ui.row}>
         <Text style={ui.muted}>{t.purchases.paidPrice.replace('{price}', formatKurus(p.purchasePrice))}</Text>

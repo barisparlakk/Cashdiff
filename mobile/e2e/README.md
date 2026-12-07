@@ -5,17 +5,36 @@ talk to a wallet. These tests do: the real app, on an emulator, handing off to a
 back.
 
 ```bash
-npm run e2e
+npm run e2e                 # the screens and every wallet failure; saves nothing
+E2E_SAVE=1 npm run e2e      # also signs in with fakewallet and saves it as the payout wallet
 ```
 
 They are not part of `npm run ci` — they need an emulator, so they run when you ask for them.
+
+## What it covers
+
+- **Screens:** Purchases shows the wordmark and the share-to-track button; a purchase opens the
+  Product screen; Refunds shows the payout wallet's USDC.
+- **Wallet failures:** Settings > "sign in with the wallet", answered on fakewallet's Sign In With
+  Solana screen with a decline or an injected failure. Each one must keep the saved payout wallet,
+  tell the user, and not leak an unhandled rejection.
+- **Saving** (only with `E2E_SAVE=1`): sign in with fakewallet and check that "Cüzdanın kaydedildi."
+  appears with the new address. This **replaces the account's payout wallet**, and fakewallet makes a
+  new keypair every time it starts, so run it on a test account, never one whose refunds matter.
+
+The checks match the app's own words, read from `constants/copy.ts` with Node's type stripping
+(Node 22.18 or newer), so a copy change can't quietly break them.
 
 ## Setup
 
 An Android emulator, the app installed on it, and a wallet app to talk to.
 
 **1. Emulator and app.** `npm run android` builds, installs and starts the dev server. Leave it
-running: this is a dev client build, so the app cannot reload its JavaScript without it.
+running: this is a dev client build, so the app cannot reload its JavaScript without it. A release
+build (`gradlew assembleRelease`) works too and needs no dev server.
+
+**Sign in first.** Open Settings and sign in with an email code. The wallet flow saves to the
+signed-in account, so the script stops when Settings shows no account.
 
 **2. Install fakewallet.** The tests drive
 [fakewallet](https://github.com/solana-mobile/mobile-wallet-adapter), a wallet built for testing:
@@ -34,25 +53,30 @@ adb shell pm disable-user --user 0 com.solflare.mobile   # adb shell pm enable .
 
 With more than one device attached, pin the target: `export ANDROID_SERIAL=emulator-5554`.
 
+The script finds `adb` in `$ADB`, `$ANDROID_HOME`, or the SDK's default place on Windows, macOS
+and Linux. On Windows run it from Git Bash.
+
 ## Why fakewallet
 
 A shipping wallet makes these tests worse in every way. It wants a passcode, its approvals are
 slide gestures, it warns about unrecognised dev-server origins, and it cannot be made to fail on
 demand. fakewallet has none of that, and it exposes buttons that force specific failures:
 
-| Button                               | Failure it injects           |
-| ------------------------------------ | ---------------------------- |
-| `btn_decline`                        | the user rejects the request |
-| `btn_simulate_internal_error`        | the wallet fails internally  |
-| `btn_simulate_cluster_not_supported` | the cluster is not supported |
-| `btn_simulate_invalid_payloads`      | the payload is rejected      |
+| Button (on its sign-in screen)       | Failure it injects                   |
+| ------------------------------------ | ------------------------------------ |
+| `btn_decline`                        | the user rejects the request         |
+| `btn_simulate_internal_error`        | the wallet fails internally          |
+| `btn_simulate_sign_in_not_supported` | the wallet can't Sign In With Solana |
+
+The app drops any stored wallet session before it signs in, so fakewallet always opens on that
+screen. Without that, a session the wallet no longer knows (fakewallet forgets everything when it
+restarts) makes the wallet refuse at once, without ever opening.
 
 Those paths are the point. The happy path breaks loudly; a swallowed rejection or an unhandled
 promise is what actually ships. Every failure test asserts three things — the app stays unbound, it
 tells the user something went wrong, and it does not leak an unhandled rejection.
 
-Nothing here needs SOL. fakewallet's account is empty, and every flow the demo exposes works at a
-zero balance except sending a transaction, which is why sending is not covered.
+Nothing here needs SOL. fakewallet's account is empty, and signing in costs nothing.
 
 ## Testing against a real wallet
 
