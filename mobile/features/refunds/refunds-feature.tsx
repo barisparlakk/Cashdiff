@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
+import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { appStyles } from '@/constants/app-styles'
 import { t } from '@/constants/copy'
@@ -127,7 +128,7 @@ function WorthCard({ failed, market, payouts }: { failed: boolean; market: Marke
           <Line label={t.refunds.worthNow} value={formatKurus(sum.nowKurus)} strong />
           {sum.diffKurus !== null ? <Verdict diffKurus={sum.diffKurus} /> : null}
           <Text style={muted}>{t.refunds.rateNow.replace('{rate}', formatKurus(market.kurus_per_usdc))}</Text>
-          <Attribution market={market} />
+          <CoinGeckoAttribution attribution={market.attribution} />
         </>
       ) : failed ? (
         <Text style={muted}>{t.refunds.worthUnavailable}</Text>
@@ -179,15 +180,6 @@ function Verdict({ diffKurus }: { diffKurus: number }) {
     <Text style={[appStyles.textSuccess, { fontWeight: '600' }]}>{t.refunds.worthGain.replace('{diff}', diff)}</Text>
   ) : (
     <Text style={[appStyles.textDanger, { fontWeight: '600' }]}>{t.refunds.worthLoss.replace('{diff}', diff)}</Text>
-  )
-}
-
-/** "Data by CoinGecko", linked, on every view that shows its numbers (CoinGecko's attribution guide). */
-function Attribution({ market }: { market: Market }) {
-  return (
-    <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(market.attribution.url)}>
-      <Text style={[muted, { fontSize: 12, textDecorationLine: 'underline' }]}>{market.attribution.text}</Text>
-    </Pressable>
   )
 }
 
