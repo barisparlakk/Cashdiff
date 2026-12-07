@@ -5,6 +5,7 @@ import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
 import { t } from '@/constants/copy'
 import { brandFont, colors } from '@/constants/theme'
+import { PushRegistrar } from '@/features/push/push-feature'
 import { ShareIntentRouter } from '@/features/track/share-intent-router'
 
 export default function RootLayout() {
@@ -34,6 +35,7 @@ export default function RootLayout() {
           />
         </Stack>
         <ShareIntentRouter />
+        <PushRegistrar />
         <StatusBar style="light" />
       </AppProviders>
     </ShareIntentProvider>

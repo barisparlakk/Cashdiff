@@ -19,6 +19,7 @@ import { storeForUrl } from './stores.js';
 import { SupabaseSink } from './sink.js';
 import { decide, type Outcome, type PolicyRequest, type PriceRead } from './policy.js';
 import { Watcher, watchDelaySecs } from './watch.js';
+import { sendRefundPush } from './push.js';
 import { RATE_EVERY_SECS, RateKeeper } from './rate.js';
 import { CONTRIBUTE_EVERY_SECS, Contributor } from './contribute.js';
 
@@ -168,7 +169,9 @@ async function pending(): Promise<PolicyRequest[]> {
 async function main() {
   const once = process.argv.includes('--once');
   const started = Date.now();
-  const watcher = new Watcher(db, sink, chain, readPrice);
+  const watcher = new Watcher(db, sink, chain, readPrice, console.log, (r) =>
+    sendRefundPush(r, { db, accessToken: process.env.EXPO_ACCESS_TOKEN || undefined }),
+  );
   let nextWatch = 0;
   let watchFailures = 0;
   const rates = new RateKeeper(db, chain);

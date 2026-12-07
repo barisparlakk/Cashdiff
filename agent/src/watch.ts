@@ -6,6 +6,7 @@ import { PublicKey } from '@solana/web3.js';
 import type { AttestationAccount, Chain, PolicyAccount, PoolState } from './chain.js';
 import { bestPair, shouldAttest, staleAttestations, unneededAttestations, type Attestation, type Policy, type Read } from './drops.js';
 import type { PriceRead } from './policy.js';
+import type { Refund } from './push.js';
 import type { Sink } from './sink.js';
 
 /** How often a product with an active policy is re-read. The demo store is ours; real stores get polite spacing. */
@@ -39,6 +40,8 @@ export class Watcher {
     private chain: Chain,
     private readPrice: (url: string) => Promise<PriceRead>,
     private log: (msg: string) => void = console.log,
+    /** Push on payout (§15). Never throws; left out in tests and dry runs. */
+    private push?: (r: Refund) => Promise<void>,
   ) {}
 
   async tick(): Promise<void> {
@@ -181,7 +184,8 @@ export class Watcher {
       { policy_id: policyId, amount_usdc: amount, attestation_a: id(a.pubkey), attestation_b: id(b.pubkey), tx_signature: sig, status: 'confirmed' },
       { onConflict: 'policy_id' },
     );
-    if (ce) this.log(`! claim ${sig}: claims row: ${ce.message}`);
+    if (ce) return this.log(`! claim ${sig}: claims row: ${ce.message}`);
+    await this.push?.({ policyId, purchasePrice: p.purchasePrice, paidOnPrice: Math.max(a.price, b.price), amountUsdc: amount });
   }
 
   /** Mirrors on-chain status changes we didn't make ourselves (or missed after a crash). */
