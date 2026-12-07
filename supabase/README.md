@@ -10,6 +10,7 @@ Database schema and Edge Functions for CashDiff. The contract is `docs/INTERFACE
   - `20261126000000_contributions.sql`: `contributions`, confirmed commissions the agent paid into the pool (service role only; INTERFACES §12). Applied Nov 26.
 - `functions/create-policy/`: `POST /functions/v1/create-policy`. Checks the signed-in user and the order, then saves a `pending` policy request for the agent. Logic in `handler.ts`, Deno entry in `index.ts`.
 - `functions/sign-in-code/`: `POST /functions/v1/sign-in-code`. For a signed-in user, a one-time email code for their own account (no email is sent), so the dashboard and the extension can sign each other in (INTERFACES §7). Deployed Nov 23 from the dashboard editor (single-file build of `index.ts` + `handler.ts`), JWT verification on.
+- `functions/market/`: `GET /functions/v1/market?days=N`. CoinGecko's USDC price in lira, now and per UTC day, in kuruş per USDC, for the Seeker app (INTERFACES §15). The CoinGecko key stays in the function's secrets: `COINGECKO_API_KEY` (paid) or `COINGECKO_DEMO_API_KEY` (free). Without either, it calls CoinGecko's keyless public API. Cached 5 minutes. Keep JWT verification on: the app calls it with the anon key. Deployed Dec 6 with the CLI (below), JWT verification on, keyless until the hackathon key is added as a secret.
 - `functions/_shared/normalize.ts`: a **copy** of `agent/src/normalize.ts` (Edge Functions can't import outside `functions/`). A test fails if they differ.
 
 ## Apply migrations
@@ -28,6 +29,14 @@ With the Supabase CLI (`brew install supabase/tap/supabase`, then `supabase logi
 ```bash
 supabase functions deploy create-policy --project-ref <project-ref>
 ```
+
+Without Homebrew, the npm build of the CLI works too (`npx -y supabase@latest login` once, then):
+
+```bash
+npx -y supabase@latest functions deploy market --remote=<project-ref> --use-api
+```
+
+`--use-api` bundles on Supabase's side, so Docker isn't needed.
 
 **Or from the dashboard** (no CLI needed): Edge Functions → Deploy a new function → Via Editor. The editor takes one file, so paste a single-file build of `index.ts` + `handler.ts` + `_shared/*.ts` (imports removed, one `node:crypto` import at the top). **Set the function name field to `create-policy` before deploying:** that field becomes the URL, a random default like `rapid-worker` can't be renamed later, and the extension calls `/functions/v1/create-policy`.
 
