@@ -428,3 +428,256 @@ html .hero-sum > .ledger .ledger-total-usdc {
     padding: 1.2rem;
   }
 }
+
+/* FAQ: one tile per question, then the feedback form beside them. */
+.home-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.faq-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.faq-item {
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius);
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The dropped triangle points down when closed and turns when open. */
+.faq-item summary::after {
+  content: "";
+  flex: none;
+  border-left: 0.3em solid transparent;
+  border-right: 0.3em solid transparent;
+  border-top: 0.45em solid var(--yellow);
+  transition: transform 0.15s ease;
+}
+
+.faq-item[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.faq-item summary:hover {
+  background: var(--tile-2);
+}
+
+.faq-item summary:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.faq-item p {
+  margin: 0;
+  padding: 0 1.4rem 1.25rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Feedback: a navy card, so it reads as the place to talk back. */
+.feedback-card {
+  position: sticky;
+  top: 1rem;
+  padding: 1.6rem;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: #fff;
+  scroll-margin-top: 1rem;
+  --fg: #fff;
+  --muted: #c3cedd;
+  --line: rgba(255, 255, 255, 0.25);
+  --error: #fca5a5;
+}
+
+.feedback-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.35rem;
+}
+
+.feedback-card > p {
+  margin: 0 0 1.2rem;
+  color: var(--muted);
+}
+
+.feedback {
+  display: grid;
+  gap: 1rem;
+}
+
+.feedback-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.feedback-kinds legend {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.feedback-kind {
+  position: relative;
+  cursor: pointer;
+}
+
+/* The radio stays in the page for keyboards and screen readers; the pill shows its state. */
+.feedback-kind input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.feedback-kind span {
+  display: inline-block;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.feedback-kind input:checked + span {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.feedback-kind input:focus-visible + span {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.feedback-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.feedback-field > span {
+  font-weight: 600;
+}
+
+.feedback-field em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.feedback-field textarea,
+.feedback-field input {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: inherit;
+  resize: vertical;
+}
+
+.feedback-field textarea::placeholder,
+.feedback-field input::placeholder {
+  color: #9fb0c6;
+}
+
+.feedback-field textarea:focus-visible,
+.feedback-field input:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+}
+
+.feedback-field small {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.feedback-count {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.feedback-count.over {
+  color: var(--error);
+}
+
+/* The bot field: out of sight, out of the tab order. */
+.feedback-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.feedback .btn {
+  justify-self: start;
+}
+
+.feedback .error {
+  margin: 0;
+}
+
+.feedback-done p {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #86efac;
+}
+
+.feedback-done:focus {
+  outline: none;
+}
+
+.feedback-again {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .feedback-card {
+    background: rgba(255, 255, 255, 0.07);
+  }
+}
+
+@media (max-width: 860px) {
+  .home-faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feedback-card {
+    position: static;
+  }
+}

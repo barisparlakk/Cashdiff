@@ -7,11 +7,20 @@ export type Lang = "tr" | "en";
 export const LANG_COOKIE = "lang";
 
 export type WaitlistError = "invalid_request" | "invalid_email" | "consent_required" | "not_open" | "server_error" | "offline";
+export type FeedbackSendError =
+  | "invalid_request"
+  | "bad_kind"
+  | "too_short"
+  | "too_long"
+  | "invalid_email"
+  | "not_open"
+  | "server_error"
+  | "offline";
 
 export const copy = {
   tr: {
     switchLabel: "Dil",
-    nav: { label: "Sayfa", how: "Nasıl çalışır", try: "Dene", numbers: "Rakamlar", judges: "Jüri için" },
+    nav: { label: "Sayfa", how: "Nasıl çalışır", try: "Dene", numbers: "Rakamlar", faq: "SSS", judges: "Jüri için" },
     hero: {
       title: "Fiyat düşerse, farkı cebine.",
       lead: "Bir şey aldın, sonra fiyatı düştü mü? CashDiff fiyatı 30 gün izler ve farkı Solana’da cüzdanına USDC olarak öder. Senin bir şey yapmana gerek yok.",
@@ -127,11 +136,83 @@ export const copy = {
         ],
       },
     },
+    faq: {
+      title: "Sık sorulan sorular",
+      items: [
+        {
+          q: "CashDiff ücretli mi?",
+          a: "Hayır, kullanıcı için ücretsiz. Mağaza, CashDiff üzerinden gelen satış için komisyon öder; bu komisyon havuza girer ve ödemeleri karşılar.",
+        },
+        {
+          q: "Şu an gerçek para mı ödüyor?",
+          a: "Henüz değil. CashDiff şu an Solana devnet’te, test USDC ile çalışıyor. Her adımı demo mağazada deneyebilirsin. Gerçek mağazalarda açıldığında bekleme listesine haber vereceğiz.",
+        },
+        {
+          q: "Hangi mağazalarda çalışıyor?",
+          a: "Şimdilik Vatan Bilgisayar, MediaMarkt ve demo mağazada. Trendyol, Hepsiburada ve diğerleri henüz desteklenmiyor.",
+        },
+        {
+          q: "Fiyat düştü. Ne zaman ödenir?",
+          a: "Alıştan sonraki 30 gün içinde fiyat düşer ve en az 24 saat düşük kalırsa ödenir. Ajan düşüşü ikinci kez gördüğünde Solana’daki program farkı hemen cüzdanına gönderir.",
+        },
+        {
+          q: "Ne kadar geri alırım?",
+          a: "Ödediğin fiyat ile 30 gün içindeki en düşük fiyat arasındaki farkı. Fark, ödeme anındaki kurla USDC’ye çevrilir. Alışveriş başına en fazla 5 USDC ödenir.",
+        },
+        {
+          q: "Fiyat yükselirse ne olur?",
+          a: "Hiçbir şey. Yalnızca düşüşler ödenir; sana bir maliyeti yok.",
+        },
+        {
+          q: "Kripto cüzdanım yok. Ne yapmalıyım?",
+          a: "Panelde Google veya e-postanla birkaç saniyede bir cüzdan açabilirsin. Phantom kullanıyorsan onu da bağlayabilirsin.",
+        },
+        {
+          q: "Biri yanlış fiyat yazıp para alabilir mi?",
+          a: "Hayır. Fiyatı ajan mağazanın sayfasından kendisi okur. Yazdığın fiyat onunkiyle tutmazsa koruma açılmaz. Düşüş de en az 24 saat arayla iki kez görülmelidir.",
+        },
+        {
+          q: "Hangi bilgilerimi saklıyorsunuz?",
+          a: "Giriş için e-postanı, korumalar için ürünü, fiyatı, tarihi ve cüzdan adresini. Sipariş numaranı saklamayız; yalnızca aynı sipariş iki kez korunmasın diye bir özetini tutarız.",
+        },
+      ],
+    },
+    feedback: {
+      title: "Aradığını bulamadın mı?",
+      body: "Bir fikir, bir hata ya da bir soru: bize yaz. Her mesajı okuyoruz.",
+      kindLabel: "Ne hakkında?",
+      kinds: { idea: "Fikir", bug: "Hata", question: "Soru" },
+      messageLabel: "Mesajın",
+      placeholders: {
+        idea: "Örneğin: Trendyol’u da desteklesin.",
+        bug: "Ne oldu, nerede oldu? Örneğin: Panelde grafik boş görünüyor.",
+        question: "Merak ettiğini yaz.",
+      },
+      emailLabel: "E-posta",
+      optional: "(isteğe bağlı)",
+      emailPlaceholder: "sen@ornek.com",
+      emailHint: "Yalnızca cevap istersen yaz. E-postanı sadece bu mesaja cevap vermek için kullanırız.",
+      send: "Gönder",
+      sending: "Gönderiliyor…",
+      done: "Teşekkürler, mesajın bize ulaştı.",
+      doneWithEmail: "Teşekkürler, mesajın bize ulaştı. Gerekirse e-postayla döneceğiz.",
+      again: "Bir mesaj daha yaz",
+      errors: {
+        invalid_request: "Geçersiz istek.",
+        bad_kind: "Fikir, hata ya da sorudan birini seç.",
+        too_short: "Mesajın biraz kısa. Birkaç kelime daha yaz.",
+        too_long: "Mesajın çok uzun. 2000 karakterin altına indir.",
+        invalid_email: "E-posta adresi geçersiz görünüyor. Boş da bırakabilirsin.",
+        not_open: "Geri bildirim şu an kapalı. Lütfen biraz sonra tekrar dene.",
+        server_error: "Bir şeyler ters gitti. Lütfen tekrar dene.",
+        offline: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+      } satisfies Record<FeedbackSendError, string>,
+    },
     join: {
       title: "Haberdar ol",
       body: "CashDiff gerçek mağazalarda açıldığında ilk sen duy.",
     },
-    footer: { made: "Dev3pack hackathonu için yapıldı, 27–29 Kasım 2026.", code: "Kaynak kod" },
+    footer: { made: "Dev3pack hackathonu için yapıldı, 27–29 Kasım 2026.", code: "Kaynak kod", feedback: "Geri bildirim" },
     waitlist: {
       emailLabel: "E-posta adresi",
       placeholder: "sen@ornek.com",
@@ -151,7 +232,7 @@ export const copy = {
   },
   en: {
     switchLabel: "Language",
-    nav: { label: "Page", how: "How it works", try: "Try it", numbers: "Numbers", judges: "For the judges" },
+    nav: { label: "Page", how: "How it works", try: "Try it", numbers: "Numbers", faq: "FAQ", judges: "For the judges" },
     hero: {
       title: "Price dropped? Get the diff.",
       lead: "Bought something and then the price fell? CashDiff watches the price for 30 days and pays the difference to your wallet in USDC on Solana. You don’t have to do a thing.",
@@ -267,11 +348,83 @@ export const copy = {
         ],
       },
     },
+    faq: {
+      title: "Questions",
+      items: [
+        {
+          q: "Does CashDiff cost anything?",
+          a: "No, it’s free for shoppers. The store pays a commission on sales that come through CashDiff; that commission goes into the pool and covers the payouts.",
+        },
+        {
+          q: "Does it pay real money yet?",
+          a: "Not yet. CashDiff runs on Solana devnet with test USDC for now. You can try every step in the demo store. We’ll tell the waitlist when it opens on real stores.",
+        },
+        {
+          q: "Which stores does it work with?",
+          a: "Vatan Bilgisayar, MediaMarkt and the demo store for now. Trendyol, Hepsiburada and others aren’t supported yet.",
+        },
+        {
+          q: "The price dropped. When do I get paid?",
+          a: "If the price drops within 30 days of your purchase and stays down for at least 24 hours. When the agent sees the drop the second time, the program on Solana sends the difference to your wallet right away.",
+        },
+        {
+          q: "How much do I get back?",
+          a: "The difference between what you paid and the lowest price in those 30 days, converted to USDC at the rate when it’s paid. Up to 5 USDC per purchase.",
+        },
+        {
+          q: "What if the price goes up?",
+          a: "Nothing happens. Only drops are paid, and it never costs you anything.",
+        },
+        {
+          q: "I don’t have a crypto wallet. What do I do?",
+          a: "Open one in the dashboard with Google or your email in a few seconds. If you use Phantom, you can connect that instead.",
+        },
+        {
+          q: "Can someone type a fake price and get paid?",
+          a: "No. The agent reads the price from the store’s page itself. If the price you enter doesn’t match, the purchase isn’t protected. A drop also has to show up twice, at least 24 hours apart.",
+        },
+        {
+          q: "What do you keep about me?",
+          a: "Your email to sign in, and for each protection the product, the price, the date and your wallet address. We don’t keep your order number, only a fingerprint of it so the same order can’t be protected twice.",
+        },
+      ],
+    },
+    feedback: {
+      title: "Didn’t find your answer?",
+      body: "An idea, a bug or a question: write to us. We read every message.",
+      kindLabel: "What’s it about?",
+      kinds: { idea: "Idea", bug: "Bug", question: "Question" },
+      messageLabel: "Your message",
+      placeholders: {
+        idea: "For example: support Trendyol too.",
+        bug: "What happened, and where? For example: the chart on the dashboard is empty.",
+        question: "Ask us anything.",
+      },
+      emailLabel: "Email",
+      optional: "(optional)",
+      emailPlaceholder: "you@example.com",
+      emailHint: "Only if you’d like an answer. We use it just to reply to this message.",
+      send: "Send",
+      sending: "Sending…",
+      done: "Thanks, we got your message.",
+      doneWithEmail: "Thanks, we got your message. We’ll email you if we need to.",
+      again: "Write another one",
+      errors: {
+        invalid_request: "Invalid request.",
+        bad_kind: "Pick an idea, a bug or a question.",
+        too_short: "That’s a bit short. Add a few more words.",
+        too_long: "That’s too long. Keep it under 2,000 characters.",
+        invalid_email: "That email doesn’t look right. You can leave it empty too.",
+        not_open: "Feedback is closed right now. Please try again soon.",
+        server_error: "Something went wrong. Please try again.",
+        offline: "Couldn’t reach the server. Check your connection and try again.",
+      } satisfies Record<FeedbackSendError, string>,
+    },
     join: {
       title: "Stay in the loop",
       body: "Be the first to hear when CashDiff opens on real stores.",
     },
-    footer: { made: "Built for the Dev3pack hackathon, 27–29 November 2026.", code: "Source code" },
+    footer: { made: "Built for the Dev3pack hackathon, 27–29 November 2026.", code: "Source code", feedback: "Feedback" },
     waitlist: {
       emailLabel: "Email address",
       placeholder: "you@example.com",

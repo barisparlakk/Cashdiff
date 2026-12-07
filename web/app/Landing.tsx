@@ -7,6 +7,7 @@ import { DEMO_STORE_URL } from "./app/copy";
 import { SkipLink } from "./AppNav";
 import DropRuleChart from "./DropRuleChart";
 import { DEMO_VIDEO_URL, EXTENSION_URL, REPO_URL, TESTER_COUNT, X_URL } from "./home-config";
+import FeedbackForm from "./FeedbackForm";
 import { copy, LANG_COOKIE, type Lang } from "./i18n-copy";
 import WaitlistForm from "./WaitlistForm";
 import Wordmark from "./Wordmark";
@@ -68,6 +69,7 @@ export default function Landing({
           <a href="#how">{t.nav.how}</a>
           <a href="#try">{t.nav.try}</a>
           <a href="#numbers">{t.nav.numbers}</a>
+          <a href="#faq">{t.nav.faq}</a>
           <a href="#judges">{t.nav.judges}</a>
         </nav>
         <nav className="lang-switch inline" aria-label={t.switchLabel}>
@@ -269,6 +271,26 @@ export default function Landing({
           </div>
         </section>
 
+        <section className="home-section" id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">{t.faq.title}</h2>
+          <div className="home-faq">
+            <div className="faq-list">
+              {t.faq.items.map((item, i) => (
+                // Native disclosure: works without JavaScript, by keyboard and with screen readers.
+                <details key={item.q} className="faq-item" open={i === 0}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+            <aside className="feedback-card" id="feedback" aria-labelledby="feedback-title">
+              <h3 id="feedback-title">{t.feedback.title}</h3>
+              <p>{t.feedback.body}</p>
+              <FeedbackForm t={t.feedback} lang={lang} />
+            </aside>
+          </div>
+        </section>
+
         <section className="home-section home-join" id="join" aria-labelledby="join-title">
           <h2 id="join-title">{t.join.title}</h2>
           <p>{t.join.body}</p>
@@ -286,6 +308,7 @@ export default function Landing({
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             {t.footer.code}
           </a>
+          <a href="#feedback">{t.footer.feedback}</a>
         </nav>
       </footer>
     </div>
