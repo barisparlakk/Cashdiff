@@ -109,6 +109,10 @@ export const copy = {
       walletNoApp: 'Telefonda Mobile Wallet Adapter destekli bir cüzdan bulunamadı (ör. Phantom, Solflare).',
       walletSignInFirst: 'Cüzdanı kaydetmek için önce giriş yap.',
     },
+    genesis: {
+      badge: 'Seeker Genesis #{n}',
+      hint: 'Bu cüzdanda Seeker Genesis Token var.',
+    },
     track: {
       title: 'Alışverişi koru',
       linkLabel: 'Ürün linki',
@@ -261,6 +265,10 @@ export const copy = {
       walletBadSignature: 'The signature doesn’t belong to this wallet, so we didn’t save it.',
       walletNoApp: 'No wallet with Mobile Wallet Adapter was found on this phone (for example Phantom or Solflare).',
       walletSignInFirst: 'Sign in first to save your wallet.',
+    },
+    genesis: {
+      badge: 'Seeker Genesis #{n}',
+      hint: 'This wallet holds a Seeker Genesis Token.',
     },
     track: {
       title: 'Protect a purchase',

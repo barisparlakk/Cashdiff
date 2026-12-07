@@ -36,6 +36,7 @@
     "@react-native-clipboard/clipboard": "^1.16.3",
     "@rn-primitives/dropdown-menu": "^1.2.0",
     "@solana-mobile/seeker-connect-react-native": "^0.2.0",
+    "@solana-mobile/skr-genesis-token": "1.0.1",
     "@solana-program/memo": "^0.15.0",
     "@solana/kit": "^8.4.0",
     "@supabase/supabase-js": "^2.120.0",

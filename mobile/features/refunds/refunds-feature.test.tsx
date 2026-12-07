@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   market: null as unknown as Q<Market>,
   balance: null as unknown as Q<number>,
   saved: undefined as string | null | undefined,
+  genesis: { holds: false } as { holds: boolean; memberNumber?: string },
 }))
 const router = vi.hoisted(() => ({ navigate: vi.fn() }))
 
@@ -22,6 +23,7 @@ vi.mock('@/features/refunds/use-refunds', () => ({
   useMarket: () => state.market,
   useUsdcBalance: () => state.balance,
 }))
+vi.mock('@/features/genesis/use-genesis', () => ({ useGenesis: () => ({ data: state.genesis }) }))
 vi.mock('@/features/wallet/use-saved-wallet', () => ({ useSavedWallet: () => ({ saved: state.saved }) }))
 vi.mock('expo-router', () => ({ useRouter: () => router, useFocusEffect: () => {} }))
 
@@ -49,6 +51,7 @@ describe('RefundsFeature', () => {
     state.market = ok(market)
     state.balance = ok(12_500_000)
     state.saved = '5k3MxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxSRPK'
+    state.genesis = { holds: false }
     router.navigate.mockClear()
   })
 
@@ -96,5 +99,13 @@ describe('RefundsFeature', () => {
     state.payouts = failed()
     const screen = await renderWithProviders(<RefundsFeature userId="u1" />)
     expect(screen.getByText(/İadeler okunamadı/)).toBeTruthy()
+  })
+
+  it('shows the Seeker Genesis badge for a holder’s wallet, and none otherwise', async () => {
+    let screen = await renderWithProviders(<RefundsFeature userId="u1" />)
+    expect(screen.queryByText(/Seeker Genesis/)).toBeNull()
+    state.genesis = { holds: true, memberNumber: '77' }
+    screen = await renderWithProviders(<RefundsFeature userId="u1" />)
+    expect(screen.getByText('Seeker Genesis #77')).toBeTruthy()
   })
 })

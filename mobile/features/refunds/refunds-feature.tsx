@@ -8,6 +8,7 @@ import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { appStyles } from '@/constants/app-styles'
 import { t } from '@/constants/copy'
+import { SeekerBadge } from '@/features/genesis/seeker-badge'
 import { formatKurus } from '@/features/track/track-url'
 import { useSavedWallet } from '@/features/wallet/use-saved-wallet'
 import { shortAddress } from '@/features/wallet/wallet-logic'
@@ -108,6 +109,7 @@ function WalletCard({
           </Text>
           {failed ? <Text style={appStyles.textDanger}>{t.refunds.balanceFailed}</Text> : null}
           <Text style={muted}>{shortAddress(saved)}</Text>
+          <SeekerBadge wallet={saved} />
         </>
       )}
     </View>
