@@ -19,8 +19,7 @@
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "predictiveBackGestureEnabled": false,
-      "package": "com.cashdiff.app",
-      "googleServicesFile": "./google-services.json"
+      "package": "com.cashdiff.app"
     },
     "web": {
       "output": "static",

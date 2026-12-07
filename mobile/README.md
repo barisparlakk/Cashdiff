@@ -95,9 +95,10 @@ When the agent pays a refund, the phone gets "Fiyat düştü: ₺X fark, Y USDC 
 - **Sign-out** deletes the token first, then ends the session.
 - **Pushes show while the app is open too.**
 - **Two things a build needs before a real token arrives:**
-  1. **An EAS project id.** Run `npx eas init` once; it writes `extra.eas.projectId` into `app.json`.
-  2. **FCM V1 credentials for Android.** Create a Firebase project, add the app `com.cashdiff.app`, and put `google-services.json` here with `"android": { "googleServicesFile": "./google-services.json" }` in `app.json`. Then upload the FCM V1 service-account key with `npx eas credentials`.
-- Without these, the app logs "no EAS project id" and goes on without push. Refunds still show on the next refresh.
+  1. **The EAS project id.** Done: `@barisp/cashdiff`, in `app.json` (`extra.eas.projectId`).
+  2. **The FCM V1 key.** Done: uploaded to EAS (Firebase project `cashdiff-432cd`).
+  3. **`google-services.json` in this folder.** It's gitignored, so ask Barış for it privately. `app.config.ts` uses it only when it's there. Without it the app still builds, just without push. EAS cloud builds get it from the `GOOGLE_SERVICES_JSON` file secret.
+- Without a token, the app goes on without push. Refunds still show on the next refresh.
 - `expo-notifications` is a native module, so after pulling this you need a new build (`npx expo run:android`), not just a Metro reload.
 
 ## Run it on an emulator
