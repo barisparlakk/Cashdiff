@@ -1,19 +1,46 @@
 import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { readRequest, RequestRow } from '@/features/track/track-api'
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/utils/supabase'
 
 export const POLL_MS = 3_000
+/** Stop polling after this long, so a request the agent never picks up doesn't spin forever. */
+export const POLL_LIMIT_MS = 2 * 60_000
 
-/** The policy request's row, re-read every 3 s while the agent is still deciding (§5). */
+/**
+ * The policy request's row, re-read every 3 s while the agent is still deciding (§5), for at most
+ * 2 minutes. After that `timedOut` is true until `checkAgain()` starts another 2 minutes.
+ */
 export function useTrackRequest(requestId: string | null, accessToken: string | undefined) {
-  return useQuery<RequestRow | null>({
+  const [round, setRound] = useState(0)
+  const [timedOutRound, setTimedOutRound] = useState<string | null>(null)
+  const roundKey = requestId ? `${requestId}#${round}` : null
+  const timedOut = roundKey != null && timedOutRound === roundKey
+
+  useEffect(() => {
+    if (!roundKey) return
+    const timer = setTimeout(() => setTimedOutRound(roundKey), POLL_LIMIT_MS)
+    return () => clearTimeout(timer)
+  }, [roundKey])
+
+  const query = useQuery<RequestRow | null>({
     enabled: !!requestId && !!accessToken,
     queryKey: ['policy-request', requestId],
     queryFn: () =>
       readRequest({ supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken: accessToken! }, requestId!),
-    refetchInterval: (query) => {
-      const row = query.state.data
-      return !row || row.status === 'pending' ? POLL_MS : false
+    refetchInterval: (q) => {
+      const row = q.state.data
+      return !timedOut && (!row || row.status === 'pending') ? POLL_MS : false
     },
   })
+
+  return {
+    data: query.data,
+    isError: query.isError,
+    timedOut,
+    checkAgain: () => {
+      setRound((r) => r + 1)
+      void query.refetch()
+    },
+  }
 }
