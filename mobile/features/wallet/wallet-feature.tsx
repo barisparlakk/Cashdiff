@@ -104,6 +104,7 @@ export function WalletFeature({ userId }: { userId: string | null }) {
           <Text>
             {t.settings.walletSaved} <Text style={{ fontWeight: 'bold' }}>{shortAddress(view.saved)}</Text>
           </Text>
+          <SeekerBadge wallet={view.saved} />
           <AppButton
             disabled={working}
             onPress={() => switchTo(view.connected)}
