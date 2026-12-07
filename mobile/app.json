@@ -19,7 +19,8 @@
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "predictiveBackGestureEnabled": false,
-      "package": "com.cashdiff.app"
+      "package": "com.cashdiff.app",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",
@@ -59,6 +60,12 @@
     "experiments": {
       "reactCompiler": true,
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d716f0b5-c1cc-4e09-aa81-3a0a5e3dd0a2"
+      }
+    },
+    "owner": "barisp"
   }
 }
