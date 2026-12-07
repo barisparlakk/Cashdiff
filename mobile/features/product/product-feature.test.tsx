@@ -1,0 +1,115 @@
+import { fireEvent } from '@testing-library/react-native'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ProductFeature } from '@/features/product/product-feature'
+import { PurchasesFeature } from '@/features/product/purchases-feature'
+import type { Purchase } from '@/features/product/product-api'
+import type { Observation } from '@/features/product/product-logic'
+import type { Market } from '@/features/refunds/refunds-logic'
+import { renderWithProviders } from '@/test/test-utils'
+
+// The reads are mocked at the hook boundary; the logic, the copy and the components are real.
+type Q<T> = { data?: T; isPending: boolean; isError: boolean; refetch: () => Promise<unknown> }
+const ok = <T,>(data: T): Q<T> => ({ data, isPending: false, isError: false, refetch: vi.fn(async () => null) })
+const failed = <T,>(): Q<T> => ({ isPending: false, isError: true, refetch: vi.fn(async () => null) })
+
+const state = vi.hoisted(() => ({
+  purchases: null as unknown as Q<Purchase[]>,
+  purchase: null as unknown as Q<Purchase | null>,
+  observations: null as unknown as Q<Observation[]>,
+  market: null as unknown as Q<Market>,
+}))
+const router = vi.hoisted(() => ({ push: vi.fn() }))
+
+vi.mock('@/features/product/use-product', () => ({
+  usePurchases: () => state.purchases,
+  usePurchase: () => state.purchase,
+  useObservations: () => state.observations,
+  useMarketFor: () => state.market,
+}))
+vi.mock('expo-router', () => ({ useRouter: () => router, useFocusEffect: () => {} }))
+vi.mock('react-native-svg', () => ({ default: () => null, Line: () => null, Polyline: () => null }))
+
+const purchase: Purchase = {
+  policyId: 'pol-1',
+  productId: 'prod-1',
+  store: 'demo',
+  title: 'Volt 20.000 mAh Hızlı Şarj Powerbank',
+  url: 'https://demo.cashdiff.com/products/volt-20000-mah-powerbank',
+  purchasePrice: 89_900,
+  purchasedAt: '2026-12-07T16:30:00Z',
+  expiresAt: '2027-01-06T16:30:00Z',
+  status: 'paid',
+  paidUsdc: 1_930_000,
+}
+// 400 TL at 40 TL/USDC = $10; a month later 450 TL at 45 TL/USDC = still $10.
+const market: Market = {
+  kurus_per_usdc: 4500,
+  at: '2026-12-07T15:00:00Z',
+  history: [
+    { day: '2026-11-07', kurus_per_usdc: 4000 },
+    { day: '2026-12-07', kurus_per_usdc: 4500 },
+  ],
+  attribution: { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
+}
+const observations: Observation[] = [
+  { price: 40_000, observed_at: '2026-11-07T12:00:00Z' },
+  { price: 45_000, observed_at: '2026-12-07T12:00:00Z' },
+]
+
+describe('ProductFeature', () => {
+  beforeEach(() => {
+    state.purchase = ok(purchase)
+    state.observations = ok(observations)
+    state.market = ok(market)
+  })
+
+  it('says the lira fell when the price rose only in lira, with the CoinGecko credit', async () => {
+    const screen = await renderWithProviders(<ProductFeature policyId="pol-1" />)
+    expect(screen.getByText('Volt 20.000 mAh Hızlı Şarj Powerbank')).toBeTruthy()
+    expect(screen.getByText('Fiyat aslında artmadı, lira düştü.')).toBeTruthy()
+    expect(screen.getByText('+12,5%')).toBeTruthy()
+    expect(screen.getByText('0,0%')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Data by CoinGecko' })).toBeTruthy()
+  })
+
+  it('waits for a second day of prices before drawing', async () => {
+    state.observations = ok(observations.slice(0, 1))
+    const screen = await renderWithProviders(<ProductFeature policyId="pol-1" />)
+    expect(screen.getByText(/en az iki günlük fiyat/)).toBeTruthy()
+  })
+
+  it('shows the lira prices when the rate is down', async () => {
+    state.market = failed()
+    const screen = await renderWithProviders(<ProductFeature policyId="pol-1" />)
+    expect(screen.getByText(/Kur verisi şu an alınamadı/)).toBeTruthy()
+    expect(screen.getByText('450,00 ₺')).toBeTruthy()
+    expect(screen.queryByText('Data by CoinGecko')).toBeNull()
+  })
+
+  it('says when the purchase isn’t the user’s', async () => {
+    state.purchase = ok(null)
+    const screen = await renderWithProviders(<ProductFeature policyId="other" />)
+    expect(screen.getByText('Bu alışveriş bulunamadı.')).toBeTruthy()
+  })
+})
+
+describe('PurchasesFeature', () => {
+  beforeEach(() => {
+    state.purchases = ok([purchase])
+    router.push.mockClear()
+  })
+
+  it('lists purchases with their refund and opens the Product screen', async () => {
+    const screen = await renderWithProviders(<PurchasesFeature userId="u1" />)
+    expect(screen.getByText('İade ödendi')).toBeTruthy()
+    expect(screen.getByText('1,93 USDC iade')).toBeTruthy()
+    await fireEvent.press(screen.getByText('Volt 20.000 mAh Hızlı Şarj Powerbank'))
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/product/[id]', params: { id: 'pol-1' } })
+  })
+
+  it('keeps the share-to-track button for a signed-out user', async () => {
+    const screen = await renderWithProviders(<PurchasesFeature userId={null} />)
+    await fireEvent.press(screen.getByRole('button', { name: 'Ürün linki yapıştır' }))
+    expect(router.push).toHaveBeenCalledWith('/track')
+  })
+})
