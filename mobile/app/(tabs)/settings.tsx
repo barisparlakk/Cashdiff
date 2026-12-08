@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import React from 'react'
 import { t } from '@/constants/copy'
 import { colors, ui } from '@/constants/theme'
+import { signOutAndForgetPush } from '@/features/push/push-feature'
 import { EmailSignIn } from '@/features/wallet/email-sign-in'
 import { WalletFeature } from '@/features/wallet/wallet-feature'
 import { supabase, useSession } from '@/utils/supabase'
@@ -23,11 +24,7 @@ export default function SettingsScreen() {
           <View style={ui.card}>
             <Text style={ui.text}>{t.settings.signedInAs.replace('{email}', session.user.email ?? '')}</Text>
             {/* local: end only this device's session, not the web's or the extension's (§7). */}
-            <AppButton
-              kind="secondary"
-              onPress={() => supabase?.auth.signOut({ scope: 'local' })}
-              title={t.settings.signOut}
-            />
+            <AppButton kind="secondary" onPress={() => void signOutAndForgetPush()} title={t.settings.signOut} />
           </View>
         ) : (
           <View style={ui.card}>

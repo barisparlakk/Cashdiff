@@ -45,3 +45,6 @@ app-example
 # generated native folders
 /ios
 /android
+
+# Firebase config for push (FCM). Kept out of the public repo; share it privately.
+google-services.json

@@ -40,6 +40,7 @@
         }
       ],
       "expo-router",
+      "expo-notifications",
       [
         "expo-splash-screen",
         {
@@ -58,6 +59,12 @@
     "experiments": {
       "reactCompiler": true,
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d716f0b5-c1cc-4e09-aa81-3a0a5e3dd0a2"
+      }
+    },
+    "owner": "barisp"
   }
 }

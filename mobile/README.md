@@ -87,6 +87,20 @@ adb shell am start -a android.intent.action.SEND -t text/plain --es android.inte
 adb shell am start -a android.intent.action.VIEW -d "cashdiff://track?url=https%3A%2F%2Fcashdiff-demo-store.vercel.app%2F"
 ```
 
+## Push on payout
+
+When the agent pays a refund, the phone gets "Fiyat düştü: ₺X fark, Y USDC cüzdanında". Tapping it opens the Refunds tab (docs/INTERFACES.md §15). The code is in `features/push/`.
+
+- **After sign-in,** the app asks for notification permission, gets this phone's Expo push token and saves it with `register_push_token()`.
+- **Sign-out** deletes the token first, then ends the session.
+- **Pushes show while the app is open too.**
+- **Two things a build needs before a real token arrives:**
+  1. **The EAS project id.** Done: `@barisp/cashdiff`, in `app.json` (`extra.eas.projectId`).
+  2. **The FCM V1 key.** Done: uploaded to EAS (Firebase project `cashdiff-432cd`).
+  3. **`google-services.json` in this folder.** It's gitignored, so ask Barış for it privately. `app.config.ts` uses it only when it's there. Without it the app still builds, just without push. EAS cloud builds get it from the `GOOGLE_SERVICES_JSON` file secret.
+- Without a token, the app goes on without push. Refunds still show on the next refresh.
+- `expo-notifications` is a native module, so after pulling this you need a new build (`npx expo run:android`), not just a Metro reload.
+
 ## Run it on an emulator
 
 You need Node 20+, JDK 17 and the Android SDK. `npx -y solana-mobile@latest doctor` checks all three.

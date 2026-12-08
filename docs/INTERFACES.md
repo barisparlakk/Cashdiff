@@ -429,8 +429,10 @@ Response `200`:
 
 - **Table `push_tokens`:**
   - Columns: `id`, `user_id` (default `auth.uid()`), `expo_token` (unique), `created_at`, `updated_at`.
-  - RLS: a user inserts, reads and deletes only their own rows. The agent reads with the service role.
-- **Registration:** the app registers after sign-in, and deletes its token on sign-out.
+  - RLS: a user reads and deletes only their own rows. The agent reads with the service role.
+  - **Insert goes through `register_push_token(token text)`,** a `security definer` function. It upserts on `expo_token` and sets `user_id = auth.uid()`. A phone that signs in with another account (one emulator, two testers) moves its token to the new account. A plain insert would hit the unique constraint on the old account's row, which RLS hides.
+- **Registration:** the app registers after sign-in. On sign-out it deletes its token *before* `signOut()`, because RLS needs the session (`signOutAndForgetPush()` in `features/push/`).
+- **In the app:** a push shows while the app is open too. A tap on `data.type === 'refund'` opens the Refunds tab.
 - **Sending:** when the agent sees a claim go `confirmed`, it sends one Expo push (`https://exp.host/--/api/v2/push/send`) to each of the policy owner's tokens:
   - title "Fiyat düştü" / "Price dropped"
   - body "₺X fark, Y USDC cüzdanında" / "₺X back, Y USDC in your wallet"
