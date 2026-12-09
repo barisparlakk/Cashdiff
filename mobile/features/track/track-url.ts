@@ -84,3 +84,10 @@ export function formatKurus(kurus: number): string {
   const rest = String(kurus % 100).padStart(2, '0')
   return `${lira.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${rest} ₺`
 }
+
+/** A kuruş amount from a link as the form's "12.999,90", or empty when it isn't a sane amount. */
+export function priceInput(kurus: string | undefined): string {
+  if (!kurus || !/^\d{1,12}$/.test(kurus)) return ''
+  const n = Number(kurus)
+  return n > 0 ? formatKurus(n).replace(/\s*₺$/, '') : ''
+}

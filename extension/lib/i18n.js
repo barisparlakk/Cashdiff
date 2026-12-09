@@ -104,6 +104,7 @@
       fetch_failed: 'Ajan ürün sayfasını okuyamadı.',
       not_a_product_page: 'Bağlantı bir ürün sayfası değil.',
       already_protected: 'Bu sipariş zaten korumada.',
+      purchase_unverified: 'Satın alma doğrulanamadı: mağaza bu siparişi CashDiff üzerinden görmedi ya da iade edildi.',
       internal_error: 'Bir hata oluştu.',
     },
     protectErrors: {
@@ -215,6 +216,7 @@
       fetch_failed: 'The agent could not read the product page.',
       not_a_product_page: 'The link is not a product page.',
       already_protected: 'This order is already protected.',
+      purchase_unverified: 'We couldn’t confirm this purchase: the store didn’t see it come through CashDiff, or it was returned.',
       internal_error: 'Something went wrong.',
     },
     protectErrors: {

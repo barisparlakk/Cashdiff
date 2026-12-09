@@ -17,7 +17,13 @@ export type Purchase = {
 }
 
 export type RejectReason =
-  'price_mismatch' | 'exposure_limit' | 'fetch_failed' | 'not_a_product_page' | 'already_protected' | 'internal_error'
+  | 'price_mismatch'
+  | 'exposure_limit'
+  | 'fetch_failed'
+  | 'not_a_product_page'
+  | 'already_protected'
+  | 'purchase_unverified'
+  | 'internal_error'
 
 export type RequestRow = {
   id: string

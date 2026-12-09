@@ -21,7 +21,10 @@ export type PolicyRequest = {
   wallet_address: string;
 };
 
-export type RejectReason = 'price_mismatch' | 'exposure_limit' | 'fetch_failed' | 'not_a_product_page' | 'already_protected' | 'internal_error';
+export type RejectReason = 'price_mismatch' | 'exposure_limit' | 'fetch_failed' | 'not_a_product_page' | 'already_protected' | 'purchase_unverified' | 'internal_error';
+
+/** The affiliate network's latest word on an order (`affiliate_events.status`), or null when it never saw it. */
+export type SaleStatus = 'sale_pending' | 'confirmed' | 'reversed' | null;
 
 /** A deterministic price read of the product page. The LLM is never used here (§4). */
 export type PriceRead =
@@ -35,6 +38,11 @@ export type Outcome =
 
 export type Deps = {
   readPrice(url: string): Promise<PriceRead>;
+  /**
+   * The purchase check (#127): the affiliate network's latest status for this order. Only set when
+   * the check is on (PURCHASE_CHECK=1), and only asked for stores that report sales (the demo store).
+   */
+  sale?(orderRefHashHex: string): Promise<SaleStatus>;
   chain: {
     agentKey: PublicKey;
     policyPda(orderRefHashHex: string): PublicKey;
@@ -46,6 +54,9 @@ export type Deps = {
 };
 
 export const PRICE_TOLERANCE_PCT = 2;
+
+/** Stores whose sales reach us through the (mock) affiliate network, so a purchase can be checked. */
+export const SALE_REPORTING_STORES = new Set(['demo']);
 
 /** |observed − claimed| ≤ 2% of the claimed price, in integer math. */
 export function priceMatches(claimed: number, observed: number): boolean {
@@ -83,7 +94,15 @@ export async function decide(req: PolicyRequest, deps: Deps): Promise<Outcome> {
     return reject('already_protected', 'a policy for this order already exists');
   }
 
-  // 3. Read the store's price now. Only deterministic reads count (JSON-LD, store selector).
+  // 3. The purchase check (#127): on a store that reports sales, only a purchase the affiliate
+  //    network saw and that wasn't returned can be protected. Vatan and MediaMarkt stay self-declared.
+  if (deps.sale && SALE_REPORTING_STORES.has(req.store)) {
+    const sale = await deps.sale(req.order_ref_hash);
+    if (sale === 'reversed') return reject('purchase_unverified', 'the store reports this order as returned');
+    if (sale !== 'sale_pending' && sale !== 'confirmed') return reject('purchase_unverified', 'no sale for this order from the affiliate network');
+  }
+
+  // 4. Read the store's price now. Only deterministic reads count (JSON-LD, store selector).
   const read = await deps.readPrice(url);
   if (!read.ok) {
     if (read.kind === 'gone') return reject('not_a_product_page', read.detail, { read });
@@ -95,12 +114,12 @@ export async function decide(req: PolicyRequest, deps: Deps): Promise<Outcome> {
     return reject('price_mismatch', `claimed ${req.claimed_price}, page shows ${read.price}`, { observedPrice: read.price, read });
   }
 
-  // 4. Exposure limit, checked before sending so we don't pay fees for a certain failure.
+  // 5. Exposure limit, checked before sending so we don't pay fees for a certain failure.
   const pool = await chain.pool();
   if (!pool.agent.equals(chain.agentKey)) return { kind: 'retry', reason: 'internal_error', detail: 'pool.agent is not this agent key', read };
   if (!exposureAllows(pool)) return reject('exposure_limit', 'pool exposure limit reached', { observedPrice: read.price, read });
 
-  // 5. Create the policy with the price we observed, not the user's number.
+  // 6. Create the policy with the price we observed, not the user's number.
   try {
     const txSignature = await chain.createPolicy({ user, productHashHex: req.product_hash, orderRefHashHex: req.order_ref_hash, purchasePrice: BigInt(read.price) });
     const policy = await chain.policy(req.order_ref_hash);
@@ -114,4 +133,21 @@ export async function decide(req: PolicyRequest, deps: Deps): Promise<Outcome> {
     // Retrying is safe: step 2 picks up a policy that did get created.
     return { kind: 'retry', reason: 'internal_error', detail: `create_policy: ${(e as Error).message.slice(0, 200)}`, read };
   }
+}
+
+/**
+ * Active policies whose order the store has since reported as returned (latest event `reversed`).
+ * The agent marks them cancelled, and the drop watcher no longer pays them (#127). Events are an
+ * append-only log, so the latest one per order decides.
+ */
+export function returnedPolicies<P extends { order_ref_hash: string }>(
+  active: P[],
+  events: { order_ref_hash: string; status: string; created_at: string }[],
+): P[] {
+  const latest = new Map<string, { status: string; created_at: string }>();
+  for (const e of events) {
+    const seen = latest.get(e.order_ref_hash);
+    if (!seen || e.created_at >= seen.created_at) latest.set(e.order_ref_hash, e);
+  }
+  return active.filter((p) => latest.get(p.order_ref_hash)?.status === 'reversed');
 }

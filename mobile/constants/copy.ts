@@ -113,6 +113,7 @@ export const copy = {
       linkLabel: 'Ürün linki',
       linkHint: 'Mağaza uygulamasında ürünü paylaş ve CashDiff’i seç, ya da linki buraya yapıştır.',
       openTrack: 'Ürün linki yapıştır',
+      buyDemo: 'Demo mağazadan al',
       noLink: 'Bu paylaşımda bir ürün linki yok.',
       notAStore: 'Bu link desteklenen bir mağazaya ait değil.',
       unsupported: '{store} henüz desteklenmiyor. Şimdilik Vatan Bilgisayar, MediaMarkt ve demo mağaza.',
@@ -148,6 +149,7 @@ export const copy = {
         fetch_failed: 'Ürün sayfası okunamadı.',
         not_a_product_page: 'Bu link bir ürün sayfası değil.',
         already_protected: 'Bu sipariş zaten korunuyor.',
+        purchase_unverified: 'Satın alma doğrulanamadı. Demo mağazadan CashDiff linkiyle alıp tekrar dene.',
         internal_error: 'Bir şeyler ters gitti. Tekrar dene.',
       },
       errors: {
@@ -271,6 +273,7 @@ export const copy = {
       linkLabel: 'Product link',
       linkHint: 'Share the product from a store app and pick CashDiff, or paste the link here.',
       openTrack: 'Paste a product link',
+      buyDemo: 'Buy from the demo store',
       noLink: 'There is no product link in what you shared.',
       notAStore: 'This link isn’t from a supported store.',
       unsupported: '{store} isn’t supported yet. For now: Vatan Bilgisayar, MediaMarkt and the demo store.',
@@ -307,6 +310,8 @@ export const copy = {
         fetch_failed: 'We couldn’t read the product page.',
         not_a_product_page: 'This link isn’t a product page.',
         already_protected: 'This order is already protected.',
+        purchase_unverified:
+          'We couldn’t confirm this purchase. Buy from the demo store through CashDiff’s link and try again.',
         internal_error: 'Something went wrong. Try again.',
       },
       errors: {
