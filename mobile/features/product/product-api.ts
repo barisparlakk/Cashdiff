@@ -1,8 +1,9 @@
 // The Purchases list and the Product screen's reads (docs/INTERFACES.md §6, §15):
 // - the user's own `policies` (RLS), with the product and any payout
 // - the product's `price_observations` (public)
+// - `watched_products` (public view): what CashDiff watches, shown before sign-in (#127)
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Observation } from './product-logic'
+import type { Observation, Watched } from './product-logic'
 
 export type PolicyStatus = 'pending' | 'active' | 'paid' | 'expired' | 'cancelled'
 
@@ -81,4 +82,14 @@ export async function readObservations(db: SupabaseClient, productId: string): P
   return (data as { price: number | string; observed_at: string }[])
     .map((o) => ({ price: Number(o.price), observed_at: o.observed_at }))
     .reverse()
+}
+
+/** Real-store products CashDiff reads, with their first and last price of the last 30 days. */
+export async function readWatched(db: SupabaseClient): Promise<Watched[]> {
+  const { data, error } = await db
+    .from('watched_products')
+    .select('id, store, title, url, first_at, first_price, last_at, last_price')
+    .limit(200)
+  if (error) throw new Error(error.message)
+  return data as Watched[]
 }

@@ -59,12 +59,12 @@ Broken terms or privacy links are one of the two common rejection reasons the do
 >
 > Share a purchase from your store app to CashDiff, confirm what you paid, and that's it. For 30 days our price agent reads the store's own product page. If the price drops and stays down, a Solana program pays the difference from a shared pool, up to a cap. No forms, no receipts, no claims to file. You get a push the moment it's paid.
 >
-> CashDiff also shows what your money is really worth while the lira keeps moving:
+> CashDiff also shows what your money is really worth while the lira keeps moving, even before you sign in:
 > • Every product's price in lira and in dollars, so you can see whether the price dropped or the lira did.
 > • Every refund in lira on the day it was paid, next to the same USDC in lira today.
 > Exchange rates: data by CoinGecko.
 >
-> Sign in with your email, then link your wallet with Sign In With Solana. Signing is free and needs no SOL. Seeker Genesis Token holders get a Seeker badge.
+> Your wallet is your account: sign in with Sign In With Solana, no email and no password. Signing is free and needs no SOL. Seeker Genesis Token holders get a Seeker badge.
 >
 > Supported stores: Vatan and MediaMarkt, plus our demo store. More are coming.
 >

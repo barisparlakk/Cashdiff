@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ProductFeature } from '@/features/product/product-feature'
 import { PurchasesFeature } from '@/features/product/purchases-feature'
 import type { Purchase } from '@/features/product/product-api'
-import type { Observation } from '@/features/product/product-logic'
+import type { Observation, Watched } from '@/features/product/product-logic'
 import type { Market } from '@/features/refunds/refunds-logic'
 import { renderWithProviders } from '@/test/test-utils'
 
@@ -17,6 +17,7 @@ const state = vi.hoisted(() => ({
   purchase: null as unknown as Q<Purchase | null>,
   observations: null as unknown as Q<Observation[]>,
   market: null as unknown as Q<Market>,
+  watched: null as unknown as Q<Watched[]>,
 }))
 const router = vi.hoisted(() => ({ push: vi.fn() }))
 
@@ -25,6 +26,7 @@ vi.mock('@/features/product/use-product', () => ({
   usePurchase: () => state.purchase,
   useObservations: () => state.observations,
   useMarketFor: () => state.market,
+  useWatched: () => ({ watched: state.watched, market: state.market }),
 }))
 vi.mock('expo-router', () => ({ useRouter: () => router, useFocusEffect: () => {} }))
 vi.mock('react-native-svg', () => ({ default: () => null, Circle: () => null, Line: () => null, Polyline: () => null }))
@@ -108,8 +110,42 @@ describe('PurchasesFeature', () => {
   })
 
   it('keeps the share-to-track button for a signed-out user', async () => {
+    state.watched = ok([])
+    state.market = ok(market)
     const screen = await renderWithProviders(<PurchasesFeature userId={null} />)
     await fireEvent.press(screen.getByRole('button', { name: 'Ürün linki yapıştır' }))
     expect(router.push).toHaveBeenCalledWith('/track')
+  })
+
+  it('shows what CashDiff watches before sign-in, in lira and in dollars, with the CoinGecko credit', async () => {
+    state.watched = ok([
+      {
+        id: 'w-1',
+        store: 'vatan',
+        title: 'Kulaklık',
+        url: 'https://www.vatanbilgisayar.com/kulaklik.html',
+        first_at: '2026-11-07T08:00:00Z',
+        first_price: 400_000,
+        last_at: '2026-12-07T08:00:00Z',
+        last_price: 450_000,
+      },
+    ])
+    state.market = ok(market)
+    const screen = await renderWithProviders(<PurchasesFeature userId={null} />)
+    expect(screen.getByText('CashDiff’in izlediği fiyatlar')).toBeTruthy()
+    expect(screen.getByText('Kulaklık')).toBeTruthy()
+    expect(screen.getByText('Vatan Bilgisayar')).toBeTruthy()
+    expect(screen.getByText('TL’de +12,5%')).toBeTruthy()
+    expect(screen.getByText('Dolarda 0,0%')).toBeTruthy()
+    expect(screen.getByText('Fiyat aslında artmadı, lira düştü.')).toBeTruthy()
+    expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
+  })
+
+  it('leaves the watched list out when the rates can’t be read', async () => {
+    state.watched = ok([])
+    state.market = failed()
+    const screen = await renderWithProviders(<PurchasesFeature userId={null} />)
+    expect(screen.queryByText('CashDiff’in izlediği fiyatlar')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Ürün linki yapıştır' })).toBeTruthy()
   })
 })

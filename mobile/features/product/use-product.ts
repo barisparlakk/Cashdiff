@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { readMarket } from '@/features/refunds/refunds-api'
 import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from '@/utils/supabase'
-import { readObservations, readPurchase, readPurchases } from './product-api'
+import { readObservations, readPurchase, readPurchases, readWatched } from './product-api'
 import { daysToCover, Observation } from './product-logic'
 
 /** The user's purchases, re-read every 30 s while open, so a new one or a payout shows up. */
@@ -39,4 +39,21 @@ export function useMarketFor(observations: Observation[] | undefined) {
     queryFn: () => readMarket(days, { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY }),
     staleTime: 5 * 60_000,
   })
+}
+
+/** What CashDiff watches (public, no sign-in), with 31 days of rates to price its first reads. */
+export function useWatched() {
+  const watched = useQuery({
+    enabled: !!supabase,
+    queryKey: ['watched'],
+    queryFn: () => readWatched(supabase!),
+    staleTime: 10 * 60_000,
+  })
+  const market = useQuery({
+    enabled: !!SUPABASE_URL,
+    queryKey: ['market', 31],
+    queryFn: () => readMarket(31, { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY }),
+    staleTime: 5 * 60_000,
+  })
+  return { watched, market }
 }

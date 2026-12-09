@@ -6,6 +6,7 @@ import { renderWithProviders } from '@/test/test-utils'
 
 const state = vi.hoisted(() => ({ session: null as { access_token: string } | null | undefined }))
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }))
+const notice = vi.hoisted(() => vi.fn(async (_title: string | null) => {}))
 
 vi.mock('@/utils/supabase', () => ({
   SUPABASE_URL: 'https://p.supabase.co',
@@ -13,11 +14,12 @@ vi.mock('@/utils/supabase', () => ({
   useSession: () => state.session,
 }))
 vi.mock('expo-router', () => ({ useRouter: () => router }))
+vi.mock('@/features/track/tracking-notice', () => ({ notifyTrackingStarted: notice }))
 
 const DEMO = 'Şuna bak https://cashdiff-demo-store.vercel.app/p/kulaklik'
 
 describe('TrackFeature', () => {
-  let rows: { status: string; reason: string | null; observed_price: number | null }[]
+  let rows: { status: string; reason: string | null; observed_price: number | null; policies?: unknown }[]
   const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
     if (url.endsWith('/functions/v1/create-policy')) {
       return new Response(JSON.stringify({ request_id: 'req-1', status: 'pending' }), { status: 202 })
@@ -29,10 +31,11 @@ describe('TrackFeature', () => {
     state.session = { access_token: 'user-token' }
     rows = [
       { status: 'pending', reason: null, observed_price: null },
-      { status: 'accepted', reason: null, observed_price: 1_299_990 },
+      { status: 'accepted', reason: null, observed_price: 1_299_990, policies: { products: { title: 'Kulaklık' } } },
     ]
     vi.stubGlobal('fetch', fetchMock)
     fetchMock.mockClear()
+    notice.mockClear()
   })
   afterEach(() => vi.unstubAllGlobals())
 
@@ -78,7 +81,20 @@ describe('TrackFeature', () => {
     // The first read says pending; the next poll (3 s later) says accepted.
     expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
     expect(screen.getByText(/12\.999,90 ₺ altına düşerse/)).toBeTruthy()
+    // The "tracking started" notice, once, with the product's name.
+    expect(notice).toHaveBeenCalledTimes(1)
+    expect(notice).toHaveBeenCalledWith('Kulaklık')
   }, 10_000)
+
+  it('never says tracking started for a rejected request', async () => {
+    rows = [{ status: 'rejected', reason: 'price_mismatch', observed_price: 1_500_000 }]
+    const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    expect(await screen.findByText('Korunamadı')).toBeTruthy()
+    expect(notice).not.toHaveBeenCalled()
+  })
 
   it('stops polling after 2 minutes and lets the user check again', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })

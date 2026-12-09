@@ -33,8 +33,9 @@ An Android emulator, the app installed on it, and a wallet app to talk to.
 running: this is a dev client build, so the app cannot reload its JavaScript without it. A release
 build (`gradlew assembleRelease`) works too and needs no dev server.
 
-**Sign in first.** Open Settings and sign in with an email code. The wallet flow saves to the
-signed-in account, so the script stops when Settings shows no account.
+**Sign in first.** The script was written for an account that signed in with an email code and
+links a payout wallet. Since #127 the app signs in with the wallet itself and has no email form, so
+it needs a session from before Dec 9 until the script is updated for wallet sign-in.
 
 **2. Install fakewallet.** The tests drive
 [fakewallet](https://github.com/solana-mobile/mobile-wallet-adapter), a wallet built for testing:

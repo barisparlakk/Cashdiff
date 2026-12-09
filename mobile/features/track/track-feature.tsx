@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Button, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { appStyles } from '@/constants/app-styles'
 import { t } from '@/constants/copy'
 import { createPolicy, CreateResult, purchasedAtFor } from '@/features/track/track-api'
 import { classifyLink, formatKurus, parseLiraToKurus, STORE_NAMES } from '@/features/track/track-url'
+import { notifyTrackingStarted } from '@/features/track/tracking-notice'
 import { useTrackRequest } from '@/features/track/use-track-request'
 import { SUPABASE_ANON_KEY, SUPABASE_URL, useSession } from '@/utils/supabase'
 
@@ -161,6 +162,15 @@ function RequestStatus({
 }) {
   const { data: row, isError, timedOut, checkAgain } = useTrackRequest(requestId, accessToken)
   const card = [appStyles.card, appStyles.stack, { padding: 16, margin: 8 }]
+
+  // "Tracking started": once per accepted request, never for a pending or rejected one (#127).
+  const noticed = useRef<string | null>(null)
+  const accepted = row?.status === 'accepted'
+  useEffect(() => {
+    if (!accepted || noticed.current === requestId) return
+    noticed.current = requestId
+    void notifyTrackingStarted(row?.title ?? null)
+  }, [accepted, requestId, row?.title])
 
   if (!row || row.status === 'pending') {
     return (

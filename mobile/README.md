@@ -20,8 +20,9 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 CashDiff existed before this track as a browser extension, a web dashboard and an Anchor program on devnet (the [root README](../README.md)). **This app is the new part, built from Dec 6.** Everything in `mobile/` is new, along with these pieces behind it:
 
 - **The Android app** (`mobile/`), from the official Solana Mobile template:
-  - email sign-in
-  - the payout wallet through Mobile Wallet Adapter and Sign In With Solana
+  - wallet sign-in: Mobile Wallet Adapter and Sign In With Solana are the account, with no email
+  - a public list of watched prices, in lira and in dollars, before sign-in
+  - a "tracking started" notice when a purchase is protected
   - share to track from a store app
   - the Purchases, Product and Refunds screens
   - the Seeker Genesis Token badge
@@ -68,7 +69,7 @@ All the money math uses whole numbers: kuruş per USDC and micro-USDC, the same 
 ## How Solana Mobile is used
 
 - **The official template.** The app was created with `npx solana-mobile@latest create` (`expo-kit-minimal`): Expo, React Native and Solana Kit.
-- **Mobile Wallet Adapter through Seeker Connect** ([`components/seeker-wallet-provider.tsx`](components/seeker-wallet-provider.tsx)). In Settings, the "Cüzdanla giriş yap" (sign in with wallet) button connects the wallet and asks for **Sign In With Solana** in the same wallet launch. Before saving the wallet as the payout address, the app checks three things ([`features/wallet/`](features/wallet/)):
+- **Mobile Wallet Adapter through Seeker Connect** ([`components/seeker-wallet-provider.tsx`](components/seeker-wallet-provider.tsx)). In Settings, the "Cüzdanla giriş yap" (sign in with wallet) button connects the wallet and asks for **Sign In With Solana** in the same wallet launch. **The wallet is the account:** Supabase's Web3 sign-in turns the signed message into a session, with no email. Before using the answer, the app checks three things ([`features/wallet/`](features/wallet/)):
   - the address is the key that signed
   - the signed text carries this sign-in's random nonce
   - the Ed25519 signature is valid
@@ -89,7 +90,7 @@ All the money math uses whole numbers: kuruş per USDC and micro-USDC, the same 
 | ------------------------ | ------------------------------------------------------ | --------------------------------------------------------------- |
 | Alışverişler (Purchases) | [`app/(tabs)/index.tsx`](<app/(tabs)/index.tsx>)       | Tracked products, filled by share-to-track                      |
 | İadeler (Refunds)        | [`app/(tabs)/refunds.tsx`](<app/(tabs)/refunds.tsx>)   | The USDC balance, payouts, and what each refund is really worth |
-| Ayarlar (Settings)       | [`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>) | Email sign-in and the payout wallet                             |
+| Ayarlar (Settings)       | [`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>) | Wallet sign-in and the payout wallet                            |
 
 All user-facing text is in [`constants/copy.ts`](constants/copy.ts). It's Turkish first, with English under the same keys.
 
@@ -113,22 +114,29 @@ Copy `.env.example` to `.env` and fill in the project URL and anon key. Both are
 
 There's one Supabase client, [`utils/supabase.ts`](utils/supabase.ts). It keeps the session in AsyncStorage, and `useSession()` gives the signed-in session to any screen.
 
-## Sign-in and payout wallet
+## Sign-in: the wallet is the account
 
-Settings ([`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>)) uses the code in [`features/wallet/`](features/wallet/).
+Settings ([`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>)) uses the code in [`features/wallet/`](features/wallet/). There's no email and no password (#127).
 
-1. **Email code** ([`email-sign-in.tsx`](features/wallet/email-sign-in.tsx)). This is the same Supabase one-time code as the web and the extension (INTERFACES §7). Sign-out is `scope: 'local'`, so the web and extension stay signed in.
-2. **Payout wallet** ([`wallet-feature.tsx`](features/wallet/wallet-feature.tsx)). "Cüzdanla giriş yap" connects through Mobile Wallet Adapter and asks for Sign In With Solana in the same wallet launch.
-   - Before saving, the app checks three things:
-     - the address is the key that signed
-     - the signed text carries this sign-in's random nonce
-     - the Ed25519 signature is valid
-   - Then it saves `users.wallet_address` with the user's own session.
-   - If another wallet is connected later, the app offers to switch.
-   - A wallet already linked to another account gets "Bu cüzdan başka bir CashDiff hesabına bağlı".
-   - Signing is free and needs no SOL, so it works with an empty wallet.
+1. **"Cüzdanla giriş yap"** ([`wallet-sign-in.tsx`](features/wallet/wallet-sign-in.tsx)) connects through Mobile Wallet Adapter and asks for Sign In With Solana in the same wallet launch ([`use-wallet-proof.ts`](features/wallet/use-wallet-proof.ts)).
+2. **The app checks the answer** before using it:
+   - the address is the key that signed
+   - the signed text carries this sign-in's random nonce
+   - the Ed25519 signature is valid
+3. **Supabase signs the user in** with the exact message and signature (`signInWithWeb3`). It checks them again and finds or creates the account for that address.
+4. **The same wallet becomes the payout wallet** (`users.wallet_address`). If it's already on another account ("Bu cüzdan başka bir CashDiff hesabına bağlı"), the app signs out again.
 
-The pure rules (email, code, sign-in check, what to show) are in [`wallet-logic.ts`](features/wallet/wallet-logic.ts) and tested in `wallet-logic.test.ts`.
+Signing is free and needs no SOL, so it works with an empty wallet. Sign-out is `scope: 'local'` and deletes this phone's push token first.
+
+**Supabase must allow it:** the Web3 (Solana) provider on, and `https://www.cashdiff.com` on the auth URL allow-list (INTERFACES §15).
+
+**Older sessions** that signed in with an email code before Dec 9 still work: Settings shows the email and links a payout wallet the old way ([`wallet-feature.tsx`](features/wallet/wallet-feature.tsx)).
+
+The pure rules (sign-in request, answer check, what to show) are in [`wallet-logic.ts`](features/wallet/wallet-logic.ts) and tested in `wallet-logic.test.ts`. The sign-in card is tested in `wallet-sign-in.test.tsx`.
+
+## Before sign-in
+
+The Purchases tab shows what CashDiff watches ([`watched-feature.tsx`](features/product/watched-feature.tsx)), even before sign-in. It lists real-store products from the public `watched_products` view, with each price's change over the last 30 days in lira and in dollars, and "Data by CoinGecko". A signed-in user with no purchases yet sees the same list.
 
 ## Refunds
 

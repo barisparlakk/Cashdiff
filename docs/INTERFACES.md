@@ -368,12 +368,26 @@ A native Android app for the Long Tail **Seeker Mobile Apps with CoinGecko Data*
 - `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`, which are public anyway. Nothing else.
 - The CoinGecko key lives only in the `market` Edge Function's secrets (below).
 
-**Sign-in and wallet.**
-- Supabase email code, the same as the extension (§7). The session is stored on the device with AsyncStorage.
-- **Wallet:**
-  1. MWA connect, then Sign In With Solana.
-  2. The app saves `users.wallet_address` with the user's own session (RLS "update own wallet", §6, unchanged).
-- The signature proves ownership only to the app. The table still trusts the user's session, as it does for the web and the extension.
+**Sign-in: the wallet is the account (#127, Dec 9).**
+- **New accounts sign in with the wallet only.** No email, so the app keeps only what KVKK allows: the wallet address.
+  1. MWA connect and Sign In With Solana in one wallet launch. The app checks the answer: the address is the signing key, the signed text carries this sign-in's nonce, and the Ed25519 signature is valid.
+  2. `supabase.auth.signInWithWeb3({ chain: 'solana', message, signature })` with the exact text the wallet signed. Supabase checks it again and creates or finds the account, keyed on the address. The new-user trigger creates the `users` row as for any sign-up.
+  3. The app saves the same address as `users.wallet_address` with the new session (RLS "update own wallet", §6). If that fails (`23505`: the wallet is already on another account), the app signs out again, so there's never a wallet account without a payout wallet.
+- **What Supabase requires** (auth server, `grant_type=web3`):
+  - the Web3 (Solana) provider on (Dashboard → Authentication → Sign In / Providers)
+  - the message's URI (`https://www.cashdiff.com`, `AppConfig.identity`) on the Site URL or Redirect URLs, with and without a trailing slash
+  - the domain equal to the URI's host, a Chain ID of `solana:devnet` (or another `solana:` network), and Issued At within the last 10 minutes
+- **Sessions from before Dec 9** that signed in with an email code keep working: Settings shows the email and links a payout wallet the old way.
+- **Limits, for after the hackathon:** the web and the extension still sign in with email. `sign-in-code` (§7) returns 401 for a wallet account, so the web↔extension handoff doesn't work for it. A wallet already saved on an email account can't sign in as a new wallet account (`23505`).
+- The signature proves ownership to Supabase, but `users.wallet_address` still trusts the session, as for the web and the extension.
+
+### What CashDiff watches: `watched_products` (public view, Barış)
+
+Shown on the Purchases tab before sign-in, and while a signed-in user has no purchases yet.
+- **One row per real-store product** (`vatan`, `mediamarkt`, `amazon`; demo products are left out because their price is the admin slider's): `id, store, title, url, first_at, first_price, last_at, last_price`. The first read is the oldest in the last 30 days and the last is the newest; prices are kuruş.
+- **Only products still being read** (a read in the last 3 days) **with reads on at least two days.** LLM reads are left out (§4).
+- `security_invoker`, so it adds no access: products and price reads are public already (§6). Read with the anon key.
+- **The app** converts both prices to micro-USDC with that day's rate from `market` (same formula as below) and shows the change in lira and in dollars, biggest lira rise first, with "Data by CoinGecko".
 
 ### Market data: `GET /functions/v1/market` (Barış)
 
@@ -424,6 +438,7 @@ Response `200`:
 3. **Form:** the user confirms the price they paid (TL) and the order number. The app sends `create-policy` (§5, unchanged), so `purchased_at` is now unless the user changes it.
 4. **Status:** the app watches its `policy_requests` row until it's `accepted` or `rejected`, and shows the reason.
 - The order number is sent once and never stored on the device (KVKK: only `order_ref_hash` is kept, by the function).
+- **Tracking started (#127):** when the request is `accepted`, the app shows one local notification, "Takip başladı: <product>, 30 gün…". The product name comes with the request row (`policies(products(title))`). Local, so it needs no FCM. Never sent for a rejected request. The app asks for notification permission here if sign-in didn't.
 
 ### Push on payout (Barış)
 

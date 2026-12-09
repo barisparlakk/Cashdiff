@@ -1,4 +1,5 @@
 // The Purchases tab: the user's protected purchases. Tapping one opens its Product screen.
+// Before sign-in, and while there are no purchases yet, it shows what CashDiff watches (#127).
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
@@ -11,6 +12,7 @@ import { formatUsdc } from '@/features/refunds/refunds-logic'
 import { formatKurus } from '@/features/track/track-url'
 import { Purchase } from './product-api'
 import { usePurchases } from './use-product'
+import { WatchedList } from './watched-feature'
 
 export function PurchasesFeature({ userId }: { userId: string | null }) {
   const router = useRouter()
@@ -29,10 +31,11 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
 
   if (!userId) {
     return (
-      <View style={ui.content}>
+      <ScrollView contentContainerStyle={ui.content}>
         <EmptyState title={t.purchases.empty} hint={t.purchases.signInHint} />
         {track}
-      </View>
+        <WatchedList />
+      </ScrollView>
     )
   }
 
@@ -60,7 +63,10 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
       ) : purchases.isError ? (
         <Text style={ui.danger}>{t.purchases.readFailed}</Text>
       ) : list.length === 0 ? (
-        <EmptyState title={t.purchases.empty} hint={t.purchases.hint} />
+        <>
+          <EmptyState title={t.purchases.empty} hint={t.purchases.hint} />
+          <WatchedList />
+        </>
       ) : (
         <>
           <Text style={[ui.label, { marginTop: 6 }]}>{t.purchases.title}</Text>

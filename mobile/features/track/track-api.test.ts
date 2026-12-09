@@ -59,13 +59,15 @@ describe('createPolicy', () => {
 })
 
 describe('readRequest', () => {
-  it('reads only the status columns of that one row', async () => {
+  it('reads only the status columns of that one row, and the product name once accepted', async () => {
     const row = { id: 'req-1', status: 'accepted', reason: null, observed_price: 1_299_990 }
-    const { fetch, d } = deps(200, [row])
-    expect(await readRequest(d, 'req-1')).toEqual(row)
+    const { fetch, d } = deps(200, [{ ...row, policies: { products: { title: 'Kulaklık' } } }])
+    expect(await readRequest(d, 'req-1')).toEqual({ ...row, title: 'Kulaklık' })
     expect(fetch.mock.calls[0][0]).toBe(
-      'https://p.supabase.co/rest/v1/policy_requests?id=eq.req-1&select=id,status,reason,observed_price',
+      'https://p.supabase.co/rest/v1/policy_requests?id=eq.req-1&select=id,status,reason,observed_price,policies(products(title))',
     )
+    const pending = { id: 'req-2', status: 'pending', reason: null, observed_price: null, policies: null }
+    expect(await readRequest(deps(200, [pending]).d, 'req-2')).toMatchObject({ status: 'pending', title: null })
     expect(await readRequest(deps(200, []).d, 'nope')).toBeNull()
     await expect(readRequest(deps(401, {}).d, 'req-1')).rejects.toThrow('policy_requests 401')
   })

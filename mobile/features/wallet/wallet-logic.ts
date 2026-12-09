@@ -1,22 +1,7 @@
-// The pure rules behind Settings → sign-in and payout wallet (docs/INTERFACES.md §7, §15).
+// The pure rules behind Settings → wallet sign-in and the payout wallet (docs/INTERFACES.md §15).
 // No React and no network here, so every rule is covered by wallet-logic.test.ts.
 
 import type { SeekerSignInPayload } from '@solana-mobile/seeker-connect-react-native'
-
-/** A loose email check: enough to catch typos before Supabase sends a code. */
-export function isEmail(text: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text.trim())
-}
-
-/**
- * The one-time code as Supabase wants it: digits only. Its length is a Supabase setting (now 8);
- * like the extension, accept 6–10 (§7). Spaces and dashes a mail app adds are dropped.
- * Null when it can't be a code.
- */
-export function normalizeCode(text: string): string | null {
-  const digits = text.replace(/[\s-]/g, '')
-  return /^\d{6,10}$/.test(digits) ? digits : null
-}
 
 /** Random hex for the Sign In With Solana nonce, so an old signed message can't be replayed. */
 export function newNonce(bytes: Uint8Array): string {
@@ -84,13 +69,6 @@ export type SaveError = 'taken' | 'failed'
 export function saveErrorKind(error: { code?: string } | null): SaveError | null {
   if (!error) return null
   return error.code === '23505' ? 'taken' : 'failed'
-}
-
-/** Supabase's answer to the code, in the words the user sees. */
-export function verifyErrorKind(error: { code?: string; status?: number } | null): 'wrong_code' | 'failed' | null {
-  if (!error) return null
-  if (error.code === 'otp_expired' || error.status === 403 || error.status === 400) return 'wrong_code'
-  return 'failed'
 }
 
 /** "7xKX…gAsU": enough of an address to recognise it. */

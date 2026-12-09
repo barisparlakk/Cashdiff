@@ -9,6 +9,8 @@ import {
   percentChange,
   series,
   summarize,
+  Watched,
+  watchedSummaries,
 } from './product-logic'
 
 const history = [
@@ -112,5 +114,38 @@ describe('formatting', () => {
     expect(formatPercent(0)).toBe('0,0%')
     expect(formatUsd(17_980_000)).toBe('$17,98')
     expect(formatUsd(1_234_567_000)).toBe('$1.234,56')
+  })
+})
+
+describe('watchedSummaries', () => {
+  const history = [
+    { day: '2026-11-10', kurus_per_usdc: 4000 },
+    { day: '2026-12-09', kurus_per_usdc: 4400 },
+  ]
+  const row = (id: string, first: number, last: number, firstAt = '2026-11-10T08:00:00Z') => ({
+    id,
+    store: 'vatan',
+    title: id,
+    url: `https://www.vatanbilgisayar.com/${id}`,
+    first_at: firstAt,
+    first_price: first,
+    last_at: '2026-12-09T08:00:00Z',
+    last_price: last,
+  })
+
+  it('compares the change in lira with the change in dollars, biggest lira rise first', () => {
+    const out = watchedSummaries([row('flat', 100_000, 100_000), row('lira', 100_000, 110_000)], history)
+    expect(out.map((s) => s.product.id)).toEqual(['lira', 'flat'])
+    // +10% in lira while the lira fell 10%: the same in dollars.
+    expect(out[0]).toMatchObject({ tryChange: 10, usdChange: 0, verdict: 'lira_fell' })
+  })
+
+  it('leaves out a product whose first day has no rate', () => {
+    expect(watchedSummaries([row('old', 100_000, 90_000, '2026-10-01T08:00:00Z')], history)).toEqual([])
+  })
+
+  it('accepts prices that arrive as strings (bigint columns)', () => {
+    const r = { ...row('s', 0, 0), first_price: '100000', last_price: '90000' } as unknown as Watched
+    expect(watchedSummaries([r], history)[0].verdict).toBe('real_drop')
   })
 })
