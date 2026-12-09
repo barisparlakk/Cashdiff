@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  One dApp Store preview, 1080×1920 (9:16). The store wants 4–8 previews, all the same size, so every
+  raw phone screenshot goes through this frame, whatever its own aspect ratio.
+  Render: ./render.sh path/to/screenshot.png "Caption"  →  previews/<name>.png
+  The screenshot must be a real capture of the app, never a mock-up.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Outfit';
+        font-weight: 700;
+        src: url('../assets/fonts/Outfit-Bold.ttf') format('truetype');
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-sizing: border-box;
+        width: 1080px;
+        height: 1920px;
+        padding: 120px 90px 0;
+        position: relative;
+        overflow: hidden;
+        background: #0b1f3a;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 40px 40px;
+        font-family: 'Outfit', sans-serif;
+        color: #fff;
+      }
+      h1 {
+        margin: 0;
+        font-size: 72px;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        text-align: center;
+      }
+      .bar {
+        width: 120px;
+        height: 8px;
+        margin-top: 34px;
+        background: #f5c518;
+      }
+      /* The capture keeps its own ratio, full width of the box; a tall one is cut off at the
+         frame's bottom edge. The box has a fixed size, so the page itself never overflows. */
+      .phone {
+        position: absolute;
+        left: 130px;
+        top: 470px;
+        width: 820px;
+        height: 1450px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.18);
+        border-bottom: 0;
+        border-radius: 48px 48px 0 0;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.45);
+      }
+      .phone img {
+        display: block;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="caption"></h1>
+    <div class="bar"></div>
+    <div class="phone"><img id="shot" alt="" /></div>
+    <script>
+      const q = new URLSearchParams(location.search)
+      document.getElementById('caption').textContent = q.get('caption') || ''
+      document.getElementById('shot').src = q.get('shot') || ''
+    </script>
+  </body>
+</html>
