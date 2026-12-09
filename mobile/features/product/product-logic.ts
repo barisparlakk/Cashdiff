@@ -114,3 +114,39 @@ export function formatUsd(microUsd: number): string {
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
   return `$${whole},${String(cents % 100).padStart(2, '0')}`
 }
+
+/** One row of the public `watched_products` view (§15): a real-store product's first and last price. */
+export type Watched = {
+  id: string
+  store: string
+  title: string | null
+  url: string
+  first_at: string
+  first_price: number // kuruş
+  last_at: string
+  last_price: number // kuruş
+}
+
+export type WatchedSummary = Summary & { product: Watched }
+
+/**
+ * Each watched product's change in lira and in dollars between its two reads, using that day's
+ * USDC/TRY rate. Products whose first day has no rate are left out. Biggest lira rise first, since
+ * that's where the lira story shows.
+ */
+export function watchedSummaries(rows: Watched[], history: RateDay[]): WatchedSummary[] {
+  const out: WatchedSummary[] = []
+  for (const row of rows) {
+    const s = summarize(
+      series(
+        [
+          { price: Number(row.first_price), observed_at: row.first_at },
+          { price: Number(row.last_price), observed_at: row.last_at },
+        ],
+        history,
+      ),
+    )
+    if (s) out.push({ ...s, product: row })
+  }
+  return out.sort((a, b) => b.tryChange - a.tryChange)
+}

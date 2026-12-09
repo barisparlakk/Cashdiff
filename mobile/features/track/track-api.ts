@@ -24,6 +24,12 @@ export type RequestRow = {
   status: 'pending' | 'accepted' | 'rejected'
   reason: RejectReason | null
   observed_price: number | null
+  /** The product's name once the request is accepted, for the "tracking started" notice. */
+  title: string | null
+}
+
+type RawRequestRow = Omit<RequestRow, 'title'> & {
+  policies: { products: { title: string | null } | null } | null
 }
 
 export type CreateResult =
@@ -81,11 +87,14 @@ export async function createPolicy(d: ApiDeps, p: Purchase): Promise<CreateResul
 
 export async function readRequest(d: ApiDeps, id: string): Promise<RequestRow | null> {
   const f = d.fetch ?? fetch
-  const q = `id=eq.${encodeURIComponent(id)}&select=id,status,reason,observed_price`
+  // policies and products come along through policy_id; RLS lets the user read their own policy.
+  const q = `id=eq.${encodeURIComponent(id)}&select=id,status,reason,observed_price,policies(products(title))`
   const res = await f(`${d.supabaseUrl}/rest/v1/policy_requests?${q}`, { headers: headers(d) })
   if (!res.ok) throw new Error(`policy_requests ${res.status}`)
-  const rows = (await res.json()) as RequestRow[]
-  return rows[0] ?? null
+  const rows = (await res.json()) as RawRequestRow[]
+  if (!rows[0]) return null
+  const { policies, ...row } = rows[0]
+  return { ...row, title: policies?.products?.title ?? null }
 }
 
 /** The purchase day the user picked (0 = today), as a time create-policy accepts (last 7 days). */
