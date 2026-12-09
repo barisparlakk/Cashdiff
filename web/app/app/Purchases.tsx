@@ -1,5 +1,5 @@
 import type { Item } from "@/lib/items";
-import { itemName, lowestPrice } from "@/lib/items";
+import { itemName, lowestPrice, payoutPrice } from "@/lib/items";
 import { DEFAULT_CAP_USDC, estimatePayout, formatDate, formatTry, formatUsdc, formatWhen } from "@/lib/money";
 import type { Drop } from "@/lib/progress";
 import { explorerUrl } from "@/lib/solana";
@@ -76,8 +76,9 @@ export function Row({
 }) {
   const name = itemName(item, lang);
   const rejected = item.status === "rejected";
-  const lowest = lowestPrice(item);
-  const diff = Math.max(item.purchasePrice - lowest, 0);
+  const lowest = lowestPrice(item); // for the chart
+  const basis = payoutPrice(item); // what the program pays against
+  const diff = Math.max(item.purchasePrice - basis, 0);
   const cap = item.capUsdc ?? DEFAULT_CAP_USDC;
   const hasChart = !rejected && item.prices.length > 0;
   const shown: Status = item.status === "active" && item.drop ? "confirming" : item.status;
@@ -125,8 +126,8 @@ export function Row({
               <dd>{formatTry(item.purchasePrice, lang)}</dd>
             </div>
             <div>
-              <dt>{t.lowest}</dt>
-              <dd>{formatTry(lowest, lang)}</dd>
+              <dt>{t.basis}</dt>
+              <dd>{formatTry(basis, lang)}</dd>
             </div>
             <div className={diff > 0 ? "row-diff has-diff" : "row-diff"}>
               <dt>

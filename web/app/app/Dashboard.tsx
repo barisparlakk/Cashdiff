@@ -5,7 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { itemName, loadItems, lowestPrice, type Item } from "@/lib/items";
+import { itemName, loadItems, payoutPrice, type Item } from "@/lib/items";
 import { DEFAULT_CAP_USDC, estimatePayout, formatUsdc, KURUS_PER_USDC } from "@/lib/money";
 import { loadRate } from "@/lib/pool";
 import { refreshDelay } from "@/lib/progress";
@@ -65,9 +65,8 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
       }
     : counted.reduce(
         (acc, i) => {
-          const low = lowestPrice(i);
           acc.paid += i.purchasePrice;
-          acc.lowest += Math.min(low, i.purchasePrice); // a price rise isn't a negative difference
+          acc.lowest += payoutPrice(i); // the price the payout uses, so the sum matches what's paid
           // Paid purchases count what was paid (paidOut below), not an estimate; active ones
           // only while the agent is confirming a drop (a dip that recovered pays nothing).
           if (i.status === "active" && i.drop) {

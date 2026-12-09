@@ -27,6 +27,7 @@ export const dashCopy = {
     across: (n: number) => (n === 1 ? "1 korunan alışverişte" : `${n} korunan alışverişte`),
     paid: "Ödediğin",
     lowest: "En düşük fiyat",
+    basis: "Ödemeye esas fiyat",
     diff: "Fark",
     estimate: (usdc: string) => `≈ ${usdc} tahmini ödeme`,
     // Sign in
@@ -160,6 +161,7 @@ export const dashCopy = {
     across: (n: number) => (n === 1 ? "across 1 protected purchase" : `across ${n} protected purchases`),
     paid: "You paid",
     lowest: "Lowest price",
+    basis: "Payout price",
     diff: "Difference",
     estimate: (usdc: string) => `≈ ${usdc} estimated payout`,
     signInTitle: "See your purchases",

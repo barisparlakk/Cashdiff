@@ -12,7 +12,7 @@ import {
 } from "./progress";
 import { PROGRAM_ID, RPC_URL } from "./solana";
 
-export { itemName, lowestPrice } from "./item-display";
+export { itemName, lowestPrice, payoutPrice } from "./item-display";
 
 export type PricePoint = { price: number; at: string };
 
@@ -36,6 +36,7 @@ export type Item = {
   lowestSeen: number | null; // lowest reading since purchase, from its own query (the history is capped)
   drop: Drop | null; // a lower price the agent is confirming (active policies)
   payout: Payout | null; // what was paid (paid policies)
+  paidOnPrice: number | null; // the price the payout used: the higher of its claim's two attested prices
 };
 
 const PRICE_HISTORY_DAYS = 45;
@@ -90,6 +91,7 @@ export async function loadItems(db: SupabaseClient): Promise<Item[]> {
       lowestSeen: null,
       drop: null,
       payout: null,
+      paidOnPrice: null,
     });
   }
   for (const p of policies) {
@@ -112,6 +114,7 @@ export async function loadItems(db: SupabaseClient): Promise<Item[]> {
       lowestSeen: null,
       drop: null,
       payout: null,
+      paidOnPrice: null,
     });
   }
 
@@ -193,7 +196,7 @@ async function attachProgress(db: SupabaseClient, items: Item[]): Promise<void> 
     .filter((i) => i.status === "active" || i.status === "paid")
     .map((i) => i.policyPubkey!);
 
-  const [claims, atts, chain] = await Promise.all([
+  const [{ claims, paidOn }, atts, chain] = await Promise.all([
     readClaims(db, withPolicy.map((i) => i.key)),
     readOpenAttestations(db, productIds),
     readPolicies(pubkeys),
@@ -201,36 +204,58 @@ async function attachProgress(db: SupabaseClient, items: Item[]): Promise<void> 
   for (const item of items) {
     const onChain = item.policyPubkey ? chain.get(item.policyPubkey) : undefined;
     item.payout = findPayout(claims.get(item.key), onChain);
+    item.paidOnPrice = item.payout ? (paidOn.get(item.key) ?? null) : null;
     if (onChain?.status === "paid") item.status = "paid"; // paid on-chain before Supabase caught up
     item.drop = findDrop(item, atts, onChain?.gapSecs ?? null);
   }
 }
 
-/** The user's claims by policy id (RLS returns only their own). */
-async function readClaims(db: SupabaseClient, policyIds: string[]): Promise<Map<string, ClaimRow>> {
-  if (policyIds.length === 0) return new Map();
+/**
+ * The user's claims by policy id (RLS returns only their own), and for each confirmed claim the
+ * price it paid on: the program pays on the higher of its two attested prices (`claim` in
+ * program/programs/cashdiff/src/lib.rs), not on the lowest price ever seen.
+ */
+async function readClaims(
+  db: SupabaseClient,
+  policyIds: string[],
+): Promise<{ claims: Map<string, ClaimRow>; paidOn: Map<string, number> }> {
+  const claims = new Map<string, ClaimRow>();
+  const paidOn = new Map<string, number>();
+  if (policyIds.length === 0) return { claims, paidOn };
   try {
     const { data, error } = await db
       .from("claims")
-      .select("policy_id, amount_usdc, tx_signature, status, created_at")
+      .select("policy_id, amount_usdc, tx_signature, status, created_at, attestation_a, attestation_b")
       .in("policy_id", policyIds);
     if (error) throw error;
-    return new Map(
-      data.map((c) => [
-        c.policy_id,
-        {
-          policyId: c.policy_id,
-          amountUsdc: Number(c.amount_usdc),
-          tx: c.tx_signature,
-          status: c.status,
-          createdAt: c.created_at,
-        },
-      ]),
-    );
+    for (const c of data) {
+      claims.set(c.policy_id, {
+        policyId: c.policy_id,
+        amountUsdc: Number(c.amount_usdc),
+        tx: c.tx_signature,
+        status: c.status,
+        createdAt: c.created_at,
+      });
+    }
+    // Attestations are public; without their prices the dashboard falls back to the lowest seen.
+    const confirmed = data.filter((c) => c.status === "confirmed");
+    const ids = [...new Set(confirmed.flatMap((c) => [c.attestation_a, c.attestation_b]))];
+    if (ids.length > 0) {
+      const att = await db.from("attestations").select("id, price").in("id", ids);
+      if (att.error) console.warn("claim attestations", att.error);
+      else {
+        const price = new Map(att.data.map((a) => [a.id, Number(a.price)]));
+        for (const c of confirmed) {
+          const a = price.get(c.attestation_a);
+          const b = price.get(c.attestation_b);
+          if (a !== undefined && b !== undefined) paidOn.set(c.policy_id, Math.max(a, b));
+        }
+      }
+    }
   } catch (e) {
     console.warn("claims", e);
-    return new Map();
   }
+  return { claims, paidOn };
 }
 
 /** Attestations still open on-chain for these products (the agent closes them when the price recovers). */

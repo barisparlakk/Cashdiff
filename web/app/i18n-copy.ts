@@ -157,7 +157,7 @@ export const copy = {
         },
         {
           q: "Ne kadar geri alırım?",
-          a: "Ödediğin fiyat ile 30 gün içindeki en düşük fiyat arasındaki farkı. Fark, ödeme anındaki kurla USDC’ye çevrilir. Alışveriş başına en fazla 5 USDC ödenir.",
+          a: "Ödediğin fiyat ile en az 24 saat düşük kalan fiyat arasındaki farkı. Fark, ödeme anındaki kurla USDC’ye çevrilir. Alışveriş başına bir kez, ilk böyle düşüşte ödenir; sonra fiyat daha da düşerse ikinci ödeme yapılmaz. Alışveriş başına en fazla 5 USDC ödenir.",
         },
         {
           q: "Fiyat yükselirse ne olur?",
@@ -374,7 +374,7 @@ export const copy = {
         },
         {
           q: "How much do I get back?",
-          a: "The difference between what you paid and the lowest price in those 30 days, converted to USDC at the rate when it’s paid. Up to 5 USDC per purchase.",
+          a: "The difference between what you paid and a lower price that held for at least 24 hours, converted to USDC at the rate when it’s paid. It pays once per purchase, on the first such drop; if the price falls further later, there’s no second payout. Up to 5 USDC per purchase.",
         },
         {
           q: "What if the price goes up?",

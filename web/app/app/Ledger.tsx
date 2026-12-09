@@ -3,8 +3,9 @@ import type { Lang } from "../i18n-copy";
 import type { DashCopy } from "./copy";
 
 /**
- * The product in one sum: what you paid, minus the lowest price since, is the difference
- * CashDiff pays back. Written out like a receipt.
+ * The product in one sum: what you paid, minus the price the payout is based on (the drop that
+ * held, see payoutPrice in lib/item-display.ts), is the difference CashDiff pays back. Written out
+ * like a receipt.
  */
 export default function Ledger({
   paid,
@@ -16,7 +17,7 @@ export default function Ledger({
   t,
 }: {
   paid: number; // kuruş
-  lowest: number; // kuruş
+  lowest: number; // kuruş: the payout price, summed
   payout: number; // micro-USDC, estimated for what isn't paid yet
   paidOut?: number; // micro-USDC already paid
   caption: string;
@@ -32,7 +33,7 @@ export default function Ledger({
           <dd>{formatTry(paid, lang)}</dd>
         </div>
         <div className="ledger-row">
-          <dt>{t.lowest}</dt>
+          <dt>{t.basis}</dt>
           <dd>
             <span className="ledger-op" aria-hidden="true">
               −
