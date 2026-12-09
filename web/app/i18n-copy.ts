@@ -212,7 +212,12 @@ export const copy = {
       title: "Haberdar ol",
       body: "CashDiff gerçek mağazalarda açıldığında ilk sen duy.",
     },
-    footer: { made: "Dev3pack hackathonu için yapıldı, 27–29 Kasım 2026.", feedback: "Geri bildirim" },
+    footer: {
+      made: "Dev3pack hackathonu için yapıldı, 27–29 Kasım 2026.",
+      feedback: "Geri bildirim",
+      terms: "Kullanım koşulları",
+      privacy: "Gizlilik",
+    },
     waitlist: {
       emailLabel: "E-posta adresi",
       placeholder: "sen@ornek.com",
@@ -424,7 +429,12 @@ export const copy = {
       title: "Stay in the loop",
       body: "Be the first to hear when CashDiff opens on real stores.",
     },
-    footer: { made: "Built for the Dev3pack hackathon, 27–29 November 2026.", feedback: "Feedback" },
+    footer: {
+      made: "Built for the Dev3pack hackathon, 27–29 November 2026.",
+      feedback: "Feedback",
+      terms: "Terms",
+      privacy: "Privacy",
+    },
     waitlist: {
       emailLabel: "Email address",
       placeholder: "you@example.com",
