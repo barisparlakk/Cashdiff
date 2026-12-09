@@ -6,6 +6,8 @@ Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solan
 
 **Follow the project on X: [@cashdiffapp](https://x.com/cashdiffapp)** · Website: [cashdiff.com](https://www.cashdiff.com)
 
+> **New: CashDiff for Seeker (Android), built from Dec 6 for the Long Tail Seeker Mobile Apps track.** Share a purchase from a store app, get the refund in your Seeker wallet, and see what it's really worth with CoinGecko data. The APK, what we built since Dec 1, and how we use CoinGecko and Solana Mobile are in [`mobile/README.md`](mobile#readme).
+
 ## Demo
 
 [![CashDiff demo video](https://img.youtube.com/vi/a9BSD2cNGzs/maxresdefault.jpg)](https://www.youtube.com/watch?v=a9BSD2cNGzs)
@@ -122,6 +124,7 @@ The IDL is [`program/idl/cashdiff.json`](program/idl/cashdiff.json), with TypeSc
 | [`agent/`](agent#readme) | Price agent: collector, policy worker, drop watcher, rate keeper |
 | [`supabase/`](supabase#readme) | Schema, migrations and Edge Functions |
 | [`extension/`](extension#readme) | Chrome extension (Manifest V3) |
+| [`mobile/`](mobile#readme) | Android app for Seeker (Expo, Mobile Wallet Adapter, CoinGecko data) |
 | [`demo-store/`](demo-store#readme) | Demo store with an admin price slider and a mock affiliate network |
 | [`docs/`](docs) | Product brief, team plan and the interfaces between folders |
 
