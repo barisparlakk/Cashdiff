@@ -306,6 +306,8 @@ export default function Landing({
             X @cashdiffapp
           </a>
           <a href="#feedback">{t.footer.feedback}</a>
+          <Link href="/terms">{t.footer.terms}</Link>
+          <Link href="/privacy">{t.footer.privacy}</Link>
         </nav>
       </footer>
     </div>

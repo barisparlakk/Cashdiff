@@ -24,6 +24,14 @@ const pages = {
       description:
         "Ödemelerin yapıldığı havuz: rezerv, koruma sınırı, kurallar ve son korumalar, canlı olarak Solana devnet’ten.",
     },
+    terms: {
+      title: "Kullanım koşulları — CashDiff",
+      description: "CashDiff’i kullanırken geçerli kurallar: test aşaması, ödemeler, sınırlar ve sorumluluk.",
+    },
+    privacy: {
+      title: "Gizlilik ve KVKK aydınlatma metni — CashDiff",
+      description: "CashDiff hangi verileri, neden ve ne kadar süre tutar; hakların ve bize nasıl ulaşacağın.",
+    },
   },
   en: {
     home: {
@@ -39,6 +47,14 @@ const pages = {
       title: "Pool — CashDiff",
       description:
         "The pool payouts come from: reserves, the protection limit, the rules and recent protections, live from Solana devnet.",
+    },
+    terms: {
+      title: "Terms of use — CashDiff",
+      description: "The rules for using CashDiff: the test phase, payouts, limits and liability.",
+    },
+    privacy: {
+      title: "Privacy notice — CashDiff",
+      description: "What data CashDiff keeps, why and for how long, your rights, and how to reach us.",
     },
   },
 };
