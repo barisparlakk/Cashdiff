@@ -1,0 +1,106 @@
+<!doctype html>
+<!--
+  dApp Store banner, 1200×600 (docs.solanamobile.com, "Listing Page Guidelines").
+  The store draws the back button over the top-left corner and the app icon over the bottom-left,
+  and crops a little off the top and bottom, so the text sits right of centre and away from the edges.
+  Render: ./render.sh
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Outfit';
+        font-weight: 700;
+        src: url('../assets/fonts/Outfit-Bold.ttf') format('truetype');
+      }
+      :root {
+        --navy: #0b1f3a;
+        --yellow: #f5c518;
+        --muted: #a9b6c8;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        position: relative;
+        overflow: hidden;
+        width: 1200px;
+        height: 600px;
+        background: var(--navy);
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 40px 40px;
+        font-family: 'Outfit', sans-serif;
+        color: #fff;
+      }
+      /* The brand mark, large and on the left, where the store's own buttons sit over it anyway. */
+      .mark {
+        position: absolute;
+        left: 70px;
+        top: 150px;
+        width: 0;
+        height: 0;
+        border-left: 150px solid transparent;
+        border-right: 150px solid transparent;
+        border-top: 260px solid var(--yellow);
+        opacity: 0.95;
+      }
+      .text {
+        position: absolute;
+        left: 470px;
+        right: 60px;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      .wordmark {
+        font-size: 118px;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .drop-i {
+        position: relative;
+        display: inline-block;
+        letter-spacing: 0;
+      }
+      /* The dropped dot sits slightly right of the ı stem: 50% + 0.025em. */
+      .tri {
+        position: absolute;
+        left: calc(50% + 0.025em);
+        top: 0.2em;
+        width: 0;
+        height: 0;
+        transform: translateX(-50%);
+        border-left: 0.085em solid transparent;
+        border-right: 0.085em solid transparent;
+        border-top: 0.13em solid var(--yellow);
+      }
+      .slogan {
+        display: inline-block;
+        margin-top: 26px;
+        padding-bottom: 6px;
+        border-bottom: 6px solid var(--yellow);
+        font-size: 44px;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        margin-top: 22px;
+        font-size: 28px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mark"></div>
+    <div class="text">
+      <div class="wordmark">
+        cashd<span class="drop-i">ı<span class="tri"></span></span>ff
+      </div>
+      <div class="slogan">Price dropped? Get the diff.</div>
+      <div class="sub">Refunds in USDC, straight to your Seeker.</div>
+    </div>
+  </body>
+</html>
