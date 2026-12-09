@@ -121,3 +121,14 @@ describe('TrackFeature', () => {
     }
   }, 10_000)
 })
+
+describe('TrackFeature from the demo store’s order page', () => {
+  it('arrives with the order number and price filled in', async () => {
+    state.session = { access_token: 'user-token' }
+    const screen = await renderWithProviders(
+      <TrackFeature sharedText={DEMO} initialOrder="CD-1042" initialPriceKurus="1299990" />,
+    )
+    expect(screen.getByLabelText('Sipariş numarası').props.value).toBe('CD-1042')
+    expect(screen.getByLabelText('Ödediğin fiyat (₺)').props.value).toBe('12.999,90')
+  })
+})

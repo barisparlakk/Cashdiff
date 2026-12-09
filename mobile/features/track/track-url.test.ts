@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyLink, firstLink, formatKurus, parseLiraToKurus } from '@/features/track/track-url'
+import { classifyLink, firstLink, formatKurus, parseLiraToKurus, priceInput } from '@/features/track/track-url'
 
 describe('firstLink', () => {
   it('finds the link inside a store app’s share text and drops sentence punctuation', () => {
@@ -76,5 +76,13 @@ describe('formatKurus', () => {
     expect(formatKurus(1_299_990)).toBe('12.999,90 ₺')
     expect(formatKurus(9_400)).toBe('94,00 ₺')
     expect(formatKurus(5)).toBe('0,05 ₺')
+  })
+})
+
+describe('priceInput', () => {
+  it('turns a kuruş amount from a link into the form text, and ignores junk', () => {
+    expect(priceInput('1299990')).toBe('12.999,90')
+    expect(parseLiraToKurus(priceInput('1299990'))).toBe(1_299_990)
+    for (const bad of [undefined, '', 'abc', '-5', '0', '12.5']) expect(priceInput(bad)).toBe('')
   })
 })

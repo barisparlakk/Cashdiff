@@ -58,7 +58,10 @@ export class Watcher {
       });
     }
 
-    const active = policies.filter((p) => p.status === 'active');
+    // A policy cancelled in the database (its demo order was returned, #127) is never paid, even
+    // though it stays active on-chain until it expires.
+    const cancelled = await this.cancelledKeys(policies.filter((p) => p.status === 'active'));
+    const active = policies.filter((p) => p.status === 'active' && !cancelled.has(p.pubkey.toBase58()));
     const hashes = new Set([...active.map((p) => hex(p.productHash)), ...atts.map((a) => hex(a.productHash))]);
     for (const hash of hashes) {
       await this.step(`product ${hash.slice(0, 8)}`, () =>
@@ -189,6 +192,19 @@ export class Watcher {
   }
 
   /** Mirrors on-chain status changes we didn't make ourselves (or missed after a crash). */
+  /** On-chain active policies that are cancelled in the database. */
+  private async cancelledKeys(active: PolicyAccount[]): Promise<Set<string>> {
+    if (active.length === 0) return new Set();
+    const { data, error } = await this.db
+      .from('policies')
+      .select('policy_pubkey')
+      .eq('status', 'cancelled')
+      .in('policy_pubkey', active.map((p) => p.pubkey.toBase58()));
+    // Fail closed: if we can't tell which are cancelled, pay nothing this round.
+    if (error) throw new Error(`cancelled policies: ${error.message}`);
+    return new Set((data ?? []).map((r) => r.policy_pubkey as string));
+  }
+
   private async syncStatuses(policies: PolicyAccount[]) {
     const done = policies.filter((p) => p.status !== 'active');
     if (done.length === 0) return;

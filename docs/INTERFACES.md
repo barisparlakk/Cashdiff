@@ -154,6 +154,8 @@ Flow:
 4. The extension and web app watch the request row (Supabase Realtime, or polling) to show "Protected" or the rejection reason.
 
 Policy worker details (`agent/src/policy.ts`, `agent/src/policy-worker.ts`; first devnet policy Nov 18):
+- **Purchase check (#127, Dec 9; on with `PURCHASE_CHECK=1` in the agent's `.env`):** for the demo store, the worker accepts a request only when the latest `affiliate_events` row for its `order_ref_hash` is `sale_pending` or `confirmed`, so only a purchase made through CashDiff's link (`?aff=cashdiff`) and not returned can be protected. Otherwise it rejects with `purchase_unverified`, before reading the page or sending anything. The demo store reports a CashDiff sale at checkout. Vatan and MediaMarkt have no sales feed and stay self-declared.
+- **Returns:** with the check on, the worker marks an active demo policy `cancelled` once its order's latest event is `reversed`, and the drop watcher never pays a cancelled policy. The on-chain policy stays active until it expires, because `claim` also accepts the policy's own user as signer: a program change (an agent-only void, or a verified flag on `claim`) is the real fix, after the hackathon. A return only reverses while the commission is still pending (the demo store's return window, 120 s by default).
 - It polls every 15 s. Before sending, it checks the policy PDA: if a policy for this order already exists with the same wallet and product, it's one the worker created before a crash, so the request is finished as `accepted`; otherwise `already_protected`.
 - It checks the exposure limit (§3) before sending, so a full pool is rejected without a fee.
 - Reasons: page 404/410 → `not_a_product_page`; no deterministic price on the page → `fetch_failed`; store unreachable or RPC trouble → retried, and rejected (`fetch_failed` / `internal_error`) after 5 attempts.
@@ -197,7 +199,7 @@ When the worker is done, the `policy_requests` row becomes:
   "tx_signature": "base58…"
 }
 ```
-or `"status": "rejected"` with `reason` one of `price_mismatch` · `exposure_limit` · `fetch_failed` · `not_a_product_page` · `already_protected` · `internal_error`. The `policies` row (§6) has the cap, start and expiry.
+or `"status": "rejected"` with `reason` one of `price_mismatch` · `exposure_limit` · `fetch_failed` · `not_a_product_page` · `already_protected` · `purchase_unverified` · `internal_error`. The `policies` row (§6) has the cap, start and expiry.
 
 **Note:** this means only stores the agent can read can be protected. See *Open questions*.
 
@@ -212,7 +214,7 @@ The migration is in `supabase/migrations/`. Summary:
 | `fetch_failures` | Failed reads (for the per-store success report) | `product_id`, `stage` (`robots`/`http`/`parse`), `http_status`, `error`, `observed_at` |
 | `collector_runs` | One row per cron run | `started_at`, `finished_at`, `total`, `ok`, `failed`, `by_store` (jsonb) |
 | `users` | App users | `id` (= `auth.users.id`), `wallet_address` (unique). **No names or addresses.** |
-| `policy_requests` | Purchases waiting for the agent (§5). Users read their own; only the service role writes | `user_id`, `store`, `product_url`, `product_hash`, `order_ref_hash` (unique), `claimed_price`, `purchased_at`, `wallet_address`, `status` (`pending`/`accepted`/`rejected`), `reason` (required when rejected: `price_mismatch`/`exposure_limit`/`fetch_failed`/`not_a_product_page`/`already_protected`/`internal_error`), `observed_price`, `policy_id`, `policy_pubkey`, `tx_signature` |
+| `policy_requests` | Purchases waiting for the agent (§5). Users read their own; only the service role writes | `user_id`, `store`, `product_url`, `product_hash`, `order_ref_hash` (unique), `claimed_price`, `purchased_at`, `wallet_address`, `status` (`pending`/`accepted`/`rejected`), `reason` (required when rejected: `price_mismatch`/`exposure_limit`/`fetch_failed`/`not_a_product_page`/`already_protected`/`purchase_unverified`/`internal_error`), `observed_price`, `policy_id`, `policy_pubkey`, `tx_signature` |
 | `policies` | Mirror of on-chain policies | `user_id`, `product_id`, `store`, `order_ref_hash`, `purchase_price`, `purchased_at`, `starts_at`, `expires_at`, `cap_usdc`, `status`, `policy_pubkey`, `create_tx` |
 | `attestations` | Attestations the agent put on-chain | `product_id`, `observation_id` (null if recovered after a crash), `price`, `observed_at`, `attestation_pubkey`, `tx_signature`, `closed_at` + `close_tx` (set when the agent closes it) |
 | `claims` | Payouts | `policy_id` (unique), `amount_usdc`, `attestation_a`, `attestation_b`, `tx_signature`, `status` |
@@ -433,7 +435,7 @@ Response `200`:
 
 ### Share to track (Barış)
 
-1. **Entry:** an Android `SEND` intent with `text/plain` (the store app's Share menu), or the deep link `cashdiff://track?url=<encoded product URL>`.
+1. **Entry:** an Android `SEND` intent with `text/plain` (the store app's Share menu), or the deep link `cashdiff://track?url=<encoded product URL>`. The deep link may add `&order=<order no>&price=<kuruş>`: the demo store's order page links back this way for orders that came through CashDiff ("CashDiff uygulamasında koru"), so nothing is typed. The Purchases tab's "Demo mağazadan al" opens `https://demo.cashdiff.com/?aff=cashdiff` (#127).
 2. **URL:** the app takes the first `https://` URL in the shared text. If the store isn't a policy store (§5: `demo`, `vatan`, `mediamarkt`), it says so and stops; Trendyol and Hepsiburada links get "not supported yet".
 3. **Form:** the user confirms the price they paid (TL) and the order number. The app sends `create-policy` (§5, unchanged), so `purchased_at` is now unless the user changes it.
 4. **Status:** the app watches its `policy_requests` row until it's `accepted` or `rejected`, and shows the reason.

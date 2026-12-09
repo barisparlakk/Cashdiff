@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Keypair, PublicKey } from '@solana/web3.js';
-import { decide, priceMatches, type Deps, type PolicyRequest, type PriceRead } from './policy.js';
+import { decide, priceMatches, returnedPolicies, type Deps, type PolicyRequest, type PriceRead, type SaleStatus } from './policy.js';
 import type { PolicyState, PoolState } from './chain.js';
 import { normalizeUrl, productHash } from './normalize.js';
 
@@ -148,4 +148,50 @@ test('does not sign if the pool expects a different agent key', async () => {
   const { d, sent } = deps({ pool: pool({ agent: Keypair.generate().publicKey }) });
   assert.equal((await decide(request(), d)).kind, 'retry');
   assert.equal(sent.length, 0);
+});
+
+// The purchase check (#127): a demo-store order must be a sale the affiliate network saw.
+const demoUrl = normalizeUrl('https://demo.cashdiff.com/products/volt-powerbank');
+const demoRequest = () => request({ store: 'demo', product_url: demoUrl, product_hash: productHash(demoUrl) });
+
+test('purchase check: a demo order the affiliate network saw is protected', async () => {
+  for (const status of ['sale_pending', 'confirmed'] as const) {
+    const { d, sent } = deps();
+    const asked: string[] = [];
+    d.sale = async (hash) => (asked.push(hash), status);
+    assert.equal((await decide(demoRequest(), d)).kind, 'accepted', status);
+    assert.deepEqual(asked, [orderHash]);
+    assert.equal(sent.length, 1);
+  }
+});
+
+test('purchase check: no sale, or a returned order, is rejected before reading the page or sending', async () => {
+  for (const status of [null, 'reversed'] as SaleStatus[]) {
+    const { d, sent } = deps();
+    let reads = 0;
+    d.readPrice = async () => (reads++, pagePrice(7649900));
+    d.sale = async () => status;
+    const out = await decide(demoRequest(), d);
+    assert.equal(out.kind === 'rejected' && out.reason, 'purchase_unverified', String(status));
+    assert.equal(reads, 0);
+    assert.equal(sent.length, 0);
+  }
+});
+
+test('purchase check: Vatan stays self-declared, and the check is off without sale()', async () => {
+  const { d } = deps();
+  d.sale = async () => null;
+  assert.equal((await decide(request(), d)).kind, 'accepted'); // vatan: no sales feed to check
+  assert.equal((await decide(demoRequest(), deps().d)).kind, 'accepted'); // PURCHASE_CHECK off
+});
+
+test('returnedPolicies: only active policies whose latest event is reversed', () => {
+  const active = [{ order_ref_hash: 'a' }, { order_ref_hash: 'b' }, { order_ref_hash: 'c' }];
+  const events = [
+    { order_ref_hash: 'a', status: 'sale_pending', created_at: '2026-12-09T10:00:00Z' },
+    { order_ref_hash: 'a', status: 'reversed', created_at: '2026-12-09T10:05:00Z' },
+    { order_ref_hash: 'b', status: 'reversed', created_at: '2026-12-09T10:00:00Z' },
+    { order_ref_hash: 'b', status: 'sale_pending', created_at: '2026-12-09T10:06:00Z' }, // return undone
+  ];
+  assert.deepEqual(returnedPolicies(active, events), [{ order_ref_hash: 'a' }]);
 });

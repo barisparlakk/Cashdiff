@@ -10,6 +10,7 @@ export type Reason =
   | "fetch_failed"
   | "not_a_product_page"
   | "already_protected"
+  | "purchase_unverified"
   | "internal_error";
 
 // Tagged for the demo store's mock affiliate network (demo-store/proxy.ts): a purchase after
@@ -147,6 +148,7 @@ export const dashCopy = {
       fetch_failed: "Ürün sayfasını okuyamadık.",
       not_a_product_page: "Bu sayfa bir ürün sayfası değil.",
       already_protected: "Bu sipariş zaten korunuyor.",
+      purchase_unverified: "Satın alma doğrulanamadı: mağaza bu siparişi CashDiff üzerinden görmedi ya da iade edildi.",
       internal_error: "Bizim tarafta bir sorun oldu. Tekrar dene.",
     } satisfies Record<Reason, string>,
   },
@@ -273,6 +275,7 @@ export const dashCopy = {
       fetch_failed: "We couldn’t read the product page.",
       not_a_product_page: "That page isn’t a product page.",
       already_protected: "This order is already protected.",
+      purchase_unverified: "We couldn’t confirm this purchase: the store didn’t see it come through CashDiff, or it was returned.",
       internal_error: "Something went wrong on our side. Try again.",
     } satisfies Record<Reason, string>,
   },

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PARTNER } from '@/lib/commission';
 import ProductImage from '@/lib/ProductImage';
 import { getLang } from '@/lib/i18n';
 import { copy, productName } from '@/lib/i18n-copy';
@@ -78,9 +79,24 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
         <dt>{t.paid}</dt>
         <dd>{formatTL(order.price, lang)}</dd>
       </dl>
+      {order.affiliate === PARTNER && !returned ? (
+        // Back to the CashDiff app with everything filled in, so the buyer types nothing (#127).
+        // Only for orders that came through CashDiff's link: those are the ones it can verify.
+        <p>
+          <a href={appLink(productUrl, order.order_no, order.price)} className="button-link">
+            {t.protectInApp}
+          </a>
+        </p>
+      ) : null}
       <Link href="/" className="button-link">
         {t.continueShopping}
       </Link>
     </section>
   );
+}
+
+/** The CashDiff app's share-to-track screen, pre-filled: cashdiff://track?url=…&order=…&price=<kuruş>. */
+function appLink(productUrl: string, orderNo: string, priceKurus: number): string {
+  const q = new URLSearchParams({ url: productUrl, order: orderNo, price: String(priceKurus) });
+  return `cashdiff://track?${q.toString()}`;
 }

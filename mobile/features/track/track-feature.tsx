@@ -4,7 +4,7 @@ import { ActivityIndicator, Button, Pressable, ScrollView, Text, TextInput, View
 import { appStyles } from '@/constants/app-styles'
 import { t } from '@/constants/copy'
 import { createPolicy, CreateResult, purchasedAtFor } from '@/features/track/track-api'
-import { classifyLink, formatKurus, parseLiraToKurus, STORE_NAMES } from '@/features/track/track-url'
+import { classifyLink, formatKurus, parseLiraToKurus, priceInput, STORE_NAMES } from '@/features/track/track-url'
 import { notifyTrackingStarted } from '@/features/track/tracking-notice'
 import { useTrackRequest } from '@/features/track/use-track-request'
 import { SUPABASE_ANON_KEY, SUPABASE_URL, useSession } from '@/utils/supabase'
@@ -13,12 +13,21 @@ const muted = { color: '#555555' }
 const input = { borderColor: '#d1d1d1', borderRadius: 4, borderWidth: 1, fontSize: 16, padding: 10 }
 
 /** Share to track (docs/INTERFACES.md §15): a shared product link → create-policy → live status. */
-export function TrackFeature({ sharedText }: { sharedText?: string }) {
+export function TrackFeature({
+  sharedText,
+  initialOrder,
+  initialPriceKurus,
+}: {
+  sharedText?: string
+  /** From the demo store's order page deep link, so the buyer types nothing (#127). */
+  initialOrder?: string
+  initialPriceKurus?: string
+}) {
   const router = useRouter()
   const session = useSession()
   const [linkText, setLinkText] = useState(sharedText ?? '')
-  const [price, setPrice] = useState('')
-  const [orderRef, setOrderRef] = useState('')
+  const [price, setPrice] = useState(() => priceInput(initialPriceKurus))
+  const [orderRef, setOrderRef] = useState(initialOrder?.trim().slice(0, 64) ?? '')
   const [daysAgo, setDaysAgo] = useState(0)
   const [formError, setFormError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)

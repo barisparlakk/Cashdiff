@@ -2,7 +2,7 @@
 // Before sign-in, and while there are no purchases yet, it shows what CashDiff watches (#127).
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { EmptyState } from '@/components/empty-state'
 import { Pill, PillTone } from '@/components/pill'
@@ -13,6 +13,9 @@ import { formatKurus } from '@/features/track/track-url'
 import { Purchase } from './product-api'
 import { usePurchases } from './use-product'
 import { WatchedList } from './watched-feature'
+
+/** The demo store, through CashDiff's affiliate link. */
+export const DEMO_STORE_URL = 'https://demo.cashdiff.com/?aff=cashdiff'
 
 export function PurchasesFeature({ userId }: { userId: string | null }) {
   const router = useRouter()
@@ -26,8 +29,15 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
     }, [userId, refetch]),
   )
 
-  // Barış's share-to-track entry point stays on this tab (INTERFACES §15).
-  const track = <AppButton onPress={() => router.push('/track')} title={t.track.openTrack} />
+  // Barış's share-to-track entry point stays on this tab (INTERFACES §15). The demo starts by buying
+  // in the demo store through CashDiff's link (?aff=cashdiff), so the purchase check can see the
+  // sale; its order page links back here with everything filled in (#127).
+  const track = (
+    <>
+      <AppButton onPress={() => void Linking.openURL(DEMO_STORE_URL)} title={t.track.buyDemo} />
+      <AppButton kind="secondary" onPress={() => router.push('/track')} title={t.track.openTrack} />
+    </>
+  )
 
   if (!userId) {
     return (
