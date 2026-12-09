@@ -31,3 +31,18 @@ export const lowestPrice = (item: Item) =>
     lowestSince(item.prices, item.purchasedAt, item.purchasePrice),
     item.lowestSeen ?? Infinity,
   );
+
+/**
+ * The price a payout is (or would be) based on, so the difference shown matches what the program
+ * pays: it pays once, on the drop that held (the higher of two attested prices), not on the
+ * lowest price ever seen.
+ * - Paid: the price its claim used (the lowest seen if we couldn't read it).
+ * - Active with a drop the agent is confirming: that drop's price.
+ * - Otherwise nothing is due yet, so the purchase price (a difference of 0): a dip that
+ *   recovered pays nothing.
+ */
+export function payoutPrice(item: Item): number {
+  if (item.payout) return item.paidOnPrice ?? lowestPrice(item);
+  if (item.status === "active" && item.drop) return Math.min(item.drop.price, item.purchasePrice);
+  return item.purchasePrice;
+}

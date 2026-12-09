@@ -24,6 +24,7 @@ const item: Item = {
   lowestSeen: null,
   drop: null,
   payout: null,
+  paidOnPrice: null,
 };
 const drop = {
   price: 199_900,
