@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.cashdiff.app",
+      "sha256_cert_fingerprints": [
+        "5C:91:88:05:97:24:90:FB:3D:FD:74:66:A6:6E:8A:57:A9:30:D6:2E:B4:00:48:D8:43:E1:A1:CA:D6:59:8F:13"
+      ]
+    }
+  }
+]
