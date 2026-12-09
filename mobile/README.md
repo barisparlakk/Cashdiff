@@ -7,6 +7,82 @@ This is the native Android app for CashDiff. It's built for the Long Tail hackat
 
 It started from the official Solana Mobile template `expo-kit-minimal` (`npx solana-mobile@latest create`). The template brings Expo, React Native, Solana Kit, and Seeker Connect with Mobile Wallet Adapter.
 
+**Turkish shoppers buy inside store apps on their phones.** You share the purchase from the store app to CashDiff. If the price drops within 30 days, the difference lands in your Seeker wallet as USDC, and you get a push. CoinGecko data shows what the refund and your purchases are really worth while the lira keeps falling.
+
+## Download
+
+**APK: [latest release](https://github.com/barisparlakk/Cashdiff/releases/latest).** Install it on any Android phone, Seeker included. It runs on Solana devnet with test USDC, so a wallet with 0 SOL is enough.
+
+<!-- Screenshots: add 2–4 phone screenshots here (Purchases, Product TRY/USD, Refunds "worth", Settings wallet). -->
+
+## What we built since Dec 1
+
+CashDiff existed before this track as a browser extension, a web dashboard and an Anchor program on devnet (the [root README](../README.md)). **This app is the new part, built from Dec 6.** Everything in `mobile/` is new, along with these pieces behind it:
+
+- **The Android app** (`mobile/`), from the official Solana Mobile template:
+  - email sign-in
+  - the payout wallet through Mobile Wallet Adapter and Sign In With Solana
+  - share to track from a store app
+  - the Purchases, Product and Refunds screens
+  - the Seeker Genesis Token badge
+  - the CashDiff brand look
+- **The CoinGecko proxy:** a Supabase Edge Function, [`supabase/functions/market`](../supabase/functions/market). It holds the API key, caches CoinGecko's answer and serves the USDC/TRY rate and its history.
+- **Push on payout:**
+  - a `push_tokens` table ([migration](../supabase/migrations/20261208000000_push_tokens.sql)) that the app registers its Expo token in
+  - an Expo push the price agent sends when it pays a refund ([`agent/src/push.ts`](../agent/src/push.ts))
+- **Digital Asset Links** for `com.cashdiff.app` on cashdiff.com, so the wallet can verify the app's dApp identity.
+
+What we reused without changing it: the on-chain program, the pool on devnet, the `create-policy` function and the price agent that checks prices and pays refunds. The contracts are in [`docs/INTERFACES.md`](../docs/INTERFACES.md) §15.
+
+## How CoinGecko API is used
+
+CoinGecko answers the question a Turkish shopper actually has: **"did the price really change, or only the lira?"**
+
+**Where the data comes from.** The app never calls CoinGecko itself. It calls our Supabase Edge Function [`market`](../supabase/functions/market/handler.ts) (`GET /functions/v1/market?days=N`), which calls two CoinGecko endpoints:
+
+| CoinGecko endpoint                                                          | What we use it for                     |
+| --------------------------------------------------------------------------- | -------------------------------------- |
+| `/simple/price?ids=usd-coin&vs_currencies=try&include_last_updated_at=true` | The USDC price in lira now             |
+| `/coins/usd-coin/market_chart?vs_currency=try&days=365&interval=daily`      | One USDC/TRY rate per day, a year back |
+
+**The API key never ships in the APK.**
+
+- The key is a secret of the Edge Function. The APK holds only the Supabase URL and the public anon key (see [`.env.example`](.env.example)).
+- The function fetches the full 365 days once and caches the answer for 5 minutes. Every `days` value is cut from that one answer, so the app can't use up the quota.
+- If CoinGecko is down, the function serves its last answer. If there's none, the app still shows the refunds and the lira prices, with a note that the rate isn't available.
+
+**What the app does with it.**
+
+1. **Product screen: the price in lira and in dollars** ([`features/product/`](features/product/)).
+   - It charts the product's price over time, in lira and in dollars.
+   - The lira prices are our own reads of the store page (`price_observations`).
+   - Each one is turned into USDC with the rate for that day.
+   - Above the chart, a one-line verdict compares the change in lira with the change in dollars. It says whether the price really dropped, really rose, or only rose because the lira fell ("The price didn't really rise, the lira fell.").
+2. **Refunds screen: "what your refund is really worth"** ([`features/refunds/`](features/refunds/)).
+   - For each USDC refund, it shows the refund in lira on the day it was paid, next to the same USDC in lira today.
+   - The difference is what you kept by holding dollars instead of lira.
+3. **Credit.** Every view that shows CoinGecko numbers carries "Data by CoinGecko", linked to the coin page ([`components/coingecko-attribution.tsx`](components/coingecko-attribution.tsx)), as CoinGecko's attribution guide asks.
+
+All the money math uses whole numbers: kuruş per USDC and micro-USDC, the same formula the on-chain payout uses.
+
+## How Solana Mobile is used
+
+- **The official template.** The app was created with `npx solana-mobile@latest create` (`expo-kit-minimal`): Expo, React Native and Solana Kit.
+- **Mobile Wallet Adapter through Seeker Connect** ([`components/seeker-wallet-provider.tsx`](components/seeker-wallet-provider.tsx)). In Settings, the "Cüzdanla giriş yap" (sign in with wallet) button connects the wallet and asks for **Sign In With Solana** in the same wallet launch. Before saving the wallet as the payout address, the app checks three things ([`features/wallet/`](features/wallet/)):
+  - the address is the key that signed
+  - the signed text carries this sign-in's random nonce
+  - the Ed25519 signature is valid
+- **It works with an empty wallet.** Signing costs nothing and needs no SOL. Refunds are paid into the wallet by the program, so the user never sends a transaction.
+- **The dApp identity** is CashDiff at https://www.cashdiff.com. The site serves `/.well-known/assetlinks.json` for `com.cashdiff.app`, so the wallet can verify the app.
+- **The Seeker Genesis Token** ([`features/genesis/`](features/genesis/)):
+  - The app checks the payout wallet for a Seeker Genesis Token on mainnet with Solana Mobile's `@solana-mobile/skr-genesis-token`.
+  - Holders get a "Seeker Genesis #N" badge in Settings.
+  - The check only decides what the app shows. Any real perk would be checked again on the server with the Sign In With Solana proof, as Solana Mobile's docs advise.
+- **Made for the phone.**
+  - Android's Share menu is how a purchase gets in: from a store app, tap Share → CashDiff.
+  - A push arrives when the refund is paid, and tapping it opens the Refunds tab.
+  - Neither makes sense on a desktop.
+
 ## Tabs
 
 | Tab                      | File                                                   | What it shows                                                   |
