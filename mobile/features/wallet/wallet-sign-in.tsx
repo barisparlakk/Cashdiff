@@ -2,7 +2,7 @@
 // Adapter's Sign In With Solana gives a signed message, Supabase's Web3 sign-in turns it into a
 // session, and the same address is saved as the payout wallet. No email, no password.
 import { useState } from 'react'
-import { Text, View } from 'react-native'
+import { Linking, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { AppIcon } from '@/components/app-icon'
 import { NetworkTag } from '@/components/wordmark'
@@ -13,6 +13,7 @@ import { useTheme } from '@/features/theme/theme-provider'
 import { supabase } from '@/utils/supabase'
 import { useSavedWallet } from './use-saved-wallet'
 import { proofErrorText, useWalletProof } from './use-wallet-proof'
+import { WALLET_STORE_URL } from './wallet-logic'
 
 /**
  * Settings' account section. Signed out: one compact card to sign in with the wallet. Signed in:
@@ -32,14 +33,19 @@ export function WalletAccount({
   const { saved, save } = useSavedWallet(userId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [noWallet, setNoWallet] = useState(false)
 
   async function signIn() {
     if (!supabase) return setError(t.settings.notConfigured)
     setBusy(true)
     setError(null)
+    setNoWallet(false)
     try {
       const result = await prove()
-      if (!result.ok) return setError(proofErrorText(result.error))
+      if (!result.ok) {
+        setNoWallet(result.error === 'no_wallet')
+        return setError(proofErrorText(result.error))
+      }
       const { proof } = result
 
       const { data, error: authError } = await supabase.auth.signInWithWeb3({
@@ -88,6 +94,13 @@ export function WalletAccount({
           title={busy ? t.settings.walletWorking : t.settings.walletConnect}
         />
         {error ? <Text style={ui.danger}>{error}</Text> : null}
+        {noWallet ? (
+          <AppButton
+            kind="secondary"
+            onPress={() => void Linking.openURL(WALLET_STORE_URL)}
+            title={t.settings.walletGetApp}
+          />
+        ) : null}
       </View>
     )
   }

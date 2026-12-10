@@ -112,6 +112,17 @@ describe('WalletAccount', () => {
 
     await waitFor(() => expect(screen.getByText('proof failed')).toBeTruthy())
     expect(db.calls.web3).toHaveLength(0)
+    expect(screen.queryByText(/Phantom’u indir/)).toBeNull()
+  })
+
+  it('offers a wallet download when the phone has no wallet app', async () => {
+    proof.result.ok = false
+    proof.result.error = 'no_wallet'
+    const screen = await renderWithProviders(<WalletAccount userId={null} />)
+    await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
+
+    await waitFor(() => expect(screen.getByText(/Phantom’u indir/)).toBeTruthy())
+    expect(db.calls.web3).toHaveLength(0)
   })
 
   it('shows the saved wallet and lets the user copy its full address when signed in', async () => {
