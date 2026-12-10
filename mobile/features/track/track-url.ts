@@ -91,3 +91,25 @@ export function priceInput(kurus: string | undefined): string {
   const n = Number(kurus)
   return n > 0 ? formatKurus(n).replace(/\s*₺$/, '') : ''
 }
+
+/** A short readable label from a product URL's path (falls back to its host). */
+export function summarizeProductUrl(url: string): string {
+  try {
+    const parsed = new URL(url)
+    const segments = parsed.pathname
+      .split('/')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    const raw = segments[segments.length - 1]
+    if (!raw) return parsed.hostname.replace(/^www\./, '')
+    const cleaned = decodeURIComponent(raw)
+      .replace(/\.html?$/i, '')
+      .replace(/^_+/, '')
+      .replace(/[-_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    return cleaned || parsed.hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}

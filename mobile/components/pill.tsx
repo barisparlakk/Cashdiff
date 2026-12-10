@@ -1,17 +1,17 @@
 import { Text, View } from 'react-native'
-import { colors } from '@/constants/theme'
+import { useTheme } from '@/features/theme/theme-provider'
 
 export type PillTone = 'yellow' | 'up' | 'down' | 'muted'
 
-const tones: Record<PillTone, { bg: string; fg: string }> = {
-  yellow: { bg: colors.yellow, fg: colors.navy },
-  up: { bg: colors.upSoft, fg: colors.up },
-  down: { bg: colors.downSoft, fg: colors.down },
-  muted: { bg: colors.line, fg: colors.muted },
-}
-
 /** A rounded status chip with a dot: "● İade ödendi". */
 export function Pill({ label, tone = 'muted' }: { label: string; tone?: PillTone }) {
+  const { colors } = useTheme()
+  const tones: Record<PillTone, { bg: string; fg: string }> = {
+    yellow: { bg: colors.accent, fg: colors.accentText },
+    up: { bg: colors.upSoft, fg: colors.up },
+    down: { bg: colors.downSoft, fg: colors.down },
+    muted: { bg: colors.surfaceSubtle, fg: colors.muted },
+  }
   const c = tones[tone]
   return (
     <View
@@ -19,7 +19,9 @@ export function Pill({ label, tone = 'muted' }: { label: string; tone?: PillTone
         alignItems: 'center',
         alignSelf: 'flex-start',
         backgroundColor: c.bg,
+        borderColor: tone === 'muted' ? colors.line : 'transparent',
         borderRadius: 999,
+        borderWidth: tone === 'muted' ? 1 : 0,
         flexDirection: 'row',
         gap: 6,
         paddingHorizontal: 10,

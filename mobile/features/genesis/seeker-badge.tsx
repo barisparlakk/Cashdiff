@@ -1,10 +1,11 @@
 import { Text, View } from 'react-native'
 import { t } from '@/constants/copy'
-import { colors } from '@/constants/theme'
+import { useTheme } from '@/features/theme/theme-provider'
 import { useGenesis } from './use-genesis'
 
 /** "Seeker Genesis #77" when the payout wallet holds a Seeker Genesis Token; nothing otherwise. */
 export function SeekerBadge({ wallet }: { wallet: string | null | undefined }) {
+  const { colors } = useTheme()
   const { data } = useGenesis(wallet)
   if (!data?.holds) return null
   return (
@@ -13,8 +14,8 @@ export function SeekerBadge({ wallet }: { wallet: string | null | undefined }) {
       style={{
         alignItems: 'center',
         alignSelf: 'flex-start',
-        backgroundColor: colors.navy,
-        borderColor: colors.yellow,
+        backgroundColor: colors.badgeBg,
+        borderColor: colors.badgeBorder,
         borderRadius: 999,
         borderWidth: 1,
         flexDirection: 'row',
@@ -29,11 +30,11 @@ export function SeekerBadge({ wallet }: { wallet: string | null | undefined }) {
           borderLeftWidth: 4,
           borderRightColor: 'transparent',
           borderRightWidth: 4,
-          borderTopColor: colors.yellow,
+          borderTopColor: colors.badgeText,
           borderTopWidth: 7,
         }}
       />
-      <Text style={{ color: colors.yellow, fontSize: 13, fontWeight: '700' }}>
+      <Text style={{ color: colors.badgeText, fontSize: 13, fontWeight: '700' }}>
         {t.genesis.badge.replace('{n}', data.memberNumber)}
       </Text>
     </View>

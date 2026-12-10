@@ -3,15 +3,14 @@
 import { useState } from 'react'
 import { LayoutChangeEvent, Text, View } from 'react-native'
 import Svg, { Circle, Line, Polyline } from 'react-native-svg'
-import { colors } from '@/constants/theme'
+import { useTheme } from '@/features/theme/theme-provider'
 import { indexed, Point } from './product-logic'
 
-export const TRY_COLOR = colors.down
-export const USD_COLOR = colors.yellow
 const HEIGHT = 200
 const PAD = 10
 
 export function PriceChart({ points, tryLabel, usdLabel }: { points: Point[]; tryLabel: string; usdLabel: string }) {
+  const { colors } = useTheme()
   const [width, setWidth] = useState(0)
   const { tryIndex, usdIndex } = indexed(points)
   const all = [...tryIndex, ...usdIndex, 100]
@@ -28,7 +27,7 @@ export function PriceChart({ points, tryLabel, usdLabel }: { points: Point[]; tr
       <View
         accessibilityLabel={`${tryLabel}, ${usdLabel}`}
         onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-        style={{ backgroundColor: colors.navyDeep, borderRadius: 14, height: HEIGHT }}
+        style={{ backgroundColor: colors.surfaceSubtle, borderRadius: 14, height: HEIGHT }}
       >
         {width > 0 ? (
           <Svg height={HEIGHT} width={width}>
@@ -44,8 +43,8 @@ export function PriceChart({ points, tryLabel, usdLabel }: { points: Point[]; tr
             ))}
             <Line stroke={colors.faint} strokeDasharray="4 4" x1={PAD} x2={width - PAD} y1={y(100)} y2={y(100)} />
             {[
-              { color: USD_COLOR, values: usdIndex },
-              { color: TRY_COLOR, values: tryIndex },
+              { color: colors.chartUsd, values: usdIndex },
+              { color: colors.chartTry, values: tryIndex },
             ].map(({ color, values }) => (
               <Polyline
                 fill="none"
@@ -59,26 +58,26 @@ export function PriceChart({ points, tryLabel, usdLabel }: { points: Point[]; tr
             ))}
             {last >= 0 ? (
               <>
-                <Circle cx={x(last)} cy={y(usdIndex[last])} fill={USD_COLOR} r={4.5} />
-                <Circle cx={x(last)} cy={y(tryIndex[last])} fill={TRY_COLOR} r={4.5} />
+                <Circle cx={x(last)} cy={y(usdIndex[last])} fill={colors.chartUsd} r={4.5} />
+                <Circle cx={x(last)} cy={y(tryIndex[last])} fill={colors.chartTry} r={4.5} />
               </>
             ) : null}
           </Svg>
         ) : null}
       </View>
       <View style={{ flexDirection: 'row', gap: 16 }}>
-        <Legend color={TRY_COLOR} label={tryLabel} />
-        <Legend color={USD_COLOR} label={usdLabel} />
+        <Legend color={colors.chartTry} label={tryLabel} textColor={colors.muted} />
+        <Legend color={colors.chartUsd} label={usdLabel} textColor={colors.muted} />
       </View>
     </View>
   )
 }
 
-function Legend({ color, label }: { color: string; label: string }) {
+function Legend({ color, label, textColor }: { color: string; label: string; textColor: string }) {
   return (
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
       <View style={{ backgroundColor: color, borderRadius: 2, height: 4, width: 16 }} />
-      <Text style={{ color: colors.muted, fontSize: 12 }}>{label}</Text>
+      <Text style={{ color: textColor, fontSize: 12 }}>{label}</Text>
     </View>
   )
 }

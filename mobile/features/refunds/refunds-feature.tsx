@@ -1,5 +1,5 @@
-// The Refunds tab (docs/INTERFACES.md §15): the payout wallet's USDC, every confirmed refund, and
-// "what your refund is really worth": the USDC in lira today next to the same money kept in lira.
+// The Refunds tab (docs/INTERFACES.md §15): prioritizes actual refund amounts and CoinGecko's
+// "what your refund is really worth" context alongside the payout wallet's USDC balance.
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
@@ -8,8 +8,9 @@ import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { Pill } from '@/components/pill'
 import { t } from '@/constants/copy'
-import { brandFont, colors, ui } from '@/constants/theme'
+import { brandFont } from '@/constants/theme'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
+import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
 import { useSavedWallet } from '@/features/wallet/use-saved-wallet'
 import { shortAddress } from '@/features/wallet/wallet-logic'
@@ -19,6 +20,7 @@ import { useMarket, usePayouts, useUsdcBalance } from './use-refunds'
 
 export function RefundsFeature({ userId }: { userId: string | null }) {
   const router = useRouter()
+  const { colors, ui } = useTheme()
   const payouts = usePayouts(userId)
   const market = useMarket(payouts.data)
   const { saved } = useSavedWallet(userId)
@@ -54,68 +56,130 @@ export function RefundsFeature({ userId }: { userId: string | null }) {
     return (
       <View style={ui.content}>
         <EmptyState title={t.refunds.empty} hint={t.refunds.signInFirst} />
-        <AppButton kind="secondary" onPress={() => router.navigate('/settings')} title={t.refunds.openSettings} />
+        <AppButton onPress={() => router.navigate('/settings')} title={t.refunds.openSettings} />
       </View>
     )
   }
 
   const list = payouts.data ?? []
+  const hasPayouts = list.length > 0
+  const sum = hasPayouts ? totals(list, market.data ?? null) : null
+
   return (
     <ScrollView
       contentContainerStyle={ui.content}
       refreshControl={
         <RefreshControl
-          colors={[colors.navy]}
+          colors={[colors.accentText]}
           onRefresh={onRefresh}
-          progressBackgroundColor={colors.yellow}
+          progressBackgroundColor={colors.accent}
           refreshing={refreshing}
-          tintColor={colors.yellow}
+          tintColor={colors.accent}
         />
       }
     >
-      <WalletCard balance={balance.data} failed={balance.isError} saved={saved} />
-
-      {payouts.isPending ? (
-        <ActivityIndicator color={colors.yellow} />
-      ) : payouts.isError ? (
-        <Text style={ui.danger}>{t.refunds.readFailed}</Text>
-      ) : list.length === 0 ? (
-        <EmptyState title={t.refunds.empty} hint={t.refunds.hint} />
-      ) : (
+      {hasPayouts && sum ? (
         <>
+          <RefundsHero count={list.length} nowKurus={sum.nowKurus} totalUsdc={sum.usdc} />
           <WorthCard failed={market.isError} market={market.data ?? null} payouts={list} />
-          <Text style={[ui.label, { marginTop: 6 }]}>{t.tabs.refunds}</Text>
+          <WalletCard balance={balance.data} failed={balance.isError} saved={saved} />
+          <View style={[ui.row, { marginTop: 4 }]}>
+            <Text style={ui.label}>{t.refunds.historyTitle}</Text>
+            <Text style={ui.small}>{list.length}</Text>
+          </View>
           {list.map((p) => (
             <PayoutRow key={p.policyId} market={market.data ?? null} payout={p} />
           ))}
+        </>
+      ) : (
+        <>
+          <WalletCard balance={balance.data} failed={balance.isError} hero saved={saved} />
+          {payouts.isPending ? (
+            <ActivityIndicator color={colors.accent} />
+          ) : payouts.isError ? (
+            <View style={ui.card}>
+              <Text style={ui.danger}>{t.refunds.readFailed}</Text>
+            </View>
+          ) : (
+            <EmptyState title={t.refunds.empty} hint={t.refunds.hint} />
+          )}
         </>
       )}
     </ScrollView>
   )
 }
 
+function RefundsHero({ count, nowKurus, totalUsdc }: { count: number; nowKurus: number | null; totalUsdc: number }) {
+  const { ui } = useTheme()
+  return (
+    <View style={ui.hero}>
+      <Text style={ui.heroLabel}>{t.refunds.totalTitle}</Text>
+      <Text style={ui.heroValue}>{formatUsdc(totalUsdc)}</Text>
+      <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Text style={ui.heroNote}>{t.refunds.confirmedCount.replace('{count}', String(count))}</Text>
+        {nowKurus !== null ? (
+          <Text style={[ui.heroNote, { fontWeight: '700' }]}>
+            · {t.refunds.todayWorth.replace('{value}', formatKurus(nowKurus))}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  )
+}
+
 function WalletCard({
   balance,
   failed,
+  hero,
   saved,
 }: {
   balance: number | undefined
   failed: boolean
+  hero?: boolean
   saved: string | null | undefined
 }) {
+  const { colors, ui } = useTheme()
+  if (hero) {
+    return (
+      <View style={ui.hero}>
+        <Text style={ui.heroLabel}>{t.refunds.balanceTitle}</Text>
+        {saved === undefined ? (
+          <ActivityIndicator color={colors.accentText} />
+        ) : saved === null ? (
+          <Text style={[ui.heroNote, { fontSize: 15 }]}>{t.refunds.noWallet}</Text>
+        ) : (
+          <>
+            <Text style={ui.heroValue}>{balance !== undefined ? formatUsdc(balance) : failed ? '—' : '…'}</Text>
+            {failed ? <Text style={[ui.heroNote, { fontWeight: '700' }]}>{t.refunds.balanceFailed}</Text> : null}
+            <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Text style={ui.heroNote}>{shortAddress(saved)}</Text>
+              <SeekerBadge wallet={saved} />
+            </View>
+          </>
+        )}
+      </View>
+    )
+  }
+
   return (
-    <View style={ui.hero}>
-      <Text style={ui.heroLabel}>{t.refunds.balanceTitle}</Text>
+    <View style={ui.card}>
+      <View style={ui.row}>
+        <Text style={ui.label}>{t.refunds.balanceTitle}</Text>
+        {saved ? (
+          <Text style={[ui.h2, { color: colors.accentEmphasis }]}>
+            {balance !== undefined ? formatUsdc(balance) : failed ? '—' : '…'}
+          </Text>
+        ) : null}
+      </View>
       {saved === undefined ? (
-        <ActivityIndicator color={colors.navy} />
+        <ActivityIndicator color={colors.accent} />
       ) : saved === null ? (
-        <Text style={[ui.heroNote, { fontSize: 15 }]}>{t.refunds.noWallet}</Text>
+        <Text style={ui.muted}>{t.refunds.noWallet}</Text>
       ) : (
         <>
-          <Text style={ui.heroValue}>{balance !== undefined ? formatUsdc(balance) : failed ? '—' : '…'}</Text>
-          {failed ? <Text style={[ui.heroNote, { fontWeight: '700' }]}>{t.refunds.balanceFailed}</Text> : null}
+          {failed ? <Text style={ui.danger}>{t.refunds.balanceFailed}</Text> : null}
           <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <Text style={ui.heroNote}>{shortAddress(saved)}</Text>
+            <Text style={ui.muted}>{shortAddress(saved)}</Text>
             <SeekerBadge wallet={saved} />
           </View>
         </>
@@ -125,14 +189,10 @@ function WalletCard({
 }
 
 function WorthCard({ failed, market, payouts }: { failed: boolean; market: Market | null; payouts: Payout[] }) {
+  const { colors, ui } = useTheme()
   const sum = totals(payouts, market)
   return (
     <View style={ui.card}>
-      <View style={ui.row}>
-        <Text style={ui.label}>{t.refunds.totalTitle}</Text>
-        <Text style={[ui.h2, { color: colors.yellow }]}>{formatUsdc(sum.usdc)}</Text>
-      </View>
-      <View style={ui.divider} />
       <Text style={ui.h2}>{t.refunds.worthTitle}</Text>
       {market && sum.nowKurus !== null ? (
         <>
@@ -142,19 +202,23 @@ function WorthCard({ failed, market, payouts }: { failed: boolean; market: Marke
             <Box highlight label={t.refunds.worthNow} value={formatKurus(sum.nowKurus)} />
           </View>
           {sum.diffKurus !== null ? <Verdict diffKurus={sum.diffKurus} /> : null}
-          <Text style={ui.small}>{t.refunds.rateNow.replace('{rate}', formatKurus(market.kurus_per_usdc))}</Text>
+          <View style={ui.divider} />
+          <View style={ui.row}>
+            <Text style={ui.small}>{t.refunds.rateNow.replace('{rate}', formatKurus(market.kurus_per_usdc))}</Text>
+          </View>
           <CoinGeckoAttribution attribution={market.attribution} />
         </>
       ) : failed ? (
         <Text style={ui.muted}>{t.refunds.worthUnavailable}</Text>
       ) : (
-        <ActivityIndicator color={colors.yellow} />
+        <ActivityIndicator color={colors.accent} />
       )}
     </View>
   )
 }
 
 function PayoutRow({ market, payout }: { market: Market | null; payout: Payout }) {
+  const { colors, ui } = useTheme()
   const w = market ? worth(payout, market) : null
   return (
     <View style={ui.card}>
@@ -165,7 +229,7 @@ function PayoutRow({ market, payout }: { market: Market | null; payout: Payout }
           </Text>
           <Text style={ui.small}>{t.refunds.paidOn.replace('{date}', localDate(payout.createdAt))}</Text>
         </View>
-        <Text style={{ color: colors.yellow, fontFamily: brandFont, fontSize: 18 }}>
+        <Text style={{ color: colors.accentEmphasis, fontFamily: brandFont, fontSize: 18 }}>
           {formatUsdc(payout.amountUsdc)}
         </Text>
       </View>
@@ -187,11 +251,12 @@ function PayoutRow({ market, payout }: { market: Market | null; payout: Payout }
 }
 
 function Box({ highlight, label, value }: { highlight?: boolean; label: string; value: string }) {
+  const { colors, ui } = useTheme()
   return (
     <View
       style={{
-        backgroundColor: highlight ? colors.yellowSoft : colors.navyDeep,
-        borderColor: highlight ? colors.yellow : 'transparent',
+        backgroundColor: highlight ? colors.accentSoft : colors.surfaceSubtle,
+        borderColor: highlight ? colors.accent : colors.line,
         borderRadius: 14,
         borderWidth: 1,
         flex: 1,
@@ -200,12 +265,13 @@ function Box({ highlight, label, value }: { highlight?: boolean; label: string; 
       }}
     >
       <Text style={ui.small}>{label}</Text>
-      <Text style={[ui.h2, { color: highlight ? colors.yellow : colors.text }]}>{value}</Text>
+      <Text style={[ui.h2, { color: highlight ? colors.accentEmphasis : colors.text }]}>{value}</Text>
     </View>
   )
 }
 
 function Line({ label, strong, value }: { label: string; strong?: boolean; value: string }) {
+  const { ui } = useTheme()
   return (
     <View style={ui.row}>
       <Text style={ui.muted}>{label}</Text>

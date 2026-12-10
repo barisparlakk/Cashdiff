@@ -6,13 +6,15 @@
 // and on the project's allowed redirect URLs, the domain must match the URI's host, the Chain ID
 // must be solana:devnet (or another solana: network), and Issued At must be within the last
 // 10 minutes. AppConfig.identity.uri is https://www.cashdiff.com.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
+import { NetworkTag } from '@/components/wordmark'
 import { t } from '@/constants/copy'
-import { colors, ui } from '@/constants/theme'
-import { signOutAndForgetPush } from '@/features/push/push-feature'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
+import { signOutAndForgetPush } from '@/features/push/push-feature'
+import { useTheme } from '@/features/theme/theme-provider'
+import { copyToClipboard } from '@/utils/clipboard'
 import { supabase } from '@/utils/supabase'
 import { useSavedWallet } from './use-saved-wallet'
 import { proofErrorText, useWalletProof } from './use-wallet-proof'
@@ -20,14 +22,30 @@ import { shortAddress } from './wallet-logic'
 
 /**
  * Settings' account card. Signed out: one button that signs in with the wallet. Signed in: the
- * wallet refunds go to, the Seeker badge and sign-out. Stays mounted across sign-in, so the save
- * right after it lands on the same screen.
+ * wallet refunds go to, address copy, the Seeker badge and sign-out. Stays mounted across sign-in,
+ * so the save right after it lands on the same screen.
  */
 export function WalletAccount({ userId }: { userId: string | null }) {
+  const { colors, ui } = useTheme()
   const prove = useWalletProof()
   const { saved, save } = useSavedWallet(userId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current)
+    }
+  }, [])
+
+  function handleCopy(address: string) {
+    if (!copyToClipboard(address)) return
+    setCopied(true)
+    if (copyTimer.current) clearTimeout(copyTimer.current)
+    copyTimer.current = setTimeout(() => setCopied(false), 2_000)
+  }
 
   async function signIn() {
     if (!supabase) return setError(t.settings.notConfigured)
@@ -64,7 +82,10 @@ export function WalletAccount({ userId }: { userId: string | null }) {
   if (!userId) {
     return (
       <View style={{ gap: 10 }}>
-        <Text style={ui.h2}>{t.settings.signInTitle}</Text>
+        <View style={ui.row}>
+          <Text style={ui.h2}>{t.settings.signInTitle}</Text>
+          <NetworkTag label={t.brand.network} />
+        </View>
         <Text style={ui.muted}>{t.settings.signInHint}</Text>
         <AppButton
           disabled={busy}
@@ -78,13 +99,33 @@ export function WalletAccount({ userId }: { userId: string | null }) {
 
   return (
     <View style={{ gap: 10 }}>
-      <Text style={ui.h2}>{t.settings.walletTitle}</Text>
+      <View style={ui.row}>
+        <Text style={ui.h2}>{t.settings.walletTitle}</Text>
+        <NetworkTag label={t.brand.network} />
+      </View>
       {saved ? (
-        <View style={box}>
+        <View
+          style={{
+            backgroundColor: colors.surfaceSubtle,
+            borderColor: colors.line,
+            borderRadius: 14,
+            borderWidth: 1,
+            gap: 8,
+            padding: 14,
+          }}
+        >
           <Text style={ui.small}>{t.settings.walletSaved}</Text>
-          <Text selectable style={[ui.h2, { color: colors.yellow }]}>
-            {shortAddress(saved)}
-          </Text>
+          <View style={ui.row}>
+            <Text selectable style={[ui.h2, { color: colors.accentEmphasis }]}>
+              {shortAddress(saved)}
+            </Text>
+            <AppButton
+              compact
+              kind="secondary"
+              onPress={() => handleCopy(saved)}
+              title={copied ? t.settings.copiedAddress : t.settings.copyAddress}
+            />
+          </View>
           <SeekerBadge wallet={saved} />
         </View>
       ) : saved === null && !busy ? (
@@ -97,5 +138,3 @@ export function WalletAccount({ userId }: { userId: string | null }) {
     </View>
   )
 }
-
-const box = { backgroundColor: colors.navyDeep, borderRadius: 14, gap: 6, padding: 14 } as const

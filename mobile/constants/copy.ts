@@ -1,5 +1,4 @@
-// Every user-facing string in one place, Turkish first. English follows the same keys, so a
-// language switch in Settings only has to pick the object.
+// Every user-facing string in one place, Turkish first. English follows the same keys.
 
 export const copy = {
   tr: {
@@ -7,10 +6,26 @@ export const copy = {
     tabs: { purchases: 'Alışverişler', refunds: 'İadeler', settings: 'Ayarlar' },
     purchases: {
       title: 'Alışverişler',
+      sectionTitle: 'Korunan alışverişlerin',
+      homeTitle: 'Fiyat düşerse farkı USDC olarak al',
+      homeSubtitle:
+        'Satın aldığın ürünün linkini paylaş veya yapıştır. 30 gün içinde fiyatı düşerse aradaki fark cüzdanına ödenir.',
+      guideTitle: 'Nasıl çalışır?',
+      steps: [
+        'Mağaza uygulamasından ürünü paylaş ya da linkini yapıştır.',
+        'CashDiff ürün fiyatını 30 gün boyunca izler.',
+        'Fiyat düşerse fark USDC olarak cüzdanına ödenir.',
+      ],
+      signInCta: 'Cüzdanla giriş yap',
+      signInHint: 'Korunan alışverişlerini ve iadelerini görmek için cüzdanınla giriş yap.',
+      activeLabel: 'Aktif koruma',
+      paidLabel: 'İade alınan',
+      demoTitle: 'Demo mağazada dene',
+      demoHint: 'Gerçek sipariş vermeden fiyat korumasını ve iade akışını test et.',
+      storeDemo: 'Demo Mağaza',
       empty: 'Henüz takip edilen alışveriş yok.',
       hint: 'Bir mağaza uygulamasında ürünü paylaş ve CashDiff’i seç. Fiyat 30 gün içinde düşerse farkı USDC olarak cüzdanına öderiz.',
       readFailed: 'Alışverişler okunamadı. Aşağı çekip yenile.',
-      signInHint: 'Korunan alışverişlerini görmek için Ayarlar’dan giriş yap.',
       paidPrice: '{price} ödendi',
       status: {
         pending: 'Bekliyor',
@@ -53,6 +68,7 @@ export const copy = {
     },
     refunds: {
       title: 'İadeler',
+      historyTitle: 'İade geçmişi',
       empty: 'Henüz iade yok.',
       hint: 'Bir fiyat düştüğünde iaden burada ve cüzdanında görünür.',
       notConfigured: 'Bu sürümde sunucu ayarları eksik.',
@@ -63,6 +79,8 @@ export const copy = {
       balanceFailed: 'Bakiye okunamadı.',
       noWallet: 'Ödeme cüzdanı bağlı değil. İadeler için Ayarlar’dan bağla.',
       totalTitle: 'Toplam iade',
+      confirmedCount: '{count} onaylı iade',
+      todayWorth: 'Bugünkü değeri: {value}',
       worthTitle: 'İaden bugün ne kadar ediyor?',
       worthHint:
         'USDC olarak aldığın iadenin bugünkü lira karşılığı, aynı parayı lira olarak tutsaydın elinde kalacak tutarla karşılaştırılıyor.',
@@ -79,6 +97,12 @@ export const copy = {
     },
     settings: {
       title: 'Ayarlar',
+      sections: {
+        wallet: 'Hesap ve cüzdan',
+        appearance: 'Görünüm',
+        notifications: 'Bildirimler',
+        legal: 'Yardım ve gizlilik',
+      },
       notConfigured: 'Bu sürümde sunucu ayarları eksik.',
       signInTitle: 'Giriş yap',
       signInHint:
@@ -103,6 +127,33 @@ export const copy = {
       signedInWallet: 'Bu cüzdanla giriş yaptın. İmza ücretsizdir ve para hareketi yapmaz.',
       walletBadSignature: 'İmza bu cüzdana ait değil, kaydetmedik.',
       walletNoApp: 'Telefonda Mobile Wallet Adapter destekli bir cüzdan bulunamadı (ör. Phantom, Solflare).',
+      copyAddress: 'Adresi kopyala',
+      copiedAddress: 'Adres kopyalandı',
+      themeTitle: 'Tema',
+      themeHint: 'Uygulama temasını sistem ayarına göre veya sabit olarak seç.',
+      themeOptions: {
+        system: 'Sistem',
+        light: 'Açık',
+        dark: 'Koyu',
+      },
+      notificationsTitle: 'Bildirim durumu',
+      notificationsStatus: {
+        granted: 'Açık',
+        denied: 'Kapalı',
+        undetermined: 'İzin bekleniyor',
+      },
+      notificationsHint: {
+        granted: 'Fiyat düştüğünde ve iade cüzdanına ödendiğinde bildirim alırsın.',
+        denied: 'İade bildirimlerini almak için sistem ayarlarından izin ver.',
+        undetermined: 'İade bildirimlerini almak için bildirim izni verebilirsin.',
+      },
+      notificationsAllow: 'Bildirimlere izin ver',
+      notificationsOpenOs: 'Sistem ayarlarını aç',
+      legalFaq: 'Sıkça sorulan sorular',
+      legalTerms: 'Kullanım koşulları',
+      legalPrivacy: 'Gizlilik politikası (KVKK)',
+      legalContact: 'Destek ve iletişim',
+      versionLabel: 'CashDiff v{version} · {network}',
     },
     genesis: {
       badge: 'Seeker Genesis #{n}',
@@ -112,7 +163,13 @@ export const copy = {
       title: 'Alışverişi koru',
       linkLabel: 'Ürün linki',
       linkHint: 'Mağaza uygulamasında ürünü paylaş ve CashDiff’i seç, ya da linki buraya yapıştır.',
-      openTrack: 'Ürün linki yapıştır',
+      clearLink: 'Temizle',
+      summaryTitle: 'Ürün özeti',
+      prefilledBadge: 'Sipariş bilgileri dolduruldu',
+      protectionWindow: '30 gün fiyat koruması',
+      detailsTitle: 'Satın alma bilgileri',
+      detailsHint: 'Fiyatı doğrulamak ve siparişi eşleştirmek için aşağıdaki alanlar gerekir.',
+      openTrack: 'Alışverişi koru',
       buyDemo: 'Demo mağazadan al',
       noLink: 'Bu paylaşımda bir ürün linki yok.',
       notAStore: 'Bu link desteklenen bir mağazaya ait değil.',
@@ -132,8 +189,9 @@ export const copy = {
       notConfigured: 'Bu sürümde sunucu ayarları eksik.',
       pending: 'Fiyat kontrol ediliyor…',
       pendingHint: 'CashDiff ürün sayfasını okuyup fiyatı doğruluyor. Genelde 30 saniye sürer.',
+      pendingStayHint: 'İstersen bu ekrandan çıkabilirsin; onaylandığında alışverişin Alışverişler sekmesinde görünür.',
       stillPending: 'Hâlâ kontrol ediliyor',
-      stillPendingHint: 'Bu normalden uzun sürdü. Biraz sonra tekrar bak.',
+      stillPendingHint: 'Bu normalden uzun sürdü. Biraz sonra tekrar kontrol et veya Alışverişler sekmesine bak.',
       checkAgain: 'Tekrar kontrol et',
       accepted: 'Korunuyor',
       noticeTitle: 'Takip başladı',
@@ -141,6 +199,9 @@ export const copy = {
       noticeProduct: 'Alışverişin',
       acceptedHint: '30 gün boyunca fiyat {price} altına düşerse farkı USDC olarak cüzdanına öderiz.',
       rejected: 'Korunamadı',
+      observedPrice: 'Sayfada görünen fiyat: {price}',
+      editDetails: 'Bilgileri düzenle',
+      viewPurchases: 'Alışverişlere git',
       statusFailed: 'Durum okunamadı. Bağlantını kontrol et.',
       another: 'Başka bir alışveriş',
       reasons: {
@@ -168,10 +229,26 @@ export const copy = {
     tabs: { purchases: 'Purchases', refunds: 'Refunds', settings: 'Settings' },
     purchases: {
       title: 'Purchases',
+      sectionTitle: 'Your protected purchases',
+      homeTitle: 'Get the price difference in USDC',
+      homeSubtitle:
+        'Share or paste a product link after you buy. If the price drops within 30 days, the difference goes to your wallet.',
+      guideTitle: 'How it works',
+      steps: [
+        'Share a product from a store app or paste its link.',
+        'CashDiff watches the price for 30 days.',
+        'If the price drops, the difference is paid to your wallet in USDC.',
+      ],
+      signInCta: 'Sign in with wallet',
+      signInHint: 'Sign in with your wallet to view your protected purchases and refunds.',
+      activeLabel: 'Active',
+      paidLabel: 'Refunded',
+      demoTitle: 'Try the demo store',
+      demoHint: 'Test price protection and refunds without placing a real order.',
+      storeDemo: 'Demo Store',
       empty: 'No tracked purchases yet.',
       hint: 'Share a product from a store app and pick CashDiff. If the price drops within 30 days, we pay the difference to your wallet in USDC.',
       readFailed: 'Couldn’t read your purchases. Pull down to refresh.',
-      signInHint: 'Sign in from Settings to see your protected purchases.',
       paidPrice: 'Paid {price}',
       status: {
         pending: 'Waiting',
@@ -214,6 +291,7 @@ export const copy = {
     },
     refunds: {
       title: 'Refunds',
+      historyTitle: 'Refund history',
       empty: 'No refunds yet.',
       hint: 'When a price drops, your refund shows up here and in your wallet.',
       notConfigured: 'This build is missing its server settings.',
@@ -224,6 +302,8 @@ export const copy = {
       balanceFailed: 'Couldn’t read the balance.',
       noWallet: 'No payout wallet linked. Link one in Settings to get refunds.',
       totalTitle: 'Total refunds',
+      confirmedCount: '{count} confirmed',
+      todayWorth: 'Worth today: {value}',
       worthTitle: 'What is your refund worth today?',
       worthHint: 'Your USDC refund in lira today, next to what the same money would be if you had kept it in lira.',
       worthThen: 'Kept in lira',
@@ -239,6 +319,12 @@ export const copy = {
     },
     settings: {
       title: 'Settings',
+      sections: {
+        wallet: 'Account & wallet',
+        appearance: 'Appearance',
+        notifications: 'Notifications',
+        legal: 'Help & privacy',
+      },
       notConfigured: 'This build is missing its server settings.',
       signInTitle: 'Sign in',
       signInHint:
@@ -263,6 +349,33 @@ export const copy = {
       signedInWallet: 'You’re signed in with this wallet. Signing is free and moves no money.',
       walletBadSignature: 'The signature doesn’t belong to this wallet, so we didn’t save it.',
       walletNoApp: 'No wallet with Mobile Wallet Adapter was found on this phone (for example Phantom or Solflare).',
+      copyAddress: 'Copy address',
+      copiedAddress: 'Address copied',
+      themeTitle: 'Theme',
+      themeHint: 'Match your phone or pick a fixed color theme.',
+      themeOptions: {
+        system: 'System',
+        light: 'Light',
+        dark: 'Dark',
+      },
+      notificationsTitle: 'Notification status',
+      notificationsStatus: {
+        granted: 'Enabled',
+        denied: 'Off',
+        undetermined: 'Not set',
+      },
+      notificationsHint: {
+        granted: 'You will be notified when a price drops and a refund is paid to your wallet.',
+        denied: 'Enable notifications in your phone settings to get refund alerts.',
+        undetermined: 'Allow notifications to get alerts when a refund arrives.',
+      },
+      notificationsAllow: 'Allow notifications',
+      notificationsOpenOs: 'Open system settings',
+      legalFaq: 'Frequently asked questions',
+      legalTerms: 'Terms of use',
+      legalPrivacy: 'Privacy policy',
+      legalContact: 'Support & contact',
+      versionLabel: 'CashDiff v{version} · {network}',
     },
     genesis: {
       badge: 'Seeker Genesis #{n}',
@@ -272,7 +385,13 @@ export const copy = {
       title: 'Protect a purchase',
       linkLabel: 'Product link',
       linkHint: 'Share the product from a store app and pick CashDiff, or paste the link here.',
-      openTrack: 'Paste a product link',
+      clearLink: 'Clear',
+      summaryTitle: 'Product summary',
+      prefilledBadge: 'Order details prefilled',
+      protectionWindow: '30-day price protection',
+      detailsTitle: 'Purchase details',
+      detailsHint: 'Fill in all fields below to verify the price and match your order.',
+      openTrack: 'Protect a purchase',
       buyDemo: 'Buy from the demo store',
       noLink: 'There is no product link in what you shared.',
       notAStore: 'This link isn’t from a supported store.',
@@ -292,8 +411,9 @@ export const copy = {
       notConfigured: 'This build is missing its server settings.',
       pending: 'Checking the price…',
       pendingHint: 'CashDiff reads the product page to confirm the price. It usually takes 30 seconds.',
+      pendingStayHint: 'You can leave this screen; once confirmed, your purchase appears in Purchases.',
       stillPending: 'Still checking',
-      stillPendingHint: 'This is taking longer than usual. Check again in a little while.',
+      stillPendingHint: 'This is taking longer than usual. Check again shortly or check the Purchases tab.',
       checkAgain: 'Check again',
       accepted: 'Protected',
       noticeTitle: 'Tracking started',
@@ -302,6 +422,9 @@ export const copy = {
       noticeProduct: 'Your purchase',
       acceptedHint: 'If the price drops below {price} within 30 days, we pay the difference to your wallet in USDC.',
       rejected: 'Not protected',
+      observedPrice: 'Price found on page: {price}',
+      editDetails: 'Edit details',
+      viewPurchases: 'View purchases',
       statusFailed: 'Couldn’t read the status. Check your connection.',
       another: 'Another purchase',
       reasons: {
@@ -329,5 +452,5 @@ export const copy = {
 
 export type Lang = keyof typeof copy
 
-/** Turkish users first. Settings will let the user switch. */
+/** Turkish users first. */
 export const t = copy.tr

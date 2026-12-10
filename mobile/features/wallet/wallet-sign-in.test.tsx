@@ -19,6 +19,7 @@ const db = vi.hoisted(() => ({
   calls: { web3: [] as unknown[], update: [] as { values: unknown; id: string }[] },
 }))
 const signOut = vi.hoisted(() => vi.fn(async () => {}))
+const clipboard = vi.hoisted(() => ({ copyToClipboard: vi.fn(() => true) }))
 
 vi.mock('@/features/wallet/use-wallet-proof', () => ({
   useWalletProof: () => async () => proof.result,
@@ -26,6 +27,7 @@ vi.mock('@/features/wallet/use-wallet-proof', () => ({
 }))
 vi.mock('@/features/push/push-feature', () => ({ signOutAndForgetPush: signOut }))
 vi.mock('@/features/genesis/seeker-badge', () => ({ SeekerBadge: () => null }))
+vi.mock('@/utils/clipboard', () => clipboard)
 vi.mock('@/utils/supabase', () => ({
   supabase: {
     auth: {
@@ -111,10 +113,14 @@ describe('WalletAccount', () => {
     expect(db.calls.web3).toHaveLength(0)
   })
 
-  it('shows the saved wallet when signed in', async () => {
+  it('shows the saved wallet and lets the user copy its full address when signed in', async () => {
+    clipboard.copyToClipboard.mockClear()
     db.row = { wallet_address: TEST_ADDRESS }
     const screen = await renderWithProviders(<WalletAccount userId="user-1" />)
     await waitFor(() => expect(screen.getByText('Gsbw…ZoP1')).toBeTruthy())
+    await fireEvent.press(screen.getByRole('button', { name: 'Adresi kopyala' }))
+    expect(clipboard.copyToClipboard).toHaveBeenCalledWith(TEST_ADDRESS)
+    expect(screen.getByText('Adres kopyalandı')).toBeTruthy()
     expect(screen.getByText(/^çıkış yap$/i)).toBeTruthy()
   })
 })

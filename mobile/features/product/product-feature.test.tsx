@@ -19,7 +19,7 @@ const state = vi.hoisted(() => ({
   market: null as unknown as Q<Market>,
   watched: null as unknown as Q<Watched[]>,
 }))
-const router = vi.hoisted(() => ({ push: vi.fn() }))
+const router = vi.hoisted(() => ({ push: vi.fn(), navigate: vi.fn() }))
 
 vi.mock('@/features/product/use-product', () => ({
   usePurchases: () => state.purchases,
@@ -99,22 +99,31 @@ describe('PurchasesFeature', () => {
   beforeEach(() => {
     state.purchases = ok([purchase])
     router.push.mockClear()
+    router.navigate.mockClear()
   })
 
-  it('lists purchases with their refund and opens the Product screen', async () => {
+  it('lists purchases with status, end date, and refund, and opens the Product screen', async () => {
     const screen = await renderWithProviders(<PurchasesFeature userId="u1" />)
     expect(screen.getByText('İade ödendi')).toBeTruthy()
     expect(screen.getByText('1,93 USDC iade')).toBeTruthy()
+    expect(screen.getByText('06.01.2027 tarihine kadar')).toBeTruthy()
     await fireEvent.press(screen.getByText('Volt 20.000 mAh Hızlı Şarj Powerbank'))
     expect(router.push).toHaveBeenCalledWith({ pathname: '/product/[id]', params: { id: 'pol-1' } })
   })
 
-  it('keeps the share-to-track button for a signed-out user', async () => {
+  it('gives guest Home a primary Protect action, discoverable wallet sign-in, and separate demo store', async () => {
     state.watched = ok([])
     state.market = ok(market)
     const screen = await renderWithProviders(<PurchasesFeature userId={null} />)
-    await fireEvent.press(screen.getByRole('button', { name: 'Ürün linki yapıştır' }))
+    expect(screen.getByText('Fiyat düşerse farkı USDC olarak al')).toBeTruthy()
+    expect(screen.getByText('Demo mağazada dene')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Demo mağazadan al' })).toBeTruthy()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Alışverişi koru' }))
     expect(router.push).toHaveBeenCalledWith('/track')
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Cüzdanla giriş yap' }))
+    expect(router.navigate).toHaveBeenCalledWith('/settings')
   })
 
   it('shows what CashDiff watches before sign-in, in lira and in dollars, with the CoinGecko credit', async () => {
@@ -146,6 +155,6 @@ describe('PurchasesFeature', () => {
     state.market = failed()
     const screen = await renderWithProviders(<PurchasesFeature userId={null} />)
     expect(screen.queryByText('CashDiff’in izlediği fiyatlar')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Ürün linki yapıştır' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Alışverişi koru' })).toBeTruthy()
   })
 })

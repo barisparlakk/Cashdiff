@@ -86,14 +86,19 @@ describe('TrackFeature', () => {
     expect(notice).toHaveBeenCalledWith('Kulaklık')
   }, 10_000)
 
-  it('never says tracking started for a rejected request', async () => {
+  it('never says tracking started for a rejected request and lets the user edit details to resend', async () => {
     rows = [{ status: 'rejected', reason: 'price_mismatch', observed_price: 1_500_000 }]
     const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
     await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
     await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
     await fireEvent.press(screen.getByText(/^koru$/i))
     expect(await screen.findByText('Korunamadı')).toBeTruthy()
+    expect(screen.getByText('Sayfada görünen fiyat: 15.000,00 ₺')).toBeTruthy()
     expect(notice).not.toHaveBeenCalled()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Bilgileri düzenle' }))
+    expect(screen.getByLabelText('Sipariş numarası').props.value).toBe('CD-1042')
+    expect(screen.getByLabelText('Ödediğin fiyat (₺)').props.value).toBe('12.999,90')
   })
 
   it('stops polling after 2 minutes and lets the user check again', async () => {
@@ -123,11 +128,14 @@ describe('TrackFeature', () => {
 })
 
 describe('TrackFeature from the demo store’s order page', () => {
-  it('arrives with the order number and price filled in', async () => {
+  it('arrives with the product summary, order number, and price filled in', async () => {
     state.session = { access_token: 'user-token' }
     const screen = await renderWithProviders(
       <TrackFeature sharedText={DEMO} initialOrder="CD-1042" initialPriceKurus="1299990" />,
     )
+    expect(screen.getByText('Ürün özeti')).toBeTruthy()
+    expect(screen.getByText('kulaklik')).toBeTruthy()
+    expect(screen.getByText('Sipariş bilgileri dolduruldu')).toBeTruthy()
     expect(screen.getByLabelText('Sipariş numarası').props.value).toBe('CD-1042')
     expect(screen.getByLabelText('Ödediğin fiyat (₺)').props.value).toBe('12.999,90')
   })
