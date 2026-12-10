@@ -173,7 +173,7 @@ export const copy = {
         },
         {
           q: "Hangi bilgilerimi saklıyorsunuz?",
-          a: "Giriş için e-postanı, korumalar için ürünü, fiyatı, tarihi ve cüzdan adresini. Sipariş numaranı saklamayız; yalnızca aynı sipariş iki kez korunmasın diye bir özetini tutarız.",
+          a: "Giriş için e-postanı, korumalar için ürünü, fiyatı, tarihi ve cüzdan adresini. Sipariş numaranı saklamayız; yalnızca aynı sipariş iki kez korunmasın diye bir özetini tutarız. Uygulamada bildirimleri açarsan telefonunun bildirim jetonunu da saklarız.",
         },
       ],
     },
@@ -390,7 +390,7 @@ export const copy = {
         },
         {
           q: "What do you keep about me?",
-          a: "Your email to sign in, and for each protection the product, the price, the date and your wallet address. We don’t keep your order number, only a fingerprint of it so the same order can’t be protected twice.",
+          a: "Your email to sign in, and for each protection the product, the price, the date and your wallet address. We don’t keep your order number, only a fingerprint of it so the same order can’t be protected twice. If you turn on notifications in the app, we also keep your phone’s notification token.",
         },
       ],
     },
