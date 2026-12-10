@@ -15,4 +15,8 @@ target/
 # Local assistant files
 CLAUDE.md
 **/CLAUDE.md
+**/AGENTS.md
+**/GEMINI.md
 .claude/
+.agents/
+.orchestration/
