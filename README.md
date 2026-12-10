@@ -150,6 +150,7 @@ cd agent && npm install && npm test
 
 - **Devnet and test USDC.** No real money moves. The test USDC mint is ours.
 - **The affiliate network.** Commissions are simulated inside the demo store (pending, then confirmed or reversed). On real Turkish stores the extension runs in **shadow mode**: it records real purchases and prices, without affiliate links, so we can compare the commission we would have earned with what we would have paid out.
+- **The purchase check proves the order exists, not who bought it.** On the demo store, a protection is accepted only when the order came through CashDiff's link and wasn't returned. But anyone who knows a demo order number can protect it with their own wallet, because the order page link isn't tied to the buyer. A one-time token in that link would fix it after the hackathon. Vatan and MediaMarkt have no sales feed, so their purchases stay self-declared.
 - **One trusted price feed.** The agent is a single signer. Its attestations are on-chain and the program checks them, but you trust the agent's reads.
 - **A shorter gap on devnet.** The real rule is 24 hours between the two attestations; the devnet pool uses 60 seconds so the demo fits on stage.
 
