@@ -38,7 +38,7 @@ Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solan
 2. On the order confirmation page, the CashDiff extension shows a **Korumaya al** (protect) card. One click sends the order to CashDiff.
 3. The **price agent** reads the product page itself, checks the price matches, and co-signs a **policy** on-chain. The policy uses the agent's price, not the user's.
 4. In the store's admin, the **price slider** drops the price.
-5. The agent sees the lower price and records it on-chain as a signed **attestation**. A drop only counts once a second attestation, at least the policy's gap later, still shows it (24 hours in the real rule, 60 seconds on devnet for the demo).
+5. The agent sees the lower price and records it on-chain as a signed **attestation**. A drop only counts once a second attestation, at least the policy's gap later, still shows it (24 hours in the real rule, 20 seconds on devnet for the demo).
 6. The program's `claim` checks both attestations and pays `min(price difference, cap)` in USDC from the pool to the user's wallet, at the live TRY→USDC rate. The extension shows a notification and the dashboard shows the payout with its Solana Explorer link.
 
 ## Building in public
@@ -66,7 +66,7 @@ flowchart TB
   subgraph Agent["Price agent (Mac)"]
     PW["Policy worker"]
     COL["Collector<br/>(every 8 h)"]
-    DW["Drop watcher<br/>(every 60 s)"]
+    DW["Drop watcher<br/>(every 20 s)"]
     RK["Rate keeper<br/>(every 10 min)"]
     CJ["Commission job<br/>(every minute)"]
   end
@@ -150,8 +150,9 @@ cd agent && npm install && npm test
 
 - **Devnet and test USDC.** No real money moves. The test USDC mint is ours.
 - **The affiliate network.** Commissions are simulated inside the demo store (pending, then confirmed or reversed). On real Turkish stores the extension runs in **shadow mode**: it records real purchases and prices, without affiliate links, so we can compare the commission we would have earned with what we would have paid out.
+- **The purchase check proves the order exists, not who bought it.** On the demo store, a protection is accepted only when the order came through CashDiff's link and wasn't returned. But anyone who knows a demo order number can protect it with their own wallet, because the order page link isn't tied to the buyer. A one-time token in that link would fix it after the hackathon. Vatan and MediaMarkt have no sales feed, so their purchases stay self-declared.
 - **One trusted price feed.** The agent is a single signer. Its attestations are on-chain and the program checks them, but you trust the agent's reads.
-- **A shorter gap on devnet.** The real rule is 24 hours between the two attestations; the devnet pool uses 60 seconds so the demo fits on stage.
+- **A shorter gap on devnet.** The real rule is 24 hours between the two attestations; the devnet pool uses 20 seconds so the demo fits on stage.
 
 ## Built with
 

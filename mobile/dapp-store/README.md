@@ -15,8 +15,8 @@ Everything the [Solana dApp Store Publisher Portal](https://publish.solanamobile
 | What's New                | per release                                      | **Done** (below)                                                      |
 | Release APK               | signed with the release key, `arm64-v8a`         | EAS preview build exists; the release build is still to make          |
 | Website                   | public, about the app or us                      | **Done:** https://www.cashdiff.com                                    |
-| Terms of service          | its own public HTTPS page                        | **Missing:** cashdiff.com has no terms page yet (404)                 |
-| Privacy policy            | its own public HTTPS page                        | **Missing:** cashdiff.com has no privacy page yet (404)               |
+| Terms of service          | its own public HTTPS page                        | **Done:** https://www.cashdiff.com/terms                              |
+| Privacy policy            | its own public HTTPS page                        | **Done:** https://www.cashdiff.com/privacy                            |
 | Support and contact email | —                                                | To fill in on the portal                                              |
 
 Broken terms or privacy links are one of the two common rejection reasons the docs list, so both pages must be live before we submit.
@@ -68,7 +68,7 @@ Broken terms or privacy links are one of the two common rejection reasons the do
 >
 > Supported stores: Vatan and MediaMarkt, plus our demo store. More are coming.
 >
-> CashDiff currently runs on Solana devnet with test USDC. We keep only the product, the price, the date and your wallet address: no names, no home addresses, no browsing history.
+> CashDiff currently runs on Solana devnet with test USDC. For each purchase we keep the product, the price, the date, your wallet address and a one-way hash of the order number. If you turn on notifications, we also keep your phone's notification token. No names, no home addresses, no browsing history.
 
 **What's New** (1.0.0):
 
