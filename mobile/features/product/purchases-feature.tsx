@@ -196,9 +196,7 @@ function HomeGuideCard({
         }}
       />
       <Text style={ui.h1}>{t.purchases.homeTitle}</Text>
-      <Text style={ui.muted}>
-        {emptyLabel ? `${emptyLabel} ${t.purchases.homeSubtitle}` : t.purchases.homeSubtitle}
-      </Text>
+      {emptyLabel ? <Text style={ui.muted}>{emptyLabel}</Text> : null}
 
       <View style={{ gap: 8, marginTop: 2 }}>
         <Text style={ui.label}>{t.purchases.guideTitle}</Text>
@@ -230,11 +228,9 @@ function HomeGuideCard({
           onPress={() => void Linking.openURL(DEMO_STORE_URL)}
           title={t.track.buyDemo}
         />
-        <Text style={[ui.small, { textAlign: 'center' }]}>{t.purchases.demoHint}</Text>
         {showSignIn && onSignIn ? (
           <>
             <View style={ui.divider} />
-            <Text style={ui.small}>{t.purchases.signInHint}</Text>
             <AppButton icon="wallet" kind="secondary" onPress={onSignIn} title={t.purchases.signInCta} />
           </>
         ) : null}

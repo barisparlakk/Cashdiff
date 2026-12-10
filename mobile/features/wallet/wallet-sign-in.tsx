@@ -18,7 +18,15 @@ import { proofErrorText, useWalletProof } from './use-wallet-proof'
  * Settings' account section. Signed out: one compact card to sign in with the wallet. Signed in:
  * top profile card (wallet short address, copy, Seeker Genesis badge) + grouped sign-out row.
  */
-export function WalletAccount({ onSignedIn, userId }: { onSignedIn?: () => void; userId: string | null }) {
+export function WalletAccount({
+  hint,
+  onSignedIn,
+  userId,
+}: {
+  hint?: string
+  onSignedIn?: () => void
+  userId: string | null
+}) {
   const { colors, ui } = useTheme()
   const prove = useWalletProof()
   const { saved, save } = useSavedWallet(userId)
@@ -72,7 +80,7 @@ export function WalletAccount({ onSignedIn, userId }: { onSignedIn?: () => void;
             </View>
           </View>
         </View>
-        <Text style={ui.muted}>{t.settings.signInHint}</Text>
+        <Text style={ui.muted}>{hint ?? t.settings.signInHint}</Text>
         <AppButton
           disabled={busy}
           icon="wallet"

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { AppIcon } from '@/components/app-icon'
@@ -18,6 +18,7 @@ import {
 } from '@/features/track/track-url'
 import { notifyTrackingStarted } from '@/features/track/tracking-notice'
 import { useTrackRequest } from '@/features/track/use-track-request'
+import { WalletAccount } from '@/features/wallet/wallet-sign-in'
 import { readFromClipboard } from '@/utils/clipboard'
 import { SUPABASE_ANON_KEY, SUPABASE_URL, useSession } from '@/utils/supabase'
 
@@ -35,6 +36,7 @@ export function TrackFeature({
   const router = useRouter()
   const { colors, ui } = useTheme()
   const session = useSession()
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const [linkText, setLinkText] = useState(sharedText ?? '')
   const [editingLink, setEditingLink] = useState(false)
   const [price, setPrice] = useState(() => priceInput(initialPriceKurus))
@@ -42,36 +44,57 @@ export function TrackFeature({
   const [daysAgo, setDaysAgo] = useState(0)
   const [showEarlierDays, setShowEarlierDays] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [needsSignIn, setNeedsSignIn] = useState(false)
+  const [pendingSubmit, setPendingSubmit] = useState(false)
   const [sending, setSending] = useState(false)
   const [requestId, setRequestId] = useState<string | null>(null)
   const link = useMemo(() => classifyLink(linkText), [linkText])
   const isPrefilled = Boolean(initialOrder || priceInput(initialPriceKurus))
 
+  const sendRequest = useCallback(
+    async (accessToken: string) => {
+      if (link.kind !== 'supported') return
+      const kurus = parseLiraToKurus(price)
+      if (kurus == null) return setFormError(t.track.badPrice)
+      if (!orderRef.trim()) return setFormError(t.track.needOrder)
+      setFormError(null)
+      setSending(true)
+      const result: CreateResult = await createPolicy(
+        { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken },
+        { productUrl: link.url, orderRef, priceKurus: kurus, purchasedAt: purchasedAtFor(daysAgo) },
+      )
+      setSending(false)
+      if (result.ok) return setRequestId(result.requestId)
+      // Our own earlier request for this order: show its status instead of an error.
+      if (result.error === 'already_requested' && result.requestId) return setRequestId(result.requestId)
+      setFormError(t.track.errors[result.error])
+    },
+    [daysAgo, link, orderRef, price],
+  )
+
+  useEffect(() => {
+    if (!pendingSubmit || !session || sending || requestId) return
+    setPendingSubmit(false)
+    setNeedsSignIn(false)
+    void sendRequest(session.access_token)
+  }, [pendingSubmit, requestId, sendRequest, sending, session])
+
+  useEffect(() => {
+    if (needsSignIn) scrollRef.current?.scrollToEnd?.({ animated: true })
+  }, [needsSignIn])
+
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return <Notice text={t.track.notConfigured} />
   if (session === undefined) return <ActivityIndicator color={colors.accent} style={{ marginTop: 32 }} />
-  if (!session) {
-    return (
-      <View style={ui.content}>
-        <View style={ui.card}>
-          <Text style={ui.h2}>{t.track.title}</Text>
-          <Text style={ui.muted}>{t.track.signInFirst}</Text>
-          <AppButton
-            icon="wallet"
-            onPress={() => router.push({ pathname: '/settings', params: { returnToPurchase: '1' } })}
-            title={t.track.openSettings}
-          />
-        </View>
-      </View>
-    )
-  }
 
-  if (requestId) {
+  if (requestId && session) {
     return (
       <RequestStatus
         accessToken={session.access_token}
         onAnother={() => {
           setRequestId(null)
           setFormError(null)
+          setNeedsSignIn(false)
+          setPendingSubmit(false)
           setLinkText('')
           setEditingLink(false)
           setPrice('')
@@ -96,26 +119,21 @@ export function TrackFeature({
     setFormError(null)
   }
 
-  async function submit() {
-    if (link.kind !== 'supported' || !session) return
+  function submit() {
+    if (link.kind !== 'supported') return
     const kurus = parseLiraToKurus(price)
     if (kurus == null) return setFormError(t.track.badPrice)
     if (!orderRef.trim()) return setFormError(t.track.needOrder)
     setFormError(null)
-    setSending(true)
-    const result: CreateResult = await createPolicy(
-      { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken: session.access_token },
-      { productUrl: link.url, orderRef, priceKurus: kurus, purchasedAt: purchasedAtFor(daysAgo) },
-    )
-    setSending(false)
-    if (result.ok) return setRequestId(result.requestId)
-    // Our own earlier request for this order: show its status instead of an error.
-    if (result.error === 'already_requested' && result.requestId) return setRequestId(result.requestId)
-    setFormError(t.track.errors[result.error])
+    if (!session) {
+      setNeedsSignIn(true)
+      return
+    }
+    void sendRequest(session.access_token)
   }
 
   return (
-    <ScrollView contentContainerStyle={ui.content} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={ui.content} keyboardShouldPersistTaps="handled" ref={scrollRef}>
       <StepIndicator active={activeStep} />
 
       {!onStep2 ? (
@@ -173,6 +191,8 @@ export function TrackFeature({
             link={link}
             onChangeLink={() => {
               setEditingLink(true)
+              setNeedsSignIn(false)
+              setPendingSubmit(false)
               setFormError(null)
             }}
           />
@@ -358,13 +378,19 @@ export function TrackFeature({
               </View>
             ) : null}
 
-            <AppButton
-              disabled={sending}
-              icon="shield"
-              onPress={() => void submit()}
-              title={sending ? t.track.submitting : t.track.submit}
-            />
+            {!needsSignIn ? (
+              <AppButton
+                disabled={sending}
+                icon="shield"
+                onPress={submit}
+                title={sending ? t.track.submitting : t.track.submit}
+              />
+            ) : null}
           </View>
+
+          {needsSignIn ? (
+            <WalletAccount hint={t.track.signInHint} onSignedIn={() => setPendingSubmit(true)} userId={null} />
+          ) : null}
         </>
       )}
     </ScrollView>

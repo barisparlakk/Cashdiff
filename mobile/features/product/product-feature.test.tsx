@@ -144,11 +144,17 @@ describe('PurchasesFeature', () => {
     expect(screen.queryByText('Data by CoinGecko')).toBeNull()
   })
 
-  it('gives guest Home a primary Protect action, demo store button, and discoverable wallet sign-in', async () => {
+  it('gives guest Home a concise intro, Protect and demo buttons, and wallet sign-in', async () => {
     state.watched = ok([])
     state.market = ok(market)
     const screen = await renderWithProviders(<PurchasesFeature userId={null} />)
     expect(screen.getByText('Fiyat düşerse farkı USDC olarak al')).toBeTruthy()
+    expect(screen.getByText('Ürün linkini paylaş veya yapıştır.')).toBeTruthy()
+    expect(screen.getByText('Fiyatı 30 gün izleriz.')).toBeTruthy()
+    expect(screen.getByText('Düşerse fark USDC olarak ödenir.')).toBeTruthy()
+    expect(screen.queryByText(/30 gün içinde fiyatı düşerse/)).toBeNull()
+    expect(screen.queryByText(/Gerçek sipariş vermeden/)).toBeNull()
+    expect(screen.queryByText(/Korunan alışverişlerini görmek için/)).toBeNull()
     expect(screen.getByRole('button', { name: 'Demo mağazadan al' })).toBeTruthy()
 
     await fireEvent.press(screen.getByRole('button', { name: 'Alışverişi koru' }))
