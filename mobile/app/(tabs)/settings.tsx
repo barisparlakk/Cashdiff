@@ -1,3 +1,4 @@
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import React from 'react'
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -19,7 +20,13 @@ import { supabase, useSession } from '@/utils/supabase'
 // system settings), and help/privacy (FAQ, terms, privacy, contact). Legacy email sessions continue
 // to work alongside wallet-first sessions (#127, INTERFACES §15).
 export default function SettingsScreen() {
+  const router = useRouter()
+  const { returnToPurchase } = useLocalSearchParams<{ returnToPurchase?: string }>()
   const session = useSession()
+
+  function resumePurchase() {
+    if (returnToPurchase === '1' && router.canDismiss()) router.dismiss()
+  }
   const { colors, ui } = useTheme()
   const email = session?.user.email || null
 
@@ -48,7 +55,7 @@ export default function SettingsScreen() {
             </>
           ) : (
             <View style={ui.card}>
-              <WalletAccount userId={session?.user.id ?? null} />
+              <WalletAccount onSignedIn={resumePurchase} userId={session?.user.id ?? null} />
             </View>
           )}
         </SettingsGroup>

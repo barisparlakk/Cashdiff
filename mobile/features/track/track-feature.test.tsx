@@ -44,7 +44,8 @@ describe('TrackFeature', () => {
     const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
     expect(screen.getByText(/Ayarlar’dan giriş yap/)).toBeTruthy()
     await fireEvent.press(screen.getByText(/^ayarlara git$/i))
-    expect(router.replace).toHaveBeenCalledWith('/settings')
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/settings', params: { returnToPurchase: '1' } })
+    expect(router.replace).not.toHaveBeenCalled()
   })
 
   it('says a Trendyol link isn’t supported yet and shows no form', async () => {
@@ -86,7 +87,7 @@ describe('TrackFeature', () => {
     expect(notice).toHaveBeenCalledWith('Kulaklık')
   }, 10_000)
 
-  it('never says tracking started for a rejected request and lets the user edit details to resend', async () => {
+  it('never says tracking started for a rejected request and lets the user start another purchase', async () => {
     rows = [{ status: 'rejected', reason: 'price_mismatch', observed_price: 1_500_000 }]
     const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
     await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
@@ -96,9 +97,8 @@ describe('TrackFeature', () => {
     expect(screen.getByText('Sayfada görünen fiyat: 15.000,00 ₺')).toBeTruthy()
     expect(notice).not.toHaveBeenCalled()
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Bilgileri düzenle' }))
-    expect(screen.getByLabelText('Sipariş numarası').props.value).toBe('CD-1042')
-    expect(screen.getByLabelText('Ödediğin fiyat (₺)').props.value).toBe('12.999,90')
+    await fireEvent.press(screen.getByRole('button', { name: 'Başka bir alışveriş' }))
+    expect(screen.getByLabelText('Ürün linki').props.value).toBe('')
   })
 
   it('stops polling after 2 minutes and lets the user check again', async () => {

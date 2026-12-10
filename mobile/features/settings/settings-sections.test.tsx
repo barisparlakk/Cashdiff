@@ -9,7 +9,6 @@ import { renderWithProviders } from '@/test/test-utils'
 
 const notif = vi.hoisted(() => ({
   getPermissionsAsync: vi.fn(async () => ({ status: 'undetermined', canAskAgain: true })),
-  requestPermissionsAsync: vi.fn(async () => ({ status: 'granted', canAskAgain: true })),
 }))
 
 vi.mock('expo-notifications', () => notif)
@@ -24,7 +23,6 @@ describe('Settings sections', () => {
   beforeEach(async () => {
     await AsyncStorage.clear()
     notif.getPermissionsAsync.mockReset()
-    notif.requestPermissionsAsync.mockReset()
   })
 
   it('persists System / Light / Dark selection in AppearanceCard', async () => {
@@ -38,17 +36,12 @@ describe('Settings sections', () => {
     expect(screen.getByRole('radio', { name: 'Koyu' }).props.accessibilityState.selected).toBe(true)
   })
 
-  it('shows notification status, requests permission when undetermined, and opens OS settings', async () => {
+  it('shows notification status and opens OS settings', async () => {
     notif.getPermissionsAsync.mockResolvedValue({ status: 'undetermined', canAskAgain: true })
-    notif.requestPermissionsAsync.mockResolvedValue({ status: 'granted', canAskAgain: true })
     const openSettings = vi.spyOn(Linking, 'openSettings').mockResolvedValue()
 
     const screen = await renderWithProviders(<NotificationsCard />)
     await waitFor(() => expect(screen.getByText('İzin bekleniyor')).toBeTruthy())
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Bildirimlere izin ver' }))
-    await waitFor(() => expect(screen.getByText('Açık')).toBeTruthy())
-    expect(notif.requestPermissionsAsync).toHaveBeenCalledTimes(1)
 
     await fireEvent.press(screen.getByRole('button', { name: 'Sistem ayarlarını aç' }))
     expect(openSettings).toHaveBeenCalledTimes(1)

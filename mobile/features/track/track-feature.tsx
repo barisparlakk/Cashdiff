@@ -50,7 +50,10 @@ export function TrackFeature({
         <View style={ui.card}>
           <Text style={ui.h2}>{t.track.title}</Text>
           <Text style={ui.muted}>{t.track.signInFirst}</Text>
-          <AppButton onPress={() => router.replace('/settings')} title={t.track.openSettings} />
+          <AppButton
+            onPress={() => router.push({ pathname: '/settings', params: { returnToPurchase: '1' } })}
+            title={t.track.openSettings}
+          />
         </View>
       </View>
     )
@@ -67,10 +70,6 @@ export function TrackFeature({
           setPrice('')
           setOrderRef('')
           setDaysAgo(0)
-        }}
-        onEdit={() => {
-          setRequestId(null)
-          setFormError(null)
         }}
         onViewPurchases={() => router.replace('/')}
         requestId={requestId}
@@ -270,13 +269,11 @@ function RequestStatus({
   requestId,
   accessToken,
   onAnother,
-  onEdit,
   onViewPurchases,
 }: {
   requestId: string
   accessToken: string
   onAnother: () => void
-  onEdit: () => void
   onViewPurchases: () => void
 }) {
   const { colors, ui } = useTheme()
@@ -344,8 +341,7 @@ function RequestStatus({
             {row.observed_price != null ? (
               <Text style={ui.muted}>{t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}</Text>
             ) : null}
-            <AppButton onPress={onEdit} title={t.track.editDetails} />
-            <AppButton kind="secondary" onPress={onAnother} title={t.track.another} />
+            <AppButton onPress={onAnother} title={t.track.another} />
           </>
         )}
       </View>

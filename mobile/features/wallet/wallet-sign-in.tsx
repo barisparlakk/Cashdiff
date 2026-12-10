@@ -25,7 +25,7 @@ import { shortAddress } from './wallet-logic'
  * wallet refunds go to, address copy, the Seeker badge and sign-out. Stays mounted across sign-in,
  * so the save right after it lands on the same screen.
  */
-export function WalletAccount({ userId }: { userId: string | null }) {
+export function WalletAccount({ onSignedIn, userId }: { onSignedIn?: () => void; userId: string | null }) {
   const { colors, ui } = useTheme()
   const prove = useWalletProof()
   const { saved, save } = useSavedWallet(userId)
@@ -72,8 +72,9 @@ export function WalletAccount({ userId }: { userId: string | null }) {
       if (saveError) {
         // Without a payout wallet the account can't be protected, so don't leave it signed in.
         await signOutAndForgetPush()
-        setError(saveError === 'taken' ? t.settings.walletTaken : t.settings.walletSaveFailed)
+        return setError(saveError === 'taken' ? t.settings.walletTaken : t.settings.walletSaveFailed)
       }
+      onSignedIn?.()
     } finally {
       setBusy(false)
     }

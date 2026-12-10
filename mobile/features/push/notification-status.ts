@@ -8,11 +8,3 @@ export function normalizePermissionStatus(status: string | null | undefined): No
   if (status === 'denied') return 'denied'
   return 'undetermined'
 }
-
-/** True when the app can still show the OS permission prompt instead of sending the user to OS settings. */
-export function canPromptForPermission(
-  status: NotificationPermissionState,
-  canAskAgain: boolean | null | undefined,
-): boolean {
-  return status === 'undetermined' && canAskAgain !== false
-}

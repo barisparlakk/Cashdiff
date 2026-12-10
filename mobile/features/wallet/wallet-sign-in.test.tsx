@@ -63,11 +63,12 @@ describe('WalletAccount', () => {
   })
 
   it('signs in with the wallet and saves it as the payout wallet', async () => {
-    const screen = await renderWithProviders(<WalletAccount userId={null} />)
+    const onSignedIn = vi.fn()
+    const screen = await renderWithProviders(<WalletAccount onSignedIn={onSignedIn} userId={null} />)
     expect(screen.queryByText(/e-posta ya da şifre gerekmez/i)).toBeTruthy()
     await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
 
-    await waitFor(() => expect(db.calls.update).toHaveLength(1))
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1))
     expect(db.calls.web3).toEqual([
       { chain: 'solana', message: proof.result.proof!.message, signature: proof.result.proof!.signature },
     ])

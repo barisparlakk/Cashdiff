@@ -8,11 +8,7 @@ import { AppState, Linking, Pressable, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { Pill, PillTone } from '@/components/pill'
 import { t } from '@/constants/copy'
-import {
-  canPromptForPermission,
-  normalizePermissionStatus,
-  NotificationPermissionState,
-} from '@/features/push/notification-status'
+import { normalizePermissionStatus, NotificationPermissionState } from '@/features/push/notification-status'
 import { THEME_OPTIONS, ThemePreference } from '@/features/theme/theme-logic'
 import { useTheme } from '@/features/theme/theme-provider'
 
@@ -96,14 +92,11 @@ const permissionTone: Record<NotificationPermissionState, PillTone> = {
 export function NotificationsCard() {
   const { ui } = useTheme()
   const [status, setStatus] = useState<NotificationPermissionState>('undetermined')
-  const [canAskAgain, setCanAskAgain] = useState<boolean>(true)
-  const [busy, setBusy] = useState(false)
 
   const readPermission = useCallback(async () => {
     try {
       const res = await Notifications.getPermissionsAsync()
       setStatus(normalizePermissionStatus(res.status))
-      setCanAskAgain(res.canAskAgain ?? true)
     } catch {
       // Leave current state when native module is unavailable.
     }
@@ -122,21 +115,6 @@ export function NotificationsCard() {
     return () => sub.remove()
   }, [readPermission])
 
-  async function requestPermission() {
-    setBusy(true)
-    try {
-      const res = await Notifications.requestPermissionsAsync()
-      setStatus(normalizePermissionStatus(res.status))
-      setCanAskAgain(res.canAskAgain ?? false)
-    } catch {
-      // Ignore native prompt failures.
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const showPromptButton = canPromptForPermission(status, canAskAgain)
-
   return (
     <View style={ui.card}>
       <View style={ui.row}>
@@ -144,9 +122,6 @@ export function NotificationsCard() {
         <Pill label={t.settings.notificationsStatus[status]} tone={permissionTone[status]} />
       </View>
       <Text style={ui.muted}>{t.settings.notificationsHint[status]}</Text>
-      {showPromptButton ? (
-        <AppButton disabled={busy} onPress={() => void requestPermission()} title={t.settings.notificationsAllow} />
-      ) : null}
       <AppButton
         compact
         kind="secondary"
