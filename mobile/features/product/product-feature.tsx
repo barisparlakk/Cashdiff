@@ -5,19 +5,21 @@ import { AppButton } from '@/components/app-button'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { Pill } from '@/components/pill'
 import { t } from '@/constants/copy'
-import { brandFont, colors, ui } from '@/constants/theme'
+import { brandFont } from '@/constants/theme'
+import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
-import { PriceChart, TRY_COLOR, USD_COLOR } from './price-chart'
+import { PriceChart } from './price-chart'
 import { formatPercent, formatUsd, series, summarize } from './product-logic'
 import { useMarketFor, useObservations, usePurchase } from './use-product'
 
 export function ProductFeature({ policyId }: { policyId: string }) {
+  const { colors, ui } = useTheme()
   const purchase = usePurchase(policyId)
   const observations = useObservations(purchase.data?.productId)
   const market = useMarketFor(observations.data)
 
   if (purchase.isPending || (purchase.data && observations.isPending))
-    return <ActivityIndicator color={colors.yellow} style={{ marginTop: 24 }} />
+    return <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />
   if (purchase.isError || observations.isError) {
     return (
       <View style={ui.content}>
@@ -70,7 +72,7 @@ export function ProductFeature({ policyId }: { policyId: string }) {
         {market.isError ? (
           <Text style={ui.muted}>{t.product.rateUnavailable}</Text>
         ) : market.isPending ? (
-          <ActivityIndicator color={colors.yellow} />
+          <ActivityIndicator color={colors.accent} />
         ) : !summary ? (
           <Text style={ui.muted}>{t.product.notEnough}</Text>
         ) : (
@@ -79,14 +81,14 @@ export function ProductFeature({ policyId }: { policyId: string }) {
             <Text style={ui.small}>{t.product.since.replace('{date}', dayLabel(summary.first.day))}</Text>
             <View style={{ gap: 8, marginVertical: 4 }}>
               <Change
-                color={TRY_COLOR}
+                color={colors.chartTry}
                 from={formatKurus(summary.first.kurus)}
                 label={t.product.changeTry}
                 percent={summary.tryChange}
                 to={formatKurus(summary.last.kurus)}
               />
               <Change
-                color={USD_COLOR}
+                color={colors.usdText}
                 from={formatUsd(summary.first.microUsd)}
                 label={t.product.changeUsd}
                 percent={summary.usdChange}
@@ -104,25 +106,29 @@ export function ProductFeature({ policyId }: { policyId: string }) {
 }
 
 function Stat({ highlight, label, value }: { highlight?: boolean; label: string; value: string }) {
+  const { colors, ui } = useTheme()
   return (
     <View
       style={{
-        backgroundColor: highlight ? colors.yellow : colors.navyDeep,
+        backgroundColor: highlight ? colors.accent : colors.surfaceSubtle,
         borderRadius: 14,
         flex: 1,
         gap: 4,
         padding: 12,
       }}
     >
-      <Text style={{ color: highlight ? colors.navy : colors.muted, fontSize: 12, fontWeight: '600' }}>{label}</Text>
-      <Text style={[ui.h2, { color: highlight ? colors.navy : colors.text }]}>{value}</Text>
+      <Text style={{ color: highlight ? colors.accentText : colors.muted, fontSize: 12, fontWeight: '600' }}>
+        {label}
+      </Text>
+      <Text style={[ui.h2, { color: highlight ? colors.accentText : colors.text }]}>{value}</Text>
     </View>
   )
 }
 
 function Change(props: { color: string; from: string; label: string; percent: number; to: string }) {
+  const { colors, ui } = useTheme()
   return (
-    <View style={[ui.row, { backgroundColor: colors.navyDeep, borderRadius: 12, padding: 12 }]}>
+    <View style={[ui.row, { backgroundColor: colors.surfaceSubtle, borderRadius: 12, padding: 12 }]}>
       <View style={{ gap: 2 }}>
         <Text style={ui.small}>{props.label}</Text>
         <Text style={ui.text}>

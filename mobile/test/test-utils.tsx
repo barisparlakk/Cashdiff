@@ -3,6 +3,7 @@ import { render } from '@testing-library/react-native'
 import { Address, Instruction } from '@solana/kit'
 import { ReactElement } from 'react'
 import { vi } from 'vitest'
+import { ThemeProvider } from '@/features/theme/theme-provider'
 
 /** A fixed address so assertions stay deterministic. */
 export const TEST_ADDRESS = 'GsbwXfJraMomNxBcjK9jJ3YuPBQTd7pTvbwEfJvvZoP1' as Address
@@ -22,7 +23,11 @@ export async function renderWithProviders(ui: ReactElement) {
 
   // The client is returned so a test can force a refetch and exercise the
   // success-then-failure path, where React Query keeps the last value and still reports an error.
-  const screen = await render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
+  const screen = await render(
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+    </ThemeProvider>,
+  )
 
   return Object.assign(screen, { queryClient })
 }

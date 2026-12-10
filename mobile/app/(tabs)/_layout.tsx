@@ -3,21 +3,23 @@ import { View } from 'react-native'
 import { TabIcon } from '@/components/tab-icon'
 import { NetworkTag, Wordmark } from '@/components/wordmark'
 import { t } from '@/constants/copy'
-import { brandFont, colors } from '@/constants/theme'
+import { brandFont } from '@/constants/theme'
+import { useTheme } from '@/features/theme/theme-provider'
 
 export default function TabsLayout() {
+  const { colors } = useTheme()
   return (
     <Tabs
       screenOptions={{
         headerShadowVisible: false,
-        headerStyle: { backgroundColor: colors.navy },
+        headerStyle: { backgroundColor: colors.headerBg },
         headerTintColor: colors.text,
         headerTitleStyle: { fontFamily: brandFont, fontSize: 22 },
-        sceneStyle: { backgroundColor: colors.navy },
-        tabBarActiveTintColor: colors.yellow,
-        tabBarInactiveTintColor: colors.muted,
+        sceneStyle: { backgroundColor: colors.bg },
+        tabBarActiveTintColor: colors.tabActive,
+        tabBarInactiveTintColor: colors.tabInactive,
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
-        tabBarStyle: { backgroundColor: colors.navyDeep, borderTopColor: colors.line },
+        tabBarStyle: { backgroundColor: colors.tabBarBg, borderTopColor: colors.line },
       }}
     >
       <Tabs.Screen

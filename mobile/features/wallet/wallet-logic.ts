@@ -75,3 +75,15 @@ export function saveErrorKind(error: { code?: string } | null): SaveError | null
 export function shortAddress(address: string): string {
   return address.length > 10 ? `${address.slice(0, 4)}…${address.slice(-4)}` : address
 }
+
+/**
+ * True when signing failed because the phone has no wallet app for Mobile Wallet Adapter.
+ * The Seeker SDK says "No Mobile Wallet Adapter wallet is installed"; the MWA protocol says
+ * "Found no installed wallet…" (ERROR_WALLET_NOT_FOUND); Android says ActivityNotFoundException.
+ */
+export function isNoWalletError(text: string): boolean {
+  return /not ?found|no wallet|no installed wallet|wallet is installed|no mobile wallet|ActivityNotFound/i.test(text)
+}
+
+/** Play Store page of a wallet that speaks Mobile Wallet Adapter, for phones that have none. */
+export const WALLET_STORE_URL = 'https://play.google.com/store/apps/details?id=app.phantom'

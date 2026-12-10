@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { classifyLink, firstLink, formatKurus, parseLiraToKurus, priceInput } from '@/features/track/track-url'
+import {
+  classifyLink,
+  firstLink,
+  formatKurus,
+  parseLiraToKurus,
+  priceInput,
+  summarizeProductUrl,
+} from '@/features/track/track-url'
 
 describe('firstLink', () => {
   it('finds the link inside a store app’s share text and drops sentence punctuation', () => {
@@ -84,5 +91,16 @@ describe('priceInput', () => {
     expect(priceInput('1299990')).toBe('12.999,90')
     expect(parseLiraToKurus(priceInput('1299990'))).toBe(1_299_990)
     for (const bad of [undefined, '', 'abc', '-5', '0', '12.5']) expect(priceInput(bad)).toBe('')
+  })
+})
+
+describe('summarizeProductUrl', () => {
+  it('turns the last path segment into a readable product label', () => {
+    expect(summarizeProductUrl('https://www.vatanbilgisayar.com/apple-airpods-pro.html')).toBe('apple airpods pro')
+    expect(summarizeProductUrl('https://cashdiff-demo-store.vercel.app/p/kulaklik')).toBe('kulaklik')
+    expect(summarizeProductUrl('https://www.mediamarkt.com.tr/tr/product/_sony-wh-1000xm5-123.html')).toBe(
+      'sony wh 1000xm5 123',
+    )
+    expect(summarizeProductUrl('https://www.vatanbilgisayar.com/')).toBe('vatanbilgisayar.com')
   })
 })

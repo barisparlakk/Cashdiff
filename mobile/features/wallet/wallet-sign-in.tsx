@@ -1,41 +1,51 @@
 // Wallet-first sign-in (docs/INTERFACES.md §15, #127). The wallet is the account: Mobile Wallet
 // Adapter's Sign In With Solana gives a signed message, Supabase's Web3 sign-in turns it into a
 // session, and the same address is saved as the payout wallet. No email, no password.
-//
-// Supabase checks the signed message itself (auth server, grant_type=web3): the URI must be https
-// and on the project's allowed redirect URLs, the domain must match the URI's host, the Chain ID
-// must be solana:devnet (or another solana: network), and Issued At must be within the last
-// 10 minutes. AppConfig.identity.uri is https://www.cashdiff.com.
 import { useState } from 'react'
-import { Text, View } from 'react-native'
+import { Linking, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
+import { AppIcon } from '@/components/app-icon'
+import { NetworkTag } from '@/components/wordmark'
 import { t } from '@/constants/copy'
-import { colors, ui } from '@/constants/theme'
 import { signOutAndForgetPush } from '@/features/push/push-feature'
-import { SeekerBadge } from '@/features/genesis/seeker-badge'
+import { ProfileCard, SettingsListCard, SettingsRow } from '@/features/settings/settings-list'
+import { useTheme } from '@/features/theme/theme-provider'
 import { supabase } from '@/utils/supabase'
 import { useSavedWallet } from './use-saved-wallet'
 import { proofErrorText, useWalletProof } from './use-wallet-proof'
-import { shortAddress } from './wallet-logic'
+import { WALLET_STORE_URL } from './wallet-logic'
 
 /**
- * Settings' account card. Signed out: one button that signs in with the wallet. Signed in: the
- * wallet refunds go to, the Seeker badge and sign-out. Stays mounted across sign-in, so the save
- * right after it lands on the same screen.
+ * Settings' account section. Signed out: one compact card to sign in with the wallet. Signed in:
+ * top profile card (wallet short address, copy, Seeker Genesis badge) + grouped sign-out row.
  */
-export function WalletAccount({ userId }: { userId: string | null }) {
+export function WalletAccount({
+  hint,
+  onSignedIn,
+  userId,
+}: {
+  hint?: string
+  onSignedIn?: () => void
+  userId: string | null
+}) {
+  const { colors, ui } = useTheme()
   const prove = useWalletProof()
   const { saved, save } = useSavedWallet(userId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [noWallet, setNoWallet] = useState(false)
 
   async function signIn() {
     if (!supabase) return setError(t.settings.notConfigured)
     setBusy(true)
     setError(null)
+    setNoWallet(false)
     try {
       const result = await prove()
-      if (!result.ok) return setError(proofErrorText(result.error))
+      if (!result.ok) {
+        setNoWallet(result.error === 'no_wallet')
+        return setError(proofErrorText(result.error))
+      }
       const { proof } = result
 
       const { data, error: authError } = await supabase.auth.signInWithWeb3({
@@ -54,8 +64,9 @@ export function WalletAccount({ userId }: { userId: string | null }) {
       if (saveError) {
         // Without a payout wallet the account can't be protected, so don't leave it signed in.
         await signOutAndForgetPush()
-        setError(saveError === 'taken' ? t.settings.walletTaken : t.settings.walletSaveFailed)
+        return setError(saveError === 'taken' ? t.settings.walletTaken : t.settings.walletSaveFailed)
       }
+      onSignedIn?.()
     } finally {
       setBusy(false)
     }
@@ -63,39 +74,46 @@ export function WalletAccount({ userId }: { userId: string | null }) {
 
   if (!userId) {
     return (
-      <View style={{ gap: 10 }}>
-        <Text style={ui.h2}>{t.settings.signInTitle}</Text>
-        <Text style={ui.muted}>{t.settings.signInHint}</Text>
+      <View style={ui.card}>
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
+          <View style={ui.iconTile}>
+            <AppIcon color={colors.accentEmphasis} name="wallet" size={20} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={ui.row}>
+              <Text style={ui.h2}>{t.settings.signInTitle}</Text>
+              <NetworkTag label={t.brand.network} />
+            </View>
+          </View>
+        </View>
+        <Text style={ui.muted}>{hint ?? t.settings.signInHint}</Text>
         <AppButton
           disabled={busy}
+          icon="wallet"
           onPress={signIn}
           title={busy ? t.settings.walletWorking : t.settings.walletConnect}
         />
         {error ? <Text style={ui.danger}>{error}</Text> : null}
+        {noWallet ? (
+          <AppButton
+            kind="secondary"
+            onPress={() => void Linking.openURL(WALLET_STORE_URL)}
+            title={t.settings.walletGetApp}
+          />
+        ) : null}
       </View>
     )
   }
 
   return (
-    <View style={{ gap: 10 }}>
-      <Text style={ui.h2}>{t.settings.walletTitle}</Text>
-      {saved ? (
-        <View style={box}>
-          <Text style={ui.small}>{t.settings.walletSaved}</Text>
-          <Text selectable style={[ui.h2, { color: colors.yellow }]}>
-            {shortAddress(saved)}
-          </Text>
-          <SeekerBadge wallet={saved} />
-        </View>
-      ) : saved === null && !busy ? (
-        <Text style={ui.danger}>{t.settings.walletSaveFailed}</Text>
-      ) : null}
-      <Text style={ui.muted}>{t.settings.signedInWallet}</Text>
-      {/* local: end only this device's session (§7). */}
-      <AppButton kind="secondary" onPress={() => void signOutAndForgetPush()} title={t.settings.signOut} />
+    <View style={{ gap: 12 }}>
+      <ProfileCard wallet={saved ?? null} />
+      {saved === null && !busy ? <Text style={ui.danger}>{t.settings.walletSaveFailed}</Text> : null}
+      <SettingsListCard>
+        {/* local: end only this device's session (§7). */}
+        <SettingsRow danger label={t.settings.signOut} onPress={() => void signOutAndForgetPush()} />
+      </SettingsListCard>
       {error ? <Text style={ui.danger}>{error}</Text> : null}
     </View>
   )
 }
-
-const box = { backgroundColor: colors.navyDeep, borderRadius: 14, gap: 6, padding: 14 } as const

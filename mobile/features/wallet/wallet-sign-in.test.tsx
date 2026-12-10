@@ -19,6 +19,7 @@ const db = vi.hoisted(() => ({
   calls: { web3: [] as unknown[], update: [] as { values: unknown; id: string }[] },
 }))
 const signOut = vi.hoisted(() => vi.fn(async () => {}))
+const clipboard = vi.hoisted(() => ({ copyToClipboard: vi.fn(() => true) }))
 
 vi.mock('@/features/wallet/use-wallet-proof', () => ({
   useWalletProof: () => async () => proof.result,
@@ -26,6 +27,7 @@ vi.mock('@/features/wallet/use-wallet-proof', () => ({
 }))
 vi.mock('@/features/push/push-feature', () => ({ signOutAndForgetPush: signOut }))
 vi.mock('@/features/genesis/seeker-badge', () => ({ SeekerBadge: () => null }))
+vi.mock('@/utils/clipboard', () => clipboard)
 vi.mock('@/utils/supabase', () => ({
   supabase: {
     auth: {
@@ -61,11 +63,12 @@ describe('WalletAccount', () => {
   })
 
   it('signs in with the wallet and saves it as the payout wallet', async () => {
-    const screen = await renderWithProviders(<WalletAccount userId={null} />)
+    const onSignedIn = vi.fn()
+    const screen = await renderWithProviders(<WalletAccount onSignedIn={onSignedIn} userId={null} />)
     expect(screen.queryByText(/e-posta ya da şifre gerekmez/i)).toBeTruthy()
     await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
 
-    await waitFor(() => expect(db.calls.update).toHaveLength(1))
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1))
     expect(db.calls.web3).toEqual([
       { chain: 'solana', message: proof.result.proof!.message, signature: proof.result.proof!.signature },
     ])
@@ -109,12 +112,27 @@ describe('WalletAccount', () => {
 
     await waitFor(() => expect(screen.getByText('proof failed')).toBeTruthy())
     expect(db.calls.web3).toHaveLength(0)
+    expect(screen.queryByText(/Phantom’u indir/)).toBeNull()
   })
 
-  it('shows the saved wallet when signed in', async () => {
+  it('offers a wallet download when the phone has no wallet app', async () => {
+    proof.result.ok = false
+    proof.result.error = 'no_wallet'
+    const screen = await renderWithProviders(<WalletAccount userId={null} />)
+    await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
+
+    await waitFor(() => expect(screen.getByText(/Phantom’u indir/)).toBeTruthy())
+    expect(db.calls.web3).toHaveLength(0)
+  })
+
+  it('shows the saved wallet and lets the user copy its full address when signed in', async () => {
+    clipboard.copyToClipboard.mockClear()
     db.row = { wallet_address: TEST_ADDRESS }
     const screen = await renderWithProviders(<WalletAccount userId="user-1" />)
     await waitFor(() => expect(screen.getByText('Gsbw…ZoP1')).toBeTruthy())
+    await fireEvent.press(screen.getByRole('button', { name: 'Adresi kopyala' }))
+    expect(clipboard.copyToClipboard).toHaveBeenCalledWith(TEST_ADDRESS)
+    expect(screen.getByText('Adres kopyalandı')).toBeTruthy()
     expect(screen.getByText(/^çıkış yap$/i)).toBeTruthy()
   })
 })

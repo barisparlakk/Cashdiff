@@ -12,9 +12,9 @@ export function noticeBody(title: string | null): string {
 }
 
 /**
- * Shows the notice. Asks for notification permission here if sign-in didn't already (Android 13+
- * needs a channel before it shows the prompt). Every failure is swallowed: the screen already
- * says "Korunuyor", so the notice is a bonus.
+ * Shows the notice. Asks for notification permission right at this first-protection moment, and
+ * registers the Expo push token once granted so future refund payouts arrive via push too.
+ * Every failure is swallowed: the screen already says "Korunuyor", so the notice is a bonus.
  */
 export async function notifyTrackingStarted(title: string | null): Promise<void> {
   try {
@@ -31,6 +31,9 @@ export async function notifyTrackingStarted(title: string | null): Promise<void>
       content: { title: t.track.noticeTitle, body: noticeBody(title), data: { type: 'tracking' } },
       trigger: null,
     })
+    // Now that permission is granted, register the push token for future payout pushes.
+    const { registerForPush } = await import('@/features/push/push-register')
+    void registerForPush(false, () => true).catch(() => {})
   } catch (e) {
     console.warn('tracking notice', e instanceof Error ? e.message : String(e))
   }

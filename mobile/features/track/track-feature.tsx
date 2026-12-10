@@ -1,18 +1,28 @@
 import { useRouter } from 'expo-router'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Button, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
-import { appStyles } from '@/constants/app-styles'
+import { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { AppButton } from '@/components/app-button'
+import { AppIcon } from '@/components/app-icon'
+import { Pill } from '@/components/pill'
 import { t } from '@/constants/copy'
+import { brandFont } from '@/constants/theme'
+import { useTheme } from '@/features/theme/theme-provider'
 import { createPolicy, CreateResult, purchasedAtFor } from '@/features/track/track-api'
-import { classifyLink, formatKurus, parseLiraToKurus, priceInput, STORE_NAMES } from '@/features/track/track-url'
+import {
+  classifyLink,
+  formatKurus,
+  parseLiraToKurus,
+  priceInput,
+  STORE_NAMES,
+  summarizeProductUrl,
+} from '@/features/track/track-url'
 import { notifyTrackingStarted } from '@/features/track/tracking-notice'
 import { useTrackRequest } from '@/features/track/use-track-request'
+import { WalletAccount } from '@/features/wallet/wallet-sign-in'
+import { readFromClipboard } from '@/utils/clipboard'
 import { SUPABASE_ANON_KEY, SUPABASE_URL, useSession } from '@/utils/supabase'
 
-const muted = { color: '#555555' }
-const input = { borderColor: '#d1d1d1', borderRadius: 4, borderWidth: 1, fontSize: 16, padding: 10 }
-
-/** Share to track (docs/INTERFACES.md §15): a shared product link → create-policy → live status. */
+/** Share to track (docs/INTERFACES.md §15): 3-step flow (Link → Details → Done). */
 export function TrackFeature({
   sharedText,
   initialOrder,
@@ -24,153 +34,485 @@ export function TrackFeature({
   initialPriceKurus?: string
 }) {
   const router = useRouter()
+  const { colors, ui } = useTheme()
   const session = useSession()
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const [linkText, setLinkText] = useState(sharedText ?? '')
+  const [editingLink, setEditingLink] = useState(false)
   const [price, setPrice] = useState(() => priceInput(initialPriceKurus))
   const [orderRef, setOrderRef] = useState(initialOrder?.trim().slice(0, 64) ?? '')
   const [daysAgo, setDaysAgo] = useState(0)
+  const [showEarlierDays, setShowEarlierDays] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [needsSignIn, setNeedsSignIn] = useState(false)
+  const [pendingSubmit, setPendingSubmit] = useState(false)
   const [sending, setSending] = useState(false)
   const [requestId, setRequestId] = useState<string | null>(null)
   const link = useMemo(() => classifyLink(linkText), [linkText])
+  const isPrefilled = Boolean(initialOrder || priceInput(initialPriceKurus))
+
+  const sendRequest = useCallback(
+    async (accessToken: string) => {
+      if (link.kind !== 'supported') return
+      const kurus = parseLiraToKurus(price)
+      if (kurus == null) return setFormError(t.track.badPrice)
+      if (!orderRef.trim()) return setFormError(t.track.needOrder)
+      setFormError(null)
+      setSending(true)
+      const result: CreateResult = await createPolicy(
+        { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken },
+        { productUrl: link.url, orderRef, priceKurus: kurus, purchasedAt: purchasedAtFor(daysAgo) },
+      )
+      setSending(false)
+      if (result.ok) return setRequestId(result.requestId)
+      // Our own earlier request for this order: show its status instead of an error.
+      if (result.error === 'already_requested' && result.requestId) return setRequestId(result.requestId)
+      setFormError(t.track.errors[result.error])
+    },
+    [daysAgo, link, orderRef, price],
+  )
+
+  useEffect(() => {
+    if (!pendingSubmit || !session || sending || requestId) return
+    setPendingSubmit(false)
+    setNeedsSignIn(false)
+    void sendRequest(session.access_token)
+  }, [pendingSubmit, requestId, sendRequest, sending, session])
+
+  useEffect(() => {
+    if (needsSignIn) scrollRef.current?.scrollToEnd?.({ animated: true })
+  }, [needsSignIn])
 
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return <Notice text={t.track.notConfigured} />
-  if (session === undefined) return <ActivityIndicator style={{ marginTop: 32 }} />
-  if (!session) {
-    return (
-      <View style={[appStyles.card, appStyles.stack, { padding: 16, margin: 8 }]}>
-        <Text>{t.track.signInFirst}</Text>
-        <Button title={t.track.openSettings} onPress={() => router.replace('/settings')} />
-      </View>
-    )
-  }
+  if (session === undefined) return <ActivityIndicator color={colors.accent} style={{ marginTop: 32 }} />
 
-  if (requestId) {
+  if (requestId && session) {
     return (
       <RequestStatus
-        requestId={requestId}
         accessToken={session.access_token}
         onAnother={() => {
           setRequestId(null)
+          setFormError(null)
+          setNeedsSignIn(false)
+          setPendingSubmit(false)
           setLinkText('')
+          setEditingLink(false)
           setPrice('')
           setOrderRef('')
           setDaysAgo(0)
+          setShowEarlierDays(false)
         }}
+        onViewPurchases={() => router.replace('/')}
+        requestId={requestId}
       />
     )
   }
 
-  async function submit() {
-    if (link.kind !== 'supported' || !session) return
+  const onStep2 = link.kind === 'supported' && !editingLink
+  const activeStep: 1 | 2 = onStep2 ? 2 : 1
+
+  async function pasteLink() {
+    const text = (await readFromClipboard()).trim()
+    if (!text) return
+    setLinkText(text)
+    setEditingLink(false)
+    setFormError(null)
+  }
+
+  function submit() {
+    if (link.kind !== 'supported') return
     const kurus = parseLiraToKurus(price)
     if (kurus == null) return setFormError(t.track.badPrice)
     if (!orderRef.trim()) return setFormError(t.track.needOrder)
     setFormError(null)
-    setSending(true)
-    const result: CreateResult = await createPolicy(
-      { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken: session.access_token },
-      { productUrl: link.url, orderRef, priceKurus: kurus, purchasedAt: purchasedAtFor(daysAgo) },
-    )
-    setSending(false)
-    if (result.ok) return setRequestId(result.requestId)
-    // Our own earlier request for this order: show its status instead of an error.
-    if (result.error === 'already_requested' && result.requestId) return setRequestId(result.requestId)
-    setFormError(t.track.errors[result.error])
+    if (!session) {
+      setNeedsSignIn(true)
+      return
+    }
+    void sendRequest(session.access_token)
   }
 
   return (
-    <ScrollView contentContainerStyle={[appStyles.stack, { padding: 16, gap: 12 }]} keyboardShouldPersistTaps="handled">
-      <Text style={{ fontWeight: '600' }}>{t.track.linkLabel}</Text>
-      <TextInput
-        accessibilityLabel={t.track.linkLabel}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="url"
-        onChangeText={setLinkText}
-        placeholder="https://"
-        style={input}
-        value={linkText}
-      />
-      <LinkVerdict link={link} />
+    <ScrollView contentContainerStyle={ui.content} keyboardShouldPersistTaps="handled" ref={scrollRef}>
+      <StepIndicator active={activeStep} />
 
-      {link.kind === 'supported' ? (
-        <>
-          <Text style={{ fontWeight: '600' }}>{t.track.priceLabel}</Text>
-          <TextInput
-            accessibilityLabel={t.track.priceLabel}
-            keyboardType="decimal-pad"
-            onChangeText={setPrice}
-            placeholder={t.track.pricePlaceholder}
-            style={input}
-            value={price}
-          />
-          <Text style={{ fontWeight: '600' }}>{t.track.orderLabel}</Text>
-          <TextInput
-            accessibilityLabel={t.track.orderLabel}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            onChangeText={setOrderRef}
-            style={input}
-            value={orderRef}
-          />
-          <Text style={muted}>{t.track.orderHint}</Text>
-          <Text style={{ fontWeight: '600' }}>{t.track.dayLabel}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {t.track.days.map((label, i) => (
+      {!onStep2 ? (
+        <View style={ui.card}>
+          <View style={ui.row}>
+            <Text style={ui.h2}>{t.track.stepLinkTitle}</Text>
+            {linkText.length > 0 ? (
               <Pressable
-                accessibilityRole="radio"
-                accessibilityState={{ selected: daysAgo === i }}
-                key={label}
-                onPress={() => setDaysAgo(i)}
+                accessibilityLabel={t.track.clearLink}
+                accessibilityRole="button"
+                onPress={() => {
+                  setLinkText('')
+                  setFormError(null)
+                }}
+                style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
+              >
+                <Text style={ui.link}>{t.track.clearLink}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          <TextInput
+            accessibilityLabel={t.track.linkLabel}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            multiline
+            onChangeText={(value) => {
+              setLinkText(value)
+              if (classifyLink(value).kind === 'supported') setEditingLink(false)
+            }}
+            placeholder="https://"
+            placeholderTextColor={colors.faint}
+            style={[ui.input, { minHeight: 72, textAlignVertical: 'top' }]}
+            value={linkText}
+          />
+
+          <AppButton
+            icon="clipboard"
+            kind="secondary"
+            onPress={() => void pasteLink()}
+            title={t.track.pasteClipboard}
+          />
+
+          <LinkFeedback link={link} />
+
+          {link.kind === 'supported' ? (
+            <AppButton onPress={() => setEditingLink(false)} title={t.track.detailsTitle} />
+          ) : null}
+        </View>
+      ) : (
+        <>
+          <ProductSummaryCard
+            isPrefilled={isPrefilled}
+            link={link}
+            onChangeLink={() => {
+              setEditingLink(true)
+              setNeedsSignIn(false)
+              setPendingSubmit(false)
+              setFormError(null)
+            }}
+          />
+
+          <View style={ui.card}>
+            <Text style={ui.h2}>{t.track.stepDetailsTitle}</Text>
+
+            <View style={{ gap: 6 }}>
+              <Text style={ui.label}>{t.track.priceLabel}</Text>
+              <View
                 style={{
-                  borderColor: daysAgo === i ? '#1b6b30' : '#d1d1d1',
-                  borderRadius: 16,
+                  alignItems: 'center',
+                  backgroundColor: colors.surfaceSubtle,
+                  borderColor: colors.lineStrong,
+                  borderRadius: 14,
                   borderWidth: 1,
-                  paddingHorizontal: 12,
-                  paddingVertical: 6,
+                  flexDirection: 'row',
+                  gap: 8,
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
                 }}
               >
-                <Text style={{ color: daysAgo === i ? '#1b6b30' : '#333333' }}>{label}</Text>
-              </Pressable>
-            ))}
+                <Text style={{ color: colors.muted, fontFamily: brandFont, fontSize: 24 }}>₺</Text>
+                <TextInput
+                  accessibilityLabel={t.track.priceLabel}
+                  keyboardType="decimal-pad"
+                  onChangeText={setPrice}
+                  placeholder={t.track.pricePlaceholder}
+                  placeholderTextColor={colors.faint}
+                  style={{
+                    color: colors.text,
+                    flex: 1,
+                    fontFamily: brandFont,
+                    fontSize: 26,
+                    paddingVertical: 2,
+                  }}
+                  value={price}
+                />
+              </View>
+            </View>
+
+            <View style={{ gap: 6 }}>
+              <Text style={ui.label}>{t.track.orderLabel}</Text>
+              <TextInput
+                accessibilityLabel={t.track.orderLabel}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                onChangeText={setOrderRef}
+                placeholder="CD-1042"
+                placeholderTextColor={colors.faint}
+                style={ui.input}
+                value={orderRef}
+              />
+            </View>
+
+            <View style={{ gap: 8 }}>
+              <Text style={ui.label}>{t.track.dayLabel}</Text>
+              <View
+                accessibilityRole="radiogroup"
+                style={{
+                  backgroundColor: colors.surfaceRaised,
+                  borderRadius: 12,
+                  flexDirection: 'row',
+                  gap: 4,
+                  padding: 4,
+                }}
+              >
+                {[
+                  {
+                    label: t.track.days[0],
+                    selected: !showEarlierDays && daysAgo === 0,
+                    onPress: () => {
+                      setDaysAgo(0)
+                      setShowEarlierDays(false)
+                    },
+                  },
+                  {
+                    label: t.track.days[1],
+                    selected: !showEarlierDays && daysAgo === 1,
+                    onPress: () => {
+                      setDaysAgo(1)
+                      setShowEarlierDays(false)
+                    },
+                  },
+                  {
+                    label: t.track.dayEarlier,
+                    selected: showEarlierDays || daysAgo >= 2,
+                    onPress: () => {
+                      setShowEarlierDays(true)
+                      if (daysAgo < 2) setDaysAgo(2)
+                    },
+                  },
+                ].map((chip) => (
+                  <Pressable
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: chip.selected }}
+                    key={chip.label}
+                    onPress={chip.onPress}
+                    style={({ pressed }) => ({
+                      alignItems: 'center',
+                      backgroundColor: chip.selected ? colors.accent : 'transparent',
+                      borderRadius: 9,
+                      flex: 1,
+                      opacity: pressed ? 0.8 : 1,
+                      paddingVertical: 9,
+                    })}
+                  >
+                    <Text
+                      style={{
+                        color: chip.selected ? colors.accentText : colors.text,
+                        fontSize: 13,
+                        fontWeight: chip.selected ? '700' : '600',
+                      }}
+                    >
+                      {chip.label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              {showEarlierDays || daysAgo >= 2 ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {t.track.days.slice(2).map((label, offset) => {
+                    const dayIndex = offset + 2
+                    const selected = daysAgo === dayIndex
+                    return (
+                      <Pressable
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        key={label}
+                        onPress={() => setDaysAgo(dayIndex)}
+                        style={({ pressed }) => ({
+                          backgroundColor: selected ? colors.accent : colors.surfaceSubtle,
+                          borderColor: selected ? colors.accent : colors.lineStrong,
+                          borderRadius: 999,
+                          borderWidth: 1,
+                          opacity: pressed ? 0.8 : 1,
+                          paddingHorizontal: 12,
+                          paddingVertical: 6,
+                        })}
+                      >
+                        <Text
+                          style={{
+                            color: selected ? colors.accentText : colors.text,
+                            fontSize: 13,
+                            fontWeight: selected ? '700' : '500',
+                          }}
+                        >
+                          {label}
+                        </Text>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              ) : null}
+            </View>
+
+            <View
+              style={{
+                alignItems: 'center',
+                backgroundColor: colors.surfaceRaised,
+                borderRadius: 12,
+                flexDirection: 'row',
+                gap: 10,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+              }}
+            >
+              <AppIcon color={colors.muted} name="lock" size={16} />
+              <Text style={[ui.small, { flex: 1 }]}>{t.track.orderHint}</Text>
+            </View>
+
+            {formError ? (
+              <View
+                style={{
+                  backgroundColor: colors.downSoft,
+                  borderRadius: 12,
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                }}
+              >
+                <Text style={ui.danger}>{formError}</Text>
+              </View>
+            ) : null}
+
+            {!needsSignIn ? (
+              <AppButton
+                disabled={sending}
+                icon="shield"
+                onPress={submit}
+                title={sending ? t.track.submitting : t.track.submit}
+              />
+            ) : null}
           </View>
-          {formError ? <Text style={appStyles.textDanger}>{formError}</Text> : null}
-          <Button
-            disabled={sending}
-            onPress={() => void submit()}
-            title={sending ? t.track.submitting : t.track.submit}
-          />
+
+          {needsSignIn ? (
+            <WalletAccount hint={t.track.signInHint} onSignedIn={() => setPendingSubmit(true)} userId={null} />
+          ) : null}
         </>
-      ) : null}
+      )}
     </ScrollView>
   )
 }
 
-function LinkVerdict({ link }: { link: ReturnType<typeof classifyLink> }) {
+function StepIndicator({ active }: { active: 1 | 2 | 3 }) {
+  const { colors } = useTheme()
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {[1, 2, 3].map((n) => (
+          <View
+            key={n}
+            style={{
+              backgroundColor: n <= active ? colors.accent : colors.surfaceRaised,
+              borderRadius: 99,
+              flex: 1,
+              height: 4,
+            }}
+          />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        {t.track.steps.map((label, idx) => {
+          const current = idx + 1 === active
+          const done = idx + 1 < active
+          return (
+            <Text
+              key={label}
+              style={{
+                color: current ? colors.text : done ? colors.muted : colors.faint,
+                fontSize: 12,
+                fontWeight: current ? '700' : '600',
+              }}
+            >
+              {label}
+            </Text>
+          )
+        })}
+      </View>
+    </View>
+  )
+}
+
+function LinkFeedback({ link }: { link: ReturnType<typeof classifyLink> }) {
+  const { colors, ui } = useTheme()
   switch (link.kind) {
     case 'no_link':
-      return <Text style={muted}>{t.track.linkHint}</Text>
+      return <Text style={ui.small}>{t.track.linkHint}</Text>
     case 'not_a_store':
-      return <Text style={appStyles.textDanger}>{t.track.notAStore}</Text>
+      return (
+        <View style={{ backgroundColor: colors.downSoft, borderRadius: 12, padding: 12 }}>
+          <Text style={ui.danger}>{t.track.notAStore}</Text>
+        </View>
+      )
     case 'unsupported':
-      return <Text style={appStyles.textDanger}>{t.track.unsupported.replace('{store}', link.storeName)}</Text>
+      return (
+        <View style={{ backgroundColor: colors.downSoft, borderRadius: 12, padding: 12 }}>
+          <Text style={ui.danger}>{t.track.unsupported.replace('{store}', link.storeName)}</Text>
+        </View>
+      )
     case 'supported':
-      return <Text style={appStyles.textSuccess}>{STORE_NAMES[link.store]}</Text>
+      return null
   }
+}
+
+function ProductSummaryCard({
+  isPrefilled,
+  link,
+  onChangeLink,
+}: {
+  isPrefilled: boolean
+  link: Extract<ReturnType<typeof classifyLink>, { kind: 'supported' }>
+  onChangeLink: () => void
+}) {
+  const { colors, ui } = useTheme()
+  return (
+    <View style={[ui.card, { gap: 10, padding: 14 }]}>
+      <View style={ui.row}>
+        <Text style={ui.small}>{t.track.summaryTitle}</Text>
+        <Pressable
+          accessibilityLabel={t.track.changeLink}
+          accessibilityRole="button"
+          onPress={onChangeLink}
+          style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
+        >
+          <Text style={ui.link}>{t.track.changeLink}</Text>
+        </Pressable>
+      </View>
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
+        <View style={ui.iconTile}>
+          <AppIcon color={colors.accentEmphasis} name={link.store === 'demo' ? 'store' : 'bag'} size={20} />
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text numberOfLines={2} style={ui.strong}>
+            {summarizeProductUrl(link.url)}
+          </Text>
+          <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <Pill label={STORE_NAMES[link.store]} tone="up" />
+            <Text style={ui.small}>{t.track.protectionWindow}</Text>
+          </View>
+        </View>
+      </View>
+      {isPrefilled ? <Pill label={t.track.prefilledBadge} tone="yellow" /> : null}
+    </View>
+  )
 }
 
 function RequestStatus({
   requestId,
   accessToken,
   onAnother,
+  onViewPurchases,
 }: {
   requestId: string
   accessToken: string
   onAnother: () => void
+  onViewPurchases: () => void
 }) {
+  const { colors, ui } = useTheme()
   const { data: row, isError, timedOut, checkAgain } = useTrackRequest(requestId, accessToken)
-  const card = [appStyles.card, appStyles.stack, { padding: 16, margin: 8 }]
 
   // "Tracking started": once per accepted request, never for a pending or rejected one (#127).
   const noticed = useRef<string | null>(null)
@@ -181,51 +523,100 @@ function RequestStatus({
     void notifyTrackingStarted(row?.title ?? null)
   }, [accepted, requestId, row?.title])
 
-  if (!row || row.status === 'pending') {
-    return (
-      <View style={card}>
-        {timedOut ? (
+  const iconBadge = {
+    alignItems: 'center' as const,
+    borderRadius: 24,
+    height: 72,
+    justifyContent: 'center' as const,
+    width: 72,
+  }
+
+  return (
+    <ScrollView contentContainerStyle={ui.content}>
+      <StepIndicator active={3} />
+
+      <View style={[ui.card, { alignItems: 'center', gap: 12, paddingVertical: 28 }]}>
+        {!row || row.status === 'pending' ? (
+          timedOut ? (
+            <>
+              <View style={[iconBadge, { backgroundColor: colors.accentSoft }]}>
+                <AppIcon color={colors.accentEmphasis} name="clock" size={32} />
+              </View>
+              <Pill label={t.purchases.status.pending} tone="muted" />
+              <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.stillPending}</Text>
+              <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.stillPendingHint}</Text>
+              <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
+                <AppButton onPress={checkAgain} title={t.track.checkAgain} />
+                <AppButton kind="secondary" onPress={onViewPurchases} title={t.track.viewPurchases} />
+              </View>
+            </>
+          ) : isError && !row ? (
+            <>
+              <View style={[iconBadge, { backgroundColor: colors.downSoft }]}>
+                <AppIcon color={colors.down} name="alert" size={32} />
+              </View>
+              <Text style={[ui.danger, { textAlign: 'center' }]}>{t.track.statusFailed}</Text>
+              <View style={{ marginTop: 8, width: '100%' }}>
+                <AppButton kind="secondary" onPress={checkAgain} title={t.track.checkAgain} />
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={[iconBadge, { backgroundColor: colors.accentSoft }]}>
+                <ActivityIndicator color={colors.accentEmphasis} size="large" />
+              </View>
+              <Pill label={t.purchases.status.pending} tone="muted" />
+              <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.pending}</Text>
+              <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.pendingHint}</Text>
+              <Text style={[ui.small, { textAlign: 'center' }]}>{t.track.pendingStayHint}</Text>
+            </>
+          )
+        ) : row.status === 'accepted' ? (
           <>
-            <Text style={{ fontWeight: '600' }}>{t.track.stillPending}</Text>
-            <Text style={muted}>{t.track.stillPendingHint}</Text>
-            <Button title={t.track.checkAgain} onPress={checkAgain} />
+            <View style={[iconBadge, { backgroundColor: colors.upSoft }]}>
+              <AppIcon color={colors.up} name="shield" size={34} />
+            </View>
+            <Pill label={t.track.accepted} tone="up" />
+            {row.title ? <Text style={[ui.h2, { textAlign: 'center' }]}>{row.title}</Text> : null}
+            {row.observed_price != null ? (
+              <Text style={[ui.muted, { textAlign: 'center' }]}>
+                {t.track.acceptedHint.replace('{price}', formatKurus(row.observed_price))}
+              </Text>
+            ) : null}
+            <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
+              <AppButton onPress={onViewPurchases} title={t.track.viewPurchases} />
+              <AppButton kind="secondary" onPress={onAnother} title={t.track.another} />
+            </View>
           </>
-        ) : isError && !row ? (
-          <Text style={appStyles.textDanger}>{t.track.statusFailed}</Text>
         ) : (
           <>
-            <ActivityIndicator />
-            <Text style={{ fontWeight: '600' }}>{t.track.pending}</Text>
-            <Text style={muted}>{t.track.pendingHint}</Text>
+            <View style={[iconBadge, { backgroundColor: colors.downSoft }]}>
+              <AppIcon color={colors.down} name="xCircle" size={34} />
+            </View>
+            <Pill label={t.track.rejected} tone="down" />
+            <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.reasons[row.reason ?? 'internal_error']}</Text>
+            {row.observed_price != null ? (
+              <Text style={[ui.muted, { textAlign: 'center' }]}>
+                {t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}
+              </Text>
+            ) : null}
+            <View style={{ marginTop: 8, width: '100%' }}>
+              <AppButton onPress={onAnother} title={t.track.another} />
+            </View>
           </>
         )}
       </View>
-    )
-  }
-  return (
-    <View style={card}>
-      {row.status === 'accepted' ? (
-        <>
-          <Text style={[appStyles.title, appStyles.textSuccess]}>{t.track.accepted}</Text>
-          {row.observed_price != null ? (
-            <Text>{t.track.acceptedHint.replace('{price}', formatKurus(row.observed_price))}</Text>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <Text style={[appStyles.title, appStyles.textDanger]}>{t.track.rejected}</Text>
-          <Text>{t.track.reasons[row.reason ?? 'internal_error']}</Text>
-        </>
-      )}
-      <Button title={t.track.another} onPress={onAnother} />
-    </View>
+    </ScrollView>
   )
 }
 
 function Notice({ text }: { text: string }) {
+  const { ui } = useTheme()
   return (
-    <View style={[appStyles.card, { padding: 16, margin: 8 }]}>
-      <Text>{text}</Text>
+    <View style={ui.content}>
+      <View style={ui.card}>
+        <Text style={ui.text}>{text}</Text>
+      </View>
     </View>
   )
 }

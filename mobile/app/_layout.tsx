@@ -1,42 +1,51 @@
 import { Stack } from 'expo-router'
 import { ShareIntentProvider } from 'expo-share-intent'
 import { StatusBar } from 'expo-status-bar'
+import * as SystemUI from 'expo-system-ui'
+import { useEffect } from 'react'
 import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
 import { t } from '@/constants/copy'
-import { brandFont, colors } from '@/constants/theme'
+import { brandFont } from '@/constants/theme'
 import { PushRegistrar } from '@/features/push/push-feature'
+import { statusBarStyleFor } from '@/features/theme/theme-logic'
+import { useTheme } from '@/features/theme/theme-provider'
 import { ShareIntentRouter } from '@/features/track/share-intent-router'
+
+function RootNavigator() {
+  const { colors, resolved } = useTheme()
+
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {})
+  }, [colors.bg])
+
+  return (
+    <>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colors.bg },
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.headerBg },
+          headerTintColor: colors.text,
+          headerTitleStyle: { fontFamily: brandFont },
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="track" options={{ title: t.track.title }} />
+      </Stack>
+      <ShareIntentRouter />
+      <PushRegistrar />
+      <StatusBar style={statusBarStyleFor(resolved)} />
+    </>
+  )
+}
 
 export default function RootLayout() {
   return (
     // Outermost, as expo-share-intent asks, so a share is caught before anything else renders.
     <ShareIntentProvider>
       <AppProviders>
-        <Stack
-          screenOptions={{
-            contentStyle: { backgroundColor: colors.navy },
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: colors.navy },
-            headerTintColor: colors.text,
-            headerTitleStyle: { fontFamily: brandFont },
-          }}
-        >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          {/* Share to track keeps its light look until it moves to constants/theme. */}
-          <Stack.Screen
-            name="track"
-            options={{
-              contentStyle: { backgroundColor: '#f2f2f2' },
-              headerStyle: { backgroundColor: '#ffffff' },
-              headerTintColor: colors.navy,
-              title: t.track.title,
-            }}
-          />
-        </Stack>
-        <ShareIntentRouter />
-        <PushRegistrar />
-        <StatusBar style="light" />
+        <RootNavigator />
       </AppProviders>
     </ShareIntentProvider>
   )

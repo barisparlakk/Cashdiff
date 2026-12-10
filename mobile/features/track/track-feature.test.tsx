@@ -1,20 +1,80 @@
-import { fireEvent } from '@testing-library/react-native'
+import { cleanup, fireEvent, waitFor } from '@testing-library/react-native'
+import { useEffect, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TrackFeature } from '@/features/track/track-feature'
 import { POLL_LIMIT_MS } from '@/features/track/use-track-request'
-import { renderWithProviders } from '@/test/test-utils'
+import { renderWithProviders, TEST_ADDRESS } from '@/test/test-utils'
 
-const state = vi.hoisted(() => ({ session: null as { access_token: string } | null | undefined }))
+type TestSession = { access_token: string; user?: { id: string } } | null | undefined
+
+const state = vi.hoisted(() => {
+  const listeners = new Set<() => void>()
+  return {
+    session: null as TestSession,
+    setSession(next: TestSession) {
+      this.session = next
+      listeners.forEach((fn) => fn())
+    },
+    subscribe(fn: () => void) {
+      listeners.add(fn)
+      return () => {
+        listeners.delete(fn)
+      }
+    },
+  }
+})
+const proof = vi.hoisted(() => ({
+  result: {
+    ok: true,
+    proof: { address: '', message: 'www.cashdiff.com wants you to sign in…', signature: new Uint8Array(64).fill(7) },
+  } as { ok: boolean; proof?: { address: string; message: string; signature: Uint8Array }; error?: string },
+}))
+const db = vi.hoisted(() => ({
+  update: { data: [{ id: 'user-1' }] as unknown[] | null, error: null as { code?: string; message: string } | null },
+}))
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }))
 const notice = vi.hoisted(() => vi.fn(async (_title: string | null) => {}))
+const clipboard = vi.hoisted(() => ({ readFromClipboard: vi.fn(async () => '') }))
+const signOut = vi.hoisted(() =>
+  vi.fn(async () => {
+    state.setSession(null)
+  }),
+)
 
 vi.mock('@/utils/supabase', () => ({
   SUPABASE_URL: 'https://p.supabase.co',
   SUPABASE_ANON_KEY: 'anon',
-  useSession: () => state.session,
+  supabase: {
+    auth: {
+      signInWithWeb3: async () => {
+        state.setSession({ access_token: 'wallet-token', user: { id: 'user-1' } })
+        return { data: { user: { id: 'user-1' } }, error: null }
+      },
+    },
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { wallet_address: null }, error: null }) }) }),
+      update: () => ({
+        eq: () => ({
+          select: async () => db.update,
+        }),
+      }),
+    }),
+  },
+  useSession: () => {
+    const [session, setSession] = useState<TestSession>(() => state.session)
+    useEffect(() => state.subscribe(() => setSession(state.session)), [])
+    return session
+  },
 }))
+vi.mock('@/features/wallet/use-wallet-proof', () => ({
+  useWalletProof: () => async () => proof.result,
+  proofErrorText: () => 'proof failed',
+}))
+vi.mock('@/features/push/push-feature', () => ({ signOutAndForgetPush: signOut }))
+vi.mock('@/features/genesis/seeker-badge', () => ({ SeekerBadge: () => null }))
 vi.mock('expo-router', () => ({ useRouter: () => router }))
 vi.mock('@/features/track/tracking-notice', () => ({ notifyTrackingStarted: notice }))
+vi.mock('@/utils/clipboard', () => clipboard)
 
 const DEMO = 'Şuna bak https://cashdiff-demo-store.vercel.app/p/kulaklik'
 
@@ -29,22 +89,91 @@ describe('TrackFeature', () => {
 
   beforeEach(() => {
     state.session = { access_token: 'user-token' }
+    proof.result = {
+      ok: true,
+      proof: {
+        address: TEST_ADDRESS,
+        message: 'www.cashdiff.com wants you to sign in…',
+        signature: new Uint8Array(64).fill(7),
+      },
+    }
+    db.update = { data: [{ id: 'user-1' }], error: null }
     rows = [
       { status: 'pending', reason: null, observed_price: null },
       { status: 'accepted', reason: null, observed_price: 1_299_990, policies: { products: { title: 'Kulaklık' } } },
     ]
     vi.stubGlobal('fetch', fetchMock)
     fetchMock.mockClear()
+    router.push.mockClear()
+    router.replace.mockClear()
     notice.mockClear()
+    signOut.mockClear()
+    clipboard.readFromClipboard.mockReset()
+    clipboard.readFromClipboard.mockResolvedValue('')
   })
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
 
-  it('asks a signed-out user to sign in first', async () => {
+  it('lets a signed-out user fill link and details, sign in inline, and submit the same values', async () => {
     state.session = null
+    rows = [
+      { status: 'accepted', reason: null, observed_price: 1_299_990, policies: { products: { title: 'Kulaklık' } } },
+    ]
+    const screen = await renderWithProviders(<TrackFeature />)
+    expect(screen.queryByText(/Ayarlar’dan giriş yap/)).toBeNull()
+    expect(screen.queryByText(/^ayarlara git$/i)).toBeNull()
+
+    await fireEvent.changeText(screen.getByLabelText('Ürün linki'), DEMO)
+    expect(await screen.findByText('CashDiff Demo Store')).toBeTruthy()
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+
+    expect(router.push).not.toHaveBeenCalled()
+    expect(router.replace).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.getByText('Korumak için cüzdanınla giriş yap. İmza ücretsizdir.')).toBeTruthy()
+
+    await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
+
+    expect(await screen.findByText('Korunuyor')).toBeTruthy()
+    expect(router.push).not.toHaveBeenCalled()
+    expect(router.replace).not.toHaveBeenCalled()
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toMatch(/\/functions\/v1\/create-policy$/)
+    expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer wallet-token')
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      product_url: 'https://cashdiff-demo-store.vercel.app/p/kulaklik',
+      order_ref: 'CD-1042',
+      purchase_price: 1_299_990,
+      currency: 'TRY',
+    })
+  })
+
+  it('keeps entered details on step 2 when inline wallet sign-in fails', async () => {
+    state.session = null
+    proof.result = { ok: false, error: 'declined' }
     const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
-    expect(screen.getByText(/Ayarlar’dan giriş yap/)).toBeTruthy()
-    await fireEvent.press(screen.getByText(/^ayarlara git$/i))
-    expect(router.replace).toHaveBeenCalledWith('/settings')
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+
+    await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
+    await waitFor(() => expect(screen.getByText('proof failed')).toBeTruthy())
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Ödediğin fiyat (₺)').props.value).toBe('12.999,90')
+    expect(screen.getByLabelText('Sipariş numarası').props.value).toBe('CD-1042')
+  })
+
+  it('pastes a supported link from the clipboard and advances to step 2', async () => {
+    clipboard.readFromClipboard.mockResolvedValue(DEMO)
+    const screen = await renderWithProviders(<TrackFeature />)
+    expect(screen.getByText('1 Link')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Panodan yapıştır' }))
+    expect(await screen.findByText('CashDiff Demo Store')).toBeTruthy()
+    expect(screen.getByLabelText('Ödediğin fiyat (₺)')).toBeTruthy()
   })
 
   it('says a Trendyol link isn’t supported yet and shows no form', async () => {
@@ -86,14 +215,18 @@ describe('TrackFeature', () => {
     expect(notice).toHaveBeenCalledWith('Kulaklık')
   }, 10_000)
 
-  it('never says tracking started for a rejected request', async () => {
+  it('never says tracking started for a rejected request and lets the user start another purchase', async () => {
     rows = [{ status: 'rejected', reason: 'price_mismatch', observed_price: 1_500_000 }]
     const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
     await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
     await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
     await fireEvent.press(screen.getByText(/^koru$/i))
     expect(await screen.findByText('Korunamadı')).toBeTruthy()
+    expect(screen.getByText('Sayfada görünen fiyat: 15.000,00 ₺')).toBeTruthy()
     expect(notice).not.toHaveBeenCalled()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Başka bir alışveriş' }))
+    expect(screen.getByLabelText('Ürün linki').props.value).toBe('')
   })
 
   it('stops polling after 2 minutes and lets the user check again', async () => {
@@ -123,11 +256,14 @@ describe('TrackFeature', () => {
 })
 
 describe('TrackFeature from the demo store’s order page', () => {
-  it('arrives with the order number and price filled in', async () => {
+  it('arrives with the product summary, order number, and price filled in', async () => {
     state.session = { access_token: 'user-token' }
     const screen = await renderWithProviders(
       <TrackFeature sharedText={DEMO} initialOrder="CD-1042" initialPriceKurus="1299990" />,
     )
+    expect(screen.getByText('Ürün özeti')).toBeTruthy()
+    expect(screen.getByText('kulaklik')).toBeTruthy()
+    expect(screen.getByText('Sipariş bilgileri dolduruldu')).toBeTruthy()
     expect(screen.getByLabelText('Sipariş numarası').props.value).toBe('CD-1042')
     expect(screen.getByLabelText('Ödediğin fiyat (₺)').props.value).toBe('12.999,90')
   })

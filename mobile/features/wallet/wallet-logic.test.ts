@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { checkSignInResult, newNonce, saveErrorKind, shortAddress, signInPayload, walletView } from './wallet-logic'
+import {
+  checkSignInResult,
+  isNoWalletError,
+  newNonce,
+  saveErrorKind,
+  shortAddress,
+  signInPayload,
+  walletView,
+} from './wallet-logic'
 
 const A = '8kJUTkWQoZUU6ygfBDoKVR9dvxeCaZs5g2wrjnNZR73j'
 const B = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU'
@@ -89,5 +97,17 @@ describe('shortAddress', () => {
   it('keeps the first and last four characters', () => {
     expect(shortAddress(B)).toBe('7xKX…gAsU')
     expect(shortAddress('short')).toBe('short')
+  })
+})
+
+describe('isNoWalletError', () => {
+  it('spots the phone having no wallet app, whichever layer says it', () => {
+    expect(isNoWalletError('No Mobile Wallet Adapter wallet is installed')).toBe(true)
+    expect(isNoWalletError('Found no installed wallet that supports the mobile wallet protocol.')).toBe(true)
+    expect(isNoWalletError('android.content.ActivityNotFoundException: No Activity found')).toBe(true)
+  })
+  it('leaves a declined or failed signature alone', () => {
+    expect(isNoWalletError('User rejected the request')).toBe(false)
+    expect(isNoWalletError('authorization request declined')).toBe(false)
   })
 })
