@@ -1,16 +1,19 @@
-// The Purchases tab (Home): direct Home identity and first-use guidance for guests, and a clear
-// list of protected purchases with status and end date once signed in (#127, INTERFACES §15).
+// The Purchases tab (Home): yellow total-saved hero with CoinGecko TRY conversion, clear primary
+// actions, polished purchase rows with a 30-day countdown bar, and public watched prices for guests.
 import { useFocusEffect, useRouter } from 'expo-router'
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
+import { AppIcon } from '@/components/app-icon'
+import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { Pill, PillTone } from '@/components/pill'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
-import { formatUsdc } from '@/features/refunds/refunds-logic'
+import { formatUsdc, usdcToKurus } from '@/features/refunds/refunds-logic'
+import { useMarket } from '@/features/refunds/use-refunds'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
 import { Purchase } from './product-api'
+import { protectionProgress } from './product-logic'
 import { usePurchases } from './use-product'
 import { WatchedList } from './watched-feature'
 
@@ -23,6 +26,12 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
   const purchases = usePurchases(userId)
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = purchases
+
+  const list = purchases.data ?? []
+  const hasPurchases = Boolean(userId && list.length > 0)
+  const todayScope = useMemo(() => (hasPurchases ? [{ createdAt: new Date().toISOString() }] : []), [hasPurchases])
+  const market = useMarket(todayScope)
+  const { refetch: refetchMarket } = market
 
   useFocusEffect(
     useCallback(() => {
@@ -38,15 +47,14 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
           onSignIn={() => router.navigate('/settings')}
           showSignIn
         />
-        <DemoStoreCard />
         <WatchedList />
       </ScrollView>
     )
   }
 
-  const list = purchases.data ?? []
   const activeCount = list.filter((p) => p.status === 'active' || p.status === 'pending').length
   const paidCount = list.filter((p) => p.status === 'paid').length
+  const totalPaidUsdc = list.reduce((sum, p) => sum + (p.paidUsdc ?? 0), 0)
 
   return (
     <ScrollView
@@ -55,7 +63,7 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
         <RefreshControl
           onRefresh={async () => {
             setRefreshing(true)
-            await refetch()
+            await Promise.all([refetch(), hasPurchases ? refetchMarket() : null])
             setRefreshing(false)
           }}
           refreshing={refreshing}
@@ -67,12 +75,12 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
     >
       {purchases.isPending ? (
         <>
-          <AppButton onPress={() => router.push('/track')} title={t.track.openTrack} />
+          <ActionButtons onProtect={() => router.push('/track')} />
           <ActivityIndicator color={colors.accent} style={{ marginTop: 12 }} />
         </>
       ) : purchases.isError ? (
         <>
-          <AppButton onPress={() => router.push('/track')} title={t.track.openTrack} />
+          <ActionButtons onProtect={() => router.push('/track')} />
           <View style={ui.card}>
             <Text style={ui.danger}>{t.purchases.readFailed}</Text>
           </View>
@@ -80,36 +88,86 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
       ) : list.length === 0 ? (
         <>
           <HomeGuideCard emptyLabel={t.purchases.empty} onProtect={() => router.push('/track')} />
-          <DemoStoreCard />
           <WatchedList />
         </>
       ) : (
         <>
-          <View style={ui.card}>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <SummaryTile label={t.purchases.activeLabel} value={String(activeCount)} />
-              <SummaryTile highlight={paidCount > 0} label={t.purchases.paidLabel} value={String(paidCount)} />
-            </View>
-            <AppButton onPress={() => router.push('/track')} title={t.track.openTrack} />
-          </View>
+          <SavedHero
+            activeCount={activeCount}
+            kurusPerUsdc={market.data?.kurus_per_usdc ?? null}
+            paidCount={paidCount}
+            totalPaidUsdc={totalPaidUsdc}
+          />
+
+          <ActionButtons onProtect={() => router.push('/track')} />
 
           <View style={[ui.row, { marginTop: 4 }]}>
             <Text style={ui.label}>{t.purchases.sectionTitle}</Text>
             <Text style={ui.small}>{list.length}</Text>
           </View>
 
-          {list.map((p) => (
-            <PurchaseRow
-              key={p.policyId}
-              onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.policyId } })}
-              purchase={p}
-            />
-          ))}
+          <View style={{ gap: 12 }}>
+            {list.map((p) => (
+              <PurchaseRow
+                key={p.policyId}
+                onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.policyId } })}
+                purchase={p}
+              />
+            ))}
+          </View>
 
-          <DemoStoreCard />
+          {market.data ? (
+            <View style={{ alignItems: 'flex-end', marginTop: 2 }}>
+              <CoinGeckoAttribution attribution={market.data.attribution} />
+            </View>
+          ) : null}
         </>
       )}
     </ScrollView>
+  )
+}
+
+function SavedHero({
+  activeCount,
+  kurusPerUsdc,
+  paidCount,
+  totalPaidUsdc,
+}: {
+  activeCount: number
+  kurusPerUsdc: number | null
+  paidCount: number
+  totalPaidUsdc: number
+}) {
+  const { ui } = useTheme()
+  const hasRate = kurusPerUsdc !== null
+  const primaryValue = hasRate ? formatKurus(usdcToKurus(totalPaidUsdc, kurusPerUsdc)) : formatUsdc(totalPaidUsdc)
+  const summary = (hasRate ? t.purchases.heroSummary : t.purchases.heroSummaryNoRate)
+    .replace('{usdc}', formatUsdc(totalPaidUsdc))
+    .replace('{paid}', String(paidCount))
+    .replace('{active}', String(activeCount))
+
+  return (
+    <View style={ui.hero}>
+      <Text style={ui.heroLabel}>{t.purchases.heroLabel}</Text>
+      <Text style={ui.heroValue}>{primaryValue}</Text>
+      <Text style={ui.heroNote}>{summary}</Text>
+    </View>
+  )
+}
+
+function ActionButtons({ onProtect }: { onProtect: () => void }) {
+  const { ui } = useTheme()
+  return (
+    <View style={{ gap: 10 }}>
+      <AppButton icon="plus" onPress={onProtect} title={t.track.openTrack} />
+      <AppButton
+        icon="store"
+        kind="secondary"
+        onPress={() => void Linking.openURL(DEMO_STORE_URL)}
+        title={t.track.buyDemo}
+      />
+      <Text style={[ui.small, { textAlign: 'center' }]}>{t.purchases.demoHint}</Text>
+    </View>
   )
 }
 
@@ -149,10 +207,8 @@ function HomeGuideCard({
             <View
               style={{
                 alignItems: 'center',
-                backgroundColor: colors.surfaceSubtle,
-                borderColor: colors.line,
+                backgroundColor: colors.surfaceRaised,
                 borderRadius: 11,
-                borderWidth: 1,
                 height: 22,
                 justifyContent: 'center',
                 marginTop: 1,
@@ -166,57 +222,23 @@ function HomeGuideCard({
         ))}
       </View>
 
-      <View style={{ gap: 10, marginTop: 6 }}>
-        <AppButton onPress={onProtect} title={t.track.openTrack} />
+      <View style={{ gap: 10, marginTop: 4 }}>
+        <AppButton icon="plus" onPress={onProtect} title={t.track.openTrack} />
+        <AppButton
+          icon="store"
+          kind="secondary"
+          onPress={() => void Linking.openURL(DEMO_STORE_URL)}
+          title={t.track.buyDemo}
+        />
+        <Text style={[ui.small, { textAlign: 'center' }]}>{t.purchases.demoHint}</Text>
         {showSignIn && onSignIn ? (
           <>
             <View style={ui.divider} />
             <Text style={ui.small}>{t.purchases.signInHint}</Text>
-            <AppButton kind="secondary" onPress={onSignIn} title={t.purchases.signInCta} />
+            <AppButton icon="wallet" kind="secondary" onPress={onSignIn} title={t.purchases.signInCta} />
           </>
         ) : null}
       </View>
-    </View>
-  )
-}
-
-function DemoStoreCard() {
-  const { ui } = useTheme()
-  return (
-    <View style={ui.card}>
-      <View style={{ gap: 4 }}>
-        <Text style={ui.h3}>{t.purchases.demoTitle}</Text>
-        <Text style={ui.muted}>{t.purchases.demoHint}</Text>
-      </View>
-      <AppButton
-        compact
-        kind="secondary"
-        onPress={() => void Linking.openURL(DEMO_STORE_URL)}
-        title={t.track.buyDemo}
-      />
-    </View>
-  )
-}
-
-function SummaryTile({ highlight, label, value }: { highlight?: boolean; label: string; value: string }) {
-  const { colors } = useTheme()
-  return (
-    <View
-      style={{
-        backgroundColor: highlight ? colors.accentSoft : colors.surfaceSubtle,
-        borderColor: highlight ? colors.accent : colors.line,
-        borderRadius: 14,
-        borderWidth: 1,
-        flex: 1,
-        gap: 2,
-        paddingHorizontal: 14,
-        paddingVertical: 10,
-      }}
-    >
-      <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>{label}</Text>
-      <Text style={{ color: highlight ? colors.accentEmphasis : colors.text, fontFamily: brandFont, fontSize: 24 }}>
-        {value}
-      </Text>
     </View>
   )
 }
@@ -233,38 +255,59 @@ function PurchaseRow({ onPress, purchase: p }: { onPress: () => void; purchase: 
   const { colors, ui } = useTheme()
   const storeName =
     p.store === 'demo' ? t.purchases.storeDemo : (t.watched.store[p.store as keyof typeof t.watched.store] ?? p.store)
+  const progress = p.status === 'active' && p.expiresAt ? protectionProgress(p.expiresAt) : null
 
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [ui.card, pressed && { backgroundColor: colors.surfaceRaised }]}
+      style={({ pressed }) => [ui.card, { gap: 10, padding: 14 }, pressed && { backgroundColor: colors.surfaceRaised }]}
     >
-      <View style={ui.row}>
-        <Text style={ui.small}>{storeName}</Text>
-        <Pill label={t.purchases.status[p.status]} tone={tone[p.status]} />
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
+        <View style={ui.iconTile}>
+          <AppIcon color={colors.accentEmphasis} name={p.store === 'demo' ? 'store' : 'bag'} size={20} />
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={[ui.row, { alignItems: 'center', gap: 8 }]}>
+            <Text numberOfLines={1} style={[ui.strong, { flex: 1 }]}>
+              {p.title ?? t.product.title}
+            </Text>
+            <Pill label={t.purchases.status[p.status]} tone={tone[p.status]} />
+          </View>
+          <View style={ui.row}>
+            <Text style={ui.small}>
+              {t.purchases.paidPrice.replace('{price}', formatKurus(p.purchasePrice))} · {storeName}
+            </Text>
+            <AppIcon color={colors.faint} name="chevronRight" size={16} />
+          </View>
+        </View>
       </View>
-      <View style={[ui.row, { alignItems: 'flex-start' }]}>
-        <Text numberOfLines={2} style={[ui.h3, { flex: 1 }]}>
-          {p.title ?? t.product.title}
-        </Text>
-        <Text importantForAccessibility="no" style={{ color: colors.muted, fontSize: 22, lineHeight: 22 }}>
-          ›
-        </Text>
-      </View>
-      <View style={ui.row}>
-        <Text style={ui.muted}>{t.purchases.paidPrice.replace('{price}', formatKurus(p.purchasePrice))}</Text>
-        {p.expiresAt ? (
-          <Text style={ui.small}>{t.purchases.until.replace('{date}', localDate(p.expiresAt))}</Text>
-        ) : null}
-      </View>
-      {p.paidUsdc !== null ? (
-        <>
-          <View style={ui.divider} />
+
+      {progress ? (
+        <View style={{ gap: 6 }}>
+          <View style={{ backgroundColor: colors.surfaceRaised, borderRadius: 99, height: 5, overflow: 'hidden' }}>
+            <View
+              style={{
+                backgroundColor: colors.accent,
+                borderRadius: 99,
+                height: '100%',
+                width: `${Math.max(progress.daysLeft > 0 ? 4 : 0, Math.round(progress.ratio * 100))}%`,
+              }}
+            />
+          </View>
+          <Text style={ui.small}>{t.purchases.daysLeft.replace('{days}', String(progress.daysLeft))}</Text>
+        </View>
+      ) : p.paidUsdc !== null ? (
+        <View style={[ui.row, { borderTopColor: colors.line, borderTopWidth: 1, paddingTop: 8 }]}>
           <Text style={[ui.strong, { color: colors.accentEmphasis }]}>
             {t.purchases.paidUsdc.replace('{amount}', formatUsdc(p.paidUsdc))}
           </Text>
-        </>
+          {p.expiresAt ? (
+            <Text style={ui.small}>{t.purchases.until.replace('{date}', localDate(p.expiresAt))}</Text>
+          ) : null}
+        </View>
+      ) : p.expiresAt ? (
+        <Text style={ui.small}>{t.purchases.until.replace('{date}', localDate(p.expiresAt))}</Text>
       ) : null}
     </Pressable>
   )

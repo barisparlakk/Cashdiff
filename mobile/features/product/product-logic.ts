@@ -115,6 +115,16 @@ export function formatUsd(microUsd: number): string {
   return `$${whole},${String(cents % 100).padStart(2, '0')}`
 }
 
+export const PROTECTION_DAYS = 30
+
+/** Days left in a 30-day protection window and the remaining bar fraction (0–1). */
+export function protectionProgress(expiresAt: string, now: Date = new Date()): { daysLeft: number; ratio: number } {
+  const msLeft = Date.parse(expiresAt) - now.getTime()
+  if (!Number.isFinite(msLeft) || msLeft <= 0) return { daysLeft: 0, ratio: 0 }
+  const daysLeft = Math.min(PROTECTION_DAYS, Math.ceil(msLeft / 86_400_000))
+  return { daysLeft, ratio: daysLeft / PROTECTION_DAYS }
+}
+
 /** One row of the public `watched_products` view (§15): a real-store product's first and last price. */
 export type Watched = {
   id: string

@@ -9,3 +9,12 @@ export function copyToClipboard(text: string): boolean {
     return false
   }
 }
+
+/** Reads text from the OS clipboard, returning empty string when unavailable. */
+export async function readFromClipboard(): Promise<string> {
+  try {
+    return (await Clipboard.getString()) ?? ''
+  } catch {
+    return ''
+  }
+}

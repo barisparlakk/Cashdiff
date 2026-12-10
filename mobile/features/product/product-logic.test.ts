@@ -7,6 +7,7 @@ import {
   indexed,
   kurusToMicroUsd,
   percentChange,
+  protectionProgress,
   series,
   summarize,
   Watched,
@@ -147,5 +148,14 @@ describe('watchedSummaries', () => {
   it('accepts prices that arrive as strings (bigint columns)', () => {
     const r = { ...row('s', 0, 0), first_price: '100000', last_price: '90000' } as unknown as Watched
     expect(watchedSummaries([r], history)[0].verdict).toBe('real_drop')
+  })
+})
+
+describe('protectionProgress', () => {
+  it('computes days left out of 30 and clamps past/future bounds', () => {
+    const now = new Date('2026-12-10T12:00:00Z')
+    expect(protectionProgress('2026-12-25T12:00:00Z', now)).toEqual({ daysLeft: 15, ratio: 0.5 })
+    expect(protectionProgress('2027-02-01T12:00:00Z', now)).toEqual({ daysLeft: 30, ratio: 1 })
+    expect(protectionProgress('2026-12-01T12:00:00Z', now)).toEqual({ daysLeft: 0, ratio: 0 })
   })
 })

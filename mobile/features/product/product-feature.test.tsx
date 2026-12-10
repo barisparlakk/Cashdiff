@@ -28,8 +28,18 @@ vi.mock('@/features/product/use-product', () => ({
   useMarketFor: () => state.market,
   useWatched: () => ({ watched: state.watched, market: state.market }),
 }))
+vi.mock('@/features/refunds/use-refunds', () => ({
+  useMarket: () => state.market,
+}))
 vi.mock('expo-router', () => ({ useRouter: () => router, useFocusEffect: () => {} }))
-vi.mock('react-native-svg', () => ({ default: () => null, Circle: () => null, Line: () => null, Polyline: () => null }))
+vi.mock('react-native-svg', () => ({
+  default: () => null,
+  Circle: () => null,
+  Line: () => null,
+  Path: () => null,
+  Polyline: () => null,
+  Rect: () => null,
+}))
 
 const purchase: Purchase = {
   policyId: 'pol-1',
@@ -98,12 +108,18 @@ describe('ProductFeature', () => {
 describe('PurchasesFeature', () => {
   beforeEach(() => {
     state.purchases = ok([purchase])
+    state.market = ok(market)
     router.push.mockClear()
     router.navigate.mockClear()
   })
 
-  it('lists purchases with status, end date, and refund, and opens the Product screen', async () => {
+  it('shows the yellow saved hero in TRY with CoinGecko credit and opens the Product screen', async () => {
     const screen = await renderWithProviders(<PurchasesFeature userId="u1" />)
+    expect(screen.getByText('Geri kazandığın')).toBeTruthy()
+    // 1.93 USDC * 45 TL = 86,85 ₺
+    expect(screen.getByText('86,85 ₺')).toBeTruthy()
+    expect(screen.getByText('1,93 USDC · 1 iade · 0 ürün korunuyor')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Data by CoinGecko' })).toBeTruthy()
     expect(screen.getByText('İade ödendi')).toBeTruthy()
     expect(screen.getByText('1,93 USDC iade')).toBeTruthy()
     expect(screen.getByText('06.01.2027 tarihine kadar')).toBeTruthy()
@@ -111,12 +127,28 @@ describe('PurchasesFeature', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/product/[id]', params: { id: 'pol-1' } })
   })
 
-  it('gives guest Home a primary Protect action, discoverable wallet sign-in, and separate demo store', async () => {
+  it('falls back to USDC on the hero card without CoinGecko credit when the rate is unavailable', async () => {
+    state.market = failed()
+    const activePurchase: Purchase = {
+      ...purchase,
+      policyId: 'pol-2',
+      status: 'active',
+      paidUsdc: null,
+      expiresAt: new Date(Date.now() + 12 * 86_400_000).toISOString(),
+    }
+    state.purchases = ok([purchase, activePurchase])
+    const screen = await renderWithProviders(<PurchasesFeature userId="u1" />)
+    expect(screen.getByText('1,93 USDC')).toBeTruthy()
+    expect(screen.getByText('1 iade · 1 ürün korunuyor')).toBeTruthy()
+    expect(screen.getByText('12 gün kaldı')).toBeTruthy()
+    expect(screen.queryByText('Data by CoinGecko')).toBeNull()
+  })
+
+  it('gives guest Home a primary Protect action, demo store button, and discoverable wallet sign-in', async () => {
     state.watched = ok([])
     state.market = ok(market)
     const screen = await renderWithProviders(<PurchasesFeature userId={null} />)
     expect(screen.getByText('Fiyat düşerse farkı USDC olarak al')).toBeTruthy()
-    expect(screen.getByText('Demo mağazada dene')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Demo mağazadan al' })).toBeTruthy()
 
     await fireEvent.press(screen.getByRole('button', { name: 'Alışverişi koru' }))

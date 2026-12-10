@@ -8,7 +8,10 @@ import { THEME_STORAGE_KEY } from '@/features/theme/theme-logic'
 import { renderWithProviders } from '@/test/test-utils'
 
 const notif = vi.hoisted(() => ({
+  AndroidImportance: { HIGH: 4 },
   getPermissionsAsync: vi.fn(async () => ({ status: 'undetermined', canAskAgain: true })),
+  requestPermissionsAsync: vi.fn(async () => ({ status: 'granted', canAskAgain: true })),
+  setNotificationChannelAsync: vi.fn(async () => {}),
 }))
 
 vi.mock('expo-notifications', () => notif)
@@ -23,6 +26,8 @@ describe('Settings sections', () => {
   beforeEach(async () => {
     await AsyncStorage.clear()
     notif.getPermissionsAsync.mockReset()
+    notif.requestPermissionsAsync.mockReset()
+    notif.setNotificationChannelAsync.mockClear()
   })
 
   it('persists System / Light / Dark selection in AppearanceCard', async () => {
@@ -46,6 +51,18 @@ describe('Settings sections', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Sistem ayarlarını aç' }))
     expect(openSettings).toHaveBeenCalledTimes(1)
     openSettings.mockRestore()
+  })
+
+  it('requests notification permission when the user taps Enable notifications in Settings', async () => {
+    notif.getPermissionsAsync.mockResolvedValue({ status: 'undetermined', canAskAgain: true })
+    notif.requestPermissionsAsync.mockResolvedValue({ status: 'granted', canAskAgain: true })
+
+    const screen = await renderWithProviders(<NotificationsCard />)
+    await waitFor(() => expect(screen.getByText('İzin bekleniyor')).toBeTruthy())
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Bildirimleri aç' }))
+    await waitFor(() => expect(notif.requestPermissionsAsync).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(screen.getByText('Açık')).toBeTruthy())
   })
 
   it('links to FAQ, Terms, Privacy, and Contact in HelpPrivacyCard', async () => {

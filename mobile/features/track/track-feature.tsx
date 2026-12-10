@@ -2,8 +2,10 @@ import { useRouter } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
+import { AppIcon } from '@/components/app-icon'
 import { Pill } from '@/components/pill'
 import { t } from '@/constants/copy'
+import { brandFont } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 import { createPolicy, CreateResult, purchasedAtFor } from '@/features/track/track-api'
 import {
@@ -16,9 +18,10 @@ import {
 } from '@/features/track/track-url'
 import { notifyTrackingStarted } from '@/features/track/tracking-notice'
 import { useTrackRequest } from '@/features/track/use-track-request'
+import { readFromClipboard } from '@/utils/clipboard'
 import { SUPABASE_ANON_KEY, SUPABASE_URL, useSession } from '@/utils/supabase'
 
-/** Share to track (docs/INTERFACES.md §15): a shared product link → create-policy → live status. */
+/** Share to track (docs/INTERFACES.md §15): 3-step flow (Link → Details → Done). */
 export function TrackFeature({
   sharedText,
   initialOrder,
@@ -33,9 +36,11 @@ export function TrackFeature({
   const { colors, ui } = useTheme()
   const session = useSession()
   const [linkText, setLinkText] = useState(sharedText ?? '')
+  const [editingLink, setEditingLink] = useState(false)
   const [price, setPrice] = useState(() => priceInput(initialPriceKurus))
   const [orderRef, setOrderRef] = useState(initialOrder?.trim().slice(0, 64) ?? '')
   const [daysAgo, setDaysAgo] = useState(0)
+  const [showEarlierDays, setShowEarlierDays] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [requestId, setRequestId] = useState<string | null>(null)
@@ -51,6 +56,7 @@ export function TrackFeature({
           <Text style={ui.h2}>{t.track.title}</Text>
           <Text style={ui.muted}>{t.track.signInFirst}</Text>
           <AppButton
+            icon="wallet"
             onPress={() => router.push({ pathname: '/settings', params: { returnToPurchase: '1' } })}
             title={t.track.openSettings}
           />
@@ -67,14 +73,27 @@ export function TrackFeature({
           setRequestId(null)
           setFormError(null)
           setLinkText('')
+          setEditingLink(false)
           setPrice('')
           setOrderRef('')
           setDaysAgo(0)
+          setShowEarlierDays(false)
         }}
         onViewPurchases={() => router.replace('/')}
         requestId={requestId}
       />
     )
+  }
+
+  const onStep2 = link.kind === 'supported' && !editingLink
+  const activeStep: 1 | 2 = onStep2 ? 2 : 1
+
+  async function pasteLink() {
+    const text = (await readFromClipboard()).trim()
+    if (!text) return
+    setLinkText(text)
+    setEditingLink(false)
+    setFormError(null)
   }
 
   async function submit() {
@@ -97,134 +116,305 @@ export function TrackFeature({
 
   return (
     <ScrollView contentContainerStyle={ui.content} keyboardShouldPersistTaps="handled">
-      <View style={ui.card}>
-        <View style={ui.row}>
-          <Text style={ui.label}>{t.track.linkLabel}</Text>
-          {linkText.length > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setLinkText('')
-                setFormError(null)
-              }}
-            >
-              <Text style={ui.link}>{t.track.clearLink}</Text>
-            </Pressable>
+      <StepIndicator active={activeStep} />
+
+      {!onStep2 ? (
+        <View style={ui.card}>
+          <View style={ui.row}>
+            <Text style={ui.h2}>{t.track.stepLinkTitle}</Text>
+            {linkText.length > 0 ? (
+              <Pressable
+                accessibilityLabel={t.track.clearLink}
+                accessibilityRole="button"
+                onPress={() => {
+                  setLinkText('')
+                  setFormError(null)
+                }}
+                style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
+              >
+                <Text style={ui.link}>{t.track.clearLink}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          <TextInput
+            accessibilityLabel={t.track.linkLabel}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            multiline
+            onChangeText={(value) => {
+              setLinkText(value)
+              if (classifyLink(value).kind === 'supported') setEditingLink(false)
+            }}
+            placeholder="https://"
+            placeholderTextColor={colors.faint}
+            style={[ui.input, { minHeight: 72, textAlignVertical: 'top' }]}
+            value={linkText}
+          />
+
+          <AppButton
+            icon="clipboard"
+            kind="secondary"
+            onPress={() => void pasteLink()}
+            title={t.track.pasteClipboard}
+          />
+
+          <LinkFeedback link={link} />
+
+          {link.kind === 'supported' ? (
+            <AppButton onPress={() => setEditingLink(false)} title={t.track.detailsTitle} />
           ) : null}
         </View>
-        <TextInput
-          accessibilityLabel={t.track.linkLabel}
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="url"
-          onChangeText={setLinkText}
-          placeholder="https://"
-          placeholderTextColor={colors.faint}
-          style={ui.input}
-          value={linkText}
-        />
-        <LinkSummary isPrefilled={isPrefilled} link={link} />
-      </View>
+      ) : (
+        <>
+          <ProductSummaryCard
+            isPrefilled={isPrefilled}
+            link={link}
+            onChangeLink={() => {
+              setEditingLink(true)
+              setFormError(null)
+            }}
+          />
 
-      {link.kind === 'supported' ? (
-        <View style={ui.card}>
-          <View style={{ gap: 2 }}>
-            <Text style={ui.h3}>{t.track.detailsTitle}</Text>
-            <Text style={ui.small}>{t.track.detailsHint}</Text>
-          </View>
+          <View style={ui.card}>
+            <Text style={ui.h2}>{t.track.stepDetailsTitle}</Text>
 
-          <View style={{ gap: 6 }}>
-            <Text style={ui.label}>{t.track.priceLabel}</Text>
-            <TextInput
-              accessibilityLabel={t.track.priceLabel}
-              keyboardType="decimal-pad"
-              onChangeText={setPrice}
-              placeholder={t.track.pricePlaceholder}
-              placeholderTextColor={colors.faint}
-              style={ui.input}
-              value={price}
-            />
-          </View>
+            <View style={{ gap: 6 }}>
+              <Text style={ui.label}>{t.track.priceLabel}</Text>
+              <View
+                style={{
+                  alignItems: 'center',
+                  backgroundColor: colors.surfaceSubtle,
+                  borderColor: colors.lineStrong,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  flexDirection: 'row',
+                  gap: 8,
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                }}
+              >
+                <Text style={{ color: colors.muted, fontFamily: brandFont, fontSize: 24 }}>₺</Text>
+                <TextInput
+                  accessibilityLabel={t.track.priceLabel}
+                  keyboardType="decimal-pad"
+                  onChangeText={setPrice}
+                  placeholder={t.track.pricePlaceholder}
+                  placeholderTextColor={colors.faint}
+                  style={{
+                    color: colors.text,
+                    flex: 1,
+                    fontFamily: brandFont,
+                    fontSize: 26,
+                    paddingVertical: 2,
+                  }}
+                  value={price}
+                />
+              </View>
+            </View>
 
-          <View style={{ gap: 6 }}>
-            <Text style={ui.label}>{t.track.orderLabel}</Text>
-            <TextInput
-              accessibilityLabel={t.track.orderLabel}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              onChangeText={setOrderRef}
-              placeholder="CD-1042"
-              placeholderTextColor={colors.faint}
-              style={ui.input}
-              value={orderRef}
-            />
-            <Text style={ui.small}>{t.track.orderHint}</Text>
-          </View>
+            <View style={{ gap: 6 }}>
+              <Text style={ui.label}>{t.track.orderLabel}</Text>
+              <TextInput
+                accessibilityLabel={t.track.orderLabel}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                onChangeText={setOrderRef}
+                placeholder="CD-1042"
+                placeholderTextColor={colors.faint}
+                style={ui.input}
+                value={orderRef}
+              />
+            </View>
 
-          <View style={{ gap: 8 }}>
-            <Text style={ui.label}>{t.track.dayLabel}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {t.track.days.map((label, i) => {
-                const selected = daysAgo === i
-                return (
+            <View style={{ gap: 8 }}>
+              <Text style={ui.label}>{t.track.dayLabel}</Text>
+              <View
+                accessibilityRole="radiogroup"
+                style={{
+                  backgroundColor: colors.surfaceRaised,
+                  borderRadius: 12,
+                  flexDirection: 'row',
+                  gap: 4,
+                  padding: 4,
+                }}
+              >
+                {[
+                  {
+                    label: t.track.days[0],
+                    selected: !showEarlierDays && daysAgo === 0,
+                    onPress: () => {
+                      setDaysAgo(0)
+                      setShowEarlierDays(false)
+                    },
+                  },
+                  {
+                    label: t.track.days[1],
+                    selected: !showEarlierDays && daysAgo === 1,
+                    onPress: () => {
+                      setDaysAgo(1)
+                      setShowEarlierDays(false)
+                    },
+                  },
+                  {
+                    label: t.track.dayEarlier,
+                    selected: showEarlierDays || daysAgo >= 2,
+                    onPress: () => {
+                      setShowEarlierDays(true)
+                      if (daysAgo < 2) setDaysAgo(2)
+                    },
+                  },
+                ].map((chip) => (
                   <Pressable
                     accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    key={label}
-                    onPress={() => setDaysAgo(i)}
-                    style={{
-                      backgroundColor: selected ? colors.accent : colors.surfaceSubtle,
-                      borderColor: selected ? colors.accent : colors.lineStrong,
-                      borderRadius: 999,
-                      borderWidth: 1,
-                      paddingHorizontal: 12,
-                      paddingVertical: 7,
-                    }}
+                    accessibilityState={{ selected: chip.selected }}
+                    key={chip.label}
+                    onPress={chip.onPress}
+                    style={({ pressed }) => ({
+                      alignItems: 'center',
+                      backgroundColor: chip.selected ? colors.accent : 'transparent',
+                      borderRadius: 9,
+                      flex: 1,
+                      opacity: pressed ? 0.8 : 1,
+                      paddingVertical: 9,
+                    })}
                   >
                     <Text
                       style={{
-                        color: selected ? colors.accentText : colors.text,
+                        color: chip.selected ? colors.accentText : colors.text,
                         fontSize: 13,
-                        fontWeight: selected ? '700' : '500',
+                        fontWeight: chip.selected ? '700' : '600',
                       }}
                     >
-                      {label}
+                      {chip.label}
                     </Text>
                   </Pressable>
-                )
-              })}
-            </View>
-          </View>
+                ))}
+              </View>
 
-          {formError ? (
+              {showEarlierDays || daysAgo >= 2 ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {t.track.days.slice(2).map((label, offset) => {
+                    const dayIndex = offset + 2
+                    const selected = daysAgo === dayIndex
+                    return (
+                      <Pressable
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        key={label}
+                        onPress={() => setDaysAgo(dayIndex)}
+                        style={({ pressed }) => ({
+                          backgroundColor: selected ? colors.accent : colors.surfaceSubtle,
+                          borderColor: selected ? colors.accent : colors.lineStrong,
+                          borderRadius: 999,
+                          borderWidth: 1,
+                          opacity: pressed ? 0.8 : 1,
+                          paddingHorizontal: 12,
+                          paddingVertical: 6,
+                        })}
+                      >
+                        <Text
+                          style={{
+                            color: selected ? colors.accentText : colors.text,
+                            fontSize: 13,
+                            fontWeight: selected ? '700' : '500',
+                          }}
+                        >
+                          {label}
+                        </Text>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              ) : null}
+            </View>
+
             <View
               style={{
-                backgroundColor: colors.downSoft,
+                alignItems: 'center',
+                backgroundColor: colors.surfaceRaised,
                 borderRadius: 12,
+                flexDirection: 'row',
+                gap: 10,
                 paddingHorizontal: 12,
                 paddingVertical: 10,
               }}
             >
-              <Text style={ui.danger}>{formError}</Text>
+              <AppIcon color={colors.muted} name="lock" size={16} />
+              <Text style={[ui.small, { flex: 1 }]}>{t.track.orderHint}</Text>
             </View>
-          ) : null}
 
-          <AppButton
-            disabled={sending}
-            onPress={() => void submit()}
-            title={sending ? t.track.submitting : t.track.submit}
-          />
-        </View>
-      ) : null}
+            {formError ? (
+              <View
+                style={{
+                  backgroundColor: colors.downSoft,
+                  borderRadius: 12,
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                }}
+              >
+                <Text style={ui.danger}>{formError}</Text>
+              </View>
+            ) : null}
+
+            <AppButton
+              disabled={sending}
+              icon="shield"
+              onPress={() => void submit()}
+              title={sending ? t.track.submitting : t.track.submit}
+            />
+          </View>
+        </>
+      )}
     </ScrollView>
   )
 }
 
-function LinkSummary({ isPrefilled, link }: { isPrefilled: boolean; link: ReturnType<typeof classifyLink> }) {
+function StepIndicator({ active }: { active: 1 | 2 | 3 }) {
+  const { colors } = useTheme()
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {[1, 2, 3].map((n) => (
+          <View
+            key={n}
+            style={{
+              backgroundColor: n <= active ? colors.accent : colors.surfaceRaised,
+              borderRadius: 99,
+              flex: 1,
+              height: 4,
+            }}
+          />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        {t.track.steps.map((label, idx) => {
+          const current = idx + 1 === active
+          const done = idx + 1 < active
+          return (
+            <Text
+              key={label}
+              style={{
+                color: current ? colors.text : done ? colors.muted : colors.faint,
+                fontSize: 12,
+                fontWeight: current ? '700' : '600',
+              }}
+            >
+              {label}
+            </Text>
+          )
+        })}
+      </View>
+    </View>
+  )
+}
+
+function LinkFeedback({ link }: { link: ReturnType<typeof classifyLink> }) {
   const { colors, ui } = useTheme()
   switch (link.kind) {
     case 'no_link':
-      return <Text style={ui.muted}>{t.track.linkHint}</Text>
+      return <Text style={ui.small}>{t.track.linkHint}</Text>
     case 'not_a_store':
       return (
         <View style={{ backgroundColor: colors.downSoft, borderRadius: 12, padding: 12 }}>
@@ -238,31 +428,50 @@ function LinkSummary({ isPrefilled, link }: { isPrefilled: boolean; link: Return
         </View>
       )
     case 'supported':
-      return (
-        <View
-          style={{
-            backgroundColor: colors.surfaceSubtle,
-            borderColor: colors.line,
-            borderRadius: 14,
-            borderWidth: 1,
-            gap: 8,
-            padding: 12,
-          }}
+      return null
+  }
+}
+
+function ProductSummaryCard({
+  isPrefilled,
+  link,
+  onChangeLink,
+}: {
+  isPrefilled: boolean
+  link: Extract<ReturnType<typeof classifyLink>, { kind: 'supported' }>
+  onChangeLink: () => void
+}) {
+  const { colors, ui } = useTheme()
+  return (
+    <View style={[ui.card, { gap: 10, padding: 14 }]}>
+      <View style={ui.row}>
+        <Text style={ui.small}>{t.track.summaryTitle}</Text>
+        <Pressable
+          accessibilityLabel={t.track.changeLink}
+          accessibilityRole="button"
+          onPress={onChangeLink}
+          style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
         >
-          <View style={ui.row}>
-            <Text style={ui.small}>{t.track.summaryTitle}</Text>
-            <Pill label={STORE_NAMES[link.store]} tone="up" />
-          </View>
+          <Text style={ui.link}>{t.track.changeLink}</Text>
+        </Pressable>
+      </View>
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
+        <View style={ui.iconTile}>
+          <AppIcon color={colors.accentEmphasis} name={link.store === 'demo' ? 'store' : 'bag'} size={20} />
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
           <Text numberOfLines={2} style={ui.strong}>
             {summarizeProductUrl(link.url)}
           </Text>
-          <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <Pill label={STORE_NAMES[link.store]} tone="up" />
             <Text style={ui.small}>{t.track.protectionWindow}</Text>
-            {isPrefilled ? <Pill label={t.track.prefilledBadge} tone="yellow" /> : null}
           </View>
         </View>
-      )
-  }
+      </View>
+      {isPrefilled ? <Pill label={t.track.prefilledBadge} tone="yellow" /> : null}
+    </View>
+  )
 }
 
 function RequestStatus({
@@ -288,64 +497,90 @@ function RequestStatus({
     void notifyTrackingStarted(row?.title ?? null)
   }, [accepted, requestId, row?.title])
 
-  if (!row || row.status === 'pending') {
-    return (
-      <View style={ui.content}>
-        <View style={ui.card}>
-          {timedOut ? (
-            <>
-              <Pill label={t.purchases.status.pending} tone="muted" />
-              <Text style={ui.h2}>{t.track.stillPending}</Text>
-              <Text style={ui.muted}>{t.track.stillPendingHint}</Text>
-              <AppButton onPress={checkAgain} title={t.track.checkAgain} />
-              <AppButton kind="secondary" onPress={onViewPurchases} title={t.track.viewPurchases} />
-            </>
-          ) : isError && !row ? (
-            <>
-              <Text style={ui.danger}>{t.track.statusFailed}</Text>
-              <AppButton kind="secondary" onPress={checkAgain} title={t.track.checkAgain} />
-            </>
-          ) : (
-            <>
-              <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }}>
-                <ActivityIndicator color={colors.accent} />
-                <Pill label={t.purchases.status.pending} tone="muted" />
-              </View>
-              <Text style={ui.h2}>{t.track.pending}</Text>
-              <Text style={ui.muted}>{t.track.pendingHint}</Text>
-              <Text style={ui.small}>{t.track.pendingStayHint}</Text>
-            </>
-          )}
-        </View>
-      </View>
-    )
+  const iconBadge = {
+    alignItems: 'center' as const,
+    borderRadius: 24,
+    height: 72,
+    justifyContent: 'center' as const,
+    width: 72,
   }
 
   return (
-    <View style={ui.content}>
-      <View style={ui.card}>
-        {row.status === 'accepted' ? (
+    <ScrollView contentContainerStyle={ui.content}>
+      <StepIndicator active={3} />
+
+      <View style={[ui.card, { alignItems: 'center', gap: 12, paddingVertical: 28 }]}>
+        {!row || row.status === 'pending' ? (
+          timedOut ? (
+            <>
+              <View style={[iconBadge, { backgroundColor: colors.accentSoft }]}>
+                <AppIcon color={colors.accentEmphasis} name="clock" size={32} />
+              </View>
+              <Pill label={t.purchases.status.pending} tone="muted" />
+              <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.stillPending}</Text>
+              <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.stillPendingHint}</Text>
+              <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
+                <AppButton onPress={checkAgain} title={t.track.checkAgain} />
+                <AppButton kind="secondary" onPress={onViewPurchases} title={t.track.viewPurchases} />
+              </View>
+            </>
+          ) : isError && !row ? (
+            <>
+              <View style={[iconBadge, { backgroundColor: colors.downSoft }]}>
+                <AppIcon color={colors.down} name="alert" size={32} />
+              </View>
+              <Text style={[ui.danger, { textAlign: 'center' }]}>{t.track.statusFailed}</Text>
+              <View style={{ marginTop: 8, width: '100%' }}>
+                <AppButton kind="secondary" onPress={checkAgain} title={t.track.checkAgain} />
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={[iconBadge, { backgroundColor: colors.accentSoft }]}>
+                <ActivityIndicator color={colors.accentEmphasis} size="large" />
+              </View>
+              <Pill label={t.purchases.status.pending} tone="muted" />
+              <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.pending}</Text>
+              <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.pendingHint}</Text>
+              <Text style={[ui.small, { textAlign: 'center' }]}>{t.track.pendingStayHint}</Text>
+            </>
+          )
+        ) : row.status === 'accepted' ? (
           <>
+            <View style={[iconBadge, { backgroundColor: colors.upSoft }]}>
+              <AppIcon color={colors.up} name="shield" size={34} />
+            </View>
             <Pill label={t.track.accepted} tone="up" />
-            {row.title ? <Text style={ui.h2}>{row.title}</Text> : null}
+            {row.title ? <Text style={[ui.h2, { textAlign: 'center' }]}>{row.title}</Text> : null}
             {row.observed_price != null ? (
-              <Text style={ui.text}>{t.track.acceptedHint.replace('{price}', formatKurus(row.observed_price))}</Text>
+              <Text style={[ui.muted, { textAlign: 'center' }]}>
+                {t.track.acceptedHint.replace('{price}', formatKurus(row.observed_price))}
+              </Text>
             ) : null}
-            <AppButton onPress={onViewPurchases} title={t.track.viewPurchases} />
-            <AppButton kind="secondary" onPress={onAnother} title={t.track.another} />
+            <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
+              <AppButton onPress={onViewPurchases} title={t.track.viewPurchases} />
+              <AppButton kind="secondary" onPress={onAnother} title={t.track.another} />
+            </View>
           </>
         ) : (
           <>
+            <View style={[iconBadge, { backgroundColor: colors.downSoft }]}>
+              <AppIcon color={colors.down} name="xCircle" size={34} />
+            </View>
             <Pill label={t.track.rejected} tone="down" />
-            <Text style={ui.h2}>{t.track.reasons[row.reason ?? 'internal_error']}</Text>
+            <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.reasons[row.reason ?? 'internal_error']}</Text>
             {row.observed_price != null ? (
-              <Text style={ui.muted}>{t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}</Text>
+              <Text style={[ui.muted, { textAlign: 'center' }]}>
+                {t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}
+              </Text>
             ) : null}
-            <AppButton onPress={onAnother} title={t.track.another} />
+            <View style={{ marginTop: 8, width: '100%' }}>
+              <AppButton onPress={onAnother} title={t.track.another} />
+            </View>
           </>
         )}
       </View>
-    </View>
+    </ScrollView>
   )
 }
 

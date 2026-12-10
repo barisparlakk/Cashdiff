@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
+import { AppIcon } from '@/components/app-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { Pill } from '@/components/pill'
@@ -56,7 +57,7 @@ export function RefundsFeature({ userId }: { userId: string | null }) {
     return (
       <View style={ui.content}>
         <EmptyState title={t.refunds.empty} hint={t.refunds.signInFirst} />
-        <AppButton onPress={() => router.navigate('/settings')} title={t.refunds.openSettings} />
+        <AppButton icon="wallet" onPress={() => router.navigate('/settings')} title={t.refunds.openSettings} />
       </View>
     )
   }
@@ -87,9 +88,14 @@ export function RefundsFeature({ userId }: { userId: string | null }) {
             <Text style={ui.label}>{t.refunds.historyTitle}</Text>
             <Text style={ui.small}>{list.length}</Text>
           </View>
-          {list.map((p) => (
-            <PayoutRow key={p.policyId} market={market.data ?? null} payout={p} />
-          ))}
+          <View style={[ui.card, { gap: 0, paddingHorizontal: 16, paddingVertical: 4 }]}>
+            {list.map((p, idx) => (
+              <View key={p.policyId}>
+                {idx > 0 ? <View style={ui.divider} /> : null}
+                <PayoutRow market={market.data ?? null} payout={p} />
+              </View>
+            ))}
+          </View>
         </>
       ) : (
         <>
@@ -162,28 +168,31 @@ function WalletCard({
   }
 
   return (
-    <View style={ui.card}>
-      <View style={ui.row}>
-        <Text style={ui.label}>{t.refunds.balanceTitle}</Text>
+    <View style={[ui.card, { padding: 14 }]}>
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
+        <View style={ui.iconTile}>
+          <AppIcon color={colors.accentEmphasis} name="wallet" size={19} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={ui.small}>{t.refunds.balanceTitle}</Text>
+          {saved === undefined ? (
+            <ActivityIndicator color={colors.accent} size="small" />
+          ) : saved === null ? (
+            <Text style={ui.small}>{t.refunds.noWallet}</Text>
+          ) : (
+            <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              <Text style={ui.strong}>{shortAddress(saved)}</Text>
+              <SeekerBadge wallet={saved} />
+            </View>
+          )}
+        </View>
         {saved ? (
           <Text style={[ui.h2, { color: colors.accentEmphasis }]}>
             {balance !== undefined ? formatUsdc(balance) : failed ? '—' : '…'}
           </Text>
         ) : null}
       </View>
-      {saved === undefined ? (
-        <ActivityIndicator color={colors.accent} />
-      ) : saved === null ? (
-        <Text style={ui.muted}>{t.refunds.noWallet}</Text>
-      ) : (
-        <>
-          {failed ? <Text style={ui.danger}>{t.refunds.balanceFailed}</Text> : null}
-          <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <Text style={ui.muted}>{shortAddress(saved)}</Text>
-            <SeekerBadge wallet={saved} />
-          </View>
-        </>
-      )}
+      {failed ? <Text style={ui.danger}>{t.refunds.balanceFailed}</Text> : null}
     </View>
   )
 }
@@ -193,20 +202,22 @@ function WorthCard({ failed, market, payouts }: { failed: boolean; market: Marke
   const sum = totals(payouts, market)
   return (
     <View style={ui.card}>
-      <Text style={ui.h2}>{t.refunds.worthTitle}</Text>
+      <View style={{ gap: 4 }}>
+        <Text style={ui.h2}>{t.refunds.worthTitle}</Text>
+        {market && sum.nowKurus !== null ? <Text style={ui.muted}>{t.refunds.worthHint}</Text> : null}
+      </View>
       {market && sum.nowKurus !== null ? (
         <>
-          <Text style={ui.muted}>{t.refunds.worthHint}</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {sum.thenKurus !== null ? <Box label={t.refunds.worthThen} value={formatKurus(sum.thenKurus)} /> : null}
             <Box highlight label={t.refunds.worthNow} value={formatKurus(sum.nowKurus)} />
           </View>
           {sum.diffKurus !== null ? <Verdict diffKurus={sum.diffKurus} /> : null}
           <View style={ui.divider} />
-          <View style={ui.row}>
+          <View style={[ui.row, { flexWrap: 'wrap' }]}>
             <Text style={ui.small}>{t.refunds.rateNow.replace('{rate}', formatKurus(market.kurus_per_usdc))}</Text>
+            <CoinGeckoAttribution attribution={market.attribution} />
           </View>
-          <CoinGeckoAttribution attribution={market.attribution} />
         </>
       ) : failed ? (
         <Text style={ui.muted}>{t.refunds.worthUnavailable}</Text>
@@ -221,31 +232,50 @@ function PayoutRow({ market, payout }: { market: Market | null; payout: Payout }
   const { colors, ui } = useTheme()
   const w = market ? worth(payout, market) : null
   return (
-    <View style={ui.card}>
-      <View style={[ui.row, { alignItems: 'flex-start' }]}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text numberOfLines={2} style={ui.h3}>
-            {payout.title ?? t.refunds.unknownProduct}
-          </Text>
-          <Text style={ui.small}>{t.refunds.paidOn.replace('{date}', localDate(payout.createdAt))}</Text>
-        </View>
-        <Text style={{ color: colors.accentEmphasis, fontFamily: brandFont, fontSize: 18 }}>
+    <View style={{ gap: 6, paddingVertical: 12 }}>
+      <View style={[ui.row, { alignItems: 'center' }]}>
+        <Text numberOfLines={1} style={[ui.strong, { flex: 1 }]}>
+          {payout.title ?? t.refunds.unknownProduct}
+        </Text>
+        <Text style={{ color: colors.accentEmphasis, fontFamily: brandFont, fontSize: 16 }}>
           {formatUsdc(payout.amountUsdc)}
         </Text>
       </View>
-      {w ? (
-        <>
-          <View style={ui.divider} />
-          {w.thenKurus !== null ? <Line label={t.refunds.worthThen} value={formatKurus(w.thenKurus)} /> : null}
-          <Line label={t.refunds.worthNow} value={formatKurus(w.nowKurus)} strong />
-          {w.diffKurus !== null ? <Verdict diffKurus={w.diffKurus} /> : null}
-        </>
-      ) : null}
-      {payout.tx ? (
-        <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(explorerTx(payout.tx!))}>
-          <Text style={ui.link}>{t.refunds.viewTx} ›</Text>
-        </Pressable>
-      ) : null}
+
+      <View style={[ui.row, { flexWrap: 'wrap', gap: 6 }]}>
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
+          <Text style={ui.small}>{t.refunds.paidOn.replace('{date}', localDate(payout.createdAt))}</Text>
+          {payout.tx ? (
+            <Pressable
+              accessibilityLabel={t.refunds.viewTx}
+              accessibilityRole="link"
+              onPress={() => void Linking.openURL(explorerTx(payout.tx!))}
+              style={({ pressed }) => ({
+                alignItems: 'center',
+                flexDirection: 'row',
+                gap: 3,
+                opacity: pressed ? 0.65 : 1,
+              })}
+            >
+              <Text style={[ui.link, { fontSize: 12 }]}>{t.refunds.viewTx}</Text>
+              <AppIcon color={colors.link} name="externalLink" size={12} />
+            </Pressable>
+          ) : null}
+        </View>
+        {w ? (
+          <View style={{ alignItems: 'center', flexDirection: 'row', gap: 4 }}>
+            {w.thenKurus !== null ? (
+              <>
+                <Text style={ui.small}>{formatKurus(w.thenKurus)}</Text>
+                <Text style={ui.small}>→</Text>
+              </>
+            ) : null}
+            <Text style={[ui.small, { color: colors.text, fontWeight: '700' }]}>{formatKurus(w.nowKurus)}</Text>
+          </View>
+        ) : null}
+      </View>
+
+      {w && w.diffKurus !== null ? <Verdict diffKurus={w.diffKurus} /> : null}
     </View>
   )
 }
@@ -266,16 +296,6 @@ function Box({ highlight, label, value }: { highlight?: boolean; label: string; 
     >
       <Text style={ui.small}>{label}</Text>
       <Text style={[ui.h2, { color: highlight ? colors.accentEmphasis : colors.text }]}>{value}</Text>
-    </View>
-  )
-}
-
-function Line({ label, strong, value }: { label: string; strong?: boolean; value: string }) {
-  const { ui } = useTheme()
-  return (
-    <View style={ui.row}>
-      <Text style={ui.muted}>{label}</Text>
-      <Text style={strong ? ui.strong : ui.text}>{value}</Text>
     </View>
   )
 }

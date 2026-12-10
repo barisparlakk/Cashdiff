@@ -7,6 +7,7 @@ import { renderWithProviders } from '@/test/test-utils'
 const state = vi.hoisted(() => ({ session: null as { access_token: string } | null | undefined }))
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }))
 const notice = vi.hoisted(() => vi.fn(async (_title: string | null) => {}))
+const clipboard = vi.hoisted(() => ({ readFromClipboard: vi.fn(async () => '') }))
 
 vi.mock('@/utils/supabase', () => ({
   SUPABASE_URL: 'https://p.supabase.co',
@@ -15,6 +16,7 @@ vi.mock('@/utils/supabase', () => ({
 }))
 vi.mock('expo-router', () => ({ useRouter: () => router }))
 vi.mock('@/features/track/tracking-notice', () => ({ notifyTrackingStarted: notice }))
+vi.mock('@/utils/clipboard', () => clipboard)
 
 const DEMO = 'Şuna bak https://cashdiff-demo-store.vercel.app/p/kulaklik'
 
@@ -36,6 +38,8 @@ describe('TrackFeature', () => {
     vi.stubGlobal('fetch', fetchMock)
     fetchMock.mockClear()
     notice.mockClear()
+    clipboard.readFromClipboard.mockReset()
+    clipboard.readFromClipboard.mockResolvedValue('')
   })
   afterEach(() => vi.unstubAllGlobals())
 
@@ -46,6 +50,15 @@ describe('TrackFeature', () => {
     await fireEvent.press(screen.getByText(/^ayarlara git$/i))
     expect(router.push).toHaveBeenCalledWith({ pathname: '/settings', params: { returnToPurchase: '1' } })
     expect(router.replace).not.toHaveBeenCalled()
+  })
+
+  it('pastes a supported link from the clipboard and advances to step 2', async () => {
+    clipboard.readFromClipboard.mockResolvedValue(DEMO)
+    const screen = await renderWithProviders(<TrackFeature />)
+    expect(screen.getByText('1 Link')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Panodan yapıştır' }))
+    expect(await screen.findByText('CashDiff Demo Store')).toBeTruthy()
+    expect(screen.getByLabelText('Ödediğin fiyat (₺)')).toBeTruthy()
   })
 
   it('says a Trendyol link isn’t supported yet and shows no form', async () => {

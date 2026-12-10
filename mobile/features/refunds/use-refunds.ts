@@ -19,7 +19,7 @@ export function usePayouts(userId: string | null) {
 }
 
 /** Enough history to price the oldest payout on the day it was paid. The function caches 365 days. */
-export function useMarket(payouts: Payout[] | undefined) {
+export function useMarket(payouts: Pick<Payout, 'createdAt'>[] | undefined) {
   const days = daysNeeded(payouts ?? [], new Date())
   return useQuery({
     enabled: !!SUPABASE_URL && payouts !== undefined && payouts.length > 0,
