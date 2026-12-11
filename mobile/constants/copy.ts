@@ -42,6 +42,7 @@ export const copy = {
       storeDemo: 'Demo Mağaza',
       empty: 'Henüz takip edilen alışveriş yok.',
       hint: 'Bir mağazadan ürünü paylaş ve CashDiff’i seç. 30 gün içinde fiyatı düşerse farkı USDC olarak öderiz.',
+      loading: 'Alışverişlerin yükleniyor…',
       readFailed: 'Alışverişler okunamadı. Aşağı çekip yenile.',
       paidPrice: 'Ödedin {price}',
       daysLeft: '{days} gün kaldı',
@@ -58,6 +59,7 @@ export const copy = {
     watched: {
       title: 'CashDiff’in izlediği fiyatlar',
       hint: 'Son 30 günde TL ve dolar fiyatı.',
+      loading: 'İzlenen fiyatlar yükleniyor…',
       store: { vatan: 'Vatan Bilgisayar', mediamarkt: 'MediaMarkt', amazon: 'Amazon' },
     },
     product: {
@@ -92,6 +94,7 @@ export const copy = {
       notConfigured: 'Bu sürümde sunucu ayarları eksik.',
       signInFirst: 'İadelerini görmek için Ayarlar’dan giriş yap.',
       openSettings: 'Ayarlara git',
+      loading: 'İadelerin yükleniyor…',
       readFailed: 'İadeler okunamadı. Aşağı çekip yenile.',
       balanceTitle: 'Cüzdanındaki USDC',
       balanceFailed: 'Bakiye okunamadı.',
@@ -106,6 +109,7 @@ export const copy = {
       worthGain: 'USDC sayesinde {diff} daha fazla',
       worthLoss: 'Lira olarak tutmak {diff} daha iyi olurdu',
       worthSame: 'Aynı değerde',
+      worthLoading: 'Kur verisi yükleniyor…',
       worthUnavailable: 'Kur verisi şu an alınamadı. İadelerin aşağıda.',
       paidOn: '{date} ödendi',
       unknownProduct: 'Ürün',
@@ -294,6 +298,7 @@ export const copy = {
       storeDemo: 'Demo Store',
       empty: 'No tracked purchases yet.',
       hint: 'Share a product from a store app and pick CashDiff. If the price drops within 30 days, we pay the difference in USDC.',
+      loading: 'Loading your purchases…',
       readFailed: 'Couldn’t read your purchases. Pull down to refresh.',
       paidPrice: 'Paid {price}',
       daysLeft: '{days} days left',
@@ -310,6 +315,7 @@ export const copy = {
     watched: {
       title: 'Prices CashDiff watches',
       hint: 'Last 30 days in lira and dollars.',
+      loading: 'Loading watched prices…',
       store: { vatan: 'Vatan Bilgisayar', mediamarkt: 'MediaMarkt', amazon: 'Amazon' },
     },
     product: {
@@ -344,6 +350,7 @@ export const copy = {
       notConfigured: 'This build is missing its server settings.',
       signInFirst: 'Sign in from Settings to see your refunds.',
       openSettings: 'Open Settings',
+      loading: 'Loading your refunds…',
       readFailed: 'Couldn’t read your refunds. Pull down to refresh.',
       balanceTitle: 'USDC in your wallet',
       balanceFailed: 'Couldn’t read the balance.',
@@ -358,6 +365,7 @@ export const copy = {
       worthGain: '{diff} more thanks to USDC',
       worthLoss: 'Keeping it in lira would be {diff} better',
       worthSame: 'The same value',
+      worthLoading: 'Loading exchange rate…',
       worthUnavailable: 'The exchange rate isn’t available right now. Your refunds are below.',
       paidOn: 'Paid {date}',
       unknownProduct: 'Product',
