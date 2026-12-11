@@ -13,3 +13,10 @@ export function easProjectId(config: {
 export function isRefundPush(data: unknown): boolean {
   return !!data && typeof data === 'object' && (data as { type?: unknown }).type === 'refund'
 }
+
+/** The policy id carried by a refund push, or null when missing. */
+export function refundPushPolicyId(data: unknown): string | null {
+  if (!isRefundPush(data)) return null
+  const id = (data as { policy_id?: unknown }).policy_id
+  return typeof id === 'string' && id.length > 0 ? id : null
+}

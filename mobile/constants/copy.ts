@@ -112,6 +112,13 @@ export const copy = {
       viewTx: 'İşlemi gör',
       rateNow: 'Bugünkü kur: 1 USDC = {rate}',
     },
+    celebration: {
+      eyebrow: 'İade cüzdanında',
+      headline: '{amount} geri kazandın',
+      subtitle: 'Fiyat düştü, fark cüzdanına USDC olarak ödendi.',
+      viewExplorer: 'Solana Explorer’da gör',
+      done: 'Tamam',
+    },
     settings: {
       title: 'Ayarlar',
       sections: {
@@ -356,6 +363,13 @@ export const copy = {
       unknownProduct: 'Product',
       viewTx: 'View transaction',
       rateNow: 'Today’s rate: 1 USDC = {rate}',
+    },
+    celebration: {
+      eyebrow: 'Refund in your wallet',
+      headline: 'You saved {amount}',
+      subtitle: 'The price dropped — the difference arrived in your wallet in USDC.',
+      viewExplorer: 'View on Solana Explorer',
+      done: 'Done',
     },
     settings: {
       title: 'Settings',

@@ -8,6 +8,7 @@ import { AppProviders } from '@/components/app-providers'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
 import { PushRegistrar } from '@/features/push/push-feature'
+import { PayoutCelebrationHost } from '@/features/refunds/payout-celebration'
 import { statusBarStyleFor } from '@/features/theme/theme-logic'
 import { useTheme } from '@/features/theme/theme-provider'
 import { ShareIntentRouter } from '@/features/track/share-intent-router'
@@ -38,6 +39,7 @@ function RootNavigator() {
       </Stack>
       <ShareIntentRouter />
       <PushRegistrar />
+      <PayoutCelebrationHost />
       <StatusBar style={statusBarStyleFor(resolved)} />
     </WelcomeProvider>
   )
