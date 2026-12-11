@@ -101,7 +101,6 @@ These block each other, so lock them first and write them in `docs/INTERFACES.md
 - **Daily 10-min sync** (evening): what's done, what's blocked, any interface changes.
 - Interface changes go in `docs/INTERFACES.md` first, then code.
 - Secrets only in `.env` (gitignored), `.env.example` committed. Agent key never in the repo.
-- **Never add AI attribution** (Co-Authored-By, "Generated with Claude Code") to commits, PRs or files.
 - If a phase checkpoint slips, cut scope from Phase 3 (real stores, pool page), never from the demo path.
 
 ## Critical path

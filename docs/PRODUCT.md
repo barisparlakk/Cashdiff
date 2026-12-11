@@ -13,7 +13,7 @@
 ## Context
 
 - **Event:** Dev3pack Global Hackathon (Solana, university). Runs **Nov 27–29, 2026**, submission **Sunday Nov 29**.
-- **Team:** 2 developers, both building with Claude Code.
+- **Team:** 2 developers.
 - **Market:** Turkish e-commerce first (Hepsiburada, Trendyol, etc.). English brand, Turkish UI and slogans.
 - **Status (Nov 14, 2026):** GitHub repo created; "Coming soon" page on Vercel. No product code yet.
 - **Network:** Solana **devnet** for the hackathon. Optional tiny mainnet layer later (see "Real users").
@@ -197,7 +197,6 @@ Extension detects a purchase on the demo store → policy appears in the dashboa
 
 ## Engineering conventions
 
-- **Never add AI attribution** (Co-Authored-By, "Generated with Claude Code") to commits, PRs or files. Claude must not appear as a contributor.
 - Secrets only in `.env` (gitignored) with `.env.example` committed: Supabase URL/service key, LLM key, agent signing key. Never commit keys.
 - Repo is private during development, public before submission.
 - Keep code simple and readable; short README per folder.
