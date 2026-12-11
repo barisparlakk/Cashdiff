@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { readMarket } from '@/features/refunds/refunds-api'
-import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from '@/utils/supabase'
+import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL, useSession } from '@/utils/supabase'
 import { readObservations, readPurchase, readPurchases, readWatched } from './product-api'
 import { daysToCover, Observation } from './product-logic'
 
@@ -15,11 +15,20 @@ export function usePurchases(userId: string | null) {
 }
 
 export function usePurchase(policyId: string | undefined) {
-  return useQuery({
-    enabled: !!supabase && !!policyId,
-    queryKey: ['purchase', policyId],
+  const session = useSession()
+  const userId = session?.user.id
+  const query = useQuery({
+    enabled: !!supabase && !!policyId && !!userId,
+    queryKey: ['purchase', userId, policyId],
     queryFn: () => readPurchase(supabase!, policyId!),
   })
+  return {
+    data: query.data,
+    isPending: query.isPending,
+    isError: query.isError,
+    refetch: query.refetch,
+    signedOut: session === null,
+  }
 }
 
 export function useObservations(productId: string | undefined) {

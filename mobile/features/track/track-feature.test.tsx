@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from '@testing-library/react-native'
+import { act, cleanup, fireEvent, waitFor } from '@testing-library/react-native'
 import { useEffect, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TrackFeature } from '@/features/track/track-feature'
@@ -48,7 +48,7 @@ vi.mock('@/utils/supabase', () => ({
     auth: {
       signInWithWeb3: async () => {
         state.setSession({ access_token: 'wallet-token', user: { id: 'user-1' } })
-        return { data: { user: { id: 'user-1' } }, error: null }
+        return { data: { user: { id: 'user-1' }, session: { access_token: 'wallet-token' } }, error: null }
       },
     },
     from: () => ({
@@ -88,7 +88,7 @@ describe('TrackFeature', () => {
   })
 
   beforeEach(() => {
-    state.session = { access_token: 'user-token' }
+    state.session = { access_token: 'user-token', user: { id: 'user-1' } }
     proof.result = {
       ok: true,
       proof: {
@@ -165,6 +165,17 @@ describe('TrackFeature', () => {
     expect(fetchMock).not.toHaveBeenCalled()
     expect(screen.getByLabelText('Ödediğin fiyat (₺)').props.value).toBe('12.999,90')
     expect(screen.getByLabelText('Sipariş numarası').props.value).toBe('CD-1042')
+  })
+
+  it('drops a prefilled order when the signed-in shopper changes', async () => {
+    const screen = await renderWithProviders(
+      <TrackFeature sharedText={DEMO} initialOrder="CD-100" initialPriceKurus="1500" />,
+    )
+    expect(screen.getByDisplayValue('CD-100')).toBeTruthy()
+    await act(() => state.setSession({ access_token: 'next-token', user: { id: 'next-user' } }))
+    expect(screen.queryByDisplayValue('CD-100')).toBeNull()
+    expect(screen.getByText('1 Link')).toBeTruthy()
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('pastes a supported link from the clipboard and advances to step 2', async () => {
@@ -257,7 +268,7 @@ describe('TrackFeature', () => {
 
 describe('TrackFeature from the demo store’s order page', () => {
   it('arrives with the product summary, order number, and price filled in', async () => {
-    state.session = { access_token: 'user-token' }
+    state.session = { access_token: 'user-token', user: { id: 'user-1' } }
     const screen = await renderWithProviders(
       <TrackFeature sharedText={DEMO} initialOrder="CD-1042" initialPriceKurus="1299990" />,
     )

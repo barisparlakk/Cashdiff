@@ -94,6 +94,7 @@ describe('PayoutCelebrationWatcher', () => {
       // 10 USDC * 5100 kuruş/USDC = 510,00 ₺
       await waitFor(() => expect(screen.getByText('510,00 ₺ geri kazandın')).toBeTruthy())
       expect(screen.getByText('10,00 USDC')).toBeTruthy()
+      expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
       expect(screen.getByText('Kablosuz Kulaklık')).toBeTruthy()
       expect(mocks.haptic).toHaveBeenCalledWith('success')
 

@@ -25,7 +25,7 @@ export function WalletAccount({
   userId,
 }: {
   hint?: string
-  onSignedIn?: () => void
+  onSignedIn?: (accessToken: string) => void
   userId: string | null
 }) {
   const { colors, ui } = useTheme()
@@ -53,9 +53,7 @@ export function WalletAccount({
         message: proof.message,
         signature: proof.signature,
       })
-      if (authError || !data.user) {
-        // GoTrue's text says which check failed (provider off, URI not allowed, message too old…).
-        console.warn('web3 sign-in', authError?.message ?? 'no user')
+      if (authError || !data.user || !data.session?.access_token) {
         return setError(t.settings.walletSignInFailed)
       }
 
@@ -66,7 +64,7 @@ export function WalletAccount({
         await signOutAndForgetPush()
         return setError(saveError === 'taken' ? t.settings.walletTaken : t.settings.walletSaveFailed)
       }
-      onSignedIn?.()
+      onSignedIn?.(data.session.access_token)
     } finally {
       setBusy(false)
     }

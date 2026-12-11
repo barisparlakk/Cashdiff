@@ -33,7 +33,7 @@ vi.mock('@/utils/supabase', () => ({
     auth: {
       signInWithWeb3: async (creds: unknown) => {
         db.calls.web3.push(creds)
-        return db.web3
+        return { ...db.web3, data: { ...db.web3.data, session: { access_token: 'wallet-token' } } }
       },
     },
     from: () => ({

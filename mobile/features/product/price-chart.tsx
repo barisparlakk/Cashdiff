@@ -65,7 +65,7 @@ export function PriceChart({ points, tryLabel, usdLabel }: { points: Point[]; tr
           </Svg>
         ) : null}
       </View>
-      <View style={{ flexDirection: 'row', gap: 16 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
         <Legend color={colors.chartTry} label={tryLabel} textColor={colors.muted} />
         <Legend color={colors.chartUsd} label={usdLabel} textColor={colors.muted} />
       </View>
