@@ -1,5 +1,5 @@
-import { Stack } from 'expo-router'
-import { ShareIntentProvider } from 'expo-share-intent'
+import { Stack, usePathname } from 'expo-router'
+import { ShareIntentProvider, useShareIntentContext } from 'expo-share-intent'
 import { StatusBar } from 'expo-status-bar'
 import * as SystemUI from 'expo-system-ui'
 import { useEffect } from 'react'
@@ -11,16 +11,19 @@ import { PushRegistrar } from '@/features/push/push-feature'
 import { statusBarStyleFor } from '@/features/theme/theme-logic'
 import { useTheme } from '@/features/theme/theme-provider'
 import { ShareIntentRouter } from '@/features/track/share-intent-router'
+import { WelcomeProvider } from '@/features/welcome/welcome-provider'
 
 function RootNavigator() {
   const { colors, resolved } = useTheme()
+  const { hasShareIntent } = useShareIntentContext()
+  const pathname = usePathname()
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {})
   }, [colors.bg])
 
   return (
-    <>
+    <WelcomeProvider hasShareIntent={hasShareIntent} initialPathname={pathname}>
       <Stack
         screenOptions={{
           contentStyle: { backgroundColor: colors.bg },
@@ -36,7 +39,7 @@ function RootNavigator() {
       <ShareIntentRouter />
       <PushRegistrar />
       <StatusBar style={statusBarStyleFor(resolved)} />
-    </>
+    </WelcomeProvider>
   )
 }
 
