@@ -12,6 +12,7 @@ import { normalizePermissionStatus, NotificationPermissionState } from '@/featur
 import { requestNotificationPermissionAndRegister } from '@/features/push/push-register'
 import { THEME_OPTIONS, ThemePreference } from '@/features/theme/theme-logic'
 import { useTheme } from '@/features/theme/theme-provider'
+import { useWelcome } from '@/features/welcome/welcome-provider'
 import { ProfileCard, SettingsGroup, SettingsListCard, SettingsRow } from './settings-list'
 
 export { ProfileCard, SettingsGroup, SettingsListCard, SettingsRow }
@@ -143,6 +144,7 @@ export function NotificationsCard() {
 
 export function HelpPrivacyCard() {
   const { colors, ui } = useTheme()
+  const { replayWelcome } = useWelcome()
   const version = Constants.expoConfig?.version ?? '1.0.0'
   const items = [
     { label: t.settings.legalFaq, url: LEGAL_URLS.faq },
@@ -154,9 +156,10 @@ export function HelpPrivacyCard() {
   return (
     <>
       <SettingsListCard>
-        {items.map((item, idx) => (
+        <SettingsRow label={t.settings.replayWelcome} onPress={replayWelcome} />
+        {items.map((item) => (
           <View key={item.label}>
-            {idx > 0 ? <View style={ui.divider} /> : null}
+            <View style={ui.divider} />
             <SettingsRow
               accessibilityRole="link"
               label={item.label}

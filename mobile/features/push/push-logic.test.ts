@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { saveToken, signOutAndForget, TOKEN_KEY, type KeyValue } from '@/features/push/push-api'
-import { easProjectId, isRefundPush } from '@/features/push/push-logic'
+import { easProjectId, isRefundPush, refundPushPolicyId } from '@/features/push/push-logic'
 
 const TOKEN = 'ExponentPushToken[abc]'
 
@@ -22,6 +22,15 @@ describe('isRefundPush', () => {
     expect(isRefundPush({ type: 'other' })).toBe(false)
     expect(isRefundPush(null)).toBe(false)
     expect(isRefundPush('refund')).toBe(false)
+  })
+})
+
+describe('refundPushPolicyId', () => {
+  it('extracts the policy_id from a refund push and returns null otherwise', () => {
+    expect(refundPushPolicyId({ type: 'refund', policy_id: 'pol-123' })).toBe('pol-123')
+    expect(refundPushPolicyId({ type: 'refund', policy_id: '' })).toBeNull()
+    expect(refundPushPolicyId({ type: 'other', policy_id: 'pol-123' })).toBeNull()
+    expect(refundPushPolicyId(null)).toBeNull()
   })
 })
 

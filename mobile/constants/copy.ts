@@ -3,6 +3,27 @@
 export const copy = {
   tr: {
     brand: { network: 'Devnet' },
+    welcome: {
+      skip: 'Geç',
+      next: 'İleri',
+      start: 'Başla',
+      getWallet: 'Phantom’u indir',
+      stepOf: '{current} / {total}',
+      cards: [
+        {
+          title: 'Fiyat düşerse farkı geri al',
+          body: 'Alışverişini koru. 30 gün içinde fiyatı düşerse aradaki farkı geri alırsın.',
+        },
+        {
+          title: 'İade cüzdanına USDC olarak gelir',
+          body: 'İade otomatik olarak Solana cüzdanına ödenir. Cüzdanınla giriş yaparsın; e-posta ya da şifre gerekmez, imza ücretsizdir.',
+        },
+        {
+          title: 'Başlamadan önce',
+          body: 'Bir Solana cüzdanı gerekir (Seeker Wallet, Phantom veya Solflare). Uygulama devnet üzerinde çalışır: Phantom’da Ayarlar > Geliştirici Ayarları’ndan Testnet modunu aç.',
+        },
+      ],
+    },
     tabs: { purchases: 'Alışverişler', refunds: 'İadeler', settings: 'Ayarlar' },
     purchases: {
       title: 'Alışverişler',
@@ -91,6 +112,13 @@ export const copy = {
       viewTx: 'İşlemi gör',
       rateNow: 'Bugünkü kur: 1 USDC = {rate}',
     },
+    celebration: {
+      eyebrow: 'İade cüzdanında',
+      headline: '{amount} geri kazandın',
+      subtitle: 'Fiyat düştü, fark cüzdanına USDC olarak ödendi.',
+      viewExplorer: 'Solana Explorer’da gör',
+      done: 'Tamam',
+    },
     settings: {
       title: 'Ayarlar',
       sections: {
@@ -145,6 +173,7 @@ export const copy = {
       },
       notificationsOpenOs: 'Sistem ayarlarını aç',
       notificationsEnable: 'Bildirimleri aç',
+      replayWelcome: 'Tanıtımı tekrar göster',
       legalFaq: 'Sıkça sorulan sorular',
       legalTerms: 'Kullanım koşulları',
       legalPrivacy: 'Gizlilik politikası (KVKK)',
@@ -226,6 +255,27 @@ export const copy = {
   },
   en: {
     brand: { network: 'Devnet' },
+    welcome: {
+      skip: 'Skip',
+      next: 'Next',
+      start: 'Start',
+      getWallet: 'Get Phantom',
+      stepOf: '{current} / {total}',
+      cards: [
+        {
+          title: 'Get the difference if the price drops',
+          body: 'Protect a purchase. If the price drops within 30 days, you get the difference back.',
+        },
+        {
+          title: 'Refunds arrive in your wallet as USDC',
+          body: 'Refunds arrive automatically in your Solana wallet. Sign in with your wallet — no email or password, and signing is free.',
+        },
+        {
+          title: 'Before you start',
+          body: 'You need a Solana wallet (Seeker Wallet, Phantom or Solflare). The app runs on devnet: in Phantom, turn on Testnet mode in Settings > Developer Settings.',
+        },
+      ],
+    },
     tabs: { purchases: 'Purchases', refunds: 'Refunds', settings: 'Settings' },
     purchases: {
       title: 'Purchases',
@@ -314,6 +364,13 @@ export const copy = {
       viewTx: 'View transaction',
       rateNow: 'Today’s rate: 1 USDC = {rate}',
     },
+    celebration: {
+      eyebrow: 'Refund in your wallet',
+      headline: 'You saved {amount}',
+      subtitle: 'The price dropped — the difference arrived in your wallet in USDC.',
+      viewExplorer: 'View on Solana Explorer',
+      done: 'Done',
+    },
     settings: {
       title: 'Settings',
       sections: {
@@ -368,6 +425,7 @@ export const copy = {
       },
       notificationsOpenOs: 'Open system settings',
       notificationsEnable: 'Enable notifications',
+      replayWelcome: 'Show intro again',
       legalFaq: 'Frequently asked questions',
       legalTerms: 'Terms of use',
       legalPrivacy: 'Privacy policy',

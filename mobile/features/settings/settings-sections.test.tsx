@@ -5,6 +5,8 @@ import { Linking } from 'react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppearanceCard, HelpPrivacyCard, LEGAL_URLS, NotificationsCard } from '@/features/settings/settings-sections'
 import { THEME_STORAGE_KEY } from '@/features/theme/theme-logic'
+import { WELCOME_STORAGE_KEY } from '@/features/welcome/welcome-logic'
+import { WelcomeProvider } from '@/features/welcome/welcome-provider'
 import { renderWithProviders } from '@/test/test-utils'
 
 const notif = vi.hoisted(() => ({
@@ -80,5 +82,18 @@ describe('Settings sections', () => {
 
     expect(screen.getByText('CashDiff v1.0.0 · Devnet')).toBeTruthy()
     openURL.mockRestore()
+  })
+
+  it('replays the welcome cards when tapping Tanıtımı tekrar göster in HelpPrivacyCard', async () => {
+    await AsyncStorage.setItem(WELCOME_STORAGE_KEY, '1')
+    const screen = await renderWithProviders(
+      <WelcomeProvider initialUrl={null}>
+        <HelpPrivacyCard />
+      </WelcomeProvider>,
+    )
+
+    expect(screen.queryByText('Fiyat düşerse farkı geri al')).toBeNull()
+    await fireEvent.press(screen.getByRole('button', { name: 'Tanıtımı tekrar göster' }))
+    await waitFor(() => expect(screen.getByText('Fiyat düşerse farkı geri al')).toBeTruthy())
   })
 })
