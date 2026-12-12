@@ -681,3 +681,327 @@ html .hero-sum > .ledger .ledger-total-usdc {
     position: static;
   }
 }
+
+/* Seeker-first landing additions: mobile nav, live pool strip, Seeker section, footer. */
+html .home-header {
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.home-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.home-mobile-nav {
+  display: none;
+  width: 100%;
+}
+
+.home-mobile-nav summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 14px;
+  background: var(--tile);
+  color: var(--fg);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.home-mobile-nav summary::-webkit-details-marker {
+  display: none;
+}
+
+.home-mobile-nav summary::after {
+  content: "";
+  flex: none;
+  border-left: 0.28em solid transparent;
+  border-right: 0.28em solid transparent;
+  border-top: 0.42em solid var(--yellow);
+  transition: transform 0.15s ease;
+}
+
+.home-mobile-nav[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.home-mobile-nav summary:hover {
+  background: var(--tile-2);
+}
+
+.home-mobile-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  padding: 0.65rem;
+  border-radius: 16px;
+  background: var(--tile);
+}
+
+.home-mobile-links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 10px;
+  color: var(--fg);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-mobile-links a:hover,
+.home-mobile-links a:focus-visible {
+  background: var(--tile-2);
+}
+
+@media (max-width: 920px) {
+  html .home-nav {
+    display: none;
+  }
+
+  .home-header-controls {
+    margin-left: auto;
+  }
+
+  .home-mobile-nav {
+    display: block;
+  }
+}
+
+:where(.home-page) .home-eyebrow {
+  display: inline-block;
+  margin: 0 0 0.9rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(11, 31, 58, 0.1);
+  color: var(--navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+:where(.home-page) .home-hero-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  margin-top: 1.15rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.home-hero-link {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.2em;
+}
+
+/* Compact live pool strip directly below the hero */
+.home-strip {
+  margin-top: 1rem;
+  padding: 1.15rem 1.4rem;
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+
+.home-strip-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem 1.25rem;
+  margin: 0;
+}
+
+.home-strip-stats dt {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.home-strip-stats dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.home-strip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.home-strip-offline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.home-strip-meta a,
+.home-strip-offline a {
+  color: var(--fg);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.22em;
+}
+
+:where(.home-page) .home-section-lead {
+  margin: -0.75rem 0 1.5rem;
+  max-width: 66ch;
+  color: var(--muted);
+}
+
+/* Seeker & Android feature grid and setup card */
+.seeker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seeker-grid li {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+
+:where(.home-page) .seeker-credit {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.seeker-credit a {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.seeker-setup {
+  display: grid;
+  gap: 1.15rem;
+  margin-top: 1rem;
+  padding: 1.6rem;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: #fff;
+  --fg: #fff;
+  --muted: #c3cedd;
+  --line: rgba(255, 255, 255, 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  .seeker-setup {
+    background: var(--tile-2);
+  }
+}
+
+.seeker-setup h3 {
+  color: #fff;
+}
+
+.seeker-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.seeker-setup .btn {
+  border-radius: 999px;
+  padding: 0.75rem 1.3rem;
+}
+
+.seeker-setup .btn.btn-quiet {
+  background: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+}
+
+.seeker-setup .btn.btn-quiet:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+
+.seeker-setup :focus-visible {
+  outline-color: var(--yellow);
+}
+
+.seeker-setup-link {
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.22em;
+}
+
+:where(.home-page) .drop-rule-note {
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  color: var(--fg);
+}
+
+.drop-rule-note a {
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.home-footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+html .home-footer-links {
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+}
+
+@media (max-width: 760px) {
+  .home-strip-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seeker-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html .home-footer-links {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .home-mobile-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -4,7 +4,7 @@ import { DEFAULT_CAP_USDC, estimatePayout, formatDate, formatTry, formatUsdc, fo
 import type { Drop } from "@/lib/progress";
 import { explorerUrl } from "@/lib/solana";
 import type { Lang } from "../i18n-copy";
-import { DEMO_STORE_URL, type DashCopy, type Reason, type Status } from "./copy";
+import { demoStoreUrl, type DashCopy, type Reason, type Status } from "./copy";
 import PriceChart from "./PriceChart";
 
 export default function Purchases({
@@ -39,7 +39,7 @@ export default function Purchases({
         <div className="empty">
           <p className="empty-title">{t.emptyTitle}</p>
           <p>{t.emptyBody}</p>
-          <a className="btn" href={DEMO_STORE_URL} target="_blank" rel="noreferrer">
+          <a className="btn" href={demoStoreUrl(lang)} target="_blank" rel="noreferrer">
             {t.openDemo}
           </a>
         </div>
