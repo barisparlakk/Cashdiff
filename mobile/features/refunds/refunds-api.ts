@@ -17,10 +17,12 @@ type ClaimRow = {
 }
 
 /** Confirmed payouts, newest first. Throws on a read error so the screen can say so. */
-export async function readPayouts(db: SupabaseClient): Promise<Payout[]> {
+export async function readPayouts(db: SupabaseClient, userId: string): Promise<Payout[]> {
   const { data, error } = await db
     .from('claims')
-    .select('policy_id, amount_usdc, tx_signature, created_at, policies(store, products(title))')
+    // An inner join also removes claims whose policy belongs to a different account.
+    .select('policy_id, amount_usdc, tx_signature, created_at, policies!inner(store, products(title))')
+    .eq('policies.user_id', userId)
     .eq('status', 'confirmed')
     .order('created_at', { ascending: false })
   if (error) throw new Error(error.message)

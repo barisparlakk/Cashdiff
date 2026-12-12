@@ -60,15 +60,25 @@ function toPurchase(r: PolicyRow): Purchase {
 }
 
 /** The user's protected purchases, newest first. */
-export async function readPurchases(db: SupabaseClient): Promise<Purchase[]> {
-  const { data, error } = await db.from('policies').select(SELECT).order('created_at', { ascending: false })
+export async function readPurchases(db: SupabaseClient, userId: string): Promise<Purchase[]> {
+  // RLS uses the session at send time. Also restrict reads to the account in the query key.
+  const { data, error } = await db
+    .from('policies')
+    .select(SELECT)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
   if (error) throw new Error(error.message)
   return (data as unknown as PolicyRow[]).map(toPurchase)
 }
 
 /** One of the user's purchases, or null when it isn't theirs or doesn't exist. */
-export async function readPurchase(db: SupabaseClient, policyId: string): Promise<Purchase | null> {
-  const { data, error } = await db.from('policies').select(SELECT).eq('id', policyId).maybeSingle()
+export async function readPurchase(db: SupabaseClient, userId: string, policyId: string): Promise<Purchase | null> {
+  const { data, error } = await db
+    .from('policies')
+    .select(SELECT)
+    .eq('user_id', userId)
+    .eq('id', policyId)
+    .maybeSingle()
   if (error) throw new Error(error.message)
   return data ? toPurchase(data as unknown as PolicyRow) : null
 }

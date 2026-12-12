@@ -24,12 +24,14 @@ const state = vi.hoisted(() => {
   }
 })
 const proof = vi.hoisted(() => ({
+  waitForProof: vi.fn(async () => {}),
   result: {
     ok: true,
     proof: { address: '', message: 'www.cashdiff.com wants you to sign in…', signature: new Uint8Array(64).fill(7) },
   } as { ok: boolean; proof?: { address: string; message: string; signature: Uint8Array }; error?: string },
 }))
 const db = vi.hoisted(() => ({
+  waitForSave: vi.fn(async () => {}),
   update: { data: [{ id: 'user-1' }] as unknown[] | null, error: null as { code?: string; message: string } | null },
 }))
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }))
@@ -55,7 +57,10 @@ vi.mock('@/utils/supabase', () => ({
       select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { wallet_address: null }, error: null }) }) }),
       update: () => ({
         eq: () => ({
-          select: async () => db.update,
+          select: async () => {
+            await db.waitForSave()
+            return db.update
+          },
         }),
       }),
     }),
@@ -67,7 +72,10 @@ vi.mock('@/utils/supabase', () => ({
   },
 }))
 vi.mock('@/features/wallet/use-wallet-proof', () => ({
-  useWalletProof: () => async () => proof.result,
+  useWalletProof: () => async () => {
+    await proof.waitForProof()
+    return proof.result
+  },
   proofErrorText: () => 'proof failed',
 }))
 vi.mock('@/features/push/push-feature', () => ({ signOutAndForgetPush: signOut }))
@@ -98,6 +106,8 @@ describe('TrackFeature', () => {
       },
     }
     db.update = { data: [{ id: 'user-1' }], error: null }
+    db.waitForSave.mockClear()
+    proof.waitForProof.mockClear()
     rows = [
       { status: 'pending', reason: null, observed_price: null },
       { status: 'accepted', reason: null, observed_price: 1_299_990, policies: { products: { title: 'Kulaklık' } } },
@@ -125,7 +135,9 @@ describe('TrackFeature', () => {
     expect(screen.queryByText(/Ayarlar’dan giriş yap/)).toBeNull()
     expect(screen.queryByText(/^ayarlara git$/i)).toBeNull()
 
+    await fireEvent.changeText(screen.getByLabelText('Ürün linki'), 'https://cashdiff-demo-store.vercel.app')
     await fireEvent.changeText(screen.getByLabelText('Ürün linki'), DEMO)
+    await fireEvent.press(screen.getByText('Sipariş bilgilerine geç'))
     expect(await screen.findByText('CashDiff Demo Store')).toBeTruthy()
     await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
     await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
@@ -152,6 +164,55 @@ describe('TrackFeature', () => {
     })
   })
 
+  it('locks the form while the wallet is open, then submits the unchanged draft', async () => {
+    state.session = null
+    let finish!: () => void
+    proof.waitForProof.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finish = resolve
+      }),
+    )
+    const screen = await renderWithProviders(
+      <TrackFeature sharedText={DEMO} initialOrder="CD-100" initialPriceKurus="1500" />,
+    )
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
+    await vi.waitFor(() => expect(proof.waitForProof).toHaveBeenCalledOnce())
+    // While the wallet is open: no second Koru, no link change, no edits.
+    expect(screen.queryByText(/^koru$/i)).toBeNull()
+    await fireEvent.press(screen.getByLabelText('Değiştir'))
+    expect(screen.queryByLabelText('Ürün linki')).toBeNull()
+    expect(screen.getByLabelText('Sipariş numarası').props.editable).toBe(false)
+    await act(async () => finish())
+    const creates = () => fetchMock.mock.calls.filter(([url]) => url.endsWith('/functions/v1/create-policy'))
+    await vi.waitFor(() => expect(creates()).toHaveLength(1))
+    expect(String(creates()[0][1]?.body)).toContain('CD-100')
+  })
+
+  it('keeps Koru hidden until the payout wallet is saved', async () => {
+    state.session = null
+    let finish!: () => void
+    db.waitForSave.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finish = resolve
+      }),
+    )
+    const screen = await renderWithProviders(
+      <TrackFeature sharedText={DEMO} initialOrder="CD-100" initialPriceKurus="1500" />,
+    )
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
+    await vi.waitFor(() => expect(db.waitForSave).toHaveBeenCalledOnce())
+    // The session exists now, but the wallet isn't saved yet: nothing can be sent.
+    expect(screen.queryByText(/^koru$/i)).toBeNull()
+    expect(screen.getByLabelText('Sipariş numarası').props.editable).toBe(false)
+    expect(fetchMock).not.toHaveBeenCalled()
+    await act(async () => finish())
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.calls.filter(([url]) => url.endsWith('/functions/v1/create-policy'))).toHaveLength(1),
+    )
+  })
+
   it('keeps entered details on step 2 when inline wallet sign-in fails', async () => {
     state.session = null
     proof.result = { ok: false, error: 'declined' }
@@ -165,6 +226,23 @@ describe('TrackFeature', () => {
     expect(fetchMock).not.toHaveBeenCalled()
     expect(screen.getByLabelText('Ödediğin fiyat (₺)').props.value).toBe('12.999,90')
     expect(screen.getByLabelText('Sipariş numarası').props.value).toBe('CD-1042')
+  })
+
+  it('keeps the order for the same link but drops it when a different product is pasted', async () => {
+    const screen = await renderWithProviders(
+      <TrackFeature sharedText={DEMO} initialOrder="CD-100" initialPriceKurus="1500" />,
+    )
+    await fireEvent.press(screen.getByLabelText('Değiştir'))
+    await fireEvent.changeText(screen.getByLabelText('Ürün linki'), DEMO.trim().split(' ').pop()!)
+    await fireEvent.press(screen.getByText('Sipariş bilgilerine geç'))
+    expect(screen.getByDisplayValue('CD-100')).toBeTruthy()
+    expect(screen.getByText('Sipariş bilgileri dolduruldu')).toBeTruthy()
+    await fireEvent.press(screen.getByLabelText('Değiştir'))
+    clipboard.readFromClipboard.mockResolvedValue(DEMO.replace('kulaklik', 'telefon'))
+    await fireEvent.press(screen.getByRole('button', { name: 'Panodan yapıştır' }))
+    expect(screen.getByLabelText('Sipariş numarası').props.value).toBe('')
+    expect(screen.getByLabelText('Ödediğin fiyat (₺)').props.value).toBe('')
+    expect(screen.queryByText('Sipariş bilgileri dolduruldu')).toBeNull()
   })
 
   it('drops a prefilled order when the signed-in shopper changes', async () => {

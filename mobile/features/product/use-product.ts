@@ -9,7 +9,7 @@ export function usePurchases(userId: string | null) {
   return useQuery({
     enabled: !!supabase && !!userId,
     queryKey: ['purchases', userId],
-    queryFn: () => readPurchases(supabase!),
+    queryFn: () => readPurchases(supabase!, userId!),
     refetchInterval: 30_000,
   })
 }
@@ -20,7 +20,7 @@ export function usePurchase(policyId: string | undefined) {
   const query = useQuery({
     enabled: !!supabase && !!policyId && !!userId,
     queryKey: ['purchase', userId, policyId],
-    queryFn: () => readPurchase(supabase!, policyId!),
+    queryFn: () => readPurchase(supabase!, userId!, policyId!),
   })
   return {
     data: query.data,
