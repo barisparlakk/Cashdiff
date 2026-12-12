@@ -13,7 +13,7 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 
 Use a current Android build on a Seeker or another Android phone. Check the commit on the [releases page](https://github.com/barisparlakk/Cashdiff/releases) before testing. Older preview builds may have different screens. This demo uses test USDC on Solana devnet.
 
-1. Open **Demo mağazada dene** (Try the demo store) on Home and complete a simulated order. No real payment is needed.
+1. On the **Alışverişler** (Purchases) tab, tap **Demo mağazadan al** (Buy from the demo store) and complete a simulated order. No real payment is needed.
 2. On the order confirmation page, tap **CashDiff uygulamasında koru** (Protect it in the CashDiff app). Check the product, paid price and order number in CashDiff.
 3. Tap **Koru** (Protect). If prompted, sign in with a compatible Solana wallet. In Phantom, enable Testnet mode under Settings → Developer Settings. An unchanged order continues after wallet sign-in.
 4. Wait for **Korunuyor** (Protected). A pending request is still being checked. After a qualifying price drop and payout, open **İadeler** (Refunds) to see the test USDC and transaction link.
