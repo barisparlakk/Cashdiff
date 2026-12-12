@@ -41,7 +41,7 @@ export const copy = {
     hero: {
       eyebrow: "Solana Seeker · Android · Web",
       title: "Fiyat düşerse, farkı cebine.",
-      lead: "Telefonundan ya da masaüstünden alışveriş yap; 30 gün içinde fiyat düşerse CashDiff farkı Solana cüzdanına USDC olarak öder. CoinGecko verisiyle fiyatın gerçekten mi düştüğünü, yoksa sadece liranın mı gerilediğini gör.",
+      lead: "Telefonundan ya da masaüstünden alışveriş yap; 30 gün içinde fiyat düşerse CashDiff farkı Solana cüzdanına USDC olarak öder (şimdilik devnet’te test USDC). CoinGecko verisiyle fiyatın gerçekten mi düştüğünü, yoksa sadece liranın mı gerilediğini gör.",
       androidCta: "Seeker ve Android",
       tryDemo: "Demo mağazada dene",
       openApp: "Masaüstü panelini aç",
@@ -71,7 +71,7 @@ export const copy = {
       features: [
         {
           title: "Mağaza uygulamasından paylaş",
-          body: "Vatan, MediaMarkt veya demo mağazada ürünü açıp Android Paylaş menüsünden CashDiff’i seç ya da ürün bağlantısını yapıştır.",
+          body: "Vatan veya MediaMarkt’ta ürünü açıp Android Paylaş menüsünden CashDiff’i seç ya da ürün bağlantısını yapıştır. Demo mağazada sipariş sayfasındaki “CashDiff uygulamasında koru” düğmesi seni bilgiler dolu olarak uygulamaya geri getirir.",
         },
         {
           title: "Cüzdanla giriş, e-posta yok",
@@ -79,11 +79,11 @@ export const copy = {
         },
         {
           title: "Lira ve dolar bağlamı",
-          body: "Ürün fiyatlarını lira ve dolar olarak karşılaştır; aldığın USDC iadenin ödeme günündeki ve bugünkü lira karşılığını gör.",
+          body: "Ürün fiyatlarını lira ve dolar olarak karşılaştır; aldığın test USDC iadenin ödeme günündeki ve bugünkü lira karşılığını gör.",
         },
         {
           title: "Ödeme anında bildirim",
-          body: "Onaylanan düşüş cüzdanına USDC olarak ödendiğinde telefonuna bildirim gelir; dokunduğunda İadeler sekmesi açılır.",
+          body: "Onaylanan düşüş cüzdanına test USDC olarak ödendiğinde telefonuna bildirim gelir; dokunduğunda İadeler sekmesi açılır.",
         },
       ],
       coingeckoCredit: "Kur verisi: CoinGecko",
@@ -101,7 +101,7 @@ export const copy = {
       steps: [
         {
           title: "Alışverişini paylaş",
-          body: "Seeker veya Android’de ürünü mağaza uygulamasından CashDiff ile paylaş; masaüstünde ise Chrome eklentisiyle sipariş sayfasında “Korumaya al” düğmesine tıkla. Ajan fiyatı mağazada doğrulayıp korumayı Solana’ya yazar.",
+          body: "Seeker veya Android’de ürünü mağaza uygulamasından CashDiff ile paylaş ya da demo mağazanın sipariş sayfasında “CashDiff uygulamasında koru” düğmesine dokun; masaüstünde ise Chrome eklentisiyle sipariş sayfasında “Korumaya al” düğmesine tıkla. Ajan fiyatı mağazada doğrulayıp korumayı Solana’ya yazar.",
         },
         {
           title: "30 gün izleriz",
@@ -109,7 +109,7 @@ export const copy = {
         },
         {
           title: "Fark cüzdanına gelir",
-          body: "Fark, ödeme anındaki kurla USDC’ye çevrilip cüzdanına gönderilir ve Android’de bildirim alırsın. Devnet’te alışveriş başına en fazla 5 test USDC. Mobilde cüzdanınla giriş yapabilir, web panelinde Phantom bağlayabilir veya Google/e-postayla cüzdan açabilirsin.",
+          body: "Fark, ödeme anındaki kurla USDC’ye (devnet’te test USDC) çevrilip cüzdanına gönderilir ve Android’de bildirim alırsın. Devnet’te alışveriş başına en fazla 5 test USDC. Mobilde cüzdanınla giriş yapabilir, web panelinde Phantom bağlayabilir veya Google/e-postayla cüzdan açabilirsin.",
         },
       ],
       chart: {
@@ -157,7 +157,7 @@ export const copy = {
       },
       extension: {
         name: "Chrome eklentisi",
-        body: "Masaüstü tarayıcılar için. Kodu indir, chrome://extensions sayfasında Geliştirici modunu aç, “Paketlenmemiş öğe yükle” ile “extension” klasörünü seç.",
+        body: "Yalnızca masaüstü tarayıcılar için; Android’de CashDiff uygulamasını kullan. Kodu indir, chrome://extensions sayfasında Geliştirici modunu aç, “Paketlenmemiş öğe yükle” ile “extension” klasörünü seç.",
         link: "Kurulum adımları",
       },
     },
@@ -221,6 +221,10 @@ export const copy = {
           a: "Henüz güncel bir APK dosyası yayınlanmadı. Uygulamayı kaynak koddan kurma ve emülatörde çalıştırma adımları GitHub’daki mobil rehberde yer alır; paketlenen sürümler çıktıkça GitHub Sürümler sayfasına eklenir.",
         },
         {
+          q: "Android uygulamasında demo mağazayı nasıl denerim?",
+          a: "Uygulamada Alışverişler sekmesindeki “Demo mağazadan al” ile demo mağazayı aç ve bir demo siparişi ver (gerçek ödeme alınmaz). Sipariş sayfasındaki “CashDiff uygulamasında koru” düğmesine dokununca uygulama “Alışverişi koru” ekranında ürün, fiyat ve sipariş numarası dolu olarak açılır. Chrome eklentisi yalnızca masaüstü içindir.",
+        },
+        {
           q: "CashDiff ücretli mi?",
           a: "Hayır, kullanıcı için ücretsiz. Mağaza, CashDiff üzerinden gelen satış için komisyon öder; bu komisyon havuza girer ve ödemeleri karşılar.",
         },
@@ -234,7 +238,7 @@ export const copy = {
         },
         {
           q: "Fiyat düştü. Ne zaman ödenir?",
-          a: "Normal kuralda fiyatın alıştan sonraki 30 gün içinde düşmesi ve en az 24 saat düşük kalması gerekir. Devnet demo ortamında bu onay aralığı hızlı test için kısaltılabilir (güncel değer havuz sayfasında görünür). Ajan düşüşü ikinci kez onayladığında program farkı hemen cüzdanına gönderir ve Android’de bildirim alırsın.",
+          a: "Normal kuralda fiyatın alıştan sonraki 30 gün içinde düşmesi ve en az 24 saat düşük kalması gerekir. Devnet demo ortamında bu onay aralığı hızlı test için kısaltılabilir (güncel değer havuz sayfasında görünür). Ajan düşüşü ikinci kez onayladığında program farkı test USDC olarak hemen cüzdanına gönderir ve Android’de bildirim alırsın.",
         },
         {
           q: "Ne kadar geri alırım? En düşük fiyat mı ödenir?",
@@ -337,7 +341,7 @@ export const copy = {
     hero: {
       eyebrow: "Solana Seeker · Android · Web",
       title: "Price dropped? Get the diff.",
-      lead: "Shop on your phone or desktop; if the price drops within 30 days, CashDiff pays the difference to your Solana wallet in USDC. CoinGecko data shows whether the price really fell or only the lira moved.",
+      lead: "Shop on your phone or desktop; if the price drops within 30 days, CashDiff pays the difference to your Solana wallet in USDC (test USDC on devnet for now). CoinGecko data shows whether the price really fell or only the lira moved.",
       androidCta: "Seeker & Android",
       tryDemo: "Try the demo store",
       openApp: "Open web dashboard",
@@ -367,7 +371,7 @@ export const copy = {
       features: [
         {
           title: "Share from store apps",
-          body: "Open a product in Vatan, MediaMarkt or the demo store and tap Share to CashDiff — or paste the product link directly in the app.",
+          body: "Open a product in Vatan or MediaMarkt and tap Share to CashDiff, or paste the product link in the app. In the demo store, “Protect it in the CashDiff app” on the order page brings you back to the app with the details filled in.",
         },
         {
           title: "Wallet sign-in, no email",
@@ -375,11 +379,11 @@ export const copy = {
         },
         {
           title: "Lira and dollar context",
-          body: "Compare product prices in TRY and USD over time, and see what each USDC refund was worth in lira on payout day versus today.",
+          body: "Compare product prices in TRY and USD over time, and see what each test USDC refund was worth in lira on payout day versus today.",
         },
         {
           title: "Push alert on payout",
-          body: "When a confirmed drop pays USDC into your wallet, Android sends a push notification that opens straight to your Refunds tab.",
+          body: "When a confirmed drop pays test USDC into your wallet, Android sends a push notification that opens straight to your Refunds tab.",
         },
       ],
       coingeckoCredit: "Data by CoinGecko",
@@ -397,7 +401,7 @@ export const copy = {
       steps: [
         {
           title: "Share your purchase",
-          body: "On Seeker or Android, share the product from the store app to CashDiff; on desktop, click “Protect” on the order page with the Chrome extension. The agent verifies the store price and writes the protection to Solana.",
+          body: "On Seeker or Android, share the product from the store app to CashDiff, or tap “Protect it in the CashDiff app” on the demo store’s order page; on desktop, click “Protect” on the order page with the Chrome extension. The agent verifies the store price and writes the protection to Solana.",
         },
         {
           title: "We watch for 30 days",
@@ -405,7 +409,7 @@ export const copy = {
         },
         {
           title: "The difference lands in your wallet",
-          body: "Converted to USDC at the payout-time rate and sent straight to your wallet, with a push alert on Android. Up to 5 test USDC per purchase on devnet. Sign in with your wallet on mobile, or use Phantom, Google or email on the web dashboard.",
+          body: "Converted to USDC (test USDC on devnet) at the payout-time rate and sent straight to your wallet, with a push alert on Android. Up to 5 test USDC per purchase on devnet. Sign in with your wallet on mobile, or use Phantom, Google or email on the web dashboard.",
         },
       ],
       chart: {
@@ -453,7 +457,7 @@ export const copy = {
       },
       extension: {
         name: "Chrome extension",
-        body: "For desktop browsers. Download the code, turn on Developer mode at chrome://extensions, click “Load unpacked” and pick the “extension” folder.",
+        body: "Desktop browsers only; on Android, use the CashDiff app. Download the code, turn on Developer mode at chrome://extensions, click “Load unpacked” and pick the “extension” folder.",
         link: "Install steps",
       },
     },
@@ -518,6 +522,10 @@ export const copy = {
           a: "A current APK download isn’t published yet. Build and emulator steps are in the mobile README on GitHub, and packaged builds are added to GitHub Releases as they ship.",
         },
         {
+          q: "How do I try the demo store in the Android app?",
+          a: "In the app’s Purchases tab, tap “Buy from the demo store” and place a demo order (no real payment is taken). On the order page, tap “Protect it in the CashDiff app” and the app opens “Protect a purchase” with the product, price and order number filled in. The Chrome extension is for desktop only.",
+        },
+        {
           q: "Does CashDiff cost anything?",
           a: "No, it’s free for shoppers. The store pays a commission on sales that come through CashDiff; that commission goes into the pool and covers the payouts.",
         },
@@ -531,7 +539,7 @@ export const copy = {
         },
         {
           q: "The price dropped. When do I get paid?",
-          a: "Normally, when the price drops within 30 days and stays down for at least 24 hours. On devnet, this confirmation interval can be shortened for demo testing (see the pool page for the live value). When the agent confirms the drop the second time, the program sends USDC straight to your wallet and Android sends a push notification.",
+          a: "Normally, when the price drops within 30 days and stays down for at least 24 hours. On devnet, this confirmation interval can be shortened for demo testing (see the pool page for the live value). When the agent confirms the drop the second time, the program sends test USDC straight to your wallet and Android sends a push notification.",
         },
         {
           q: "How much do I get back? Is it the lowest price?",
