@@ -62,6 +62,9 @@ function TrackForm({
   const [showEarlierDays, setShowEarlierDays] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
+  // True while the inline wallet sign-in runs. The session can exist before the payout wallet is
+  // saved, so the form stays locked (no edits, no Koru) until the sign-in finishes.
+  const [walletBusy, setWalletBusy] = useState(false)
   const [requestId, setRequestId] = useState<string | null>(null)
   const link = useMemo(() => classifyLink(linkText), [linkText])
   const [detailsUrl, setDetailsUrl] = useState(link.kind === 'supported' ? link.url : null)
@@ -202,6 +205,7 @@ function TrackForm({
             autoCorrect={false}
             keyboardType="url"
             multiline
+            editable={!walletBusy}
             onChangeText={(value) => {
               setLinkText(value)
               setEditingLink(true)
@@ -231,13 +235,14 @@ function TrackForm({
             isPrefilled={isPrefilled}
             link={link}
             onChangeLink={() => {
+              if (walletBusy) return
               setEditingLink(true)
               setSignInAttempt(null)
               setFormError(null)
             }}
           />
 
-          <View style={ui.card}>
+          <View pointerEvents={walletBusy ? 'none' : 'auto'} style={ui.card}>
             <Text style={ui.h2}>{t.track.stepDetailsTitle}</Text>
 
             <View style={{ gap: 6 }}>
@@ -258,6 +263,7 @@ function TrackForm({
                 <Text style={{ color: colors.muted, fontFamily: brandFont, fontSize: 24 }}>₺</Text>
                 <TextInput
                   accessibilityLabel={t.track.priceLabel}
+                  editable={!walletBusy}
                   keyboardType="decimal-pad"
                   onChangeText={setPrice}
                   placeholder={t.track.pricePlaceholder}
@@ -280,6 +286,7 @@ function TrackForm({
                 accessibilityLabel={t.track.orderLabel}
                 autoCapitalize="characters"
                 autoCorrect={false}
+                editable={!walletBusy}
                 onChangeText={setOrderRef}
                 placeholder="CD-1042"
                 placeholderTextColor={colors.faint}
@@ -418,7 +425,7 @@ function TrackForm({
               </View>
             ) : null}
 
-            {!needsSignIn ? (
+            {!needsSignIn && !walletBusy ? (
               <AppButton
                 disabled={sending}
                 icon="shield"
@@ -428,8 +435,13 @@ function TrackForm({
             ) : null}
           </View>
 
-          {needsSignIn ? (
-            <WalletAccount hint={t.track.signInHint} onSignedIn={submitAfterSignIn} userId={null} />
+          {needsSignIn || walletBusy ? (
+            <WalletAccount
+              hint={t.track.signInHint}
+              onBusyChange={setWalletBusy}
+              onSignedIn={submitAfterSignIn}
+              userId={null}
+            />
           ) : null}
         </>
       )}

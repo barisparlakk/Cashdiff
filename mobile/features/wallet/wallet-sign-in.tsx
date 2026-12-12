@@ -1,7 +1,7 @@
 // Wallet-first sign-in (docs/INTERFACES.md §15, #127). The wallet is the account: Mobile Wallet
 // Adapter's Sign In With Solana gives a signed message, Supabase's Web3 sign-in turns it into a
 // session, and the same address is saved as the payout wallet. No email, no password.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { AppIcon } from '@/components/app-icon'
@@ -21,10 +21,13 @@ import { WALLET_STORE_URL } from './wallet-logic'
  */
 export function WalletAccount({
   hint,
+  onBusyChange,
   onSignedIn,
   userId,
 }: {
   hint?: string
+  /** Told when a sign-in starts and ends, so a form can hold its inputs while the wallet saves. */
+  onBusyChange?: (busy: boolean) => void
   onSignedIn?: (accessToken: string) => void
   userId: string | null
 }) {
@@ -34,14 +37,25 @@ export function WalletAccount({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [noWallet, setNoWallet] = useState(false)
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   async function signIn() {
     if (!supabase) return setError(t.settings.notConfigured)
+    if (busy) return
     setBusy(true)
+    onBusyChange?.(true)
     setError(null)
     setNoWallet(false)
     try {
       const result = await prove()
+      // The card was closed while the wallet was open: don't create a session nobody asked for.
+      if (!mounted.current) return
       if (!result.ok) {
         setNoWallet(result.error === 'no_wallet')
         return setError(proofErrorText(result.error))
@@ -64,9 +78,10 @@ export function WalletAccount({
         await signOutAndForgetPush()
         return setError(saveError === 'taken' ? t.settings.walletTaken : t.settings.walletSaveFailed)
       }
-      onSignedIn?.(data.session.access_token)
+      if (mounted.current) onSignedIn?.(data.session.access_token)
     } finally {
-      setBusy(false)
+      if (mounted.current) setBusy(false)
+      onBusyChange?.(false)
     }
   }
 

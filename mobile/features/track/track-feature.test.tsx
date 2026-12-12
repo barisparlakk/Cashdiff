@@ -164,7 +164,7 @@ describe('TrackFeature', () => {
     })
   })
 
-  it('ignores a late proof after restarting protection for the same link', async () => {
+  it('locks the form while the wallet is open, then submits the unchanged draft', async () => {
     state.session = null
     let finish!: () => void
     proof.waitForProof.mockReturnValueOnce(
@@ -178,34 +178,39 @@ describe('TrackFeature', () => {
     await fireEvent.press(screen.getByText(/^koru$/i))
     await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
     await vi.waitFor(() => expect(proof.waitForProof).toHaveBeenCalledOnce())
+    // While the wallet is open: no second Koru, no link change, no edits.
+    expect(screen.queryByText(/^koru$/i)).toBeNull()
     await fireEvent.press(screen.getByLabelText('Değiştir'))
-    await fireEvent.press(screen.getByText('Sipariş bilgilerine geç'))
-    await fireEvent.press(screen.getByText(/^koru$/i))
+    expect(screen.queryByLabelText('Ürün linki')).toBeNull()
+    expect(screen.getByLabelText('Sipariş numarası').props.editable).toBe(false)
     await act(async () => finish())
-    expect(db.waitForSave).toHaveBeenCalledOnce()
-    expect(fetchMock).not.toHaveBeenCalled()
-    expect(screen.getByText(/^cüzdanla giriş yap$/i)).toBeTruthy()
+    const creates = () => fetchMock.mock.calls.filter(([url]) => url.endsWith('/functions/v1/create-policy'))
+    await vi.waitFor(() => expect(creates()).toHaveLength(1))
+    expect(String(creates()[0][1]?.body)).toContain('CD-100')
   })
 
-  it.each(['order', 'link'])('does not submit a stale %s while the wallet is saving', async (field) => {
+  it('keeps Koru hidden until the payout wallet is saved', async () => {
     state.session = null
     let finish!: () => void
-    const saving = new Promise<void>((resolve) => {
-      finish = resolve
-    })
-    db.waitForSave.mockReturnValueOnce(saving)
+    db.waitForSave.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finish = resolve
+      }),
+    )
     const screen = await renderWithProviders(
       <TrackFeature sharedText={DEMO} initialOrder="CD-100" initialPriceKurus="1500" />,
     )
     await fireEvent.press(screen.getByText(/^koru$/i))
     await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
     await vi.waitFor(() => expect(db.waitForSave).toHaveBeenCalledOnce())
-    if (field === 'link') await fireEvent.press(screen.getByLabelText('Değiştir'))
-    else await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-200')
-    await act(async () => finish())
+    // The session exists now, but the wallet isn't saved yet: nothing can be sent.
+    expect(screen.queryByText(/^koru$/i)).toBeNull()
+    expect(screen.getByLabelText('Sipariş numarası').props.editable).toBe(false)
     expect(fetchMock).not.toHaveBeenCalled()
-    if (field === 'link') expect(screen.getByLabelText('Ürün linki')).toBeTruthy()
-    else expect(screen.getByDisplayValue('CD-200')).toBeTruthy()
+    await act(async () => finish())
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.calls.filter(([url]) => url.endsWith('/functions/v1/create-policy'))).toHaveLength(1),
+    )
   })
 
   it('keeps entered details on step 2 when inline wallet sign-in fails', async () => {
