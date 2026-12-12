@@ -11,6 +11,7 @@ import { loadRate } from "@/lib/pool";
 import { refreshDelay } from "@/lib/progress";
 import { supabase } from "@/lib/supabase";
 import { LANG_COOKIE, type Lang } from "../i18n-copy";
+import { pageTitle } from "../seo";
 import AppNav, { SkipLink } from "../AppNav";
 import Wordmark from "../Wordmark";
 import { dashCopy } from "./copy";
@@ -48,6 +49,11 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
     const { data } = db.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, [db]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = pageTitle("app", lang);
+  }, [lang]);
 
   function choose(next: Lang) {
     setLang(next);

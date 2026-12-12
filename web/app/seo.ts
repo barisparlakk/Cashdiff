@@ -13,7 +13,7 @@ const pages = {
     home: {
       title: "CashDiff – Aldığın Ürünün Fiyatı Düşerse Farkı Cebine",
       description:
-        "Bir şey al; 30 gün içinde fiyatı düşerse CashDiff farkı Solana üzerinde USDC olarak öder.",
+        "Seeker, Android ve web için fiyat düşüşü koruması. 30 gün içinde fiyat düşerse CashDiff farkı Solana üzerinde USDC olarak öder.",
     },
     app: {
       title: "Panel — CashDiff",
@@ -37,7 +37,7 @@ const pages = {
     home: {
       title: "CashDiff – Get Paid When Prices Drop After You Buy",
       description:
-        "Buy something, and if the price drops within 30 days, CashDiff pays you the difference in USDC on Solana.",
+        "Price-drop protection for Seeker, Android and web. If the price drops within 30 days, CashDiff pays you the difference in USDC on Solana.",
     },
     app: {
       title: "Dashboard — CashDiff",
@@ -71,8 +71,15 @@ const PREVIEW_IMAGE = {
   alt: "CashDiff: fiyat düşerse, farkı cebine.",
 };
 
+export type PageKey = keyof (typeof pages)["tr"];
+
+/** Document title for one page in the given language (also used on client language switches). */
+export function pageTitle(page: PageKey, lang: Lang): string {
+  return pages[lang][page].title;
+}
+
 /** Title, description and link-preview text for one page. */
-export function pageMetadata(page: keyof (typeof pages)["tr"], lang: Lang): Metadata {
+export function pageMetadata(page: PageKey, lang: Lang): Metadata {
   const { title, description } = pages[lang][page];
   const path = page === "home" ? "/" : `/${page}`;
   return {

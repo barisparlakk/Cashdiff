@@ -20,6 +20,7 @@ async function poolStats(): Promise<PoolStats | null> {
       active: policies.filter((p) => p.status === "active").length,
       totalPaid: pool.totalPaid,
       kurusPerUsdc: pool.kurusPerUsdc,
+      minAttestationGapSecs: pool.minAttestationGapSecs,
     }))
     .catch((e) => {
       console.warn("front page pool stats", e);
