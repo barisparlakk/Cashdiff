@@ -13,7 +13,7 @@ const pages = {
     home: {
       title: "CashDiff – Aldığın Ürünün Fiyatı Düşerse Farkı Cebine",
       description:
-        "Seeker, Android ve web için fiyat düşüşü koruması. 30 gün içinde fiyat düşerse CashDiff farkı Solana üzerinde USDC olarak öder.",
+        "Seeker, Android ve web için fiyat düşüşü koruması. 30 gün içinde fiyat düşerse CashDiff farkı Solana üzerinde USDC olarak öder (şu an devnet'te test USDC).",
     },
     app: {
       title: "Panel — CashDiff",
@@ -37,7 +37,7 @@ const pages = {
     home: {
       title: "CashDiff – Get Paid When Prices Drop After You Buy",
       description:
-        "Price-drop protection for Seeker, Android and web. If the price drops within 30 days, CashDiff pays you the difference in USDC on Solana.",
+        "Price-drop protection for Seeker, Android and web. If the price drops within 30 days, CashDiff pays you the difference in USDC on Solana (test USDC on devnet for now).",
     },
     app: {
       title: "Dashboard — CashDiff",

@@ -254,11 +254,11 @@ export const copy = {
         },
         {
           q: "Biri yanlış fiyat yazıp para alabilir mi?",
-          a: "Hayır. Fiyatı ajan mağazanın sayfasından kendisi okur. Yazdığın fiyat onunkiyle tutmazsa koruma açılmaz. Düşüş de belirlenen onay aralığıyla iki kez doğrulanmalıdır.",
+          a: "Hayır. Fiyatı ajan mağazanın sayfasından kendisi okur. Yazdığın fiyat onunkinden belirgin şekilde farklıysa (yaklaşık %2'den fazla) koruma açılmaz. Düşüş de belirlenen onay aralığıyla iki kez doğrulanmalıdır.",
         },
         {
           q: "Hangi bilgilerimi saklıyorsunuz?",
-          a: "Web girişinde e-postanı (mobilde yalnızca cüzdan adresini), korumalar için ürünü, fiyatı, tarihi ve cüzdan adresini saklarız. Sipariş numaranı saklamayız; yalnızca aynı sipariş iki kez korunmasın diye bir özetini tutarız. Android’de bildirimleri açarsan bildirim jetonunu da saklarız.",
+          a: "Web girişinde e-postanı (mobilde yalnızca cüzdan adresini), korumalar için ürünü, fiyatı, tarihi ve cüzdan adresini saklarız. Koruma kaydında sipariş numaranı saklamayız; yalnızca aynı sipariş iki kez korunmasın diye bir özetini tutarız. (Demo mağaza kendi siparişlerini numarasıyla kaydeder.) Android’de bildirimleri açarsan bildirim jetonunu da saklarız.",
         },
       ],
     },
@@ -555,11 +555,11 @@ export const copy = {
         },
         {
           q: "Can someone type a fake price and get paid?",
-          a: "No. The agent reads the price from the store’s page itself. If the price you enter doesn’t match, the purchase isn’t protected. A drop also has to be attested twice across the confirmation interval.",
+          a: "No. The agent reads the price from the store’s page itself. If the price you enter is off by more than about 2%, the purchase isn’t protected. A drop also has to be attested twice across the confirmation interval.",
         },
         {
           q: "What do you keep about me?",
-          a: "Your email on web sign-in (on mobile, only your wallet address), and for each protection the product, price, date and wallet address. We don’t keep your order number, only a fingerprint so the same order can’t be protected twice. If you enable notifications on Android, we also store your push token.",
+          a: "Your email on web sign-in (on mobile, only your wallet address), and for each protection the product, price, date and wallet address. Protection records don’t keep your order number, only a fingerprint so the same order can’t be protected twice. (The demo store keeps its own orders with their numbers.) If you enable notifications on Android, we also store your push token.",
         },
       ],
     },
