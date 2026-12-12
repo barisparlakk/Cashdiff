@@ -31,12 +31,12 @@ export async function POST(req: Request) {
       signal: AbortSignal.timeout(8000),
     });
   } catch (e) {
-    console.error("feedback: supabase request failed", e);
+    console.error("feedback: supabase request failed", e instanceof Error ? e.name : "unknown");
     return NextResponse.json({ code: "server_error" }, { status: 502 });
   }
   if (!res.ok) {
     // 404: the table isn't there yet (supabase/migrations/20261207000000_feedback.sql not applied).
-    console.error("feedback: supabase insert failed", res.status, await res.text());
+    console.error("feedback: supabase insert failed, status", res.status);
     return NextResponse.json({ code: res.status === 404 ? "not_open" : "server_error" }, { status: 502 });
   }
   return NextResponse.json({ ok: true });

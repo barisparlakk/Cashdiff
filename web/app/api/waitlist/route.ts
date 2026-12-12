@@ -41,14 +41,14 @@ export async function POST(req: Request) {
       signal: AbortSignal.timeout(8000),
     });
   } catch (e) {
-    console.error("waitlist: supabase request failed", e);
+    console.error("waitlist: supabase request failed", e instanceof Error ? e.name : "unknown");
     return NextResponse.json({ error: "Something went wrong. Please try again.", code: "server_error" }, { status: 502 });
   }
 
   // 409 = this email is already on the list. Answer the same way, so the form
   // can't be used to check whether someone signed up.
   if (!res.ok && res.status !== 409) {
-    console.error("waitlist: supabase insert failed", res.status, await res.text());
+    console.error("waitlist: supabase insert failed, status", res.status);
     return NextResponse.json({ error: "Something went wrong. Please try again.", code: "server_error" }, { status: 502 });
   }
   return NextResponse.json({ ok: true });
