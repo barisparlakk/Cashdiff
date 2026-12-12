@@ -13,7 +13,7 @@ export function usePayouts(userId: string | null) {
   return useQuery({
     enabled: !!supabase && !!userId,
     queryKey: ['payouts', userId],
-    queryFn: () => readPayouts(supabase!),
+    queryFn: () => readPayouts(supabase!, userId!),
     refetchInterval: PAYOUTS_POLL_MS,
   })
 }

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router'
-import { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
 import { AppIcon } from '@/components/app-icon'
@@ -61,12 +61,26 @@ function TrackForm({
   const [daysAgo, setDaysAgo] = useState(0)
   const [showEarlierDays, setShowEarlierDays] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const [needsSignIn, setNeedsSignIn] = useState(false)
-  const mounted = useRef(false)
   const [sending, setSending] = useState(false)
   const [requestId, setRequestId] = useState<string | null>(null)
   const link = useMemo(() => classifyLink(linkText), [linkText])
-  const isPrefilled = Boolean(initialOrder || priceInput(initialPriceKurus))
+  const [detailsUrl, setDetailsUrl] = useState(link.kind === 'supported' ? link.url : null)
+  const [isPrefilled, setPrefilled] = useState(() => Boolean(detailsUrl && (orderRef || price)))
+
+  function resetDetails(url: string | null) {
+    setDetailsUrl(url)
+    setPrefilled(false)
+    setPrice('')
+    setOrderRef('')
+    setDaysAgo(0)
+    setShowEarlierDays(false)
+  }
+
+  function confirmLink(candidate: ReturnType<typeof classifyLink>) {
+    if (candidate.kind !== 'supported') return
+    if (candidate.url !== detailsUrl) resetDetails(candidate.url)
+    setEditingLink(false)
+  }
 
   const sendRequest = useCallback(
     async (accessToken: string) => {
@@ -89,18 +103,24 @@ function TrackForm({
     [daysAgo, link, orderRef, price],
   )
 
-  useEffect(() => {
-    mounted.current = true
+  // The wallet may finish saving after the user has edited or left this draft.
+  const [attempt, setSignInAttempt] = useState<{ submit: typeof sendRequest } | null>(null)
+  const signInAttempt = attempt?.submit === sendRequest ? attempt : null
+  const needsSignIn = signInAttempt !== null
+  const pendingSubmit = useRef<typeof signInAttempt>(null)
+  useLayoutEffect(() => {
+    pendingSubmit.current = signInAttempt
     return () => {
-      mounted.current = false
+      pendingSubmit.current = null
     }
-  }, [])
+  }, [signInAttempt])
 
   // Resume only the form that requested sign-in, once its payout wallet is saved.
   function submitAfterSignIn(accessToken: string) {
-    if (!mounted.current) return
-    setNeedsSignIn(false)
-    void sendRequest(accessToken)
+    if (!signInAttempt || pendingSubmit.current !== signInAttempt) return
+    pendingSubmit.current = null
+    setSignInAttempt(null)
+    void signInAttempt.submit(accessToken)
   }
 
   useEffect(() => {
@@ -118,13 +138,10 @@ function TrackForm({
         onAnother={() => {
           setRequestId(null)
           setFormError(null)
-          setNeedsSignIn(false)
+          setSignInAttempt(null)
           setLinkText('')
           setEditingLink(false)
-          setPrice('')
-          setOrderRef('')
-          setDaysAgo(0)
-          setShowEarlierDays(false)
+          resetDetails(null)
         }}
         onViewPurchases={() => router.replace('/')}
         requestId={requestId}
@@ -139,7 +156,7 @@ function TrackForm({
     const text = (await readFromClipboard()).trim()
     if (!text) return
     setLinkText(text)
-    setEditingLink(false)
+    confirmLink(classifyLink(text))
     setFormError(null)
   }
 
@@ -150,7 +167,7 @@ function TrackForm({
     if (!orderRef.trim()) return setFormError(t.track.needOrder)
     setFormError(null)
     if (!session) {
-      setNeedsSignIn(true)
+      setSignInAttempt({ submit: sendRequest })
       return
     }
     void sendRequest(session.access_token)
@@ -187,7 +204,7 @@ function TrackForm({
             multiline
             onChangeText={(value) => {
               setLinkText(value)
-              if (classifyLink(value).kind === 'supported') setEditingLink(false)
+              setEditingLink(true)
             }}
             placeholder="https://"
             placeholderTextColor={colors.faint}
@@ -205,7 +222,7 @@ function TrackForm({
           <LinkFeedback link={link} />
 
           {link.kind === 'supported' ? (
-            <AppButton onPress={() => setEditingLink(false)} title={t.track.detailsTitle} />
+            <AppButton onPress={() => confirmLink(link)} title={t.track.detailsTitle} />
           ) : null}
         </View>
       ) : (
@@ -215,7 +232,7 @@ function TrackForm({
             link={link}
             onChangeLink={() => {
               setEditingLink(true)
-              setNeedsSignIn(false)
+              setSignInAttempt(null)
               setFormError(null)
             }}
           />

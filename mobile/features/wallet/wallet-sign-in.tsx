@@ -88,7 +88,7 @@ export function WalletAccount({
         <AppButton
           disabled={busy}
           icon="wallet"
-          onPress={signIn}
+          onPress={() => void signIn()}
           title={busy ? t.settings.walletWorking : t.settings.walletConnect}
         />
         {error ? <Text style={ui.danger}>{error}</Text> : null}

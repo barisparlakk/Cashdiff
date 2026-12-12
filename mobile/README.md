@@ -9,11 +9,14 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 
 **Turkish shoppers buy inside store apps on their phones.** You share the purchase from the store app to CashDiff. If the price drops within 30 days, the difference lands in your Seeker wallet as USDC, and you get a push. CoinGecko data shows what the refund and your purchases are really worth while the lira keeps falling.
 
-## Download
+## Try the Android demo
 
-**APK: [latest release](https://github.com/barisparlakk/Cashdiff/releases/latest).** Install it on any Android phone, Seeker included. It runs on Solana devnet with test USDC, so a wallet with 0 SOL is enough.
+Use a current Android build on a Seeker or another Android phone. Check the commit on the [releases page](https://github.com/barisparlakk/Cashdiff/releases) before testing. Older preview builds may have different screens. This demo uses test USDC on Solana devnet.
 
-<!-- Screenshots: add 2–4 phone screenshots here (Purchases, Product TRY/USD, Refunds "worth", Settings wallet). -->
+1. Open **Demo mağazada dene** (Try the demo store) on Home and complete a simulated order. No real payment is needed.
+2. On the order confirmation page, tap **CashDiff uygulamasında koru** (Protect it in the CashDiff app). Check the product, paid price and order number in CashDiff.
+3. Tap **Koru** (Protect). If prompted, sign in with a compatible Solana wallet. In Phantom, enable Testnet mode under Settings → Developer Settings. An unchanged order continues after wallet sign-in.
+4. Wait for **Korunuyor** (Protected). A pending request is still being checked. After a qualifying price drop and payout, open **İadeler** (Refunds) to see the test USDC and transaction link.
 
 ## What we built since Dec 1
 
@@ -157,7 +160,7 @@ The Refunds tab ([`app/(tabs)/refunds.tsx`](<app/(tabs)/refunds.tsx>)) uses the 
 1. **Opening it.** The screen opens three ways:
    - A store app's Share menu → CashDiff. [`expo-share-intent`](https://github.com/achorein/expo-share-intent) adds an Android `SEND` filter for `text/*`, and `ShareIntentRouter` in the root layout opens `/track` with the shared text.
    - The deep link `cashdiff://track?url=<encoded link>`.
-   - The "Ürün linki yapıştır" button on the Purchases tab.
+   - The "Alışverişi koru" button on Home. Type the complete link and tap "Sipariş bilgilerine geç", or use "Panodan yapıştır" to advance directly with a supported clipboard link.
 2. **Checking the link.** The screen takes the first link in the text and checks the store:
    - Vatan, MediaMarkt and the demo store can be protected.
    - Trendyol (including `ty.gl` links), Hepsiburada, n11, Teknosa and Amazon get "not supported yet".
@@ -175,7 +178,7 @@ adb shell am start -a android.intent.action.VIEW -d "cashdiff://track?url=https%
 
 When the agent pays a refund, the phone gets "Fiyat düştü: ₺X fark, Y USDC cüzdanında". Tapping it opens the Refunds tab (docs/INTERFACES.md §15). The code is in `features/push/`.
 
-- **After sign-in,** the app asks for notification permission, gets this phone's Expo push token and saves it with `register_push_token()`.
+- **After protection is accepted**, the app can ask for notification permission. You can also opt in from Settings. When permission is already granted, the signed-in app registers silently using `register_push_token()`.
 - **Sign-out** deletes the token first, then ends the session.
 - **Pushes show while the app is open too.**
 - **Two things a build needs before a real token arrives:**
