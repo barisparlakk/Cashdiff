@@ -15,7 +15,7 @@ It explains; it never acts. No tools to create policies, change wallets, claim o
 
 ## Why it's small
 
-The dashboard already has everything the agent needs. `useItems` in `web/app/app/Dashboard.tsx` loads the shopper's own purchases (RLS) and reloads them every 10 s while a drop is being confirmed. Each `Item` (`web/lib/items.ts`) already carries:
+The dashboard already has everything the agent needs. `useItems` in `web/app/[lang]/app/Dashboard.tsx` loads the shopper's own purchases (RLS) and reloads them every 10 s while a drop is being confirmed. Each `Item` (`web/lib/items.ts`) already carries:
 
 | Field | Meaning |
 |---|---|
@@ -59,7 +59,7 @@ Read `web/node_modules/next/dist/docs/` first (`web/AGENTS.md`: this Next.js ver
 - No key or agent id set: 503 `{ code: "voice_off" }`, and the dashboard hides the Ask button (same pattern as the waitlist route).
 - Return nothing else: no email, no user id.
 
-### 3. Browser: `web/app/app/AskCashDiff.tsx`
+### 3. Browser: `web/app/[lang]/app/AskCashDiff.tsx`
 
 - `npm i @elevenlabs/react` (1.x: `ConversationProvider`, `useConversationControls`, `useConversationStatus`). Wrap only the signed-in dashboard part, so the landing page stays light.
 - `activeKey` state in Dashboard. `Row` gets an `onAsk` prop and an **Ask / Sor** button, plus **End / Bitir** and a "listening" dot while that row is the active one. Hide it for `rejected` rows.
@@ -75,13 +75,13 @@ Read `web/node_modules/next/dist/docs/` first (`web/AGENTS.md`: this Next.js ver
 - `firstMessage` override: "Hi, ask me anything about your {product} order." / "Merhaba, {product} siparişinle ilgili ne sormak istersin?" `language` override: the dashboard `lang`.
 - **End the session** when: End is clicked, Ask is clicked on another row, the row disappears, the language changes, the shopper signs out, or the component unmounts.
 - **Failure:** microphone denied, route 401/503, or the SDK errors: show one short line under the row ("Voice isn't available right now") and leave the rest of the dashboard as it is.
-- Copy in `web/app/app/copy.ts` for both languages.
+- Copy in `web/app/[lang]/app/copy.ts` for both languages.
 
 ### 4. Docs
 
 - `docs/INTERFACES.md` §14 *before* the code (done in this PR).
 - `web/README.md`: the two env vars, and where the agent's prompt lives (paste it into `web/voice-agent.md` so it's in the repo).
-- README "Built with": ElevenLabs, Agents path, `web/app/app/AskCashDiff.tsx`.
+- README "Built with": ElevenLabs, Agents path, `web/app/[lang]/app/AskCashDiff.tsx`.
 
 ## Open risks (check first, ~15 min)
 

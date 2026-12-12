@@ -1,6 +1,6 @@
 import { formatTry } from "@/lib/money";
 import { rateChart, type RatePoint } from "@/lib/rate-chart";
-import type { Lang } from "../i18n-copy";
+import type { Lang } from "../../i18n-copy";
 import type { PoolCopy } from "./copy";
 
 const W = 600;

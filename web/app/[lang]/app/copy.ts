@@ -1,6 +1,6 @@
 // Dashboard copy in Turkish and English. Same language choice as the landing page
 // (the `lang` cookie, see ../i18n-copy.ts).
-import type { Lang } from "../i18n-copy";
+import type { Lang } from "../../i18n-copy";
 
 // "confirming" is shown, not stored: an active policy whose lower price the agent is confirming.
 export type Status = "pending" | "rejected" | "active" | "confirming" | "paid" | "expired" | "cancelled";

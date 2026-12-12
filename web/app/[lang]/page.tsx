@@ -1,19 +1,20 @@
 import { loadPool } from "@/lib/pool";
 import { PROGRAM_ID } from "@/lib/solana";
-import Landing, { type PoolStats } from "./Landing";
-import MoneyBackground from "./MoneyBackground";
-import { getLang } from "./i18n";
+import Landing, { type PoolStats } from "../Landing";
+import MoneyBackground from "../MoneyBackground";
+import { getLang, type LangParams } from "../i18n";
 
-const STATS_CACHE_MS = 60_000;
+// Static page, rebuilt in the background at most once a minute so the pool numbers stay fresh
+// without a devnet read on every visit.
+export const revalidate = 60;
+
 const STATS_TIMEOUT_MS = 4_000;
-let cached: { at: number; stats: PoolStats | null } | null = null;
 
 /**
- * Live pool numbers for the front page. Cached for a minute per server instance, and never
- * allowed to hold the page up: if devnet is slow or down, the page shows without them.
+ * Live pool numbers for the front page, never allowed to hold the page up: if devnet is slow
+ * or down, this build of the page shows without them until the next one.
  */
 async function poolStats(): Promise<PoolStats | null> {
-  if (cached && Date.now() - cached.at < STATS_CACHE_MS) return cached.stats;
   const read = loadPool()
     .then(({ pool, policies }) => ({
       reserves: pool.reserves,
@@ -26,21 +27,23 @@ async function poolStats(): Promise<PoolStats | null> {
       console.warn("front page pool stats", e);
       return null;
     });
-  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), STATS_TIMEOUT_MS));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), STATS_TIMEOUT_MS);
+  });
   const stats = await Promise.race([read, timeout]);
-  cached = { at: Date.now(), stats };
+  clearTimeout(timer);
   return stats;
 }
 
-export default async function Home() {
-  const [lang, stats] = await Promise.all([getLang(), poolStats()]);
+export default async function Home(props: LangParams) {
+  const [lang, stats] = await Promise.all([getLang(props), poolStats()]);
   return (
     <>
       {/* The drifting money diffs stay behind the hero, not the whole scroll. */}
       <div className="home-backdrop" aria-hidden="true">
         <MoneyBackground />
       </div>
-      {/* key: a new cookie value means a fresh render in that language */}
       <Landing key={lang} initialLang={lang} stats={stats} programId={PROGRAM_ID?.toBase58() ?? null} />
     </>
   );

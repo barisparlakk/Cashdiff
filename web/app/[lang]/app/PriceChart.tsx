@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { PricePoint } from "@/lib/items";
 import { formatDate, formatTry } from "@/lib/money";
-import type { Lang } from "../i18n-copy";
+import type { Lang } from "../../i18n-copy";
 import type { DashCopy } from "./copy";
 
 const H = 150;

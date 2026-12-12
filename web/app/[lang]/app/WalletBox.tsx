@@ -6,7 +6,7 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { explorerUrl, USDC_MINT } from "@/lib/solana";
-import type { Lang } from "../i18n-copy";
+import type { Lang } from "../../i18n-copy";
 import type { DashCopy } from "./copy";
 import { usePollarWallet, type PollarWallet } from "./PollarWallet";
 import WalletButton from "./WalletButton";

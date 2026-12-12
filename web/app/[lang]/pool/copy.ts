@@ -1,5 +1,5 @@
 // Pool page copy in Turkish and English (same `lang` cookie as the rest of the site).
-import type { Lang } from "../i18n-copy";
+import type { Lang } from "../../i18n-copy";
 
 export const poolCopy = {
   tr: {

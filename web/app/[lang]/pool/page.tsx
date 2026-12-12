@@ -12,27 +12,28 @@ import {
   formatUsdc,
 } from "@/lib/money";
 import { explorerUrl, PROGRAM_ID } from "@/lib/solana";
-import AppNav, { SkipLink } from "../AppNav";
-import { getLang } from "../i18n";
-import { pageMetadata } from "../seo";
-import type { Lang } from "../i18n-copy";
-import Wordmark from "../Wordmark";
-import LangSwitch from "./LangSwitch";
+import AppNav, { SkipLink } from "../../AppNav";
+import { getLang, type LangParams } from "../../i18n";
+import { pageMetadata } from "../../seo";
+import type { Lang } from "../../i18n-copy";
+import Wordmark from "../../Wordmark";
+import LangSwitch from "../../LangSwitch";
 import { poolCopy, type PoolCopy } from "./copy";
 
-// Read from devnet on every request, so a payout shows up on reload.
-export const dynamic = "force-dynamic";
+// Static page, rebuilt in the background at most once a minute: a payout shows up within a
+// minute, and visitors never wait on devnet.
+export const revalidate = 60;
 
-export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("pool", await getLang());
+export async function generateMetadata(props: LangParams): Promise<Metadata> {
+  return pageMetadata("pool", await getLang(props));
 }
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const RECENT = 8;
 const POOL_TIMEOUT_MS = 8_000; // the public devnet RPC can hang; show the error state instead
 
-export default async function PoolPage() {
-  const lang = await getLang();
+export default async function PoolPage(props: LangParams) {
+  const lang = await getLang(props);
   const t = poolCopy[lang];
 
   let data: Awaited<ReturnType<typeof loadPool>> | null = null;

@@ -1,11 +1,19 @@
-// Server side of the language switch: which language to render (see i18n-copy.ts).
-import { cookies, headers } from "next/headers";
-import { LANG_COOKIE, type Lang } from "./i18n-copy";
+// Server side of the language switch. Every page lives under app/[lang] and is built once per
+// language; next.config.ts rewrites /pool to /tr/pool or /en/pool from the `lang` cookie (else
+// the browser's Accept-Language), so the URLs stay the same and no page reads cookies itself.
+import type { Lang } from "./i18n-copy";
 
-/** The visitor's choice from the cookie, else their browser's first preference, else Turkish. */
-export async function getLang(): Promise<Lang> {
-  const saved = (await cookies()).get(LANG_COOKIE)?.value;
-  if (saved === "tr" || saved === "en") return saved;
-  const accept = (await headers()).get("accept-language") ?? "";
-  return /^\s*en\b/i.test(accept) ? "en" : "tr";
+export const LANGS: Lang[] = ["tr", "en"];
+
+export type LangParams = { params: Promise<{ lang: string }> };
+
+/** Both languages, for generateStaticParams in app/[lang]/layout.tsx. */
+export function langParams() {
+  return LANGS.map((lang) => ({ lang }));
+}
+
+/** The page's language from its route segment. Anything unknown is Turkish, the default. */
+export async function getLang({ params }: LangParams): Promise<Lang> {
+  const { lang } = await params;
+  return lang === "en" ? "en" : "tr";
 }

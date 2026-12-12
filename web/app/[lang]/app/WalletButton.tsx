@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { Lang } from "../i18n-copy";
+import type { Lang } from "../../i18n-copy";
 import { dashCopy } from "./copy";
 
 // The button reads the last-used wallet from localStorage, so rendering it on the

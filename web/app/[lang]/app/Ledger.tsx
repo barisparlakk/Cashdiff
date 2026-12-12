@@ -1,5 +1,5 @@
 import { formatTry, formatUsdc } from "@/lib/money";
-import type { Lang } from "../i18n-copy";
+import type { Lang } from "../../i18n-copy";
 import type { DashCopy } from "./copy";
 
 /**

@@ -6,6 +6,16 @@
 export type Lang = "tr" | "en";
 export const LANG_COOKIE = "lang";
 
+/**
+ * Saves the visitor's language and reloads the page in it (browser only). Pages are static per
+ * language and next.config.ts picks /tr or /en from this cookie. A full reload, not
+ * router.refresh(): the router keeps pages it already prefetched in the old language.
+ */
+export function switchLang(lang: Lang) {
+  document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
+  window.location.reload();
+}
+
 export type WaitlistError =
   | "invalid_request"
   | "invalid_email"
