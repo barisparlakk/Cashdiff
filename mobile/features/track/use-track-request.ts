@@ -11,7 +11,7 @@ export const POLL_LIMIT_MS = 2 * 60_000
  * The policy request's row, re-read every 3 s while the agent is still deciding (§5), for at most
  * 2 minutes. After that `timedOut` is true until `checkAgain()` starts another 2 minutes.
  */
-export function useTrackRequest(requestId: string | null, accessToken: string | undefined) {
+export function useTrackRequest(userId: string, requestId: string | null, accessToken: string | undefined) {
   const [round, setRound] = useState(0)
   const [timedOutRound, setTimedOutRound] = useState<string | null>(null)
   const roundKey = requestId ? `${requestId}#${round}` : null
@@ -25,7 +25,7 @@ export function useTrackRequest(requestId: string | null, accessToken: string | 
 
   const query = useQuery<RequestRow | null>({
     enabled: !!requestId && !!accessToken,
-    queryKey: ['policy-request', requestId],
+    queryKey: ['policy-request', userId, requestId],
     queryFn: () =>
       readRequest({ supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken: accessToken! }, requestId!),
     refetchInterval: (q) => {

@@ -18,6 +18,13 @@ export function ProductFeature({ policyId }: { policyId: string }) {
   const observations = useObservations(purchase.data?.productId)
   const market = useMarketFor(observations.data)
 
+  if (purchase.signedOut) {
+    return (
+      <View style={ui.content}>
+        <Text style={ui.text}>{t.product.notFound}</Text>
+      </View>
+    )
+  }
   if (purchase.isPending || (purchase.data && observations.isPending))
     return <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />
   if (purchase.isError || observations.isError) {
@@ -56,12 +63,16 @@ export function ProductFeature({ policyId }: { policyId: string }) {
           tone={p.status === 'paid' ? 'yellow' : p.status === 'active' ? 'up' : 'muted'}
         />
         <Text style={ui.h2}>{p.title ?? t.product.title}</Text>
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
           <Stat label={t.product.yourPrice} value={formatKurus(p.purchasePrice)} />
           {latest !== null ? <Stat highlight label={t.product.todayPrice} value={formatKurus(latest)} /> : null}
         </View>
         {p.url ? (
-          <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(p.url!)}>
+          <Pressable
+            accessibilityRole="link"
+            style={{ minHeight: 44, justifyContent: 'center' }}
+            onPress={() => void Linking.openURL(p.url!)}
+          >
             <Text style={ui.link}>{t.product.openStore} ›</Text>
           </Pressable>
         ) : null}
@@ -69,7 +80,9 @@ export function ProductFeature({ policyId }: { policyId: string }) {
 
       <View style={ui.card}>
         <Text style={ui.label}>{t.product.chartTitle}</Text>
-        {market.isError ? (
+        {obs.length === 0 ? (
+          <Text style={ui.muted}>{t.product.notEnough}</Text>
+        ) : market.isError ? (
           <Text style={ui.muted}>{t.product.rateUnavailable}</Text>
         ) : market.isPending ? (
           <ActivityIndicator color={colors.accent} />
@@ -112,7 +125,8 @@ function Stat({ highlight, label, value }: { highlight?: boolean; label: string;
       style={{
         backgroundColor: highlight ? colors.accent : colors.surfaceSubtle,
         borderRadius: 14,
-        flex: 1,
+        flexBasis: 138,
+        flexGrow: 1,
         gap: 4,
         padding: 12,
       }}
@@ -120,7 +134,14 @@ function Stat({ highlight, label, value }: { highlight?: boolean; label: string;
       <Text style={{ color: highlight ? colors.accentText : colors.muted, fontSize: 12, fontWeight: '600' }}>
         {label}
       </Text>
-      <Text style={[ui.h2, { color: highlight ? colors.accentText : colors.text }]}>{value}</Text>
+      <Text
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        numberOfLines={1}
+        style={[ui.h2, { color: highlight ? colors.accentText : colors.text }]}
+      >
+        {value}
+      </Text>
     </View>
   )
 }
@@ -128,8 +149,8 @@ function Stat({ highlight, label, value }: { highlight?: boolean; label: string;
 function Change(props: { color: string; from: string; label: string; percent: number; to: string }) {
   const { colors, ui } = useTheme()
   return (
-    <View style={[ui.row, { backgroundColor: colors.surfaceSubtle, borderRadius: 12, padding: 12 }]}>
-      <View style={{ gap: 2 }}>
+    <View style={[ui.row, { flexWrap: 'wrap', backgroundColor: colors.surfaceSubtle, borderRadius: 12, padding: 12 }]}>
+      <View style={{ gap: 2, flexShrink: 1 }}>
         <Text style={ui.small}>{props.label}</Text>
         <Text style={ui.text}>
           {props.from} → {props.to}

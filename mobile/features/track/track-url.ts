@@ -40,12 +40,26 @@ export function firstLink(text: string | null | undefined): string | null {
   }
 }
 
-export function policyStoreForUrl(url: string): PolicyStore | null {
-  const host = new URL(url).hostname.toLowerCase()
+// Amazon is browsable in the watched list, but cannot be protected.
+export function productStoreForUrl(url: string): PolicyStore | 'amazon' | null {
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return null
+  }
+  if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.port) return null
+  const host = parsed.hostname.toLowerCase()
+  if (/(^|\.)amazon\.com\.tr$/.test(host)) return 'amazon'
   if (DEMO_HOSTS.includes(host)) return 'demo'
   if (/(^|\.)vatanbilgisayar\.com$/.test(host)) return 'vatan'
   if (/(^|\.)mediamarkt\.com\.tr$/.test(host)) return 'mediamarkt'
   return null
+}
+
+export function policyStoreForUrl(url: string): PolicyStore | null {
+  const store = productStoreForUrl(url)
+  return store === 'amazon' ? null : store
 }
 
 export function classifyLink(text: string | null | undefined): LinkKind {

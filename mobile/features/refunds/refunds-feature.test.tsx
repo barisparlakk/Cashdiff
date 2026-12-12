@@ -95,10 +95,19 @@ describe('RefundsFeature', () => {
     expect(screen.getByText(/Ödeme cüzdanı bağlı değil/)).toBeTruthy()
   })
 
-  it('says so when the refunds can’t be read', async () => {
-    state.payouts = failed()
+  it('says so when the refunds can’t be read and offers retry', async () => {
+    const refetch = vi.fn(async () => null)
+    state.payouts = { isPending: false, isError: true, refetch }
     const screen = await renderWithProviders(<RefundsFeature userId="u1" />)
     expect(screen.getByText(/İadeler okunamadı/)).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Tekrar dene' }))
+    expect(refetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows a clear loading message while refunds are loading', async () => {
+    state.payouts = { isPending: true, isError: false, refetch: vi.fn(async () => null) }
+    const screen = await renderWithProviders(<RefundsFeature userId="u1" />)
+    expect(screen.getByText('İadelerin yükleniyor…')).toBeTruthy()
   })
 
   it('shows the Seeker Genesis badge for a holder’s wallet, and none otherwise', async () => {

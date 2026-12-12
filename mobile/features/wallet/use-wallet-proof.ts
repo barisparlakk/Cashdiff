@@ -43,7 +43,6 @@ export function useWalletProof() {
       )
     } catch (e) {
       const text = e instanceof Error ? e.message : String(e)
-      console.warn('wallet sign-in', text)
       return { ok: false, error: isNoWalletError(text) ? 'no_wallet' : 'declined' }
     }
 
@@ -64,8 +63,7 @@ async function signatureIsValid(address: string, signature: Uint8Array, message:
   try {
     const key = await getPublicKeyFromAddress(address as Address)
     return await verifySignature(key, signature as SignatureBytes, message)
-  } catch (e) {
-    console.warn('verify signature', e instanceof Error ? e.message : String(e))
+  } catch {
     return false
   }
 }

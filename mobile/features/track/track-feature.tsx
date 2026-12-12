@@ -23,19 +23,36 @@ import { readFromClipboard } from '@/utils/clipboard'
 import { SUPABASE_ANON_KEY, SUPABASE_URL, useSession } from '@/utils/supabase'
 
 /** Share to track (docs/INTERFACES.md §15): 3-step flow (Link → Details → Done). */
-export function TrackFeature({
+export function TrackFeature(props: TrackProps) {
+  const session = useSession()
+  const userId = session?.user.id ?? null
+  const [owner, setOwner] = useState(userId)
+  const [draft, setDraft] = useState(0)
+
+  // Keep the guest's purchase through inline sign-in. Discard the form, including its
+  // original deep-link values and any pending request, when its signed-in owner leaves.
+  if (owner !== userId) {
+    setOwner(userId)
+    if (owner) setDraft(draft + 1)
+  }
+
+  return <TrackForm key={draft} session={session} {...(draft === 0 ? props : {})} />
+}
+
+type TrackProps = {
+  sharedText?: string
+  initialOrder?: string
+  initialPriceKurus?: string
+}
+
+function TrackForm({
   sharedText,
   initialOrder,
   initialPriceKurus,
-}: {
-  sharedText?: string
-  /** From the demo store's order page deep link, so the buyer types nothing (#127). */
-  initialOrder?: string
-  initialPriceKurus?: string
-}) {
+  session,
+}: TrackProps & { session: ReturnType<typeof useSession> }) {
   const router = useRouter()
   const { colors, ui } = useTheme()
-  const session = useSession()
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const [linkText, setLinkText] = useState(sharedText ?? '')
   const [editingLink, setEditingLink] = useState(false)
@@ -45,7 +62,7 @@ export function TrackFeature({
   const [showEarlierDays, setShowEarlierDays] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [needsSignIn, setNeedsSignIn] = useState(false)
-  const [pendingSubmit, setPendingSubmit] = useState(false)
+  const mounted = useRef(false)
   const [sending, setSending] = useState(false)
   const [requestId, setRequestId] = useState<string | null>(null)
   const link = useMemo(() => classifyLink(linkText), [linkText])
@@ -73,11 +90,18 @@ export function TrackFeature({
   )
 
   useEffect(() => {
-    if (!pendingSubmit || !session || sending || requestId) return
-    setPendingSubmit(false)
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  // Resume only the form that requested sign-in, once its payout wallet is saved.
+  function submitAfterSignIn(accessToken: string) {
+    if (!mounted.current) return
     setNeedsSignIn(false)
-    void sendRequest(session.access_token)
-  }, [pendingSubmit, requestId, sendRequest, sending, session])
+    void sendRequest(accessToken)
+  }
 
   useEffect(() => {
     if (needsSignIn) scrollRef.current?.scrollToEnd?.({ animated: true })
@@ -90,11 +114,11 @@ export function TrackFeature({
     return (
       <RequestStatus
         accessToken={session.access_token}
+        userId={session.user.id}
         onAnother={() => {
           setRequestId(null)
           setFormError(null)
           setNeedsSignIn(false)
-          setPendingSubmit(false)
           setLinkText('')
           setEditingLink(false)
           setPrice('')
@@ -192,7 +216,6 @@ export function TrackFeature({
             onChangeLink={() => {
               setEditingLink(true)
               setNeedsSignIn(false)
-              setPendingSubmit(false)
               setFormError(null)
             }}
           />
@@ -389,7 +412,7 @@ export function TrackFeature({
           </View>
 
           {needsSignIn ? (
-            <WalletAccount hint={t.track.signInHint} onSignedIn={() => setPendingSubmit(true)} userId={null} />
+            <WalletAccount hint={t.track.signInHint} onSignedIn={submitAfterSignIn} userId={null} />
           ) : null}
         </>
       )}
@@ -501,18 +524,20 @@ function ProductSummaryCard({
 }
 
 function RequestStatus({
+  userId,
   requestId,
   accessToken,
   onAnother,
   onViewPurchases,
 }: {
+  userId: string
   requestId: string
   accessToken: string
   onAnother: () => void
   onViewPurchases: () => void
 }) {
   const { colors, ui } = useTheme()
-  const { data: row, isError, timedOut, checkAgain } = useTrackRequest(requestId, accessToken)
+  const { data: row, isError, timedOut, checkAgain } = useTrackRequest(userId, requestId, accessToken)
 
   // "Tracking started": once per accepted request, never for a pending or rejected one (#127).
   const noticed = useRef<string | null>(null)

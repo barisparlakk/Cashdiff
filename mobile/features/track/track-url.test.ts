@@ -5,6 +5,7 @@ import {
   formatKurus,
   parseLiraToKurus,
   priceInput,
+  productStoreForUrl,
   summarizeProductUrl,
 } from '@/features/track/track-url'
 
@@ -102,5 +103,26 @@ describe('summarizeProductUrl', () => {
       'sony wh 1000xm5 123',
     )
     expect(summarizeProductUrl('https://www.vatanbilgisayar.com/')).toBe('vatanbilgisayar.com')
+  })
+})
+
+describe('productStoreForUrl', () => {
+  it('keeps Amazon available for browsing only', () => {
+    const url = 'https://www.amazon.com.tr/dp/example'
+    expect(productStoreForUrl(url)).toBe('amazon')
+    expect(classifyLink(url).kind).toBe('unsupported')
+  })
+
+  it('accepts known stores only on standard web links', () => {
+    expect(productStoreForUrl('https://demo.cashdiff.com/products/audio')).toBe('demo')
+    for (const url of [
+      'invalid',
+      'example://demo.cashdiff.com/',
+      'https://demo.cashdiff.com.example.org/',
+      'https://user@demo.cashdiff.com/',
+      'https://demo.cashdiff.com:8443/',
+    ]) {
+      expect(productStoreForUrl(url)).toBeNull()
+    }
   })
 })

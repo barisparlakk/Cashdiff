@@ -195,4 +195,17 @@ describe('PurchasesFeature', () => {
     expect(screen.queryByText('CashDiff’in izlediği fiyatlar')).toBeNull()
     expect(screen.getByRole('button', { name: 'Alışverişi koru' })).toBeTruthy()
   })
+
+  it('shows clear loading and retryable error states for signed-in purchases', async () => {
+    state.purchases = { isPending: true, isError: false, refetch: vi.fn(async () => null) }
+    let screen = await renderWithProviders(<PurchasesFeature userId="u1" />)
+    expect(screen.getByText('Alışverişlerin yükleniyor…')).toBeTruthy()
+
+    const refetch = vi.fn(async () => null)
+    state.purchases = { isPending: false, isError: true, refetch }
+    screen = await renderWithProviders(<PurchasesFeature userId="u1" />)
+    expect(screen.getByText(/Alışverişler okunamadı/)).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Tekrar dene' }))
+    expect(refetch).toHaveBeenCalledTimes(1)
+  })
 })

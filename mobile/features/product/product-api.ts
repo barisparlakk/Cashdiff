@@ -3,6 +3,7 @@
 // - the product's `price_observations` (public)
 // - `watched_products` (public view): what CashDiff watches, shown before sign-in (#127)
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { productStoreForUrl } from '@/features/track/track-url'
 import type { Observation, Watched } from './product-logic'
 
 export type PolicyStatus = 'pending' | 'active' | 'paid' | 'expired' | 'cancelled'
@@ -36,6 +37,11 @@ type PolicyRow = {
 const SELECT =
   'id, product_id, store, purchase_price, purchased_at, expires_at, status, products(title, url), claims(amount_usdc, status)'
 
+function matchesStore(url: string, store: string): boolean {
+  const parsed = productStoreForUrl(url)
+  return parsed !== null && parsed === store
+}
+
 function toPurchase(r: PolicyRow): Purchase {
   const claims = Array.isArray(r.claims) ? r.claims : r.claims ? [r.claims] : []
   const paid = claims.find((c) => c.status === 'confirmed')
@@ -44,7 +50,7 @@ function toPurchase(r: PolicyRow): Purchase {
     productId: r.product_id,
     store: r.store,
     title: r.products?.title ?? null,
-    url: r.products?.url ?? null,
+    url: r.products?.url && matchesStore(r.products.url, r.store) ? r.products.url : null,
     purchasePrice: Number(r.purchase_price),
     purchasedAt: r.purchased_at,
     expiresAt: r.expires_at,
@@ -91,5 +97,5 @@ export async function readWatched(db: SupabaseClient): Promise<Watched[]> {
     .select('id, store, title, url, first_at, first_price, last_at, last_price')
     .limit(200)
   if (error) throw new Error(error.message)
-  return data as Watched[]
+  return (data as Watched[]).filter((row) => matchesStore(row.url, row.store))
 }

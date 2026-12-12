@@ -48,10 +48,11 @@ export async function readMarket(days: number, deps: MarketDeps): Promise<Market
   if (!res.ok) throw new Error(`market ${res.status}`)
   const body = (await res.json()) as Market
   if (!Number.isFinite(body?.kurus_per_usdc) || !Array.isArray(body.history)) throw new Error('market shape')
-  return body
+  // Only the known credit link should be able to launch a browser from the market response.
+  return { ...body, attribution: { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' } }
 }
 
 /** A devnet explorer link for a payout transaction. */
 export function explorerTx(signature: string): string {
-  return `https://explorer.solana.com/tx/${signature}?cluster=devnet`
+  return `https://explorer.solana.com/tx/${encodeURIComponent(signature)}?cluster=devnet`
 }

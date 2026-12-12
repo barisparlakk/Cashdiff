@@ -5,7 +5,6 @@ import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
 import { AppIcon } from '@/components/app-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
 import { formatPercent, watchedSummaries, WatchedSummary } from './product-logic'
@@ -18,7 +17,14 @@ export function WatchedList() {
   const { colors, ui } = useTheme()
   const { watched, market } = useWatched()
 
-  if (watched.isPending || market.isPending) return <ActivityIndicator color={colors.accent} />
+  if (watched.isPending || market.isPending) {
+    return (
+      <View style={[ui.card, { alignItems: 'center', flexDirection: 'row', gap: 12, paddingVertical: 16 }]}>
+        <ActivityIndicator color={colors.accent} />
+        <Text style={[ui.muted, { flex: 1 }]}>{t.watched.loading}</Text>
+      </View>
+    )
+  }
   // Without rows or rates there's nothing honest to show; the rest of the tab still works.
   if (watched.isError || market.isError || !watched.data || !market.data) return null
   const list = watchedSummaries(watched.data, market.data.history).slice(0, WATCHED_SHOWN)
@@ -26,11 +32,16 @@ export function WatchedList() {
 
   return (
     <View style={{ gap: 10 }}>
-      <View style={{ gap: 2, marginTop: 4 }}>
-        <Text style={ui.label}>{t.watched.title}</Text>
-        <Text style={ui.small}>{t.watched.hint}</Text>
+      <View style={{ gap: 3, marginTop: 4 }}>
+        <View style={ui.sectionRow}>
+          <Text style={ui.label}>{t.watched.title}</Text>
+          <View style={ui.countBadge}>
+            <Text style={ui.countText}>{list.length}</Text>
+          </View>
+        </View>
+        <Text style={[ui.small, { paddingHorizontal: 2 }]}>{t.watched.hint}</Text>
       </View>
-      <View style={[ui.card, { gap: 0, paddingHorizontal: 14, paddingVertical: 4 }]}>
+      <View style={[ui.card, { gap: 0, paddingHorizontal: 16, paddingVertical: 6 }]}>
         {list.map((s, idx) => (
           <View key={s.product.id}>
             {idx > 0 ? <View style={ui.divider} /> : null}
@@ -56,37 +67,67 @@ function WatchedRow({ summary: s }: { summary: WatchedSummary }) {
       style={({ pressed }) => [
         {
           borderRadius: 12,
-          gap: 6,
+          gap: 8,
           marginHorizontal: -6,
           paddingHorizontal: 6,
-          paddingVertical: 12,
+          paddingVertical: 13,
         },
         pressed && { backgroundColor: colors.surfaceRaised },
       ]}
     >
-      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
-        <View style={ui.iconTile}>
-          <AppIcon color={colors.muted} name="tag" size={18} />
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text numberOfLines={1} style={ui.strong}>
+      <View style={{ alignItems: 'flex-start', flexDirection: 'row', gap: 12 }}>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text numberOfLines={2} style={ui.strong}>
             {s.product.title ?? t.product.title}
           </Text>
-          <Text style={ui.small}>{storeName}</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          <Text style={{ color: colors.text, fontFamily: brandFont, fontSize: 16 }}>{formatKurus(s.last.kurus)}</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Text style={[ui.small, { color: colors.chartTry, fontWeight: '600' }]}>
-              {t.product.changeTry} {formatPercent(s.tryChange)}
+          <View style={{ alignItems: 'center', flexDirection: 'row', gap: 5 }}>
+            <Text numberOfLines={1} style={ui.small}>
+              {storeName}
             </Text>
-            <Text style={[ui.small, { color: colors.usdText, fontWeight: '600' }]}>
-              {t.product.changeUsd} {formatPercent(s.usdChange)}
-            </Text>
+            <AppIcon color={colors.faint} name="externalLink" size={11} />
           </View>
         </View>
+        <Text style={[ui.amount, { flexShrink: 0, fontSize: 16 }]}>{formatKurus(s.last.kurus)}</Text>
       </View>
-      <Text style={[ui.small, { marginLeft: 54 }]}>{t.product.verdict[s.verdict]}</Text>
+
+      <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <ChangeChip
+          dotColor={colors.chartTry}
+          label={`${t.product.changeTry} ${formatPercent(s.tryChange)}`}
+          textColor={colors.chartTry}
+        />
+        <ChangeChip
+          dotColor={colors.chartUsd}
+          label={`${t.product.changeUsd} ${formatPercent(s.usdChange)}`}
+          textColor={colors.usdText}
+        />
+      </View>
+
+      <Text style={[ui.small, s.verdict === 'real_drop' && { color: colors.up, fontWeight: '600' }]}>
+        {t.product.verdict[s.verdict]}
+      </Text>
     </Pressable>
+  )
+}
+
+function ChangeChip({ dotColor, label, textColor }: { dotColor: string; label: string; textColor: string }) {
+  const { colors } = useTheme()
+  return (
+    <View
+      style={{
+        alignItems: 'center',
+        backgroundColor: colors.surfaceSubtle,
+        borderColor: colors.line,
+        borderRadius: 999,
+        borderWidth: 1,
+        flexDirection: 'row',
+        gap: 5,
+        paddingHorizontal: 9,
+        paddingVertical: 3,
+      }}
+    >
+      <View style={{ backgroundColor: dotColor, borderRadius: 3, height: 6, width: 6 }} />
+      <Text style={{ color: textColor, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' }}>{label}</Text>
+    </View>
   )
 }
