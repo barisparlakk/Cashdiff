@@ -87,6 +87,7 @@ The GitHub workflow (`.github/workflows/collect.yml`) is now manual-only, which 
 - `src/chain.ts`: Anchor client for the program, built from `program/idl/cashdiff.json` and signed with the agent key.
 - `src/policy.ts` + `src/policy-worker.ts`: the policy worker (see above).
 - `src/rate.ts`: the rate keeper (INTERFACES §11). Every 10 min: CoinGecko USDC/TRY is the rate, checked against Binance USDC/TRY and USDT/TRY and BtcTurk USDT/TRY (their median within 2%); if CoinGecko can't be read, the exchanges' median (needs 2 within 2%) → `update_rate` when it moved ≥ 0.1% or is ≥ 30 min old, never more than the program's per-update limit. Every read goes to `fx_rates`. Until the program has `update_rate`, it only records.
+- `src/jury.ts`: **jury mode**, off unless `JURY_MODE=1`. A minute after a demo-store policy goes active, it lowers that demo product's price to 90% of what was paid (10 TL steps), so the drop watcher pays a judge with nobody at the admin panel. When no policy on the product waits any more, it puts back the starting price, but only a price it set itself; a price set by hand in `/admin` is left alone. It keeps no state, so a restart can't strand a dropped price.
 - `src/drops.ts` + `src/watch.ts`: the drop watcher (see above).
 - `src/contribute.ts`: commission contributions (see above).
 - `src/sink.ts`: writes to Supabase, or to a JSONL file for dry runs.
