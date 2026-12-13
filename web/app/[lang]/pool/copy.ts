@@ -21,7 +21,8 @@ export const poolCopy = {
     // Rate history (docs/INTERFACES.md §11)
     rateHistory: {
       title: "Kur geçmişi",
-      lead: "Ajan TL/USDC kurunu 10 dakikada bir Binance ve BtcTurk’ten okur ve ortancasını alır. Kur %0,1’den fazla değişince ya da 30 dakikada bir havuza yazar, tek seferde en fazla %5.",
+      lead: "Ajan 10 dakikada bir CoinGecko’dan USDC/TL kurunu okur ve Binance ile BtcTurk’le karşılaştırır. İkisi %2’den fazla ayrışmıyorsa ödemeler CoinGecko kuruyla yapılır; CoinGecko okunamazsa borsaların ortancası kullanılır. Kur %0,1’den fazla değişince ya da 30 dakikada bir havuza yazılır, tek seferde en fazla %5.",
+      credit: "Kur verisi: CoinGecko",
       market: "Ajanın okuması",
       pool: (rate: string) => `Havuzdaki kur: ${rate}`,
       posted: "Havuza yazıldı",
@@ -91,7 +92,8 @@ export const poolCopy = {
     usageOf: (used: string, limit: string) => `Set aside for active protections: ${used} / ${limit}`,
     rateHistory: {
       title: "Rate history",
-      lead: "Every 10 minutes the agent reads the TRY/USDC rate from Binance and BtcTurk and takes the median. It writes the rate to the pool when it moves more than 0.1%, or every 30 minutes, by at most 5% at a time.",
+      lead: "Every 10 minutes the agent reads the USDC/TRY rate from CoinGecko and checks it against Binance and BtcTurk. If they agree within 2%, payouts use the CoinGecko rate; if CoinGecko can’t be read, the exchanges’ median is used. The rate is written to the pool when it moves more than 0.1%, or every 30 minutes, by at most 5% at a time.",
+      credit: "Price data by CoinGecko",
       market: "Agent’s reading",
       pool: (rate: string) => `Pool rate: ${rate}`,
       posted: "Written to the pool",

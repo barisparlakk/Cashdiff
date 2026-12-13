@@ -1,5 +1,6 @@
 import { formatTry } from "@/lib/money";
 import { rateChart, type RatePoint } from "@/lib/rate-chart";
+import { COINGECKO_USDC_URL } from "../../home-config";
 import type { Lang } from "../../i18n-copy";
 import type { PoolCopy } from "./copy";
 
@@ -67,6 +68,11 @@ export default function RateHistory({
           </figcaption>
           <p className="rate-summary">
             {r.latest(tl(c.latest.kurus), when(c.latest.at))} {r.range(tl(c.lo), tl(c.hi))}
+          </p>
+          <p className="rate-credit muted">
+            <a href={COINGECKO_USDC_URL} target="_blank" rel="noreferrer">
+              {r.credit}
+            </a>
           </p>
         </figure>
       )}

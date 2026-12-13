@@ -299,9 +299,9 @@ Goal: real unit-economics data without affiliate accounts. Testers record their 
 The rate used to be a fixed `4800` (48.00 TL). On Nov 21 the market was about 50.8, so every payout was about 6% too high. Now the agent keeps the pool's rate current, the same way it already reports prices.
 
 **Agent (policy worker), every 10 minutes:**
-1. Read USDC/TRY from public tickers, no API keys: Binance `USDCTRY`, Binance `USDTTRY`, BtcTurk `USDTTRY` (USDT ≈ USDC).
-2. Need at least 2 answers. Take the **median**; if the sources differ by more than **2%** (`(max − min) / median`), skip this round and log it.
-3. Convert: `kurus_per_usdc = round(median × 100)`.
+1. Read USDC/TRY from **CoinGecko** (`/simple/price?ids=usd-coin&vs_currencies=try`; `COINGECKO_API_KEY` or `COINGECKO_DEMO_API_KEY` when set, the keyless API otherwise) and from public tickers with no API keys: Binance `USDCTRY`, Binance `USDTTRY`, BtcTurk `USDTTRY` (USDT ≈ USDC). *Changed Dec 13: CoinGecko is the rate, the exchanges check it.*
+2. **CoinGecko read:** it is the rate if at least one exchange answered and the exchanges' median is within **2%** of it; otherwise skip this round and log it. CoinGecko alone is never enough. **No CoinGecko:** the exchanges' **median**, which needs at least 2 answers within **2%** (`(max − min) / median`).
+3. Convert: `kurus_per_usdc = round(rate × 100)`.
 4. Post `update_rate` when the rate moved by **≥ 0.1%** from the pool's rate, or the last update is **≥ 30 minutes** old (keeps it well inside `max_rate_age_secs`). A move larger than `max_rate_change_bps` isn't sent; it's logged for the admin.
 5. Record every read in `fx_rates`, posted or not.
 
