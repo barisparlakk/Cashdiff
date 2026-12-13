@@ -210,9 +210,6 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
               <li>
                 <strong>Solana ağı ve RPC sağlayıcısı:</strong> cüzdan adresin, bakiye okumak ve işlem göndermek için.
               </li>
-              <li>
-                <strong>YouTube</strong> (youtube-nocookie.com): ana sayfadaki video bölümü ekrana geldiğinde IP adresini görür.
-              </li>
             </ul>
             <p>
               CoinGecko, Binance, BtcTurk, Firecrawl ve Google Gemini’ye yalnızca kur istekleri ya da herkese açık ürün sayfaları
@@ -486,9 +483,6 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
               <li>
                 <strong>The Solana network and RPC provider:</strong> your wallet address, to read balances and send
                 transactions.
-              </li>
-              <li>
-                <strong>YouTube</strong> (youtube-nocookie.com): sees your IP address when the video section of the home page comes into view.
               </li>
             </ul>
             <p>

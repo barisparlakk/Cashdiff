@@ -1,6 +1,6 @@
 import { clusterApiUrl, PublicKey } from "@solana/web3.js";
 
-/** Devnet for the hackathon. Override with NEXT_PUBLIC_SOLANA_RPC (e.g. a Helius devnet URL). */
+/** Devnet during the beta. Override with NEXT_PUBLIC_SOLANA_RPC (e.g. a Helius devnet URL). */
 export const RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC || clusterApiUrl("devnet");
 
 const pk = (v: string | undefined) => {

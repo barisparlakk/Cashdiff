@@ -96,7 +96,7 @@ html .home-header .wordmark-link {
 }
 
 /* Section headings: big, no rule, led by the dropped triangle. */
-html .home-section > h2,
+html .home-section > :is(h1, h2),
 html .pool-section > h2,
 html .purchases > h2,
 html .payouts > h2 {
@@ -107,7 +107,7 @@ html .payouts > h2 {
   padding-bottom: 0;
 }
 
-html .home-section > h2::before,
+html .home-section > :is(h1, h2)::before,
 html .pool-section > h2::before,
 html .purchases > h2::before,
 html .payouts > h2::before {
@@ -121,10 +121,9 @@ html .payouts > h2::before {
 /* Bento cards everywhere below the hero. */
 html .home-steps li,
 html .drop-rule,
-html .home-lines li,
+html .home-lines > li,
 html .home-numbers > div,
 html .home-judges > div,
-html .home-video,
 html .rules > div,
 html .table-wrap {
   padding: 1.6rem;
@@ -160,15 +159,50 @@ html .home-lines {
   gap: 1rem;
 }
 
-html .home-lines li {
-  grid-template-columns: 1fr;
-  align-content: start;
-  gap: 0.5rem;
+html .home-lines > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  scroll-margin-top: 1rem;
+  overflow-wrap: anywhere;
 }
 
-html .home-lines a {
-  justify-self: start;
-  margin-top: 0.6rem;
+html .home-teasers {
+  margin-top: 1rem;
+}
+
+.guide-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.4rem;
+  line-height: 1.5;
+}
+
+.guide-steps li {
+  padding-left: 0.25rem;
+}
+
+.guide-steps li::marker {
+  font-weight: 700;
+}
+
+.home-lines-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
+}
+
+html .home-lines > li > a {
+  margin-top: auto;
+}
+
+html .home-lines > li > a,
+html .home-lines-actions a {
+  white-space: normal;
   padding: 0.55rem 1rem;
   border-radius: 999px;
   background: var(--navy);
@@ -177,7 +211,8 @@ html .home-lines a {
 }
 
 @media (prefers-color-scheme: dark) {
-  html .home-lines a {
+  html .home-lines > li > a,
+  html .home-lines-actions a {
     background: var(--yellow);
     color: var(--navy);
   }
@@ -186,13 +221,6 @@ html .home-lines a {
 html .home-numbers,
 html .home-judges {
   gap: 1rem;
-}
-
-html .home-video-soon {
-  border: 0;
-  min-height: 0;
-  aspect-ratio: 21 / 9;
-  max-width: none;
 }
 
 /* Dashboard and pool: the sum as three tiles; the difference tile is yellow. */
@@ -509,7 +537,7 @@ html .hero-sum > .ledger .ledger-total-usdc {
   --error: #fca5a5;
 }
 
-.feedback-card h3 {
+.feedback-card h2 {
   margin: 0 0 0.4rem;
   font-size: 1.35rem;
 }
@@ -688,6 +716,20 @@ html .home-header {
   gap: 0.75rem 1.25rem;
 }
 
+.home-nav a[aria-current="page"],
+.home-footer-links a[aria-current="page"] {
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.16em;
+  text-underline-offset: 0.3em;
+}
+
+.home-section:first-child {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
 .home-header-controls {
   display: flex;
   align-items: center;
@@ -758,6 +800,11 @@ html .home-header {
   text-decoration: none;
 }
 
+.home-mobile-links a[aria-current="page"] {
+  font-weight: 700;
+  box-shadow: inset 0.25rem 0 var(--accent);
+}
+
 .home-mobile-links a:hover,
 .home-mobile-links a:focus-visible {
   background: var(--tile-2);
@@ -775,18 +822,6 @@ html .home-header {
   .home-mobile-nav {
     display: block;
   }
-}
-
-:where(.home-page) .home-eyebrow {
-  display: inline-block;
-  margin: 0 0 0.9rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-  background: rgba(11, 31, 58, 0.1);
-  color: var(--navy);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.025em;
 }
 
 :where(.home-page) .home-hero-sub {
@@ -876,16 +911,17 @@ html .home-header {
 .seeker-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
+  gap: 0.65rem;
+  width: 100%;
+  margin: 0.25rem 0;
   padding: 0;
   list-style: none;
 }
 
 .seeker-grid li {
-  padding: 1.5rem;
-  border-radius: var(--radius);
-  background: var(--tile);
+  padding: 1rem;
+  border-radius: 14px;
+  background: var(--tile-2);
 }
 
 :where(.home-page) .seeker-credit {
@@ -919,8 +955,9 @@ html .home-header {
   }
 }
 
-.seeker-setup h3 {
-  color: #fff;
+.seeker-setup h2 {
+  margin: 0;
+  color: var(--fg);
 }
 
 .seeker-setup-actions {
@@ -933,17 +970,6 @@ html .home-header {
 .seeker-setup .btn {
   border-radius: 999px;
   padding: 0.75rem 1.3rem;
-}
-
-.seeker-setup .btn.btn-quiet {
-  background: transparent;
-  color: #fff;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
-}
-
-.seeker-setup .btn.btn-quiet:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 0 0 1.5px #fff;
 }
 
 .seeker-setup :focus-visible {
