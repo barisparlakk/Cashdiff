@@ -7,6 +7,8 @@ export type ApiDeps = {
   anonKey: string
   accessToken: string
   fetch?: (url: string, init?: RequestInit) => Promise<Response>
+  /** Aborts a read that is no longer wanted (the screen left, or the query was cancelled). */
+  signal?: AbortSignal
 }
 
 export type Purchase = {
@@ -95,7 +97,7 @@ export async function readRequest(d: ApiDeps, id: string): Promise<RequestRow | 
   const f = d.fetch ?? fetch
   // policies and products come along through policy_id; RLS lets the user read their own policy.
   const q = `id=eq.${encodeURIComponent(id)}&select=id,status,reason,observed_price,policies(products(title))`
-  const res = await f(`${d.supabaseUrl}/rest/v1/policy_requests?${q}`, { headers: headers(d) })
+  const res = await f(`${d.supabaseUrl}/rest/v1/policy_requests?${q}`, { headers: headers(d), signal: d.signal })
   if (!res.ok) throw new Error(`policy_requests ${res.status}`)
   const rows = (await res.json()) as RawRequestRow[]
   if (!rows[0]) return null

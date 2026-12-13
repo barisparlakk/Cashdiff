@@ -1,7 +1,8 @@
 import { fireEvent } from '@testing-library/react-native'
+import { Linking } from 'react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ProductFeature } from '@/features/product/product-feature'
-import { PurchasesFeature } from '@/features/product/purchases-feature'
+import { DEMO_STORE_URL, PurchasesFeature } from '@/features/product/purchases-feature'
 import type { Purchase } from '@/features/product/product-api'
 import type { Observation, Watched } from '@/features/product/product-logic'
 import type { Market } from '@/features/refunds/refunds-logic'
@@ -151,13 +152,15 @@ describe('PurchasesFeature', () => {
     expect(screen.getByText('Fiyat düşerse farkı USDC olarak al')).toBeTruthy()
     expect(screen.getByText('Ürün linkini paylaş veya yapıştır.')).toBeTruthy()
     expect(screen.getByText('Fiyatı 30 gün izleriz.')).toBeTruthy()
-    expect(screen.getByText('Düşerse fark USDC olarak ödenir.')).toBeTruthy()
+    expect(screen.getByText('Düşerse fark test USDC olarak ödenir (en fazla 5).')).toBeTruthy()
     expect(screen.queryByText(/30 gün içinde fiyatı düşerse/)).toBeNull()
     expect(screen.queryByText(/Gerçek sipariş vermeden/)).toBeNull()
     expect(screen.queryByText(/Korunan alışverişlerini görmek için/)).toBeNull()
     expect(screen.getByRole('button', { name: 'Demo mağazadan al' })).toBeTruthy()
+    expect(screen.getByText('Gerçek ödeme yok. Siparişten sonra “CashDiff uygulamasında koru”ya dokun.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Alışverişi koru' })).toBeNull()
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Alışverişi koru' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Ürün linkiyle koru' }))
     expect(router.push).toHaveBeenCalledWith('/track')
 
     await fireEvent.press(screen.getByRole('button', { name: 'Cüzdanla giriş yap' }))
@@ -193,7 +196,53 @@ describe('PurchasesFeature', () => {
     state.market = failed()
     const screen = await renderWithProviders(<PurchasesFeature userId={null} />)
     expect(screen.queryByText('CashDiff’in izlediği fiyatlar')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Alışverişi koru' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Ürün linkiyle koru' })).toBeTruthy()
+  })
+
+  it('puts the demo store first, then the hint, then the manual link on guest and empty Home', async () => {
+    const open = vi.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
+    state.watched = ok([])
+    state.market = ok(market)
+    state.purchases = ok([])
+    for (const userId of [null, 'u1']) {
+      open.mockClear()
+      const screen = await renderWithProviders(<PurchasesFeature userId={userId} />)
+      const names = screen
+        .getAllByRole('button')
+        .map((b) => b.props.accessibilityLabel as string)
+        .filter((n) => n === 'Demo mağazadan al' || n === 'Ürün linkiyle koru')
+      expect(names).toEqual(['Demo mağazadan al', 'Ürün linkiyle koru'])
+      expect(screen.getByText(/Gerçek ödeme yok\. Siparişten sonra/)).toBeTruthy()
+      await fireEvent.press(screen.getByRole('button', { name: 'Demo mağazadan al' }))
+      expect(open).toHaveBeenCalledWith(DEMO_STORE_URL)
+      expect(DEMO_STORE_URL).toBe('https://demo.cashdiff.com/?aff=cashdiff')
+    }
+    open.mockRestore()
+  })
+
+  it('keeps the demo store first for a signed-in account too: populated, loading and failed', async () => {
+    const open = vi.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
+    const states = {
+      populated: ok([purchase]),
+      loading: { isPending: true, isError: false, refetch: vi.fn(async () => null) },
+      failed: failed<Purchase[]>(),
+    }
+    for (const [name, purchases] of Object.entries(states)) {
+      open.mockClear()
+      state.purchases = purchases as Q<Purchase[]>
+      const screen = await renderWithProviders(<PurchasesFeature userId="u1" />)
+      const names = screen
+        .getAllByRole('button')
+        .map((b) => b.props.accessibilityLabel as string)
+        .filter((n) => n === 'Demo mağazadan al' || n === 'Alışverişi koru')
+      expect(names, name).toEqual(['Demo mağazadan al', 'Alışverişi koru'])
+      expect(screen.getByText(/Demo siparişini tamamla/), name).toBeTruthy()
+      await fireEvent.press(screen.getByRole('button', { name: 'Demo mağazadan al' }))
+      expect(open).toHaveBeenCalledWith(DEMO_STORE_URL)
+      await fireEvent.press(screen.getByRole('button', { name: 'Alışverişi koru' }))
+      expect(router.push).toHaveBeenLastCalledWith('/track')
+    }
+    open.mockRestore()
   })
 
   it('shows clear loading and retryable error states for signed-in purchases', async () => {

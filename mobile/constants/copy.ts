@@ -1,8 +1,27 @@
 // Every user-facing string in one place, Turkish first. English follows the same keys.
 
+// The promise, said once and shared: welcome, the protected screen and the tracking notice all use it.
+// 24 hours is the real rule; on devnet the lower price must show in two checks at least 20 seconds
+// apart (a gap between checks, not a payout time). The cap and "test USDC" travel with the promise.
+const promise = {
+  tr: {
+    watch:
+      'Fiyatı 30 gün izleriz. Fiyat düşüp 24 saat düşük kalırsa farkı geri alırsın; alışveriş başına en fazla 5 test USDC.',
+    network: 'Solana devnet · Gerçek para kullanılmaz.',
+    demoWindow: 'Demoda düşük fiyat en az 20 saniye arayla iki kontrolde görülmeli.',
+  },
+  en: {
+    watch:
+      'We watch the price for 30 days. If it drops and stays down for 24 hours, you get the difference, up to 5 test USDC per purchase.',
+    network: 'Solana devnet · No real money is used.',
+    demoWindow: 'In the demo, the lower price must show in two checks at least 20 seconds apart.',
+  },
+} as const
+
 export const copy = {
   tr: {
     brand: { network: 'Devnet' },
+    promise: promise.tr,
     welcome: {
       skip: 'Geç',
       next: 'İleri',
@@ -12,7 +31,7 @@ export const copy = {
       cards: [
         {
           title: 'Fiyat düşerse farkı geri al',
-          body: 'Alışverişini koru. 30 gün içinde fiyatı düşerse aradaki farkı geri alırsın.',
+          body: promise.tr.watch,
         },
         {
           title: 'İade cüzdanına USDC olarak gelir',
@@ -33,15 +52,21 @@ export const copy = {
       heroSummaryNoRate: '{paid} iade · {active} ürün korunuyor',
       homeTitle: 'Fiyat düşerse farkı USDC olarak al',
       guideTitle: 'Nasıl çalışır?',
-      steps: ['Ürün linkini paylaş veya yapıştır.', 'Fiyatı 30 gün izleriz.', 'Düşerse fark USDC olarak ödenir.'],
+      steps: [
+        'Ürün linkini paylaş veya yapıştır.',
+        'Fiyatı 30 gün izleriz.',
+        'Düşerse fark test USDC olarak ödenir (en fazla 5).',
+      ],
       signInCta: 'Cüzdanla giriş yap',
       activeLabel: 'Aktif koruma',
       paidLabel: 'İade alınan',
       demoTitle: 'Demo mağazada dene',
       demoHint: 'Demo siparişini tamamla, ardından “CashDiff uygulamasında koru”ya dokun. Gerçek ödeme yapılmaz.',
+      demoFirstHint: 'Gerçek ödeme yok. Siparişten sonra “CashDiff uygulamasında koru”ya dokun.',
+      protectByLink: 'Ürün linkiyle koru',
       storeDemo: 'Demo Mağaza',
       empty: 'Henüz takip edilen alışveriş yok.',
-      hint: 'Bir mağazadan ürünü paylaş ve CashDiff’i seç. 30 gün içinde fiyatı düşerse farkı USDC olarak öderiz.',
+      hint: 'Bir mağazadan ürünü paylaş ve CashDiff’i seç. 30 gün içinde fiyatı düşerse farkı test USDC olarak öderiz (en fazla 5).',
       loading: 'Alışverişlerin yükleniyor…',
       readFailed: 'Alışverişler okunamadı. Aşağı çekip yenile.',
       paidPrice: 'Ödedin {price}',
@@ -122,6 +147,13 @@ export const copy = {
       subtitle: 'Fiyat düştü, fark cüzdanına USDC olarak ödendi.',
       viewExplorer: 'Solana Explorer’da gör',
       done: 'Tamam',
+      previewTitle: 'Örnek iade',
+      previewNote: 'Bu bir önizleme. Cüzdanına ödeme yapılmadı.',
+      previewHeadline: 'Fark {amount}',
+      previewProduct: 'Kablosuz Kulaklık',
+      previewPaid: 'Ödedin',
+      previewNow: 'Şimdi',
+      previewUsdc: 'Yaklaşık {usdc} test USDC',
     },
     settings: {
       title: 'Ayarlar',
@@ -133,7 +165,7 @@ export const copy = {
       },
       notConfigured: 'Bu sürümde sunucu ayarları eksik.',
       signInTitle: 'Giriş yap',
-      signInHint: 'Cüzdanınla imza atarak giriş yap. E-posta ya da şifre gerekmez, imza ücretsizdir.',
+      signInHint: 'Cüzdanınla imza atarak giriş yap. E-posta ya da şifre gerekmez.',
       signedInAs: '{email} ile giriş yaptın',
       signOut: 'Çıkış yap',
       walletTitle: 'Ödeme cüzdanı',
@@ -148,9 +180,13 @@ export const copy = {
       walletChange: 'Başka bir cüzdan bağla',
       walletTaken: 'Bu cüzdan başka bir CashDiff hesabına bağlı.',
       walletSaveFailed: 'Cüzdan kaydedilemedi. Tekrar dene.',
-      walletSignFailed:
-        'Cüzdan imza atmadı. Tekrar dene. Phantom kullanıyorsan Ayarlar > Geliştirici Ayarları’ndan Testnet modunu aç.',
-      walletSignInFailed: 'Giriş yapılamadı. Biraz sonra tekrar dene.',
+      walletTips: [
+        'İmza ücretsiz. Cüzdanında para olması gerekmez.',
+        'Phantom kullanıyorsan Ayarlar → Geliştirici Ayarları → Testnet modunu aç.',
+      ],
+      walletSignFailed: 'Giriş tamamlanmadı. Tekrar dene.',
+      walletSignInFailed: 'Giriş tamamlanmadı. Tekrar dene.',
+      walletWrongNetwork: 'Cüzdan farklı bir ağda. Phantom’da Testnet modunu aç, sonra tekrar dene.',
       signedInWallet: 'Bu cüzdanla giriş yaptın. İmza ücretsizdir ve para hareketi yapmaz.',
       walletBadSignature: 'İmza bu cüzdana ait değil, kaydetmedik.',
       walletNoApp: 'Bir Solana cüzdanı gerekli (Phantom veya Solflare). Kurduktan sonra tekrar dene.',
@@ -191,6 +227,7 @@ export const copy = {
     track: {
       title: 'Alışverişi koru',
       steps: ['1 Link', '2 Detaylar', '3 Tamam'],
+      statusStep: '3 Durum',
       stepLinkTitle: 'Ürün linkini yapıştır',
       stepDetailsTitle: 'Ne kadar ödedin?',
       pasteClipboard: 'Panodan yapıştır',
@@ -219,19 +256,21 @@ export const copy = {
       submitting: 'Gönderiliyor…',
       badPrice: 'Fiyatı 12.999,90 gibi yaz.',
       needOrder: 'Sipariş numarasını yaz.',
-      signInHint: 'Korumak için cüzdanınla giriş yap. İmza ücretsizdir.',
+      signInHint: 'Korumak için cüzdanınla giriş yap.',
       notConfigured: 'Bu sürümde sunucu ayarları eksik.',
-      pending: 'Fiyat kontrol ediliyor…',
-      pendingHint: 'CashDiff ürün sayfasını okuyup fiyatı doğruluyor. Genelde 30 saniye sürer.',
-      pendingStayHint: 'İstersen bu ekrandan çıkabilirsin; onaylandığında alışverişin Alışverişler sekmesinde görünür.',
+      pending: 'Siparişin kontrol ediliyor',
+      pendingHint: 'Henüz koruma başlamadı.',
+      refreshStatus: 'Durumu yenile',
       stillPending: 'Hâlâ kontrol ediliyor',
-      stillPendingHint: 'Bu normalden uzun sürdü. Biraz sonra tekrar kontrol et veya Alışverişler sekmesine bak.',
+      stillPendingHint: 'Kontrol devam ediyor. Biraz sonra tekrar dene.',
       checkAgain: 'Tekrar kontrol et',
       accepted: 'Korunuyor',
+      previewRefund: 'Örnek iadeyi gör',
       noticeTitle: 'Takip başladı',
-      noticeBody: '{product}: 30 gün boyunca fiyatı izliyoruz. Düşerse farkı USDC olarak cüzdanına öderiz.',
+      // Short enough for a push: the promise with its cap. The demo-window line stays on the screen.
+      noticeBody: `{product}: ${promise.tr.watch}`,
       noticeProduct: 'Alışverişin',
-      acceptedHint: '30 gün boyunca fiyat {price} altına düşerse farkı USDC olarak cüzdanına öderiz.',
+      acceptedHint: promise.tr.watch,
       rejected: 'Korunamadı',
       observedPrice: 'Sayfada görünen fiyat: {price}',
       viewPurchases: 'Alışverişlere git',
@@ -259,6 +298,7 @@ export const copy = {
   },
   en: {
     brand: { network: 'Devnet' },
+    promise: promise.en,
     welcome: {
       skip: 'Skip',
       next: 'Next',
@@ -268,7 +308,7 @@ export const copy = {
       cards: [
         {
           title: 'Get the difference if the price drops',
-          body: 'Protect a purchase. If the price drops within 30 days, you get the difference back.',
+          body: promise.en.watch,
         },
         {
           title: 'Refunds arrive in your wallet as USDC',
@@ -289,15 +329,17 @@ export const copy = {
       heroSummaryNoRate: '{paid} refunded · {active} protected',
       homeTitle: 'Get the price difference in USDC',
       guideTitle: 'How it works',
-      steps: ['Share or paste a link.', 'We watch for 30 days.', 'Get the difference in USDC.'],
+      steps: ['Share or paste a link.', 'We watch for 30 days.', 'Get the difference in test USDC (up to 5).'],
       signInCta: 'Sign in with wallet',
       activeLabel: 'Active',
       paidLabel: 'Refunded',
       demoTitle: 'Try the demo store',
       demoHint: 'Complete a demo order, then tap “Protect it in the CashDiff app”. No real payment is taken.',
+      demoFirstHint: 'No real payment. After the order, tap “Protect it in the CashDiff app”.',
+      protectByLink: 'Protect with a product link',
       storeDemo: 'Demo Store',
       empty: 'No tracked purchases yet.',
-      hint: 'Share a product from a store app and pick CashDiff. If the price drops within 30 days, we pay the difference in USDC.',
+      hint: 'Share a product from a store app and pick CashDiff. If the price drops within 30 days, we pay the difference in test USDC (up to 5).',
       loading: 'Loading your purchases…',
       readFailed: 'Couldn’t read your purchases. Pull down to refresh.',
       paidPrice: 'Paid {price}',
@@ -378,6 +420,13 @@ export const copy = {
       subtitle: 'The price dropped — the difference arrived in your wallet in USDC.',
       viewExplorer: 'View on Solana Explorer',
       done: 'Done',
+      previewTitle: 'Example refund',
+      previewNote: 'This is a preview. Nothing was paid to your wallet.',
+      previewHeadline: 'Difference {amount}',
+      previewProduct: 'Wireless Headphones',
+      previewPaid: 'You paid',
+      previewNow: 'Now',
+      previewUsdc: 'About {usdc} test USDC',
     },
     settings: {
       title: 'Settings',
@@ -389,7 +438,7 @@ export const copy = {
       },
       notConfigured: 'This build is missing its server settings.',
       signInTitle: 'Sign in',
-      signInHint: 'Sign in with your wallet. No email or password, signing is free.',
+      signInHint: 'Sign in with your wallet. No email or password needed.',
       signedInAs: 'Signed in as {email}',
       signOut: 'Sign out',
       walletTitle: 'Payout wallet',
@@ -404,9 +453,13 @@ export const copy = {
       walletChange: 'Link another wallet',
       walletTaken: 'This wallet is linked to another CashDiff account.',
       walletSaveFailed: 'Couldn’t save the wallet. Try again.',
-      walletSignFailed:
-        'The wallet didn’t sign. Try again. On Phantom, turn on Testnet mode in Settings > Developer Settings.',
-      walletSignInFailed: 'Couldn’t sign in. Try again in a moment.',
+      walletTips: [
+        'Signing is free. Your wallet doesn’t need any money.',
+        'If you use Phantom, turn on Testnet mode in Settings → Developer Settings.',
+      ],
+      walletSignFailed: 'Sign-in didn’t finish. Try again.',
+      walletSignInFailed: 'Sign-in didn’t finish. Try again.',
+      walletWrongNetwork: 'The wallet is on a different network. Turn on Testnet mode in Phantom, then try again.',
       signedInWallet: 'You’re signed in with this wallet. Signing is free and moves no money.',
       walletBadSignature: 'The signature doesn’t belong to this wallet, so we didn’t save it.',
       walletNoApp: 'You need a Solana wallet (Phantom or Solflare). Install one, then try again.',
@@ -447,6 +500,7 @@ export const copy = {
     track: {
       title: 'Protect a purchase',
       steps: ['1 Link', '2 Details', '3 Done'],
+      statusStep: '3 Status',
       stepLinkTitle: 'Paste product link',
       stepDetailsTitle: 'How much did you pay?',
       pasteClipboard: 'Paste from clipboard',
@@ -475,20 +529,20 @@ export const copy = {
       submitting: 'Sending…',
       badPrice: 'Write the price like 12.999,90.',
       needOrder: 'Write the order number.',
-      signInHint: 'Sign in with your wallet to protect. Signing is free.',
+      signInHint: 'Sign in with your wallet to protect.',
       notConfigured: 'This build is missing its server settings.',
-      pending: 'Checking the price…',
-      pendingHint: 'CashDiff reads the product page to confirm the price. It usually takes 30 seconds.',
-      pendingStayHint: 'You can leave this screen; once confirmed, your purchase appears in Purchases.',
+      pending: 'Checking your order',
+      pendingHint: 'Protection hasn’t started yet.',
+      refreshStatus: 'Refresh status',
       stillPending: 'Still checking',
-      stillPendingHint: 'This is taking longer than usual. Check again shortly or check the Purchases tab.',
+      stillPendingHint: 'The check is still running. Try again in a moment.',
       checkAgain: 'Check again',
       accepted: 'Protected',
+      previewRefund: 'See an example refund',
       noticeTitle: 'Tracking started',
-      noticeBody:
-        '{product}: we’ll watch the price for 30 days. If it drops, we pay the difference to your wallet in USDC.',
+      noticeBody: `{product}: ${promise.en.watch}`,
       noticeProduct: 'Your purchase',
-      acceptedHint: 'If the price drops below {price} within 30 days, we pay the difference to your wallet in USDC.',
+      acceptedHint: promise.en.watch,
       rejected: 'Not protected',
       observedPrice: 'Price found on page: {price}',
       viewPurchases: 'View purchases',

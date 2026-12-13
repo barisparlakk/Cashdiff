@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { act, cleanup, fireEvent, waitFor } from '@testing-library/react-native'
 import { useEffect, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -81,6 +82,11 @@ vi.mock('@/features/wallet/use-wallet-proof', () => ({
 vi.mock('@/features/push/push-feature', () => ({ signOutAndForgetPush: signOut }))
 vi.mock('@/features/genesis/seeker-badge', () => ({ SeekerBadge: () => null }))
 vi.mock('expo-router', () => ({ useRouter: () => router }))
+vi.mock('expo-haptics', () => ({
+  NotificationFeedbackType: { Success: 'success' },
+  notificationAsync: vi.fn(async () => {}),
+}))
+vi.mock('expo-notifications', () => ({}))
 vi.mock('@/features/track/tracking-notice', () => ({ notifyTrackingStarted: notice }))
 vi.mock('@/utils/clipboard', () => clipboard)
 
@@ -146,7 +152,8 @@ describe('TrackFeature', () => {
     expect(router.push).not.toHaveBeenCalled()
     expect(router.replace).not.toHaveBeenCalled()
     expect(fetchMock).not.toHaveBeenCalled()
-    expect(screen.getByText('Korumak için cüzdanınla giriş yap. İmza ücretsizdir.')).toBeTruthy()
+    expect(screen.getByText('Korumak için cüzdanınla giriş yap.')).toBeTruthy()
+    expect(screen.getByText('Phantom kullanıyorsan Ayarlar → Geliştirici Ayarları → Testnet modunu aç.')).toBeTruthy()
 
     await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
 
@@ -287,7 +294,12 @@ describe('TrackFeature', () => {
     await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
     await fireEvent.press(screen.getByText(/^koru$/i))
 
-    expect(await screen.findByText('Fiyat kontrol ediliyor…')).toBeTruthy()
+    expect(await screen.findByText('Siparişin kontrol ediliyor')).toBeTruthy()
+    expect(screen.getByText('Henüz koruma başlamadı.')).toBeTruthy()
+    expect(screen.getByText('3 Durum')).toBeTruthy()
+    expect(screen.queryByText('3 Tamam')).toBeNull()
+    expect(screen.queryByText(/ekrandan çıkabilirsin/)).toBeNull()
+    expect(screen.queryByText(/30 saniye/)).toBeNull()
     const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body))
     expect(body).toMatchObject({
       product_url: 'https://cashdiff-demo-store.vercel.app/p/kulaklik',
@@ -298,11 +310,105 @@ describe('TrackFeature', () => {
 
     // The first read says pending; the next poll (3 s later) says accepted.
     expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
-    expect(screen.getByText(/12\.999,90 ₺ altına düşerse/)).toBeTruthy()
+    expect(screen.getByText('3 Tamam')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Fiyatı 30 gün izleriz. Fiyat düşüp 24 saat düşük kalırsa farkı geri alırsın; alışveriş başına en fazla 5 test USDC.',
+      ),
+    ).toBeTruthy()
+    expect(screen.getByText('Demoda düşük fiyat en az 20 saniye arayla iki kontrolde görülmeli.')).toBeTruthy()
+    expect(screen.getByText('Solana devnet · Gerçek para kullanılmaz.')).toBeTruthy()
+    expect(screen.queryByText(/20 saniye içinde/)).toBeNull()
     // The "tracking started" notice, once, with the product's name.
     expect(notice).toHaveBeenCalledTimes(1)
     expect(notice).toHaveBeenCalledWith('Kulaklık')
   }, 10_000)
+
+  it('offers the example refund after a demo-store order is protected, and opening it writes nothing', async () => {
+    const setItem = vi.spyOn(AsyncStorage, 'setItem')
+    const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    // Not while the order is still being checked.
+    expect(await screen.findByText('Siparişin kontrol ediliyor')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Örnek iadeyi gör' })).toBeNull()
+    expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Örnek iadeyi gör' }))
+    expect(screen.getByText('Bu bir önizleme. Cüzdanına ödeme yapılmadı.')).toBeTruthy()
+    expect(screen.queryByText('Solana Explorer’da gör')).toBeNull()
+    expect(setItem).not.toHaveBeenCalled()
+    // Only the create call and the status reads went out: no claim, no history write.
+    const paths = new Set(fetchMock.mock.calls.map(([url]) => new URL(url).pathname))
+    expect([...paths].sort()).toEqual(['/functions/v1/create-policy', '/rest/v1/policy_requests'])
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Tamam' }))
+    expect(screen.queryByText('Bu bir önizleme. Cüzdanına ödeme yapılmadı.')).toBeNull()
+    setItem.mockRestore()
+  }, 10_000)
+
+  it('gives a store that isn’t the demo store no example refund', async () => {
+    const screen = await renderWithProviders(
+      <TrackFeature sharedText="https://www.vatanbilgisayar.com/apple-airpods.html" />,
+    )
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'VT-1')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Örnek iadeyi gör' })).toBeNull()
+  }, 10_000)
+
+  describe('when the link is edited while the request is still being sent', () => {
+    /** The next create-policy call stays open until `release()`, like a slow network. */
+    function delayCreate() {
+      let release = () => {}
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      fetchMock.mockImplementationOnce(async () => {
+        await gate
+        return new Response(JSON.stringify({ request_id: 'req-1', status: 'pending' }), { status: 202 })
+      })
+      return release
+    }
+
+    it('still offers the example refund for the demo-store order that was sent', async () => {
+      const release = delayCreate()
+      const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+      await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+      await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+      await fireEvent.press(screen.getByText(/^koru$/i))
+      await fireEvent.press(screen.getByText('Değiştir'))
+      await fireEvent.changeText(
+        screen.getByLabelText('Ürün linki'),
+        'https://www.vatanbilgisayar.com/apple-airpods.html',
+      )
+      await act(async () => release())
+
+      expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Örnek iadeyi gör' })).toBeTruthy()
+    }, 10_000)
+
+    it('still gives a store that isn’t the demo store no example refund', async () => {
+      const release = delayCreate()
+      const screen = await renderWithProviders(
+        <TrackFeature sharedText="https://www.vatanbilgisayar.com/apple-airpods.html" />,
+      )
+      await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+      await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'VT-1')
+      await fireEvent.press(screen.getByText(/^koru$/i))
+      await fireEvent.press(screen.getByText('Değiştir'))
+      await fireEvent.changeText(
+        screen.getByLabelText('Ürün linki'),
+        'https://cashdiff-demo-store.vercel.app/p/kulaklik',
+      )
+      await act(async () => release())
+
+      expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Örnek iadeyi gör' })).toBeNull()
+    }, 10_000)
+  })
 
   it('never says tracking started for a rejected request and lets the user start another purchase', async () => {
     rows = [{ status: 'rejected', reason: 'price_mismatch', observed_price: 1_500_000 }]
@@ -318,6 +424,22 @@ describe('TrackFeature', () => {
     expect(screen.getByLabelText('Ürün linki').props.value).toBe('')
   })
 
+  it('refreshes the status on demand while polling carries on', async () => {
+    const pending = { status: 'pending', reason: null, observed_price: null }
+    rows = [{ ...pending }, { ...pending }, { status: 'accepted', reason: null, observed_price: 1_299_990 }]
+    const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    expect(await screen.findByText('Siparişin kontrol ediliyor')).toBeTruthy()
+
+    const reads = () => fetchMock.mock.calls.filter(([url]) => !String(url).endsWith('/create-policy')).length
+    const before = reads()
+    await fireEvent.press(screen.getByRole('button', { name: 'Durumu yenile' }))
+    await waitFor(() => expect(reads()).toBeGreaterThan(before))
+    expect(screen.getByRole('button', { name: 'Durumu yenile' })).toBeTruthy()
+  })
+
   it('stops polling after 2 minutes and lets the user check again', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
@@ -327,10 +449,12 @@ describe('TrackFeature', () => {
       await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
       await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
       await fireEvent.press(screen.getByText(/^koru$/i))
-      expect(await screen.findByText('Fiyat kontrol ediliyor…')).toBeTruthy()
+      expect(await screen.findByText('Siparişin kontrol ediliyor')).toBeTruthy()
 
       await vi.advanceTimersByTimeAsync(POLL_LIMIT_MS)
       expect(await screen.findByText('Hâlâ kontrol ediliyor')).toBeTruthy()
+      expect(screen.getByText('Kontrol devam ediyor. Biraz sonra tekrar dene.')).toBeTruthy()
+      expect(screen.queryByText(/Alışverişler sekmesi/)).toBeNull()
       const reads = fetchMock.mock.calls.length
       await vi.advanceTimersByTimeAsync(30_000)
       expect(fetchMock.mock.calls.length).toBe(reads)

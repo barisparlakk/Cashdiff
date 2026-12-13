@@ -19,6 +19,7 @@ import { useWelcome } from '@/features/welcome/welcome-provider'
 import { useSession } from '@/utils/supabase'
 import {
   parseSeenRefundIds,
+  PREVIEW_REFUND,
   payoutTlKurus,
   reconcileSeenRefunds,
   seenRefundsStorageKey,
@@ -27,29 +28,51 @@ import { explorerTx } from './refunds-api'
 import { formatUsdc, Market, Payout } from './refunds-logic'
 import { useMarket, usePayouts } from './use-refunds'
 
+/** "Örnek iade": sample numbers, nothing real. Never a queue entry, a seen-marker or a history row. */
+function previewPayout(): Payout {
+  return {
+    policyId: 'preview',
+    amountUsdc: PREVIEW_REFUND.amountUsdc,
+    createdAt: '',
+    tx: null,
+    title: t.celebration.previewProduct,
+    store: 'demo',
+  }
+}
+
+/**
+ * The celebration screen. In `preview` mode it shows a sample refund instead: no success haptic, no
+ * Explorer button, and nothing is read or written (the Watcher below is what stores and queues).
+ */
 export function PayoutCelebrationModal({
   market,
   onDismiss,
   payout,
+  preview = false,
 }: {
-  market: Market | null | undefined
+  market?: Market | null
   onDismiss: () => void
-  payout: Payout | null
+  payout?: Payout | null
+  preview?: boolean
 }) {
   const { colors, ui } = useTheme()
-  const payoutId = payout?.policyId ?? null
+  const shown = preview ? previewPayout() : (payout ?? null)
+  const payoutId = preview ? null : (shown?.policyId ?? null)
 
   useEffect(() => {
     if (!payoutId) return
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
   }, [payoutId])
 
-  if (!payout) return null
+  if (!shown) return null
 
-  const kurus = payoutTlKurus(payout, market)
-  const usdcText = formatUsdc(payout.amountUsdc)
+  const kurus = preview ? PREVIEW_REFUND.diffKurus : payoutTlKurus(shown, market)
+  const usdcText = formatUsdc(shown.amountUsdc)
   const headlineAmount = kurus !== null ? formatKurus(kurus) : usdcText
-  const headline = t.celebration.headline.replace('{amount}', headlineAmount)
+  const headline = (preview ? t.celebration.previewHeadline : t.celebration.headline).replace(
+    '{amount}',
+    headlineAmount,
+  )
 
   return (
     <Modal animationType="fade" onRequestClose={onDismiss} statusBarTranslucent visible>
@@ -93,7 +116,9 @@ export function PayoutCelebrationModal({
                 </View>
               </View>
 
-              <Text style={[ui.heroLabel, { textAlign: 'center' }]}>{t.celebration.eyebrow}</Text>
+              <Text style={[ui.heroLabel, { textAlign: 'center' }]}>
+                {preview ? t.celebration.previewTitle : t.celebration.eyebrow}
+              </Text>
 
               <Text
                 style={{
@@ -118,27 +143,43 @@ export function PayoutCelebrationModal({
                     paddingVertical: 7,
                   }}
                 >
-                  <Text style={[ui.amount, { color: colors.yellow }]}>{usdcText}</Text>
+                  <Text style={[ui.amount, { color: colors.yellow }]}>
+                    {preview ? t.celebration.previewUsdc.replace('{usdc}', usdcText.replace(' USDC', '')) : usdcText}
+                  </Text>
                 </View>
               ) : null}
             </View>
 
-            {kurus !== null && market?.attribution ? <CoinGeckoAttribution attribution={market.attribution} /> : null}
-            {payout.title ? (
+            {!preview && kurus !== null && market?.attribution ? (
+              <CoinGeckoAttribution attribution={market.attribution} />
+            ) : null}
+            {shown.title ? (
               <Text numberOfLines={2} style={[ui.strong, { textAlign: 'center' }]}>
-                {payout.title}
+                {shown.title}
               </Text>
             ) : null}
 
-            <Text style={[ui.muted, { maxWidth: 320, textAlign: 'center' }]}>{t.celebration.subtitle}</Text>
+            {preview ? (
+              <>
+                <Text style={[ui.text, { textAlign: 'center' }]}>
+                  {t.celebration.previewPaid} {formatKurus(PREVIEW_REFUND.paidKurus)} · {t.celebration.previewNow}{' '}
+                  {formatKurus(PREVIEW_REFUND.nowKurus)}
+                </Text>
+                <View style={{ backgroundColor: colors.surfaceRaised, borderRadius: 14, padding: 12 }}>
+                  <Text style={[ui.strong, { maxWidth: 320, textAlign: 'center' }]}>{t.celebration.previewNote}</Text>
+                </View>
+              </>
+            ) : (
+              <Text style={[ui.muted, { maxWidth: 320, textAlign: 'center' }]}>{t.celebration.subtitle}</Text>
+            )}
           </View>
 
           <View style={{ gap: 10, paddingBottom: 8 }}>
-            {payout.tx ? (
+            {!preview && shown.tx ? (
               <AppButton
                 icon="externalLink"
                 kind="secondary"
-                onPress={() => void Linking.openURL(explorerTx(payout.tx!))}
+                onPress={() => void Linking.openURL(explorerTx(shown.tx!))}
                 title={t.celebration.viewExplorer}
               />
             ) : null}

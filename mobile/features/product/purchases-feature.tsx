@@ -198,15 +198,9 @@ function ActionButtons({ onProtect }: { onProtect: () => void }) {
   const { ui } = useTheme()
   return (
     <View style={{ gap: 10 }}>
-      <AppButton icon="plus" onPress={onProtect} title={t.track.openTrack} />
-      <AppButton
-        compact
-        icon="store"
-        kind="secondary"
-        onPress={() => void Linking.openURL(DEMO_STORE_URL)}
-        title={t.track.buyDemo}
-      />
+      <AppButton icon="store" onPress={() => void Linking.openURL(DEMO_STORE_URL)} title={t.track.buyDemo} />
       <Text style={[ui.small, { paddingHorizontal: 8, textAlign: 'center' }]}>{t.purchases.demoHint}</Text>
+      <AppButton icon="plus" kind="secondary" onPress={onProtect} title={t.track.openTrack} />
     </View>
   )
 }
@@ -298,14 +292,15 @@ function HomeGuideCard({
       </View>
 
       <View style={{ gap: 10 }}>
-        <AppButton icon="plus" onYellow onPress={onProtect} title={t.track.openTrack} />
+        <AppButton icon="store" onYellow onPress={() => void Linking.openURL(DEMO_STORE_URL)} title={t.track.buyDemo} />
+        <Text style={[ui.heroNote, { textAlign: 'center' }]}>{t.purchases.demoFirstHint}</Text>
         <AppButton
           compact
-          icon="store"
+          icon="plus"
           kind="secondary"
           onYellow
-          onPress={() => void Linking.openURL(DEMO_STORE_URL)}
-          title={t.track.buyDemo}
+          onPress={onProtect}
+          title={t.purchases.protectByLink}
         />
         {showSignIn && onSignIn ? (
           <>

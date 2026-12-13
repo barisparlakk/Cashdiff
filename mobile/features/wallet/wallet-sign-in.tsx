@@ -100,6 +100,14 @@ export function WalletAccount({
           </View>
         </View>
         <Text style={ui.muted}>{hint ?? t.settings.signInHint}</Text>
+        <View style={{ gap: 8 }}>
+          {t.settings.walletTips.map((tip) => (
+            <View key={tip} style={{ alignItems: 'flex-start', flexDirection: 'row', gap: 8 }}>
+              <AppIcon color={colors.accentEmphasis} name="check" size={16} />
+              <Text style={[ui.small, { flex: 1 }]}>{tip}</Text>
+            </View>
+          ))}
+        </View>
         <AppButton
           disabled={busy}
           icon="wallet"

@@ -26,8 +26,13 @@ export function useTrackRequest(userId: string, requestId: string | null, access
   const query = useQuery<RequestRow | null>({
     enabled: !!requestId && !!accessToken,
     queryKey: ['policy-request', userId, requestId],
-    queryFn: () =>
-      readRequest({ supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken: accessToken! }, requestId!),
+    // TanStack's signal is aborted when the screen goes away mid-read; the read is then cancelled
+    // quietly (no error state) instead of finishing in the background.
+    queryFn: ({ signal }) =>
+      readRequest(
+        { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken: accessToken!, signal },
+        requestId!,
+      ),
     refetchInterval: (q) => {
       const row = q.state.data
       return !timedOut && (!row || row.status === 'pending') ? POLL_MS : false
@@ -38,9 +43,13 @@ export function useTrackRequest(userId: string, requestId: string | null, access
     data: query.data,
     isError: query.isError,
     timedOut,
+    /** Reads the status right now, or joins the read already running. Polling carries on as before. */
+    refresh: () => {
+      void query.refetch({ cancelRefetch: false })
+    },
     checkAgain: () => {
       setRound((r) => r + 1)
-      void query.refetch()
+      void query.refetch({ cancelRefetch: false })
     },
   }
 }

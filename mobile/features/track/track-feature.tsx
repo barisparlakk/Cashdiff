@@ -7,6 +7,7 @@ import { Pill } from '@/components/pill'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
+import { PayoutCelebrationModal } from '@/features/refunds/payout-celebration'
 import { useTheme } from '@/features/theme/theme-provider'
 import { createPolicy, CreateResult, purchasedAtFor } from '@/features/track/track-api'
 import {
@@ -66,7 +67,11 @@ function TrackForm({
   // True while the inline wallet sign-in runs. The session can exist before the payout wallet is
   // saved, so the form stays locked (no edits, no Koru) until the sign-in finishes.
   const [walletBusy, setWalletBusy] = useState(false)
-  const [requestId, setRequestId] = useState<string | null>(null)
+  // The request that was sent, with whether its store is the demo store. This is captured at send
+  // time: the link field stays editable while the request is in flight, so the result screen must
+  // not read the draft's current link.
+  const [submitted, setSubmitted] = useState<{ requestId: string; isDemoOrder: boolean } | null>(null)
+  const requestId = submitted?.requestId ?? null
   const link = useMemo(() => classifyLink(linkText), [linkText])
   const [detailsUrl, setDetailsUrl] = useState(link.kind === 'supported' ? link.url : null)
   const [isPrefilled, setPrefilled] = useState(() => Boolean(detailsUrl && (orderRef || price)))
@@ -94,14 +99,17 @@ function TrackForm({
       if (!orderRef.trim()) return setFormError(t.track.needOrder)
       setFormError(null)
       setSending(true)
+      const isDemoOrder = link.store === 'demo'
       const result: CreateResult = await createPolicy(
         { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken },
         { productUrl: link.url, orderRef, priceKurus: kurus, purchasedAt: purchasedAtFor(daysAgo) },
       )
       setSending(false)
-      if (result.ok) return setRequestId(result.requestId)
+      if (result.ok) return setSubmitted({ requestId: result.requestId, isDemoOrder })
       // Our own earlier request for this order: show its status instead of an error.
-      if (result.error === 'already_requested' && result.requestId) return setRequestId(result.requestId)
+      if (result.error === 'already_requested' && result.requestId) {
+        return setSubmitted({ requestId: result.requestId, isDemoOrder })
+      }
       setFormError(t.track.errors[result.error])
     },
     [daysAgo, link, orderRef, price],
@@ -140,7 +148,7 @@ function TrackForm({
         accessToken={session.access_token}
         userId={session.user.id}
         onAnother={() => {
-          setRequestId(null)
+          setSubmitted(null)
           setFormError(null)
           setSignInAttempt(null)
           setLinkText('')
@@ -148,6 +156,7 @@ function TrackForm({
           resetDetails(null)
         }}
         onViewPurchases={() => router.replace('/')}
+        isDemoOrder={submitted?.isDemoOrder ?? false}
         requestId={requestId}
       />
     )
@@ -433,7 +442,7 @@ function TrackForm({
   )
 }
 
-function StepIndicator({ active }: { active: 1 | 2 | 3 }) {
+function StepIndicator({ active, lastLabel }: { active: 1 | 2 | 3; lastLabel?: string }) {
   const { colors } = useTheme()
   return (
     <View style={{ gap: 6 }}>
@@ -451,7 +460,8 @@ function StepIndicator({ active }: { active: 1 | 2 | 3 }) {
         ))}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {t.track.steps.map((label, idx) => {
+        {t.track.steps.map((stepLabel, idx) => {
+          const label = idx === 2 && lastLabel ? lastLabel : stepLabel
           const current = idx + 1 === active
           const done = idx + 1 < active
           return (
@@ -540,17 +550,22 @@ function RequestStatus({
   userId,
   requestId,
   accessToken,
+  isDemoOrder,
   onAnother,
   onViewPurchases,
 }: {
   userId: string
   requestId: string
   accessToken: string
+  /** Only a demo-store order gets the "Örnek iadeyi gör" sample. */
+  isDemoOrder: boolean
   onAnother: () => void
   onViewPurchases: () => void
 }) {
   const { colors, ui } = useTheme()
-  const { data: row, isError, timedOut, checkAgain } = useTrackRequest(userId, requestId, accessToken)
+  const { data: row, isError, timedOut, checkAgain, refresh } = useTrackRequest(userId, requestId, accessToken)
+  const verifying = !row || row.status === 'pending'
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   // "Tracking started": once per accepted request, never for a pending or rejected one (#127).
   const noticed = useRef<string | null>(null)
@@ -571,10 +586,10 @@ function RequestStatus({
 
   return (
     <ScrollView contentContainerStyle={ui.content}>
-      <StepIndicator active={3} />
+      <StepIndicator active={3} lastLabel={verifying ? t.track.statusStep : undefined} />
 
       <View style={[ui.card, { alignItems: 'center', gap: 12, paddingVertical: 28 }]}>
-        {!row || row.status === 'pending' ? (
+        {verifying ? (
           timedOut ? (
             <>
               <View style={[iconBadge, { backgroundColor: colors.accentSoft }]}>
@@ -585,7 +600,6 @@ function RequestStatus({
               <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.stillPendingHint}</Text>
               <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
                 <AppButton onPress={checkAgain} title={t.track.checkAgain} />
-                <AppButton kind="secondary" onPress={onViewPurchases} title={t.track.viewPurchases} />
               </View>
             </>
           ) : isError && !row ? (
@@ -606,7 +620,9 @@ function RequestStatus({
               <Pill label={t.purchases.status.pending} tone="muted" />
               <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.pending}</Text>
               <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.pendingHint}</Text>
-              <Text style={[ui.small, { textAlign: 'center' }]}>{t.track.pendingStayHint}</Text>
+              <View style={{ marginTop: 8, width: '100%' }}>
+                <AppButton icon="clock" kind="secondary" onPress={refresh} title={t.track.refreshStatus} />
+              </View>
             </>
           )
         ) : row.status === 'accepted' ? (
@@ -616,15 +632,29 @@ function RequestStatus({
             </View>
             <Pill label={t.track.accepted} tone="up" />
             {row.title ? <Text style={[ui.h2, { textAlign: 'center' }]}>{row.title}</Text> : null}
+            <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.acceptedHint}</Text>
+            <Text style={[ui.small, { textAlign: 'center' }]}>{t.promise.demoWindow}</Text>
+            <Text style={[ui.small, { textAlign: 'center' }]}>{t.promise.network}</Text>
             {row.observed_price != null ? (
-              <Text style={[ui.muted, { textAlign: 'center' }]}>
-                {t.track.acceptedHint.replace('{price}', formatKurus(row.observed_price))}
+              <Text style={[ui.small, { textAlign: 'center' }]}>
+                {t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}
               </Text>
             ) : null}
             <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
               <AppButton onPress={onViewPurchases} title={t.track.viewPurchases} />
+              {isDemoOrder ? (
+                <AppButton
+                  icon="tag"
+                  kind="secondary"
+                  onPress={() => setPreviewOpen(true)}
+                  title={t.track.previewRefund}
+                />
+              ) : null}
               <AppButton kind="secondary" onPress={onAnother} title={t.track.another} />
             </View>
+            {isDemoOrder && previewOpen ? (
+              <PayoutCelebrationModal onDismiss={() => setPreviewOpen(false)} preview />
+            ) : null}
           </>
         ) : (
           <>
