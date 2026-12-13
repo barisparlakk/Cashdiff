@@ -13,7 +13,23 @@ const pages = {
     home: {
       title: "CashDiff – Aldığın Ürünün Fiyatı Düşerse Farkı Cebine",
       description:
-        "Seeker, Android ve web için fiyat düşüşü koruması. 30 gün içinde fiyat düşerse CashDiff farkı Solana üzerinde USDC olarak öder (şu an devnet'te test USDC).",
+        "Seeker, Android ve web için fiyat düşüşü koruması. 30 gün içinde fiyat düşerse ve düşük fiyat kalıcı olursa CashDiff farkı Solana üzerinde USDC olarak öder (şu an devnet’te test USDC).",
+    },
+    start: {
+      title: "Başla — CashDiff",
+      description: "Demo mağazada sipariş ver. Seeker ve Android uygulamasını, web panelini ve masaüstü Chrome eklentisini adım adım kur.",
+    },
+    "how-it-works": {
+      title: "Nasıl çalışır? — CashDiff",
+      description: "30 günlük fiyat takibini, 24 saat kuralını ve ilk onaylanan düşüşte farkın nasıl ödendiğini öğren. Devnet havuzunu incele.",
+    },
+    faq: {
+      title: "Sık sorulan sorular — CashDiff",
+      description: "Desteklenen mağazalar, cüzdanlar ve test USDC ödemeleriyle ilgili soruların yanıtlarını bul veya bize yaz.",
+    },
+    about: {
+      title: "Arka planda — CashDiff",
+      description: "CashDiff ekibiyle tanış. Solana ve Seeker altyapısını, planlanan mağaza komisyonlarını ve pilot uygulamayı keşfet.",
     },
     app: {
       title: "Panel — CashDiff",
@@ -37,7 +53,23 @@ const pages = {
     home: {
       title: "CashDiff – Get Paid When Prices Drop After You Buy",
       description:
-        "Price-drop protection for Seeker, Android and web. If the price drops within 30 days, CashDiff pays you the difference in USDC on Solana (test USDC on devnet for now).",
+        "Price-drop protection for Seeker, Android and web. If the price drops within 30 days and the lower price holds, CashDiff pays you the difference in USDC on Solana (test USDC on devnet for now).",
+    },
+    start: {
+      title: "Get started — CashDiff",
+      description: "Try a demo order or follow the setup steps for the Seeker and Android app, web dashboard and desktop Chrome extension.",
+    },
+    "how-it-works": {
+      title: "How it works — CashDiff",
+      description: "See how CashDiff tracks prices for 30 days, applies the 24-hour rule and pays the first qualifying drop. Explore the devnet pool.",
+    },
+    faq: {
+      title: "Frequently asked questions — CashDiff",
+      description: "Find answers about supported stores, wallets and test USDC payouts, or send the CashDiff team a question.",
+    },
+    about: {
+      title: "Under the hood — CashDiff",
+      description: "Meet the team, see how CashDiff uses Solana and Seeker, and learn about planned store commissions and pilot partnerships.",
     },
     app: {
       title: "Dashboard — CashDiff",

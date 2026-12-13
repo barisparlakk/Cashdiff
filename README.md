@@ -2,11 +2,11 @@
 
 **Price dropped? Get the diff.** You buy something; if its price drops within 30 days, CashDiff pays you the difference in USDC on Solana, up to a cap. No forms and no claims to file: a price agent watches the product, and an on-chain program pays out when the drop holds.
 
-Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solana devnet** with test USDC.
+Public beta on Solana devnet with test USDC. Won Best App Overall on Solana at Dev3pack (Nov 2026).
 
 **Follow the project on X: [@cashdiffapp](https://x.com/cashdiffapp)** · Website: [cashdiff.com](https://www.cashdiff.com)
 
-> **New: CashDiff for Seeker (Android), built from Dec 6 for the Long Tail Seeker Mobile Apps track.** Share a purchase from a store app, get the refund in your Seeker wallet, and see what it's really worth with CoinGecko data. The APK, what we built since Dec 1, and how we use CoinGecko and Solana Mobile are in [`mobile/README.md`](mobile#readme).
+> **New: CashDiff for Seeker (Android), built from Dec 6 for the Long Tail Seeker Mobile Apps track.** Share a purchase from a store app, get the refund in your Seeker wallet, and see what it's really worth with CoinGecko data. No current APK is published yet: build from source via [`mobile/README.md`](mobile#readme) (which also covers what we built since Dec 1 and how we use CoinGecko and Solana Mobile); packaged builds will appear on [GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases).
 
 ## Demo
 
@@ -28,13 +28,13 @@ Built for the Dev3pack hackathon (Nov 27–29, 2026). Everything runs on **Solan
 | **Website** | https://www.cashdiff.com |
 | **Dashboard** | https://www.cashdiff.com/app: sign in with an email code, see your protected purchases, price charts and payouts. No crypto wallet? Open one with Google or email (Pollar) |
 | **Pool** | https://www.cashdiff.com/pool: reserves, room for new protections and recent payouts, read live from devnet |
-| **Demo store** | https://demo.cashdiff.com: a store we control, so a price can be dropped on stage |
+| **Demo store** | [Open the demo store through CashDiff](https://demo.cashdiff.com/?aff=cashdiff&lang=en) so the order qualifies for protection. The team can lower the price during a live demo. |
 | **Extension** | [`extension/`](extension#readme): load it unpacked in Chrome |
 | **X / Twitter** | [@cashdiffapp](https://x.com/cashdiffapp): the project's account |
 
 ### How the demo works
 
-1. **Buy** a product in the demo store. There's no payment; it's a demo checkout.
+1. **Buy** a product through [CashDiff’s demo store link](https://demo.cashdiff.com/?aff=cashdiff&lang=en). The demo checkout takes no payment.
 2. On the order confirmation page, the CashDiff extension shows a **Korumaya al** (protect) card. One click sends the order to CashDiff.
 3. The **price agent** reads the product page itself, checks the price matches, and co-signs a **policy** on-chain. The policy uses the agent's price, not the user's.
 4. In the store's admin, the **price slider** drops the price.

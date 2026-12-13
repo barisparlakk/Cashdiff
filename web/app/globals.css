@@ -410,12 +410,13 @@ p {
 }
 
 .badge {
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
   background: var(--accent);
   color: var(--accent-fg);
   font-size: 0.72rem;
   font-weight: 700;
+  line-height: 1.35;
 }
 
 /* Wallet button: brand colours and a size that fits a 375px header. */
@@ -1956,7 +1957,7 @@ input {
   max-width: 62ch;
 }
 
-:where(.home-page) h3 {
+:where(.home-page) :is(h2, h3) {
   margin: 0 0 0.5rem;
   font-size: 1.15rem;
   font-weight: 700;
@@ -2071,7 +2072,7 @@ main.home {
   scroll-margin-top: 1rem;
 }
 
-.home-section > h2 {
+.home-section > :is(h1, h2) {
   margin: 0 0 1.75rem;
   padding-bottom: 0.8rem;
   border-bottom: 3px solid var(--fg);
@@ -2171,54 +2172,19 @@ main.home {
   font-weight: 700;
 }
 
-/* Demo video: 16:9, with a dashed frame until the video is in */
-.home-video {
-  position: relative;
-  max-width: 900px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--panel);
-}
-
-.home-video iframe,
-.home-video video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.home-video-soon {
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  border: 2px dashed var(--line);
-  text-align: center;
-}
-
-/* Try it: one ledger line per thing to try */
+/* Home teasers and setup guides */
 .home-lines {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.home-lines li {
-  display: grid;
-  grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr) auto;
-  gap: 0.35rem 2rem;
-  align-items: baseline;
-  padding: 1.15rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-:where(.home-lines) h3 {
+:where(.home-lines) h2 {
   margin: 0;
 }
 
-.home-lines a {
+.home-lines > li > a,
+.home-lines-actions a {
   color: var(--fg);
   font-weight: 700;
   white-space: nowrap;
@@ -2358,10 +2324,6 @@ main.home {
 
   .home-header .lang-switch {
     margin-left: auto;
-  }
-
-  .home-lines li {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -1,32 +1,150 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { SITE_ROUTES } from "../app/home-config.ts";
 import { copy } from "../app/i18n-copy.ts";
+import { keywords, pageMetadata } from "../app/seo.ts";
 
-// The front page names buttons from the demo store and the Android app; these must match them
-// exactly (demo-store/lib/i18n-copy.ts, mobile/constants/copy.ts).
+const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+const storeCopy = source("../../demo-store/lib/i18n-copy.ts");
+const mobileCopy = source("../../mobile/constants/copy.ts");
 const LABELS = {
-  tr: ["CashDiff uygulamasında koru", "Demo mağazadan al", "Alışverişi koru"],
-  en: ["Protect it in the CashDiff app", "Buy from the demo store", "Protect a purchase"],
+  tr: { protectInApp: "CashDiff uygulamasında koru", buyDemo: "Demo mağazadan al", title: "Alışverişi koru" },
+  en: { protectInApp: "Protect it in the CashDiff app", buyDemo: "Buy from the demo store", title: "Protect a purchase" },
 } as const;
 
 for (const lang of ["tr", "en"] as const) {
-  test(`${lang}: front page uses the store and app button labels, and says payouts are test USDC`, () => {
+  test(`${lang}: setup guide uses the store and app button labels, and says payouts are test USDC`, () => {
     const t = copy[lang];
-    const text = JSON.stringify(t);
-    for (const label of LABELS[lang]) assert.ok(text.includes(label), `missing label: ${label}`);
+    const text = t.tryIt.demo.steps.join(" ");
+    for (const [key, label] of Object.entries(LABELS[lang])) {
+      const file = key === "protectInApp" ? storeCopy : mobileCopy;
+      assert.ok(file.includes(`${key}: '${label}'`), `upstream label changed: ${label}`);
+      assert.ok(text.includes(label), `missing label: ${label}`);
+    }
 
     // Wherever USDC is promised as a payout, devnet test USDC is said in the same breath.
     assert.match(t.hero.lead, /test USDC/);
     for (const step of t.how.steps) if (/USDC/.test(step.body)) assert.match(step.body, /test USDC/);
-    for (const f of t.seeker.features) if (/USDC/.test(f.body)) assert.match(f.body, /test USDC/);
+    for (const f of t.seeker.features) {
+      const feature = `${f.title} ${f.short}`;
+      if (/USDC/.test(feature)) assert.match(feature, /test USDC/);
+    }
+    const answers = t.faq.items.map(({ a }) => a).join(" ");
+    assert.match(answers, lang === "tr" ? /yaklaşık %2/ : /about 2%/);
+    assert.match(answers, lang === "tr" ? /Demo mağaza kendi siparişlerini numarasıyla/ : /demo store keeps its own orders with their numbers/);
+    assert.doesNotMatch(answers, /—/);
 
     // The receipt pays the first qualifying drop, not the lowest price.
     assert.doesNotMatch(JSON.stringify(t.hero.receipt), /lowest|en düşük/i);
-    // The Chrome extension is a desktop thing.
-    assert.match(t.tryIt.extension.body, /Android/);
+  });
+
+  test(`${lang}: setup covers the four documented paths and devnet limits`, () => {
+    const { lead, mobile, demo, app, extension } = copy[lang].tryIt;
+    for (const guide of [mobile, demo, app, extension]) {
+      assert.ok(guide.name && guide.status && guide.body && guide.link);
+      assert.ok(guide.steps.length >= 3);
+    }
+    assert.match(lead, /5 test USDC/);
+    assert.match(lead, /devnet/);
+    assert.match(mobile.status, /APK/);
+    assert.match(mobile.note, /APK/);
+    assert.doesNotMatch(mobile.steps.join(" "), /APK/);
+    assert.match(mobile.steps.join(" "), /npm install.*npm run android/);
+    assert.match(demo.steps.join(" "), /24 (hours|saat).*20 (seconds|saniye)/);
+    assert.match(app.steps.join(" "), /Phantom.*Google/);
+    assert.match(extension.status, /masaüstü|Desktop/);
+    assert.match(extension.steps.join(" "), /chrome:\/\/extensions.*extension\//);
+  });
+
+  test(`${lang}: public pages have localized metadata and matching canonical paths`, () => {
+    for (const key of ["home", "start", "how-it-works", "faq", "about"] as const) {
+      const metadata = pageMetadata(key, lang);
+      const other = pageMetadata(key, lang === "en" ? "tr" : "en");
+      const path = key === "home" ? "/" : `/${key}`;
+      assert.equal(metadata.alternates?.canonical, path);
+      assert.equal(metadata.openGraph?.url, path);
+      assert.ok(metadata.title && metadata.description);
+      assert.notEqual(metadata.title, other.title);
+      assert.notEqual(metadata.description, other.description);
+    }
   });
 }
 
-test("TR and EN FAQs have the same number of questions", () => {
-  assert.equal(copy.tr.faq.items.length, copy.en.faq.items.length);
+test("TR and EN have matching guides, rules, questions and features", () => {
+  const { tr, en } = copy;
+  for (const key of ["demo", "app", "extension", "mobile"] as const) {
+    assert.equal(tr.tryIt[key].steps.length, en.tryIt[key].steps.length, key);
+  }
+  assert.equal(tr.how.steps.length, en.how.steps.length);
+  assert.equal(tr.numbers.facts.length, en.numbers.facts.length);
+  assert.equal(tr.numbers.offlineRules.length, en.numbers.offlineRules.length);
+  assert.equal(tr.faq.items.length, en.faq.items.length);
+  assert.equal(tr.seeker.features.length, en.seeker.features.length);
 });
+
+test("public copy and metadata use typographic apostrophes", () => {
+  // Include dynamic captions and intervals, but ignore comments and source delimiters.
+  const strings = JSON.stringify(copy, (_, value) => typeof value === "function" ? value("1") : value);
+  assert.doesNotMatch(strings, /'/);
+  assert.doesNotMatch(keywords, /'/);
+  for (const lang of ["tr", "en"] as const) {
+    for (const key of ["home", "start", "how-it-works", "faq", "about", "app", "pool", "privacy", "terms"] as const) {
+      assert.doesNotMatch(JSON.stringify(pageMetadata(key, lang)), /'/);
+    }
+  }
+});
+
+test("each navigation route has a page and internal fragments resolve on the target page", () => {
+  assert.deepEqual(Object.values(SITE_ROUTES), ["/", "/start", "/how-it-works", "/faq", "/about"]);
+  const shell = source("../app/SitePage.tsx") + source("../app/AppNav.tsx");
+  const pages = new Map<string, string>();
+  for (const [key, path] of Object.entries(SITE_ROUTES)) {
+    const page = source(`../app/[lang]${path === "/" ? "" : path}/page.tsx`);
+    const content = page + (path === "/" ? source("../app/Landing.tsx") : "");
+    assert.ok(content.includes(`current="${key}"`), `wrong current page for ${path}`);
+    pages.set(path, shell + content);
+  }
+  for (const [path, page] of pages) {
+    for (const [, href] of page.matchAll(/href="((?:\/[^"#]*)?#[^"]*)"/g)) {
+      const [route, id] = href.split("#");
+      const target = pages.get(route || path);
+      assert.ok(target, `unknown page: ${href}`);
+      // The setup cards render their IDs from the paths array.
+      const card = target.includes("id={id}") && target.includes(`id: "${id}"`);
+      assert.ok(target.includes(`id="${id}"`) || card, `broken link from ${path}: ${href}`);
+    }
+  }
+  assert.ok(pages.get("/")?.includes('id="faq"'), "legacy Android link /#faq");
+});
+
+test("hero receipt: English in dollars at the fixed example rate, Turkish in lira", async () => {
+  const { EXAMPLE_USD_TRY, exampleRateLabel, exampleReceipt } = await import("../app/home-config.ts");
+  const en = exampleReceipt("en");
+  const tr = exampleReceipt("tr");
+  for (const v of [en.paid, en.qualifying, en.diff]) assert.match(v, /^\$\d/, `EN should be USD: ${v}`);
+  for (const v of [tr.paid, tr.qualifying, tr.diff]) assert.match(v, /^₺\d/, `TR should be TRY: ${v}`);
+  assert.equal(en.paid, "$25.60");
+  assert.equal(tr.paid, "₺1.299,00");
+
+  // The dollar column adds up, and the USDC line equals the dollar difference (USDC ≈ $1).
+  const cents = (s: string) => Math.round(Number(s.replace(/[^0-9.]/g, "")) * 100);
+  assert.equal(cents(en.paid) - cents(en.qualifying), cents(en.diff));
+  assert.equal(en.payout, cents(en.diff) * 10_000);
+
+  // The rate is stated in the English caption; Turkish caption is unchanged.
+  assert.equal(EXAMPLE_USD_TRY, 50.75);
+  assert.match(copy.en.hero.receipt.caption(exampleRateLabel()), /Example rate: ₺50\.75 = \$1/);
+  assert.doesNotMatch(copy.tr.hero.receipt.caption(exampleRateLabel()), /\$/);
+});
+
+for (const lang of ["tr", "en"] as const) {
+  test(`${lang}: Seeker steps start with the repo and the public Supabase settings; shoppers are not asked to lower prices`, () => {
+    const { mobile, demo } = copy[lang].tryIt;
+    assert.match(mobile.steps[0], /GitHub/);
+    assert.match(mobile.steps[0], /\.env\.example/);
+    assert.match(mobile.steps[0], /anon/);
+    assert.doesNotMatch(demo.steps.join(" "), /yönetici panelinden|open the admin/i);
+    for (const f of copy[lang].seeker.features) assert.ok(f.short);
+  });
+}
