@@ -152,7 +152,7 @@ describe('PurchasesFeature', () => {
     expect(screen.getByText('Fiyat düşerse farkı USDC olarak al')).toBeTruthy()
     expect(screen.getByText('Ürün linkini paylaş veya yapıştır.')).toBeTruthy()
     expect(screen.getByText('Fiyatı 30 gün izleriz.')).toBeTruthy()
-    expect(screen.getByText('Düşerse fark USDC olarak ödenir.')).toBeTruthy()
+    expect(screen.getByText('Düşerse fark test USDC olarak ödenir (en fazla 5).')).toBeTruthy()
     expect(screen.queryByText(/30 gün içinde fiyatı düşerse/)).toBeNull()
     expect(screen.queryByText(/Gerçek sipariş vermeden/)).toBeNull()
     expect(screen.queryByText(/Korunan alışverişlerini görmek için/)).toBeNull()
