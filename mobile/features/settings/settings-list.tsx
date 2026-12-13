@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native'
 import { AppIcon, type AppIconName } from '@/components/app-icon'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
+import { brandFont, radii } from '@/constants/theme'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
 import { useTheme } from '@/features/theme/theme-provider'
 import { shortAddress } from '@/features/wallet/wallet-logic'
@@ -52,7 +52,13 @@ export function SettingsRow({
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10, paddingVertical: 12 }}>
       {icon ? <AppIcon color={danger ? colors.down : colors.muted} name={icon} size={18} /> : null}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[ui.text, { color: labelColor, fontWeight: danger || tone === 'accent' ? '600' : '500' }]}>
+        <Text
+          style={[
+            ui.text,
+            { color: labelColor, fontWeight: danger || tone === 'accent' ? '600' : '500' },
+            accessibilityRole === 'link' && ui.link,
+          ]}
+        >
           {label}
         </Text>
         {subtitle ? <Text style={ui.small}>{subtitle}</Text> : null}
@@ -141,14 +147,12 @@ export function ProfileCard({ subtitle, wallet }: { subtitle?: string | null; wa
             style={({ pressed }) => ({
               alignItems: 'center',
               backgroundColor: colors.surfaceRaised,
-              borderColor: colors.line,
-              borderRadius: 10,
-              borderWidth: 1,
+              borderRadius: radii.pill,
               flexDirection: 'row',
               gap: 6,
               opacity: pressed ? 0.75 : 1,
               paddingHorizontal: 10,
-              paddingVertical: 7,
+              paddingVertical: 10,
             })}
           >
             <AppIcon color={copied ? colors.up : colors.text} name={copied ? 'check' : 'copy'} size={14} />

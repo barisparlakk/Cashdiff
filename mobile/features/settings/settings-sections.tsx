@@ -26,20 +26,9 @@ export const LEGAL_URLS = {
 } as const
 
 export function AppearanceCard() {
-  const { colors, preference, setPreference } = useTheme()
+  const { ui, preference, setPreference } = useTheme()
   return (
-    <View
-      accessibilityRole="radiogroup"
-      style={{
-        backgroundColor: colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: 14,
-        borderWidth: 1,
-        flexDirection: 'row',
-        gap: 4,
-        padding: 4,
-      }}
-    >
+    <View accessibilityRole="radiogroup" style={ui.segmentTrack}>
       {THEME_OPTIONS.map((option: ThemePreference) => {
         const selected = preference === option
         return (
@@ -48,24 +37,9 @@ export function AppearanceCard() {
             accessibilityState={{ selected }}
             key={option}
             onPress={() => setPreference(option)}
-            style={({ pressed }) => ({
-              alignItems: 'center',
-              backgroundColor: selected ? colors.accent : 'transparent',
-              borderRadius: 10,
-              flex: 1,
-              opacity: pressed ? 0.8 : 1,
-              paddingVertical: 10,
-            })}
+            style={({ pressed }) => [ui.segment, selected && ui.segmentSelected, pressed && { opacity: 0.8 }]}
           >
-            <Text
-              style={{
-                color: selected ? colors.accentText : colors.text,
-                fontSize: 14,
-                fontWeight: selected ? '700' : '600',
-              }}
-            >
-              {t.settings.themeOptions[option]}
-            </Text>
+            <Text style={[ui.segmentText, selected && ui.segmentTextSelected]}>{t.settings.themeOptions[option]}</Text>
           </Pressable>
         )
       })}

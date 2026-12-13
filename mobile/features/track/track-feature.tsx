@@ -274,6 +274,7 @@ function TrackForm({
                     flex: 1,
                     fontFamily: brandFont,
                     fontSize: 26,
+                    fontVariant: ['tabular-nums'],
                     paddingVertical: 2,
                   }}
                   value={price}
@@ -298,16 +299,7 @@ function TrackForm({
 
             <View style={{ gap: 8 }}>
               <Text style={ui.label}>{t.track.dayLabel}</Text>
-              <View
-                accessibilityRole="radiogroup"
-                style={{
-                  backgroundColor: colors.surfaceRaised,
-                  borderRadius: 12,
-                  flexDirection: 'row',
-                  gap: 4,
-                  padding: 4,
-                }}
-              >
+              <View accessibilityRole="radiogroup" style={ui.segmentTrack}>
                 {[
                   {
                     label: t.track.days[0],
@@ -339,22 +331,13 @@ function TrackForm({
                     accessibilityState={{ selected: chip.selected }}
                     key={chip.label}
                     onPress={chip.onPress}
-                    style={({ pressed }) => ({
-                      alignItems: 'center',
-                      backgroundColor: chip.selected ? colors.accent : 'transparent',
-                      borderRadius: 9,
-                      flex: 1,
-                      opacity: pressed ? 0.8 : 1,
-                      paddingVertical: 9,
-                    })}
+                    style={({ pressed }) => [
+                      ui.segment,
+                      chip.selected && ui.segmentSelected,
+                      pressed && { opacity: 0.8 },
+                    ]}
                   >
-                    <Text
-                      style={{
-                        color: chip.selected ? colors.accentText : colors.text,
-                        fontSize: 13,
-                        fontWeight: chip.selected ? '700' : '600',
-                      }}
-                    >
+                    <Text style={[ui.segmentText, { fontSize: 13 }, chip.selected && ui.segmentTextSelected]}>
                       {chip.label}
                     </Text>
                   </Pressable>
@@ -374,9 +357,7 @@ function TrackForm({
                         onPress={() => setDaysAgo(dayIndex)}
                         style={({ pressed }) => ({
                           backgroundColor: selected ? colors.accent : colors.surfaceSubtle,
-                          borderColor: selected ? colors.accent : colors.lineStrong,
                           borderRadius: 999,
-                          borderWidth: 1,
                           opacity: pressed ? 0.8 : 1,
                           paddingHorizontal: 12,
                           paddingVertical: 6,
@@ -402,7 +383,7 @@ function TrackForm({
               style={{
                 alignItems: 'center',
                 backgroundColor: colors.surfaceRaised,
-                borderRadius: 12,
+                borderRadius: 14,
                 flexDirection: 'row',
                 gap: 10,
                 paddingHorizontal: 12,

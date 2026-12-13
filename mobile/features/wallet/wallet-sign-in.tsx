@@ -89,11 +89,11 @@ export function WalletAccount({
     return (
       <View style={ui.card}>
         <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
-          <View style={ui.iconTile}>
-            <AppIcon color={colors.accentEmphasis} name="wallet" size={20} />
+          <View style={[ui.iconTile, { backgroundColor: colors.yellow, borderRadius: 21 }]}>
+            <AppIcon color={colors.navy} name="wallet" size={20} />
           </View>
           <View style={{ flex: 1 }}>
-            <View style={ui.row}>
+            <View style={[ui.row, { flexWrap: 'wrap' }]}>
               <Text style={ui.h2}>{t.settings.signInTitle}</Text>
               <NetworkTag label={t.brand.network} />
             </View>
