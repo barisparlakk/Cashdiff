@@ -4,6 +4,7 @@
 import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
 import { AppIcon } from '@/components/app-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
+import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
@@ -34,7 +35,7 @@ export function WatchedList() {
     <View style={{ gap: 10 }}>
       <View style={{ gap: 3, marginTop: 4 }}>
         <View style={ui.sectionRow}>
-          <Text style={ui.label}>{t.watched.title}</Text>
+          <SectionTitle>{t.watched.title}</SectionTitle>
           <View style={ui.countBadge}>
             <Text style={ui.countText}>{list.length}</Text>
           </View>

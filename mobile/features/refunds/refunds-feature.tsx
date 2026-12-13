@@ -9,6 +9,7 @@ import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { Pill } from '@/components/pill'
 import { ReceiptRow } from '@/components/receipt-row'
+import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
@@ -103,7 +104,7 @@ export function RefundsFeature({ userId }: { userId: string | null }) {
           <WorthCard failed={market.isError} market={market.data ?? null} payouts={list} />
           <WalletCard balance={balance.data} failed={balance.isError} saved={saved} />
           <View style={[ui.sectionRow, { marginTop: 2 }]}>
-            <Text style={ui.label}>{t.refunds.historyTitle}</Text>
+            <SectionTitle>{t.refunds.historyTitle}</SectionTitle>
             <View style={ui.countBadge}>
               <Text style={ui.countText}>{list.length}</Text>
             </View>
@@ -303,7 +304,7 @@ function WorthCard({ failed, market, payouts }: { failed: boolean; market: Marke
   return (
     <View style={ui.card}>
       <View style={{ gap: 4 }}>
-        <Text style={ui.h2}>{t.refunds.worthTitle}</Text>
+        <SectionTitle>{t.refunds.worthTitle}</SectionTitle>
         {market && sum.nowKurus !== null ? <Text style={ui.muted}>{t.refunds.worthHint}</Text> : null}
       </View>
       {market && sum.nowKurus !== null ? (

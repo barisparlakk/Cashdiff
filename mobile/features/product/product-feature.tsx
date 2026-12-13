@@ -5,6 +5,7 @@ import { AppButton } from '@/components/app-button'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { Pill } from '@/components/pill'
 import { ReceiptRow } from '@/components/receipt-row'
+import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
@@ -80,7 +81,7 @@ export function ProductFeature({ policyId }: { policyId: string }) {
       </View>
 
       <View style={ui.card}>
-        <Text style={ui.label}>{t.product.chartTitle}</Text>
+        <SectionTitle>{t.product.chartTitle}</SectionTitle>
         {obs.length === 0 ? (
           <Text style={ui.muted}>{t.product.notEnough}</Text>
         ) : market.isError ? (

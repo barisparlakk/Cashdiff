@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { AppIcon, type AppIconName } from '@/components/app-icon'
+import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
@@ -11,10 +12,9 @@ import { shortAddress } from '@/features/wallet/wallet-logic'
 import { copyToClipboard } from '@/utils/clipboard'
 
 export function SettingsGroup({ children, title }: { children: React.ReactNode; title: string }) {
-  const { ui } = useTheme()
   return (
-    <View style={{ gap: 8 }}>
-      <Text style={[ui.label, { marginLeft: 4 }]}>{title}</Text>
+    <View style={{ gap: 10 }}>
+      <SectionTitle>{title}</SectionTitle>
       {children}
     </View>
   )

@@ -7,6 +7,7 @@ import { AppButton } from '@/components/app-button'
 import { AppIcon, type AppIconName } from '@/components/app-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { Pill, PillTone } from '@/components/pill'
+import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
 import { formatUsdc, usdcToKurus } from '@/features/refunds/refunds-logic'
@@ -121,7 +122,7 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
           <ActionButtons onProtect={() => router.push('/track')} />
 
           <View style={[ui.sectionRow, { marginTop: 2 }]}>
-            <Text style={ui.label}>{t.purchases.sectionTitle}</Text>
+            <SectionTitle>{t.purchases.sectionTitle}</SectionTitle>
             <View style={ui.countBadge}>
               <Text style={ui.countText}>{list.length}</Text>
             </View>

@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { AppButton } from '@/components/app-button'
 import { AppIcon } from '@/components/app-icon'
 import { Pill } from '@/components/pill'
+import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
@@ -183,7 +184,7 @@ function TrackForm({
       {!onStep2 ? (
         <View style={ui.card}>
           <View style={ui.row}>
-            <Text style={ui.h2}>{t.track.stepLinkTitle}</Text>
+            <SectionTitle>{t.track.stepLinkTitle}</SectionTitle>
             {linkText.length > 0 ? (
               <Pressable
                 accessibilityLabel={t.track.clearLink}
@@ -243,7 +244,7 @@ function TrackForm({
           />
 
           <View pointerEvents={walletBusy ? 'none' : 'auto'} style={ui.card}>
-            <Text style={ui.h2}>{t.track.stepDetailsTitle}</Text>
+            <SectionTitle>{t.track.stepDetailsTitle}</SectionTitle>
 
             <View style={{ gap: 6 }}>
               <Text style={ui.label}>{t.track.priceLabel}</Text>
