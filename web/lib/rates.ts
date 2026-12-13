@@ -17,7 +17,7 @@ export async function loadRateHistory(days = DAYS): Promise<RatePoint[] | null> 
         `&observed_at=gte.${encodeURIComponent(since)}&order=observed_at.asc&limit=2000`,
       {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
-        cache: "no-store",
+        next: { revalidate: 60 }, // matches the pool page, which rebuilds once a minute
         signal: AbortSignal.timeout(TIMEOUT_MS),
       },
     );

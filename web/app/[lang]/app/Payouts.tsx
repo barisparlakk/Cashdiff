@@ -1,7 +1,7 @@
 import { itemName, type Item } from "@/lib/items";
 import { formatDate, formatUsdc } from "@/lib/money";
 import { explorerUrl } from "@/lib/solana";
-import type { Lang } from "../i18n-copy";
+import type { Lang } from "../../i18n-copy";
 import type { DashCopy } from "./copy";
 
 /** Every payout, newest first, as receipt lines. Shown once there is at least one. */

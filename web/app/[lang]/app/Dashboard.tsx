@@ -10,10 +10,10 @@ import { DEFAULT_CAP_USDC, estimatePayout, formatUsdc, KURUS_PER_USDC } from "@/
 import { loadRate } from "@/lib/pool";
 import { refreshDelay } from "@/lib/progress";
 import { supabase } from "@/lib/supabase";
-import { LANG_COOKIE, type Lang } from "../i18n-copy";
-import { pageTitle } from "../seo";
-import AppNav, { SkipLink } from "../AppNav";
-import Wordmark from "../Wordmark";
+import { switchLang, type Lang } from "../../i18n-copy";
+import { pageTitle } from "../../seo";
+import AppNav, { SkipLink } from "../../AppNav";
+import Wordmark from "../../Wordmark";
 import { dashCopy } from "./copy";
 import Ledger from "./Ledger";
 import Payouts from "./Payouts";
@@ -57,7 +57,7 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
 
   function choose(next: Lang) {
     setLang(next);
-    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    switchLang(next);
   }
 
   // The hero sum covers purchases that are (or were) protected.

@@ -3,7 +3,7 @@ import { itemName, lowestPrice, payoutPrice } from "@/lib/items";
 import { DEFAULT_CAP_USDC, estimatePayout, formatDate, formatTry, formatUsdc, formatWhen } from "@/lib/money";
 import type { Drop } from "@/lib/progress";
 import { explorerUrl } from "@/lib/solana";
-import type { Lang } from "../i18n-copy";
+import type { Lang } from "../../i18n-copy";
 import { demoStoreUrl, type DashCopy, type Reason, type Status } from "./copy";
 import PriceChart from "./PriceChart";
 

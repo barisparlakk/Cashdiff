@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SkipLink } from "../AppNav";
 import type { Lang } from "../i18n-copy";
-import LangSwitch from "../pool/LangSwitch";
+import LangSwitch from "../LangSwitch";
 import Wordmark from "../Wordmark";
 
 export type LegalSection = { id: string; title: string; body: ReactNode };

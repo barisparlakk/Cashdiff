@@ -6,9 +6,11 @@ CashDiff's Next.js app (App Router, TypeScript), deployed on Vercel. Owner: Seli
 |---|---|
 | `/` | Front page for the hackathon: how it works (with the 24-hour rule), the demo video, try-it links, measured and live numbers, the business model, the program on Solana, the team and the waitlist. Values that arrive later (video, tester count) are in `app/home-config.ts` |
 | `/app` | Devnet dashboard (TR/EN): email-code sign-in, the price-difference sum, protected purchases with price charts, payout wallet and test USDC balance. Payout history comes next in Phase 2 |
-| `/pool` | The pool, read live from devnet: room for new protections, the exposure limit, the rules, policy counts, recent protections and Explorer links |
+| `/pool` | The pool, read from devnet and rebuilt at most once a minute: room for new protections, the exposure limit, the rules, policy counts, recent protections and Explorer links |
 | `POST /api/waitlist` | Saves `{ email, consent }` to the Supabase `waitlist` table |
 | `POST /api/voice/session` | Checks the shopper's Supabase access token and returns a private ElevenLabs conversation token |
+
+Pages are static, built once per language under `app/[lang]` (`/tr/...`, `/en/...`). The rewrites in `next.config.ts` keep the URLs language-free: they serve `/pool` from `/en/pool` when the `lang` cookie says `en` (with no cookie, when the browser asks for English first) and from `/tr/pool` otherwise. So page views run no server function. `/` and `/pool` revalidate every 60 s for the live pool numbers. Don't read `cookies()` or `headers()` in a page or layout: it makes every page server-rendered on every request again.
 
 ## Run
 

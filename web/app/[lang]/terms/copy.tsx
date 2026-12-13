@@ -1,9 +1,9 @@
 // /terms text in Turkish and English. Keep it to what the product really does (docs/PRODUCT.md,
 // docs/INTERFACES.md); change both languages together.
 import Link from "next/link";
-import type { Lang } from "../i18n-copy";
-import { CONTACT_EMAIL, UPDATED } from "../legal/contact";
-import type { LegalCopy } from "../legal/LegalPage";
+import type { Lang } from "../../i18n-copy";
+import { CONTACT_EMAIL, UPDATED } from "../../legal/contact";
+import type { LegalCopy } from "../../legal/LegalPage";
 
 const mail = (
   <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>

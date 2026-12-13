@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_CAP_USDC, formatDuration, formatTry, formatUsdc } from "@/lib/money";
-import { demoStoreUrl } from "./app/copy";
+import { demoStoreUrl } from "./[lang]/app/copy";
 import { SkipLink } from "./AppNav";
 import DropRuleChart from "./DropRuleChart";
 import {
@@ -17,7 +17,7 @@ import {
   X_URL,
 } from "./home-config";
 import FeedbackForm from "./FeedbackForm";
-import { copy, LANG_COOKIE, type Lang } from "./i18n-copy";
+import { copy, switchLang, type Lang } from "./i18n-copy";
 import { pageTitle } from "./seo";
 import WaitlistForm from "./WaitlistForm";
 import Wordmark from "./Wordmark";
@@ -63,7 +63,7 @@ export default function Landing({
 
   function choose(next: Lang) {
     setLang(next);
-    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    switchLang(next);
   }
 
   function closeMobileNav() {

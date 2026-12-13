@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { getLang, type LangParams } from "../../i18n";
+import LegalPage from "../../legal/LegalPage";
+import { pageMetadata } from "../../seo";
+import { termsCopy } from "./copy";
+
+export async function generateMetadata(props: LangParams): Promise<Metadata> {
+  return pageMetadata("terms", await getLang(props));
+}
+
+export default async function TermsPage(props: LangParams) {
+  const lang = await getLang(props);
+  return <LegalPage lang={lang} copy={termsCopy[lang]} current="terms" />;
+}

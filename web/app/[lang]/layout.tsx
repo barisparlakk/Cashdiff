@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
-import { getLang } from "./i18n";
-import { keywords, pageMetadata, SITE_URL } from "./seo";
-import "./globals.css";
-import "./blocks.css";
+import { getLang, langParams, type LangParams } from "../i18n";
+import { keywords, pageMetadata, SITE_URL } from "../seo";
+import "../globals.css";
+import "../blocks.css";
 
 // Brand font for the wordmark, headings and the dashboard (docs/PRODUCT.md, "Brand").
 const outfit = Outfit({
@@ -13,11 +13,15 @@ const outfit = Outfit({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
+// Built once per language at deploy time; any other first segment is a 404.
+export const generateStaticParams = langParams;
+export const dynamicParams = false;
+
+export async function generateMetadata(props: LangParams): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     keywords,
-    ...pageMetadata("home", await getLang()),
+    ...pageMetadata("home", await getLang(props)),
   };
 }
 
@@ -31,9 +35,10 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+  params,
+}: Readonly<{ children: React.ReactNode } & LangParams>) {
   // Screen readers pick their voice from this, so it follows the visitor's language.
-  const lang = await getLang();
+  const lang = await getLang({ params });
   return (
     <html lang={lang} className={outfit.variable}>
       <body>{children}</body>
