@@ -112,7 +112,7 @@ export const copy = {
       steps: [
         {
           title: "Alışverişinizi paylaşın",
-          body: "Seeker veya başka bir Android cihazda ürünü mağaza uygulamasından CashDiff ile paylaşın. Demo mağazada sipariş sayfasındaki “CashDiff uygulamasında koru” düğmesine dokunun. Bilgisayarda Chrome eklentisinin “Korumaya al” düğmesine tıklayın. CashDiff mağazadaki fiyatı doğrular ve korumayı Solana’ya kaydeder.",
+          body: "Seeker veya başka bir Android cihazda ürünü Vatan veya MediaMarkt uygulamasından CashDiff ile paylaşın. Demo mağazada sipariş sayfasındaki “CashDiff uygulamasında koru” düğmesine dokunun. Bilgisayarda yalnızca demo mağazada Chrome eklentisinin “Korumaya al” düğmesine tıklayın. CashDiff mağazadaki fiyatı doğrular ve korumayı Solana’ya kaydeder.",
         },
         {
           title: "CashDiff fiyatı 30 gün izler",
@@ -287,7 +287,7 @@ export const copy = {
         },
         {
           q: "Hangi mağazalar destekleniyor?",
-          a: "CashDiff şu anda Vatan Bilgisayar, MediaMarkt ve demo mağazayı destekliyor. Trendyol, Hepsiburada ve diğer mağazalar henüz desteklenmiyor.",
+          a: "Android uygulamasında Vatan Bilgisayar, MediaMarkt ve demo mağaza alışverişlerinizi koruyabilirsiniz. Bilgisayarda Chrome eklentisi yalnızca demo mağazada koruma sağlar. Vatan, MediaMarkt ve Hepsiburada’da eklenti yalnızca ölçüm için veri kaydeder.",
         },
         {
           q: "Fiyat düştüğünde ödeme ne zaman yapılır?",
@@ -456,7 +456,7 @@ export const copy = {
       steps: [
         {
           title: "Share your purchase",
-          body: "On Seeker or another Android device, share the product with CashDiff from the store app. In the demo store, tap “Protect it in the CashDiff app” on the order page. On desktop, click “Protect” in the Chrome extension. CashDiff verifies the store price and records the protection on Solana.",
+          body: "On Seeker or another Android device, share the product with CashDiff from the Vatan or MediaMarkt app. In the demo store, tap “Protect it in the CashDiff app” on the order page. On desktop, use the Chrome extension’s “Protect” button in the demo store only. CashDiff verifies the store price and records the protection on Solana.",
         },
         {
           title: "CashDiff tracks the price for 30 days",
@@ -632,7 +632,7 @@ export const copy = {
         },
         {
           q: "Which stores does CashDiff support?",
-          a: "CashDiff currently supports Vatan Bilgisayar, MediaMarkt and the demo store. Support for Trendyol, Hepsiburada and other stores is not yet available.",
+          a: "The Android app protects purchases from Vatan Bilgisayar, MediaMarkt and the demo store. On desktop, the Chrome extension protects only demo store orders. At Vatan, MediaMarkt and Hepsiburada, the extension only records data for measurement.",
         },
         {
           q: "When will I receive a payout after a price drop?",
