@@ -14,7 +14,7 @@ const SLOGAN = "Fiyat düşerse, farkı cebine.";
 const SUB = "Price dropped? Get the diff. Test USDC on Solana devnet.";
 // Outfit has no ₺ glyph and the image renderer has no fallback font, so amounts use "TL".
 const ROWS: [string, string][] = [
-  ["Ödediğin", "1.299,00 TL"],
+  ["Ödenen tutar", "1.299,00 TL"],
   ["Onaylanan fiyat", "−1.149,00 TL"],
 ];
 const TOTAL: [string, string] = ["Fark", "150,00 TL"];

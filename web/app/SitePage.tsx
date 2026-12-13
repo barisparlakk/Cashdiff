@@ -21,7 +21,7 @@ export default function SitePage({ lang, current, children }: Props) {
 
   return (
     <div className="home-page" lang={lang}>
-      <SkipLink lang={lang} />
+      <SkipLink lang={lang} label={t.nav.skip} />
       <header className="home-header">
         <Link href="/" className="wordmark-link" aria-label="CashDiff">
           <Wordmark />

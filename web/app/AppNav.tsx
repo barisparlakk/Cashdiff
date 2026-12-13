@@ -7,10 +7,10 @@ const labels = {
 };
 
 /** First tab stop on the page: jumps past the header to <main id="main">. */
-export function SkipLink({ lang }: { lang: Lang }) {
+export function SkipLink({ lang, label = labels[lang].skip }: { lang: Lang; label?: string }) {
   return (
     <a className="skip-link" href="#main">
-      {labels[lang].skip}
+      {label}
     </a>
   );
 }

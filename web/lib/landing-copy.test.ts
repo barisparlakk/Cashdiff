@@ -8,6 +8,7 @@ import { keywords, pageMetadata } from "../app/seo.ts";
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const storeCopy = source("../../demo-store/lib/i18n-copy.ts");
 const mobileCopy = source("../../mobile/constants/copy.ts");
+const extensionCopy = source("../../extension/lib/i18n.js");
 const LABELS = {
   tr: { protectInApp: "CashDiff uygulamasında koru", buyDemo: "Demo mağazadan al", title: "Alışverişi koru" },
   en: { protectInApp: "Protect it in the CashDiff app", buyDemo: "Buy from the demo store", title: "Protect a purchase" },
@@ -21,6 +22,15 @@ for (const lang of ["tr", "en"] as const) {
       const file = key === "protectInApp" ? storeCopy : mobileCopy;
       assert.ok(file.includes(`${key}: '${label}'`), `upstream label changed: ${label}`);
       assert.ok(text.includes(label), `missing label: ${label}`);
+    }
+
+    const protect = lang === "tr" ? "Korumaya al" : "Protect";
+    const signIn = lang === "tr" ? "Cüzdanla giriş yap" : "Sign in with wallet";
+    assert.ok(extensionCopy.includes(`protect: '${protect}'`));
+    assert.ok(mobileCopy.includes(`signInCta: '${signIn}'`));
+    assert.ok(t.tryIt.mobile.steps.join(" ").includes(`“${signIn}”`));
+    for (const section of [text, t.tryIt.extension.steps.join(" "), t.how.steps[0].body]) {
+      assert.ok(section.includes(`“${protect}”`), `missing extension button: ${protect}`);
     }
 
     // Wherever USDC is promised as a payout, devnet test USDC is said in the same breath.

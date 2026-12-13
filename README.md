@@ -1,45 +1,49 @@
 # CashDiff
 
-**Price dropped? Get the diff.** You buy something; if its price drops within 30 days, CashDiff pays you the difference in USDC on Solana, up to a cap. No forms and no claims to file: a price agent watches the product, and an on-chain program pays out when the drop holds.
+**Price dropped? Get the diff.** CashDiff tracks prices for 30 days after a purchase. If the price drops and stays lower, the Solana program automatically pays the difference on the first confirmed drop. Shoppers do not need to file a claim.
 
-Public beta on Solana devnet with test USDC. Won Best App Overall on Solana at Dev3pack (Nov 2026).
+The public beta runs on Solana devnet and pays up to **5 test USDC per purchase**. The standard confirmation interval is 24 hours. The devnet demo uses 20 seconds.
 
-**Follow the project on X: [@cashdiffapp](https://x.com/cashdiffapp)** · Website: [cashdiff.com](https://www.cashdiff.com)
+CashDiff received the **Best App Overall on Solana** award at Dev3pack in November 2026.
 
-> **New: CashDiff for Seeker (Android), built from Dec 6 for the Long Tail Seeker Mobile Apps track.** Share a purchase from a store app, get the refund in your Seeker wallet, and see what it's really worth with CoinGecko data. No current APK is published yet: build from source via [`mobile/README.md`](mobile#readme) (which also covers what we built since Dec 1 and how we use CoinGecko and Solana Mobile); packaged builds will appear on [GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases).
+[Website](https://www.cashdiff.com) · [Setup guide](https://www.cashdiff.com/start) · [@cashdiffapp on X](https://x.com/cashdiffapp)
+
+> **CashDiff for Seeker and Android** lets shoppers share purchases from store apps, receive test USDC in their wallets and compare values in Turkish lira and US dollars using CoinGecko data. Development for the Long Tail Seeker Mobile Apps track began on 6 December. A current APK is not yet available. The [mobile guide](mobile#readme) covers building from source, changes since 1 December and the CoinGecko and Solana Mobile integrations. Packaged builds will appear on [GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases).
 
 ## Demo
 
 [![CashDiff demo video](https://img.youtube.com/vi/a9BSD2cNGzs/maxresdefault.jpg)](https://www.youtube.com/watch?v=a9BSD2cNGzs)
 
-**▶ [Watch the demo on YouTube (2:46)](https://www.youtube.com/watch?v=a9BSD2cNGzs)**: a purchase in the demo store gets protected by the extension, the store drops the price, the voice agent explains the wait, and the refund lands in the shopper's wallet in USDC, every step on devnet.
+[Watch the demo on YouTube (2:46)](https://www.youtube.com/watch?v=a9BSD2cNGzs). The demo shows how the extension protects an order, how the voice agent explains the confirmation interval after a price drop and how the shopper receives test USDC on Solana devnet.
 
 | Landing | Dashboard | Pool |
 |---|---|---|
 | [![CashDiff landing page](docs/images/landing.png)](https://www.cashdiff.com) | [![Dashboard with a paid-out purchase](docs/images/dashboard.png)](https://www.cashdiff.com/app) | [![Pool page read live from devnet](docs/images/pool.png)](https://www.cashdiff.com/pool) |
 | "Price dropped? Get the diff." | Protected purchases, price charts and payouts | Reserves, rules and payouts, read live from devnet |
 
-**Why it matters:** we tracked 79 products at Vatan and MediaMarkt. About **1 in 4 purchases** saw a lower price within 3 days, and about half of those dips bounced back within a day. Paying only for drops that hold, CashDiff pays out on **4–5%** of purchases, at a cost of **0.06–0.10% of the price**: well inside a store's affiliate commission. Details in [`docs/DROP_ANALYSIS.md`](docs/DROP_ANALYSIS.md).
+We simulated purchases using prices for 79 products at Vatan and MediaMarkt. Prices fell within three days for **23% of simulated purchases**. About half of those price drops reversed within a day. Under the 24-hour rule, **4–5%** of purchases qualified for a payout, with an average payout cost of **0.06–0.10% of the purchase price**. See the [price analysis](docs/DROP_ANALYSIS.md) for the method and limitations.
 
-## Try it
+Under the proposed business model, store commissions on sales through CashDiff links would fund payouts. Commissions are currently simulated on devnet.
+
+## Get started
 
 | | |
 |---|---|
 | **Website** | https://www.cashdiff.com |
-| **Dashboard** | https://www.cashdiff.com/app: sign in with an email code, see your protected purchases, price charts and payouts. No crypto wallet? Open one with Google or email (Pollar) |
-| **Pool** | https://www.cashdiff.com/pool: reserves, room for new protections and recent payouts, read live from devnet |
+| **Dashboard** | [Sign in with an email code](https://www.cashdiff.com/app) to view protected purchases, charts and payouts. Connect Phantom or create a wallet with Google or email through Pollar. |
+| **Pool** | [View reserves, available capacity and recent payouts](https://www.cashdiff.com/pool) on Solana devnet. |
 | **Demo store** | [Open the demo store through CashDiff](https://demo.cashdiff.com/?aff=cashdiff&lang=en) so the order qualifies for protection. The team can lower the price during a live demo. |
-| **Extension** | [`extension/`](extension#readme): load it unpacked in Chrome |
-| **X / Twitter** | [@cashdiffapp](https://x.com/cashdiffapp): the project's account |
+| **Extension** | [Install the unpacked Chrome extension](extension#readme). |
+| **X** | [Follow CashDiff](https://x.com/cashdiffapp) |
 
 ### How the demo works
 
-1. **Buy** a product through [CashDiff’s demo store link](https://demo.cashdiff.com/?aff=cashdiff&lang=en). The demo checkout takes no payment.
-2. On the order confirmation page, the CashDiff extension shows a **Korumaya al** (protect) card. One click sends the order to CashDiff.
-3. The **price agent** reads the product page itself, checks the price matches, and co-signs a **policy** on-chain. The policy uses the agent's price, not the user's.
-4. In the store's admin, the **price slider** drops the price.
-5. The agent sees the lower price and records it on-chain as a signed **attestation**. A drop only counts once a second attestation, at least the policy's gap later, still shows it (24 hours in the real rule, 20 seconds on devnet for the demo).
-6. The program's `claim` checks both attestations and pays `min(price difference, cap)` in USDC from the pool to the user's wallet, at the live TRY→USDC rate. The extension shows a notification and the dashboard shows the payout with its Solana Explorer link.
+1. Place an order through [CashDiff’s demo store link](https://demo.cashdiff.com/?aff=cashdiff&lang=en). Checkout requires no payment.
+2. On the order confirmation page, select **Protect** (**Korumaya al** in Turkish) to send the order to CashDiff.
+3. The price agent verifies the price on the product page and co-signs an on-chain policy using the verified price. If the submitted price differs by more than about 2%, the purchase is ineligible.
+4. During a live demonstration, the CashDiff team lowers the price in the store’s admin panel.
+5. The agent records the lower price on Solana as a signed attestation. A second observation must confirm that the price remains lower after the required interval of 24 hours, shortened to 20 seconds for the devnet demo.
+6. The program verifies both attestations and pays the difference from the pool at the current TRY/USDC rate, up to 5 test USDC. The extension displays a notification and the dashboard links to the transaction in Solana Explorer.
 
 ## Building in public
 

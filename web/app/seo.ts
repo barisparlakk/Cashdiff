@@ -11,25 +11,25 @@ export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 const pages = {
   tr: {
     home: {
-      title: "CashDiff – Aldığın Ürünün Fiyatı Düşerse Farkı Cebine",
+      title: "CashDiff – Alışveriş sonrası fiyat koruması",
       description:
-        "Seeker, Android ve web için fiyat düşüşü koruması. 30 gün içinde fiyat düşerse ve düşük fiyat kalıcı olursa CashDiff farkı Solana üzerinde USDC olarak öder (şu an devnet’te test USDC).",
+        "CashDiff, alışverişinizden sonraki 30 gün içinde onaylanan ilk fiyat düşüşünde farkı Solana devnet’te en fazla 5 test USDC olarak öder.",
     },
     start: {
-      title: "Başla — CashDiff",
-      description: "Demo mağazada sipariş ver. Seeker ve Android uygulamasını, web panelini ve masaüstü Chrome eklentisini adım adım kur.",
+      title: "Başlangıç rehberi — CashDiff",
+      description: "Demo mağazada sipariş verin. Seeker ve Android uygulaması, web paneli ve masaüstü Chrome eklentisi için kurulum adımlarını izleyin.",
     },
     "how-it-works": {
       title: "Nasıl çalışır? — CashDiff",
-      description: "30 günlük fiyat takibini, 24 saat kuralını ve ilk onaylanan düşüşte farkın nasıl ödendiğini öğren. Devnet havuzunu incele.",
+      description: "30 günlük fiyat takibini, 24 saat kuralını ve ilk onaylanan fiyat düşüşünde ödemenin nasıl hesaplandığını inceleyin.",
     },
     faq: {
       title: "Sık sorulan sorular — CashDiff",
-      description: "Desteklenen mağazalar, cüzdanlar ve test USDC ödemeleriyle ilgili soruların yanıtlarını bul veya bize yaz.",
+      description: "Desteklenen mağazalar, cüzdanlar ve test USDC ödemeleri hakkında bilgi alın. Sorularınızı CashDiff ekibine iletin.",
     },
     about: {
-      title: "Arka planda — CashDiff",
-      description: "CashDiff ekibiyle tanış. Solana ve Seeker altyapısını, planlanan mağaza komisyonlarını ve pilot uygulamayı keşfet.",
+      title: "CashDiff hakkında",
+      description: "CashDiff ekibi, Solana ve Seeker altyapısı, planlanan komisyon modeli ve mağazalara yönelik pilot uygulama hakkında bilgi alın.",
     },
     app: {
       title: "Panel — CashDiff",
@@ -51,25 +51,25 @@ const pages = {
   },
   en: {
     home: {
-      title: "CashDiff – Get Paid When Prices Drop After You Buy",
+      title: "CashDiff – Price protection after purchase",
       description:
-        "Price-drop protection for Seeker, Android and web. If the price drops within 30 days and the lower price holds, CashDiff pays you the difference in USDC on Solana (test USDC on devnet for now).",
+        "CashDiff tracks prices for 30 days and pays the difference on the first confirmed drop, up to 5 test USDC per purchase on Solana devnet.",
     },
     start: {
       title: "Get started — CashDiff",
-      description: "Try a demo order or follow the setup steps for the Seeker and Android app, web dashboard and desktop Chrome extension.",
+      description: "Place a demo order or follow the setup guides for Seeker and Android, the web dashboard and the desktop Chrome extension.",
     },
     "how-it-works": {
       title: "How it works — CashDiff",
-      description: "See how CashDiff tracks prices for 30 days, applies the 24-hour rule and pays the first qualifying drop. Explore the devnet pool.",
+      description: "Learn how CashDiff tracks prices for 30 days, applies the 24-hour rule and calculates the payout for the first confirmed price drop.",
     },
     faq: {
       title: "Frequently asked questions — CashDiff",
       description: "Find answers about supported stores, wallets and test USDC payouts, or send the CashDiff team a question.",
     },
     about: {
-      title: "Under the hood — CashDiff",
-      description: "Meet the team, see how CashDiff uses Solana and Seeker, and learn about planned store commissions and pilot partnerships.",
+      title: "About CashDiff",
+      description: "Learn about the CashDiff team, Solana and Seeker integration, the proposed store commission model and opportunities for a pilot.",
     },
     app: {
       title: "Dashboard — CashDiff",
