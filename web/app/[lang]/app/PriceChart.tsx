@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { PricePoint } from "@/lib/items";
-import { formatDate, formatTry } from "@/lib/money";
+import { formatDate, formatPrice } from "@/lib/money";
 import type { Lang } from "../../i18n-copy";
 import type { DashCopy } from "./copy";
 
@@ -21,6 +21,7 @@ export default function PriceChart({
   lowest,
   purchasedAt,
   expiresAt,
+  rate,
   lang,
   t,
 }: {
@@ -30,6 +31,7 @@ export default function PriceChart({
   lowest: number;
   purchasedAt: string;
   expiresAt: string | null;
+  rate?: number;
   lang: Lang;
   t: DashCopy;
 }) {
@@ -86,7 +88,7 @@ export default function PriceChart({
         className="chart-plot"
         ref={box}
         role="img"
-        aria-label={t.chartLabel(formatTry(purchasePrice, lang), formatTry(lowest, lang))}
+        aria-label={t.chartLabel(formatPrice(purchasePrice, lang, rate), formatPrice(lowest, lang, rate))}
       >
         {w > 0 && (
           <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} aria-hidden="true">
@@ -127,7 +129,7 @@ export default function PriceChart({
           </svg>
         )}
         <span className="chart-paid-label" style={{ top: labelBelow ? yPaid + 6 : yPaid - 22 }}>
-          {t.paid} {formatTry(purchasePrice, lang)}
+          {t.paid} {formatPrice(purchasePrice, lang, rate)}
         </span>
       </div>
       <div className="chart-axis" aria-hidden="true">

@@ -20,6 +20,21 @@ export const formatTry = (kurus: number, lang: Lang) =>
     currencyDisplay: "narrowSymbol",
   });
 
+/** kuruş → US cents at the given kuruş-per-USDC rate (1 USDC ≈ $1). */
+export const kurusToUsdCents = (kurus: number, kurusPerUsdc = KURUS_PER_USDC) =>
+  Math.round((kurus * 100) / kurusPerUsdc);
+
+/** US cents → "$25.60" (en-US, never "US$"). */
+export const formatUsdCents = (cents: number) =>
+  (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+/**
+ * Display-only price: Turkish in lira, English in US dollars at the pool's rate (1 USDC ≈ $1).
+ * Payout math (`estimatePayout`) always takes kuruş directly.
+ */
+export const formatPrice = (kurus: number, lang: Lang, kurusPerUsdc = KURUS_PER_USDC) =>
+  lang === "tr" ? formatTry(kurus, lang) : formatUsdCents(kurusToUsdCents(kurus, kurusPerUsdc));
+
 /** micro-USDC → "3,13 USDC" (tr) or "3.13 USDC" (en) */
 export const formatUsdc = (micro: number, lang: Lang) =>
   `${(micro / 1e6).toLocaleString(LOCALE[lang], {
