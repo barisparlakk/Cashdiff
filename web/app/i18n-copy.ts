@@ -61,7 +61,7 @@ export const copy = {
       how: "Nasıl çalışır?",
       faq: "SSS",
       about: "Hakkımızda",
-      app: "Panel",
+      app: "Web paneli",
       pool: "Havuz",
     },
     hero: {
@@ -103,7 +103,7 @@ export const copy = {
         },
         {
           title: "İki para biriminde takip",
-          short: "Fiyatları ve iadelerinizi lira ve dolar cinsinden inceleyin.",
+          short: "Fiyatları ve ödemelerinizi lira ve dolar cinsinden inceleyin.",
         },
         {
           title: "Ödeme bildirimleri",
@@ -189,7 +189,7 @@ export const copy = {
           "Web panelini açın.",
           "E-posta adresinize gelen tek kullanımlık kodla giriş yapın.",
           "Phantom cüzdanınızı bağlayın veya Google hesabınızla ya da e-posta adresinizle bir cüzdan oluşturun.",
-          "Fiyat grafiğini görmek için koruma altındaki bir alışverişi seçin.",
+          "Koruma altındaki alışverişinizin fiyat grafiğini inceleyin.",
         ],
         result: "Grafikte fiyat değişimlerini görebilir, tamamlanan ödemeleri Solana Explorer’da inceleyebilirsiniz.",
         link: "Web panelini açın",
@@ -231,7 +231,7 @@ export const copy = {
           "Ödediğiniz tutarı, sipariş numarasını ve alışveriş tarihini girin.",
           "Alışveriş bilgilerini onaylayın.",
         ],
-        result: "Girdiğiniz fiyat mağaza fiyatından yaklaşık %2’den fazla sapmıyorsa uygulamada fiyat takibini görebilirsiniz.",
+        result: "Uygulamada fiyat takibini görebilirsiniz. Girdiğiniz fiyat ile mağaza fiyatı arasındaki fark yaklaşık %2’yi aşmamalıdır.",
         note: "GitHub’daki ön sürüm APK dosyası yalnızca test amaçlıdır.",
         link: "Android kurulum rehberini açın",
       },
@@ -287,7 +287,7 @@ export const copy = {
       items: [
         {
           q: "CashDiff’i Seeker veya başka bir Android cihazda nasıl deneyebilirim?",
-          a: "Henüz güncel bir APK yayımlanmadı. Uygulamayı kaynak koddan kurmak ve emülatörde çalıştırmak için GitHub’daki mobil kurulum rehberini izleyebilirsiniz. APK dosyaları yayımlandıkça GitHub Releases sayfasına eklenecektir.",
+          a: "Henüz kararlı bir APK yayımlanmadı. Uygulamayı kaynak koddan kurmak ve emülatörde çalıştırmak için GitHub’daki mobil kurulum rehberini izleyebilirsiniz. GitHub’daki ön sürüm yalnızca test amaçlıdır.",
         },
         {
           q: "Android uygulamasında demo mağazayı nasıl denerim?",
@@ -327,7 +327,7 @@ export const copy = {
         },
         {
           q: "Hangi bilgilerimi saklıyorsunuz?",
-          a: "Web paneline girişte e-posta adresinizi, mobil uygulamaya girişte yalnızca cüzdan adresinizi saklarız. Koruma kaydında ürün, fiyat, tarih ve cüzdan adresi yer alır. Aynı siparişin iki kez korunmasını önlemek için sipariş numaranızın yalnızca dijital özetini saklarız. Demo mağaza kendi siparişlerini numarasıyla kaydeder. Android’de bildirimleri etkinleştirirseniz bildirim jetonunuzu da saklarız.",
+          a: "Web paneline girişte e-posta adresinizi, mobil uygulamaya girişte yalnızca cüzdan adresinizi saklarız. Koruma kaydında ürün, fiyat, tarih ve cüzdan adresi yer alır. Aynı siparişin iki kez korunmasını önlemek için sipariş numaranızın yalnızca dijital özetini saklarız. Demo mağaza kendi siparişlerini numarasıyla kaydeder. Android’de bildirimleri etkinleştirirseniz bildirim anahtarınızı da saklarız.",
         },
       ],
     },
@@ -369,7 +369,7 @@ export const copy = {
     footer: {
       made: "Solana devnet’te fiyat düşüşü koruması. CashDiff, Kasım 2026’da Dev3pack’te “Best App Overall on Solana” ödülünü kazandı.",
       coingecko: "Kur verisi: CoinGecko",
-      app: "Panel",
+      app: "Web paneli",
       pool: "Havuz",
       github: "GitHub",
       feedback: "Geri bildirim",
@@ -405,7 +405,7 @@ export const copy = {
       how: "How it works",
       faq: "FAQ",
       about: "About",
-      app: "Dashboard",
+      app: "Web dashboard",
       pool: "Pool",
     },
     hero: {
@@ -413,7 +413,7 @@ export const copy = {
       lead: "CashDiff tracks prices for 30 days after a purchase on your phone or computer. If the price drops and stays lower, CashDiff sends the difference to your Solana wallet in test USDC. No claim is required.",
       androidCta: "Seeker & Android",
       tryDemo: "Try the demo store",
-      openApp: "Open the dashboard",
+      openApp: "Open the web dashboard",
       devnet: "Payouts on Solana devnet are limited to 5 test USDC per purchase.",
       receipt: {
         paid: "Purchase price",
@@ -440,7 +440,7 @@ export const copy = {
       features: [
         {
           title: "Share from store apps",
-          short: "Share a product from the Vatan or MediaMarkt app to CashDiff.",
+          short: "Share a product with CashDiff from the Vatan or MediaMarkt app.",
         },
         {
           title: "Wallet sign-in",
@@ -534,7 +534,7 @@ export const copy = {
           "Open the web dashboard.",
           "Sign in with the one-time code sent to your email.",
           "Connect Phantom or create a wallet with Google or email.",
-          "Select a protected purchase to view its price chart.",
+          "Review the price chart for a protected purchase.",
         ],
         result: "The chart shows price changes. You can view completed payouts in Solana Explorer.",
         link: "Open the web dashboard",
@@ -576,7 +576,7 @@ export const copy = {
           "Enter the purchase price, order number and purchase date.",
           "Confirm the purchase details.",
         ],
-        result: "The app shows price tracking if the price you entered is within about 2% of the store price.",
+        result: "The app tracks the product’s price. The price you enter must be within about 2% of the store price.",
         note: "The prerelease APK on GitHub is for testing only.",
         link: "Open the Android setup guide",
       },
@@ -633,7 +633,7 @@ export const copy = {
       items: [
         {
           q: "How can I try CashDiff on Seeker or another Android device?",
-          a: "A current APK is not yet available. The mobile README on GitHub explains how to build the app from source and run it on an emulator. Packaged builds will appear on GitHub Releases.",
+          a: "A stable APK is not yet available. The mobile README on GitHub explains how to build the app from source and run it on an emulator. The prerelease on GitHub is for testing only.",
         },
         {
           q: "How do I try the demo store in the Android app?",
@@ -715,7 +715,7 @@ export const copy = {
     footer: {
       made: "Price-drop protection on Solana devnet. Best App Overall on Solana at Dev3pack, November 2026.",
       coingecko: "Data by CoinGecko",
-      app: "Dashboard",
+      app: "Web dashboard",
       pool: "Pool",
       github: "GitHub",
       feedback: "Feedback",

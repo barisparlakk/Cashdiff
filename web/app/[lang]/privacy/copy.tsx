@@ -19,8 +19,8 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
           paneli, Chrome eklentisi ve Android uygulamasında hangi kişisel verileri, neden ve nasıl işlediğimizi anlatır.
         </p>
         <p>
-          Kısaca: <strong>adını, adresini, telefonunu ya da kimlik numaranı istemeyiz.</strong> Bir alışverişi korumak için
-          ürünü, fiyatı, tarihi ve ödeme cüzdanının adresini tutarız. Gerçek bir mağazadaki sipariş numaranı saklamayız; yalnızca tek yönlü bir özetini (hash) tutarız. Reklam ya da analiz takibi yapmayız.
+          Kısaca: <strong>adınızı, adresinizi, telefon numaranızı ya da kimlik numaranızı istemeyiz.</strong> Bir alışverişi korumak için
+          ürünü, fiyatı, tarihi ve ödeme cüzdanınızın adresini tutarız. Gerçek bir mağazadaki sipariş numaranızı saklamayız; yalnızca tek yönlü bir özetini (hash) tutarız. Reklam ya da analiz takibi yapmayız.
         </p>
       </>
     ),
@@ -31,34 +31,34 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
         body: (
           <p>
             Veri sorumlusu, CashDiff’in kurucuları Selim Suna ve Barış Parlak’tır (birlikte). Henüz bir şirket kurulmadı; kurulduğunda bu
-            metni güncelleriz. Bize {mail} adresinden ulaşabilirsin.
+            metni güncelleriz. Bize {mail} adresinden ulaşabilirsiniz.
           </p>
         ),
       },
       {
         id: "veriler",
-        title: "Hangi verileri işliyoruz",
+        title: "Hangi verileri işliyoruz?",
         body: (
           <>
             <h3>Hesap</h3>
             <ul>
               <li>
-                <strong>Android uygulaması:</strong> cüzdanınla “Sign In With Solana” imzası atarak giriş yaparsın. Hesabın
-                cüzdan adresine bağlıdır; e-posta istemeyiz. Supabase’in giriş sistemi imzayı doğrular; cüzdan adresini hesabın kimliği olarak, giriş kayıtlarıyla (zaman, IP adresi, cihaz) birlikte tutar. Uygulamaya cüzdanla girişten önce e-posta koduyla girdiysen, o hesap ve e-postan silinmesini isteyene kadar kalır.
+                <strong>Android uygulaması:</strong> cüzdanınızla “Sign In With Solana” imzası atarak giriş yaparsınız. Hesabınız
+                cüzdan adresinize bağlıdır; e-posta istemeyiz. Supabase’in giriş sistemi imzayı doğrular; cüzdan adresinizi hesabınızın kimliği olarak, giriş kayıtlarıyla (zaman, IP adresi, cihaz) birlikte tutar. Uygulamaya cüzdanla girişten önce e-posta koduyla girdiyseniz bu hesap ve e-posta adresiniz, silinmelerini talep edene kadar saklanır.
               </li>
               <li>
-                <strong>Web paneli ve Chrome eklentisi:</strong> e-posta adresine gönderilen tek kullanımlık bir kodla giriş
-                yaparsın. E-posta adresin ve giriş kayıtların (zaman, IP adresi, cihaz) Supabase’in giriş sisteminde tutulur.
+                <strong>Web paneli ve Chrome eklentisi:</strong> e-posta adresinize gönderilen tek kullanımlık bir kodla giriş
+                yaparsınız. E-posta adresiniz ve giriş kayıtlarınız (zaman, IP adresi, cihaz) Supabase’in giriş sisteminde tutulur.
               </li>
               <li>
-                <strong>Ödeme cüzdanı adresi:</strong> iadelerin gönderileceği Solana adresi. Panelde istersen Pollar ile
-                Google ya da e-postayla bir cüzdan da oluşturabilirsin; bu durumda o girişi Pollar işler.
+                <strong>Ödeme cüzdanı adresi:</strong> ödemelerin gönderileceği Solana adresi. Panelde isterseniz Pollar ile
+                Google ya da e-postayla bir cüzdan da oluşturabilirsiniz. Bu durumda giriş işlemini Pollar işler.
               </li>
             </ul>
 
             <h3>Korunan alışverişler</h3>
             <ul>
-              <li>Ürün bağlantısı ve adı, mağaza, ödediğin fiyat, alışveriş tarihi.</li>
+              <li>Ürün bağlantısı ve adı, mağaza, ödediğiniz fiyat, alışveriş tarihi.</li>
               <li>
                 <strong>Sipariş numarası:</strong> yalnızca kaydı doğrulamak ve aynı siparişin iki kez korunmasını önlemek için
                 gönderilir. Sunucuda tek yönlü bir özete (SHA-256) çevrilir; CashDiff’in koruma kayıtlarında numaranın kendisi saklanmaz. Bizim işlettiğimiz demo mağaza ise, her mağaza gibi, kendi sipariş numaralarını kendi kaydında açık olarak tutar.
@@ -69,8 +69,8 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
                 özetiyle eşleştirilir). Demo mağaza ad, adres ya da e-posta toplamaz.
               </li>
               <li>
-                <strong>Eklentideki “gölge mod”:</strong> desteklenmeyen mağazalardaki bir alışverişi kaydetmeyi seçersen ürün
-                bağlantısı ve adı, ödediğin fiyat, sayfadaki fiyat, kategori, satıcı ve tarih. Bunları fiyat düşüşlerini ölçmek
+                <strong>Eklentideki “gölge mod”:</strong> desteklenmeyen mağazalardaki bir alışverişi kaydetmeyi seçerseniz ürün
+                bağlantısı ve adı, ödediğiniz fiyat, sayfadaki fiyat, kategori, satıcı ve tarih. Bunları fiyat düşüşlerini ölçmek
                 için kullanırız; ödeme yapılmaz.
               </li>
             </ul>
@@ -78,37 +78,37 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
             <h3>Bildirimler</h3>
             <ul>
               <li>
-                Uygulamada bildirimlere izin verirsen, telefonunun bildirim anahtarı (Expo push token). Bir iade ödendiğinde
-                tutarı ve farkı bildirimle göndeririz. Takip başladığında gelen bildirim telefonunda yerel olarak oluşturulur. Eklenti de bir iade ödendiğinde, kendi ödeme kayıtlarından tarayıcında bir Chrome bildirimi gösterir.
+                Uygulamada bildirimlere izin verirseniz telefonunuzun bildirim anahtarı (Expo push token). Ödeme yapıldığında
+                tutarı ve farkı bildirimle göndeririz. Takip başladığında gelen bildirim telefonunuzda yerel olarak oluşturulur. Eklenti de ödeme yapıldığında ödeme kayıtlarınızı kullanarak tarayıcınızda bir Chrome bildirimi gösterir.
               </li>
             </ul>
 
             <h3>Bekleme listesi ve geri bildirim</h3>
             <ul>
-              <li>Bekleme listesine katılırsan e-posta adresin.</li>
-              <li>Geri bildirim formunda: mesajın, türü, dil ve cevap istersen e-posta adresin.</li>
+              <li>Bekleme listesine katılırsanız e-posta adresiniz.</li>
+              <li>Geri bildirim formunda: mesajınız, türü, dil ve cevap isterseniz e-posta adresiniz.</li>
             </ul>
 
             <h3>Sesli asistan (Ask CashDiff)</h3>
             <ul>
               <li>
-                Paneldeki sesli asistanı başlatırsan, mikrofon sesin doğrudan tarayıcından ElevenLabs’e gider. Asistanın
-                cevap verebilmesi için en fazla 20 alışverişinin özeti de gönderilir: ürün adı, tarih, durum, ödediğin ve en
+                Paneldeki sesli asistanı başlatırsanız mikrofonunuzdan gelen ses doğrudan tarayıcınızdan ElevenLabs’e gider. Asistanın
+                cevap verebilmesi için en fazla 20 alışverişinizin özeti de gönderilir: ürün adı, tarih, durum, ödediğiniz fiyat ve en
                 düşük fiyat, düşüş, ödeme ve bitiş tarihi. Bağlantı, cüzdan adresi, e-posta ya da sipariş özeti gönderilmez. ElevenLabs görüşmenin metnini ve sesini, bizim ElevenLabs’teki ayarlarımıza göre bir süre saklayabilir.
               </li>
             </ul>
 
-            <h3>Cihazında tutulanlar ve çerezler</h3>
+            <h3>Cihazınızda tutulanlar ve çerezler</h3>
             <ul>
               <li>
-                <code>lang</code> çerezi: dil tercihin, 1 yıl. Reklam ya da analiz çerezi kullanmayız.
+                <code>lang</code> çerezi: dil tercihiniz, 1 yıl. Reklam ya da analiz çerezi kullanmayız.
               </li>
               <li>
-                Oturum bilgisi: tarayıcının yerel depolamasında, eklentinin <code>chrome.storage</code> alanında ya da
-                uygulamanın cihaz depolamasında. Panelde son kullandığın cüzdan ve girişini eklentiyle paylaşıp paylaşmadığın; Pollar yüklendiğinde onun oturum anahtarı. Uygulamada bildirim anahtarın ve cüzdan bağlantın (adres ve cüzdanın verdiği yetki). Eklentide sana daha önce gösterilen ödemeler.
+                Oturum bilgisi: tarayıcınızın yerel depolamasında, eklentinin <code>chrome.storage</code> alanında ya da
+                uygulamanın cihaz depolamasında. Panelde son kullandığınız cüzdan ve oturumunuzu eklentiyle paylaşıp paylaşmadığınız; Pollar yüklendiğinde onun oturum anahtarı. Uygulamada bildirim anahtarınız ve cüzdan bağlantınız (adres ve cüzdanın verdiği yetki). Eklentide size daha önce gösterilen ödemeler.
               </li>
               <li>
-                Demo mağaza: CashDiff bağlantısıyla gelirsen 30 günlük bir <code>aff</code> çerezi ve dil çerezi.
+                Demo mağaza: CashDiff bağlantısıyla gelirseniz 30 günlük bir <code>aff</code> çerezi ve dil çerezi.
               </li>
             </ul>
 
@@ -128,8 +128,8 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
             <ul>
               <li>Ad, soyad, adres, telefon, T.C. kimlik numarası, kart bilgisi.</li>
               <li>
-                Gezinme geçmişin. Eklenti kendiliğinden yalnızca demo mağazanın sipariş sayfalarında çalışır; başka bir sayfayı
-                yalnızca sen eklentiyi o sekmede açtığında okur. Uygulama başka uygulamaların bildirimlerini okumaz.
+                Gezinme geçmişiniz. Eklenti kendiliğinden yalnızca demo mağazanın sipariş sayfalarında çalışır; başka bir sayfayı
+                yalnızca eklentiyi o sekmede açtığınızda okur. Uygulama başka uygulamaların bildirimlerini okumaz.
               </li>
             </ul>
           </>
@@ -141,26 +141,26 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
         body: (
           <>
             <p>
-              Bir koruma açıldığında ve ödeme yapıldığında, şu bilgiler Solana (şu an devnet) üzerine yazılır: ödeme cüzdanının
+              Bir koruma açıldığında ve ödeme yapıldığında, şu bilgiler Solana (şu an devnet) üzerine yazılır: ödeme cüzdanınızın
               adresi, ürün bağlantısının özeti, sipariş numarasının özeti, ajanımızın ürün sayfasında okuduğu alış fiyatı, başlangıç ve bitiş tarihi, durum ve
               ödeme tutarı.
             </p>
             <p>
               Blokzincir kayıtları herkes tarafından görülebilir ve değiştirilemez; biz de silemeyiz. Ürün özeti, herkese açık
               ürün listesiyle eşleştirilebilir, bu yüzden bir cüzdanın hangi ürünü hangi fiyata koruduğu görülebilir. Sipariş
-              numaranı bilen biri onun özetini de hesaplayabilir. Bunu istemiyorsan, başka bir şeyle ilişkilendirmediğin ayrı
-              bir cüzdan kullanabilirsin.
+              numaranızı bilen biri onun özetini de hesaplayabilir. Bunu istemiyorsanız başka bir şeyle ilişkilendirmediğiniz ayrı
+              bir cüzdan kullanabilirsiniz.
             </p>
           </>
         ),
       },
       {
         id: "amac",
-        title: "Neden işliyoruz ve hukuki sebepler",
+        title: "İşleme amaçları ve hukuki sebepler",
         body: (
           <>
           <p>
-            Verilerini web paneli, Chrome eklentisi, Android uygulaması ve formlar üzerinden, kısmen otomatik yollarla
+            Verilerinizi web paneli, Chrome eklentisi, Android uygulaması ve formlar üzerinden, kısmen otomatik yollarla
             elektronik ortamda toplarız.
           </p>
           <ul>
@@ -176,7 +176,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
               <strong>Solana’ya yazılan kayıtlar</strong>: ödemenin yapılabilmesi için zorunlu; sözleşmenin ifası (m. 5/2-c).
             </li>
             <li>
-              <strong>Bekleme listesi, geri bildirime cevap, sesli asistan ve bildirimler</strong>: senin isteğinle başlar: sözleşmenin kurulması ve ifası (m. 5/2-c); geri bildirime cevap için meşru menfaat (m. 5/2-f). İstediğin zaman bırakabilir, silinmesini isteyebilirsin.
+              <strong>Bekleme listesi, geri bildirime cevap, sesli asistan ve bildirimler</strong>: talebiniz üzerine başlar. Hukuki dayanak sözleşmenin kurulması ve ifası (m. 5/2-c), geri bildirime cevap için ise meşru menfaattir (m. 5/2-f). İstediğiniz zaman bırakabilir ve verilerinizin silinmesini isteyebilirsiniz.
             </li>
             <li>
               <strong>Gölge mod verileri</strong>: hizmeti geliştirmek için düşüş oranlarını ölçmek; meşru menfaat (m. 5/2-f).
@@ -187,10 +187,10 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
       },
       {
         id: "aktarim",
-        title: "Kimlere aktarıyoruz",
+        title: "Kimlere aktarıyoruz?",
         body: (
           <>
-            <p>Verilerini satmayız ve reklam için paylaşmayız. Hizmeti çalıştırmak için şu sağlayıcıları kullanırız:</p>
+            <p>Verilerinizi satmayız ve reklam için paylaşmayız. Hizmeti çalıştırmak için şu sağlayıcıları kullanırız:</p>
             <ul>
               <li>
                 <strong>Supabase:</strong> veritabanı, giriş ve sunucu fonksiyonları.
@@ -202,13 +202,13 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
                 <strong>Expo</strong> (ve teslim için Google Firebase Cloud Messaging): uygulama bildirimleri.
               </li>
               <li>
-                <strong>ElevenLabs:</strong> yalnızca sesli asistanı başlatırsan.
+                <strong>ElevenLabs:</strong> yalnızca sesli asistanı başlatırsanız.
               </li>
               <li>
-                <strong>Pollar:</strong> panel, Pollar’ın giriş bileşenini yükler; bu yüzden Pollar her panel ziyaretinde IP adresini görür. Google hesabın ya da e-postan yalnızca Pollar ile cüzdan oluşturursan Pollar’a (ve seçersen Google’a) gider.
+                <strong>Pollar:</strong> panel, Pollar’ın giriş bileşenini yükler; bu yüzden Pollar her panel ziyaretinde IP adresinizi görür. Google hesabınız ya da e-posta adresiniz yalnızca Pollar ile cüzdan oluşturursanız Pollar’a (ve seçerseniz Google’a) gider.
               </li>
               <li>
-                <strong>Solana ağı ve RPC sağlayıcısı:</strong> cüzdan adresin, bakiye okumak ve işlem göndermek için.
+                <strong>Solana ağı ve RPC sağlayıcısı:</strong> cüzdan adresiniz, bakiye okumak ve işlem göndermek için.
               </li>
             </ul>
             <p>
@@ -224,14 +224,14 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
       },
       {
         id: "sure",
-        title: "Ne kadar süre saklıyoruz",
+        title: "Ne kadar süre saklıyoruz?",
         body: (
           <ul>
-            <li>Hesap, e-posta, cüzdan bağlantısı ve alışveriş kayıtları: hesabın açık olduğu sürece; istediğinde sileriz. Ödeme yapılmış korumaların kayıtları (tutar, işlem numarası, sipariş özeti) ödemenin kanıtı olarak saklanır; bir kopyası Solana’da da kalıcıdır.</li>
-            <li>Bildirim anahtarı: uygulamada çıkış yaptığında silinir. Bu başarısız olursa ya da çıkış yapmadan uygulamayı silersen, o telefona giden bir sonraki bildirim başarısız olduğunda ya da sen istediğinde silinir.</li>
-            <li>Bekleme listesi e-postası: CashDiff açıldığında haber verene kadar ya da silinmesini isteyene kadar.</li>
-            <li>Geri bildirim: mesaja cevap verene ve ondan ders çıkarana kadar; istersen sileriz.</li>
-            <li>Solana’daki kayıtlar: kalıcıdır, silinemez (yukarıya bak).</li>
+            <li>Hesap, e-posta, cüzdan bağlantısı ve alışveriş kayıtları: hesabınız açık olduğu sürece; talep ettiğinizde sileriz. Ödeme yapılmış korumaların kayıtları (tutar, işlem numarası, sipariş özeti) ödemenin kanıtı olarak saklanır; bir kopyası Solana’da da kalıcıdır.</li>
+            <li>Bildirim anahtarı: uygulamada çıkış yaptığınızda silinir. Bu başarısız olursa ya da çıkış yapmadan uygulamayı silerseniz o telefona giden bir sonraki bildirim başarısız olduğunda ya da talep ettiğinizde silinir.</li>
+            <li>Bekleme listesi e-postası: CashDiff açıldığında haber verene kadar ya da silinmesini talep edene kadar.</li>
+            <li>Geri bildirim: mesaja cevap verene ve ondan ders çıkarana kadar; isterseniz sileriz.</li>
+            <li>Solana’daki kayıtlar: kalıcıdır, silinemez (yukarıya bakın).</li>
             <li>
               Test aşamasında otomatik silme yok; silme isteklerini elle yaparız. Kalıcı sürümde saklama sürelerini bu sayfada
               yazacağız.
@@ -241,24 +241,24 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
       },
       {
         id: "haklar",
-        title: "Hakların (KVKK m. 11)",
+        title: "Haklarınız (KVKK m. 11)",
         body: (
           <>
-            <p>Bize başvurarak şunları isteyebilirsin:</p>
+            <p>Bize başvurarak şunları talep edebilirsiniz:</p>
             <ul>
-              <li>kişisel verilerinin işlenip işlenmediğini ve işlendiyse bilgisini öğrenmek;</li>
+              <li>kişisel verilerinizin işlenip işlenmediğini ve işlendiyse bilgisini öğrenmek;</li>
               <li>işlenme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenmek;</li>
               <li>yurt içinde ya da yurt dışında aktarıldığı kişileri bilmek;</li>
               <li>eksik ya da yanlışsa düzeltilmesini istemek;</li>
               <li>KVKK 7. maddedeki şartlarla silinmesini ya da yok edilmesini istemek;</li>
               <li>düzeltme ve silme işlemlerinin aktarıldığı kişilere bildirilmesini istemek;</li>
-              <li>yalnızca otomatik sistemlerle analiz edilmesi sonucu aleyhine bir sonuca itiraz etmek;</li>
-              <li>kanuna aykırı işleme yüzünden zarara uğradıysan zararın giderilmesini istemek.</li>
+              <li>yalnızca otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuca itiraz etmek;</li>
+              <li>kanuna aykırı işleme yüzünden zarara uğradıysanız zararın giderilmesini istemek.</li>
             </ul>
             <p>
-              Başvurunu {mail} adresine yaz. Seni tanıyabilmemiz için hesabındaki e-posta adresinden ya da cüzdan adresini
-              belirterek yaz; gerekirse cüzdanınla bir mesaj imzalamanı isteyebiliriz. En geç 30 gün içinde ücretsiz cevap
-              veririz. Başvurun reddedilirse, cevabı yetersiz bulursan ya da 30 gün içinde cevap alamazsan, cevabı öğrendiğin tarihten itibaren 30 gün ve her hâlde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsin.
+              Başvurunuzu {mail} adresine gönderin. Kimliğinizi doğrulayabilmemiz için hesabınızdaki e-posta adresinden ya da cüzdan adresinizi
+              belirterek yazın. Gerekirse cüzdanınızla bir mesaj imzalamanızı isteyebiliriz. En geç 30 gün içinde ücretsiz cevap
+              veririz. Başvurunuz reddedilirse, cevabı yetersiz bulursanız ya da 30 gün içinde cevap alamazsanız cevabı öğrendiğiniz tarihten itibaren 30 gün ve her hâlde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsiniz.
             </p>
           </>
         ),
@@ -286,13 +286,13 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
     intro: (
       <>
         <p>
-          This notice explains what personal data the CashDiff website, dashboard, Chrome extension and Android app process,
+          This notice explains what personal data the CashDiff website, web dashboard, Chrome extension and Android app process,
           why, and how. It is our information notice under Article 10 of Türkiye’s Personal Data Protection Law No. 6698
           (KVKK).
         </p>
         <p>
           In short: <strong>we don’t ask for your name, address, phone number or ID number.</strong> To protect a purchase we
-          keep the product, the price, the date and your payout wallet address. We don’t keep a real store’s order number, only a one-way hash of it. We don’t do ad or analytics tracking.
+          keep the product, the price, the date and your payout wallet address. We don’t keep a real store’s order number, only a one-way hash of it. We don’t track you for advertising or analytics.
         </p>
       </>
     ),
@@ -322,7 +322,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
                 <strong>Web dashboard and Chrome extension:</strong> you sign in with a one-time code sent to your email. Your email address and sign-in records (time, IP address, device) are kept in Supabase’s sign-in service.
               </li>
               <li>
-                <strong>Payout wallet address:</strong> the Solana address refunds are sent to. On the dashboard you can also
+                <strong>Payout wallet address:</strong> the Solana address payouts are sent to. On the dashboard you can also
                 create a wallet with Pollar using Google or email; Pollar then handles that sign-in.
               </li>
             </ul>
@@ -349,9 +349,9 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
             <h3>Notifications</h3>
             <ul>
               <li>
-                If you allow notifications in the app, your phone’s notification token (Expo push token). When a refund is
-                paid we send the amount and the difference in a notification. The “tracking started” notice is created locally
-                on your phone. The extension also shows a Chrome notification in your browser when a refund is paid, built from your own payout records.
+                If you allow notifications in the app, your phone’s notification token (Expo push token). When we make a payout,
+                we send the amount and the difference in a notification. The “tracking started” notice is created locally
+                on your phone. The extension also shows a Chrome notification in your browser when a payout is made, built from your own payout records.
               </li>
             </ul>
 
@@ -391,7 +391,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
                 something fails, the error message can end up in those logs.
               </li>
               <li>
-                The price agent’s logs are kept on the team’s computer: store, product link, price, protection and transaction ids. They
+                The price agent’s logs are kept on the team’s computer: store, product link, price, protection and transaction IDs. They
                 contain no wallet address or email.
               </li>
             </ul>
@@ -413,7 +413,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
         body: (
           <>
             <p>
-              When a protection opens and when it pays, this is written to Solana (currently devnet): your payout wallet
+              When protection starts and when a payout is made, this is written to Solana (currently devnet): your payout wallet
               address, a hash of the product link, a hash of the order number, the purchase price our agent read on the product page, the start and end dates,
               the status and the payout amount.
             </p>
@@ -469,7 +469,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
                 <strong>Supabase:</strong> database, sign-in and server functions.
               </li>
               <li>
-                <strong>Vercel:</strong> hosting for the website, dashboard and demo store.
+                <strong>Vercel:</strong> hosting for the website, web dashboard and demo store.
               </li>
               <li>
                 <strong>Expo</strong> (and Google Firebase Cloud Messaging for delivery): app notifications.
@@ -501,7 +501,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
         title: "How long we keep it",
         body: (
           <ul>
-            <li>Account, email, wallet link and purchase records: while your account is open; we delete them when you ask. Records of protections that paid out (amount, transaction id, order hash) are kept as proof of payment; a copy is also permanent on Solana.</li>
+            <li>Account, email, wallet link and purchase records: while your account is open; we delete them when you ask. Records of protections that paid out (amount, transaction ID, order hash) are kept as proof of payment; a copy is also permanent on Solana.</li>
             <li>The notification token: deleted when you sign out in the app. If that fails, or you uninstall without signing out, it’s deleted the next time a notification to that phone fails, or when you ask.</li>
             <li>Waitlist email: until we tell you CashDiff has launched, or until you ask us to delete it.</li>
             <li>Feedback: until we’ve replied and learned from it; we delete it if you ask.</li>
@@ -530,7 +530,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
               <li>compensate you if you were harmed by unlawful processing.</li>
             </ul>
             <p>
-              Write to {mail}. So we can recognise you, write from your account’s email address or give your wallet address; we
+              Write to {mail}. To help us verify your identity, write from your account’s email address or give your wallet address; we
               may ask you to sign a message with your wallet. We answer free of charge within 30 days at the latest. If we reject your request, you find our answer inadequate, or we don’t answer within 30 days, you can complain to the Personal Data Protection Board (KVK Kurulu) within 30 days of learning our answer, and in any case within 60 days of your application.
             </p>
           </>
