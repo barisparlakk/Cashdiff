@@ -116,7 +116,7 @@ export const termsCopy: Record<Lang, LegalCopy> = {
         title: "Yatırım tavsiyesi değildir",
         body: (
           <p>
-            CashDiff’in gösterdiği kurlar ve “Ödemenizin bugünkü değeri nedir?” gibi hesaplar yalnızca bilgi içindir. Ödeme kuru Binance ve BtcTurk verisinden, uygulamadaki piyasa grafikleri CoinGecko’dan gelir; ikisi de gecikmeli ya da hatalı olabilir. Hiçbiri yatırım, finans ya da vergi tavsiyesi değildir.
+            CashDiff’in gösterdiği kurlar ve “Ödemenizin bugünkü değeri nedir?” gibi hesaplar yalnızca bilgi içindir. Ödeme kuru CoinGecko’dan gelir ve Binance ile BtcTurk’le karşılaştırılır (CoinGecko okunamazsa bu borsaların ortancası kullanılır); uygulamadaki piyasa grafikleri de CoinGecko’dan gelir; ikisi de gecikmeli ya da hatalı olabilir. Hiçbiri yatırım, finans ya da vergi tavsiyesi değildir.
           </p>
         ),
       },
@@ -269,7 +269,7 @@ export const termsCopy: Record<Lang, LegalCopy> = {
         title: "Not investment advice",
         body: (
           <p>
-            The rates CashDiff shows and figures like “what your payout is worth today” are for information only. The payout rate comes from Binance and BtcTurk; the app’s market charts come from CoinGecko. Either can be delayed or wrong. None of it is investment, financial or tax advice.
+            The rates CashDiff shows and figures like “what your payout is worth today” are for information only. The payout rate comes from CoinGecko and is checked against Binance and BtcTurk (their median is used when CoinGecko can’t be read); the app’s market charts come from CoinGecko too. Either can be delayed or wrong. None of it is investment, financial or tax advice.
           </p>
         ),
       },
