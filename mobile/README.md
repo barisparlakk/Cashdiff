@@ -11,7 +11,7 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 
 ## Try the Android demo
 
-Use a current Android build on a Seeker or another Android phone. Check the commit on the [releases page](https://github.com/barisparlakk/Cashdiff/releases) before testing. Older preview builds may have different screens. This demo uses test USDC on Solana devnet.
+No current APK is published yet. Build the app from source on a Seeker or another Android phone, following [Run it on an emulator](#run-it-on-an-emulator): with the phone connected over USB, `npm run android` installs on it instead of the emulator. Packaged builds will appear on [GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases). The older preview build there has different screens. This demo uses test USDC on Solana devnet.
 
 1. On the **Alışverişler** (Purchases) tab, tap **Demo mağazadan al** (Buy from the demo store) and complete a simulated order. No real payment is needed.
 2. On the order confirmation page, tap **CashDiff uygulamasında koru** (Protect it in the CashDiff app). Check the product, paid price and order number in CashDiff.
