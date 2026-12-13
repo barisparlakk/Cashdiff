@@ -37,7 +37,7 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
   const pollar = usePollarWallet();
   const [session, setSession] = useState<Session | null | undefined>(db ? undefined : null);
   const { items, error, justPaid } = useItems(db, session ?? null);
-  const rate = useRate();
+  const { rate, live } = useRate();
   useExtensionHandoff(db, session);
 
   useEffect(() => {
@@ -141,7 +141,7 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
               paidOut={paidOut}
               rate={receiptRate}
               caption={showExample ? t.example : t.across(counted.length)}
-              note={showExample ? t.exampleRate(exampleRateLabel()) : t.rateNote}
+              note={showExample ? t.exampleRate(exampleRateLabel()) : t.rateNote(live)}
               lang={lang}
               t={t}
             />
@@ -248,12 +248,15 @@ function useItems(db: SupabaseClient | null, session: Session | null) {
  * would pay at. Re-read every 5 minutes; the fallback rate is used until it loads.
  */
 function useRate() {
-  const [rate, setRate] = useState<number | null>(null);
+  const [quote, setQuote] = useState({ rate: KURUS_PER_USDC, live: false });
   useEffect(() => {
     let cancelled = false;
     const load = () =>
       loadRate().then((r) => {
-        if (!cancelled && r) setRate(r);
+        if (cancelled) return;
+        setQuote(previous => r && r > 0
+          ? { rate: r, live: true }
+          : { rate: previous.rate, live: false });
       });
     load();
     const timer = setInterval(load, 5 * 60_000);
@@ -262,5 +265,5 @@ function useRate() {
       clearInterval(timer);
     };
   }, []);
-  return rate ?? KURUS_PER_USDC;
+  return quote;
 }
