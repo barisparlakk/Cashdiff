@@ -147,7 +147,7 @@ export const copy = {
     tryIt: {
       title: "CashDiff’e başlangıç",
       lead: "İlk denemeniz için demo mağazayı kullanın. Fiyat 30 gün içinde düşer ve düşük kalırsa CashDiff, Solana devnet’te alışveriş başına en fazla 5 test USDC öder.",
-      choose: "Nasıl başlamak istersiniz?",
+      needsLabel: "Gerekenler",
       result: "Sonuç",
       demo: {
         name: "Demo mağaza",
@@ -492,7 +492,7 @@ export const copy = {
     tryIt: {
       title: "Get started with CashDiff",
       lead: "Try the demo store first. If the price drops within 30 days and stays lower, CashDiff pays up to 5 test USDC per purchase on Solana devnet.",
-      choose: "Choose how to start",
+      needsLabel: "What you need",
       result: "What you’ll see",
       demo: {
         name: "Demo store",
