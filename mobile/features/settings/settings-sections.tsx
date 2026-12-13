@@ -21,8 +21,8 @@ export const LEGAL_URLS = {
   faq: 'https://www.cashdiff.com/#faq',
   terms: 'https://www.cashdiff.com/terms',
   privacy: 'https://www.cashdiff.com/privacy',
-  contactEmail: 'iletisimselimsuna@gmail.com',
-  contactMailto: 'mailto:iletisimselimsuna@gmail.com',
+  contactEmail: 'info@cashdiff.com',
+  contactMailto: 'mailto:info@cashdiff.com',
 } as const
 
 export function AppearanceCard() {
