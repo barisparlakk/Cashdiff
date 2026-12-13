@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { getLang, langParams, type LangParams } from "../i18n";
 import { keywords, pageMetadata, SITE_URL } from "../seo";
 import "../globals.css";
@@ -41,7 +42,10 @@ export default async function RootLayout({
   const lang = await getLang({ params });
   return (
     <html lang={lang} className={outfit.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
