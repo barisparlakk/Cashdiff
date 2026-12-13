@@ -162,7 +162,7 @@ export const copy = {
           "Mobil cihazda “Alışverişi koru” ekranındaki bilgileri onaylayın.",
           "Fiyat düştüğünde ikinci kontrolü bekleyin. İki kontrol arasında normalde 24 saat, devnet demosunda 20 saniye geçer.",
         ],
-        result: "Siparişinizin koruma durumunu web panelinde görebilirsiniz.",
+        result: "Android’deki cüzdan hesabınız ile web’deki e-posta hesabınız ayrıdır. Uygulamada koruduğunuz siparişi Alışverişler sekmesinde görebilirsiniz. Eklentiyi kullandıysanız web paneline aynı e-posta adresiyle giriş yapın.",
         link: "Demo mağazayı açın",
       },
       app: {
@@ -196,7 +196,7 @@ export const copy = {
           "Demo mağazada bir sipariş verin.",
           "Sipariş onay sayfasında “Korumaya al” düğmesine tıklayın.",
         ],
-        result: "Koruma altındaki siparişinizi web panelinde görebilirsiniz.",
+        result: "Koruduğunuz siparişi görmek için web paneline eklentide kullandığınız e-posta adresiyle giriş yapın.",
         link: "Eklenti kurulum rehberini açın",
       },
       mobile: {
@@ -507,7 +507,7 @@ export const copy = {
           "On mobile, confirm the details on the “Protect a purchase” screen.",
           "If the price drops, wait for the second check. Checks are normally 24 hours apart or 20 seconds apart in the devnet demo.",
         ],
-        result: "The web dashboard shows the protection status of your order.",
+        result: "Your Android wallet account and web email account are separate. For orders protected in the app, check the Purchases tab. If you used the extension, sign in to the web dashboard with the same email address.",
         link: "Open the demo store",
       },
       app: {
@@ -541,7 +541,7 @@ export const copy = {
           "Place an order in the demo store.",
           "Click “Protect” on the order confirmation page.",
         ],
-        result: "Your protected order appears in the web dashboard.",
+        result: "To see your protected order, sign in to the web dashboard with the email address you used in the extension.",
         link: "Open the extension setup guide",
       },
       mobile: {
