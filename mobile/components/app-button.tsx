@@ -46,6 +46,7 @@ export function AppButton({
           flexDirection: 'row',
           gap: 8,
           justifyContent: 'center',
+          minHeight: 44,
           opacity: disabled ? 0.5 : pressed ? 0.84 : 1,
           paddingHorizontal: compact ? 14 : 18,
           paddingVertical: compact ? 9 : 14,

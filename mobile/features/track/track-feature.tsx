@@ -358,8 +358,10 @@ function TrackForm({
                         style={({ pressed }) => ({
                           backgroundColor: selected ? colors.accent : colors.surfaceSubtle,
                           borderRadius: 999,
+                          justifyContent: 'center',
+                          minHeight: 44,
                           opacity: pressed ? 0.8 : 1,
-                          paddingHorizontal: 12,
+                          paddingHorizontal: 14,
                           paddingVertical: 6,
                         })}
                       >

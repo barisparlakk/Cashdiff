@@ -9,13 +9,13 @@ export function ReceiptRow({ label, total, value }: { label: string; total?: boo
       <Text style={[darkUi.muted, { maxWidth: '100%' }]}>{label}</Text>
       <View style={{ flex: 1 }}>
         <Svg height={2} width="100%">
-          <Line x1="0" x2="100%" y1={1} y2={1} stroke={darkColors.muted} strokeDasharray="1 4" strokeWidth={2} />
+          <Line x1="0" x2="100%" y1={1} y2={1} stroke={darkColors.receiptRule} strokeDasharray="1 4" strokeWidth={2} />
         </Svg>
       </View>
       <Text
         style={[
           total ? darkUi.big : darkUi.amount,
-          total && { color: darkColors.yellow },
+          total && { color: darkColors.receiptTotal },
           { marginLeft: 'auto', maxWidth: '100%', textAlign: 'right' },
         ]}
       >

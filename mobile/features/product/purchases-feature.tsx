@@ -262,7 +262,7 @@ function HomeGuideCard({
 
       <View
         style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.28)',
+          backgroundColor: colors.onHeroPanel,
           borderRadius: radii.inner,
           gap: 10,
           padding: 14,

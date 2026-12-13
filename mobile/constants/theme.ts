@@ -11,6 +11,11 @@ export interface ThemeColors {
   yellow: string
   yellowSoft: string
   white: string
+  heroGlow: string
+  heroGlowFade: string
+  onHeroPanel: string
+  receiptRule: string
+  receiptTotal: string
   bg: string
   surface: string
   surfaceRaised: string
@@ -50,6 +55,11 @@ export const darkColors: ThemeColors = {
   yellow: '#f5c518',
   yellowSoft: 'rgba(245, 197, 24, 0.14)',
   white: '#ffffff',
+  heroGlow: '#ffdb4d',
+  heroGlowFade: '#ffdb4d00',
+  onHeroPanel: 'rgba(255, 255, 255, 0.28)',
+  receiptRule: '#a9b6c8',
+  receiptTotal: '#f5c518',
   bg: '#0b1f3a',
   surface: 'rgba(255, 255, 255, 0.055)',
   surfaceRaised: 'rgba(255, 255, 255, 0.09)',
@@ -89,6 +99,11 @@ export const lightColors: ThemeColors = {
   yellow: '#f5c518',
   yellowSoft: 'rgba(245, 197, 24, 0.22)',
   white: '#ffffff',
+  heroGlow: '#ffdb4d',
+  heroGlowFade: '#ffdb4d00',
+  onHeroPanel: 'rgba(255, 255, 255, 0.28)',
+  receiptRule: '#a9b6c8',
+  receiptTotal: '#f5c518',
   bg: '#ffffff',
   surface: '#f1f4f9',
   surfaceRaised: '#e6ebf3',
@@ -142,7 +157,7 @@ export function createUi(c: ThemeColors) {
     },
     hero: {
       backgroundColor: c.yellow,
-      experimental_backgroundImage: 'radial-gradient(120% 90% at 100% 0%, #ffdb4d 0%, #ffdb4d00 60%)',
+      experimental_backgroundImage: `radial-gradient(120% 90% at 100% 0%, ${c.heroGlow} 0%, ${c.heroGlowFade} 60%)`,
       borderRadius: radii.hero,
       gap: 8,
       padding: 20,

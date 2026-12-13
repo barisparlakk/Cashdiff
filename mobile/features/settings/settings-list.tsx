@@ -150,8 +150,9 @@ export function ProfileCard({ subtitle, wallet }: { subtitle?: string | null; wa
               borderRadius: radii.pill,
               flexDirection: 'row',
               gap: 6,
+              minHeight: 44,
               opacity: pressed ? 0.75 : 1,
-              paddingHorizontal: 10,
+              paddingHorizontal: 12,
               paddingVertical: 10,
             })}
           >
