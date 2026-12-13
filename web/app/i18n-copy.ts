@@ -51,7 +51,7 @@ export const copy = {
     },
     hero: {
       title: "Fiyat düşerse, farkı cebine.",
-      lead: "CashDiff, telefonunuzdan veya bilgisayarınızdan aldığınız ürünün fiyatını 30 gün izler. Fiyat düşer ve düşük kalırsa farkı Solana cüzdanınıza test USDC olarak gönderir. Başvuru yapmanız gerekmez.",
+      lead: "CashDiff, korumayı etkinleştirdiğiniz andan itibaren ürünün fiyatını 30 gün izler. Fiyat düşer ve düşük kalırsa farkı Solana cüzdanınıza test USDC olarak gönderir. Başvuru yapmanız gerekmez.",
       androidCta: "Seeker ve Android",
       tryDemo: "Demo mağazayı deneyin",
       openApp: "Web panelini açın",
@@ -130,7 +130,7 @@ export const copy = {
         shortDip: "Kısa düşüş ödenmez",
         held: "24 saat",
         payout: "Ödenir",
-        start: "Alışveriş",
+        start: "Koruma başlangıcı",
         end: "30. gün",
       },
       why: {
@@ -146,7 +146,7 @@ export const copy = {
     },
     tryIt: {
       title: "CashDiff’e başlangıç",
-      lead: "İlk denemeniz için demo mağazayı kullanın. Fiyat 30 gün içinde düşer ve düşük kalırsa CashDiff, Solana devnet’te alışveriş başına en fazla 5 test USDC öder.",
+      lead: "İlk denemeniz için demo mağazayı kullanın. Fiyat koruma başladıktan sonraki 30 gün içinde düşer ve düşük kalırsa CashDiff, Solana devnet’te alışveriş başına en fazla 5 test USDC öder.",
       needsLabel: "Gerekenler",
       result: "Sonuç",
       demo: {
@@ -292,7 +292,7 @@ export const copy = {
         },
         {
           q: "Fiyat düştüğünde ödeme ne zaman yapılır?",
-          a: "Fiyatın alışverişten sonraki 30 gün içinde düşmesi ve normalde en az 24 saat düşük kalması gerekir. Devnet demosunda onay süresi 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. İkinci kontrol düşüşü doğruladığında CashDiff farkı cüzdanınıza test USDC olarak gönderir. Android’de ödeme bildirimi alırsınız.",
+          a: "Son 7 gün içinde yaptığınız alışverişleri ekleyebilirsiniz. Fiyatın korumayı etkinleştirdiğiniz andan itibaren 30 gün içinde düşmesi ve normalde en az 24 saat düşük kalması gerekir. Devnet demosunda onay süresi 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. İkinci kontrol düşüşü doğruladığında CashDiff farkı cüzdanınıza test USDC olarak gönderir. Android’de ödeme bildirimi alırsınız.",
         },
         {
           q: "Ödeme tutarı nasıl hesaplanır?",
@@ -395,7 +395,7 @@ export const copy = {
     },
     hero: {
       title: "Price dropped? Get the diff.",
-      lead: "CashDiff tracks prices for 30 days after a purchase on your phone or computer. If the price drops and stays lower, CashDiff sends the difference to your Solana wallet in test USDC. No claim is required.",
+      lead: "CashDiff tracks the price for 30 days from the moment you activate protection. If the price drops and stays lower, CashDiff sends the difference to your Solana wallet in test USDC. No claim is required.",
       androidCta: "Seeker & Android",
       tryDemo: "Try the demo store",
       openApp: "Open the web dashboard",
@@ -475,7 +475,7 @@ export const copy = {
         shortDip: "Brief drop, no payout",
         held: "24 hours",
         payout: "Paid",
-        start: "Purchase",
+        start: "Protection starts",
         end: "Day 30",
       },
       why: {
@@ -491,7 +491,7 @@ export const copy = {
     },
     tryIt: {
       title: "Get started with CashDiff",
-      lead: "Try the demo store first. If the price drops within 30 days and stays lower, CashDiff pays up to 5 test USDC per purchase on Solana devnet.",
+      lead: "Try the demo store first. If the price drops within 30 days of activation and stays lower, CashDiff pays up to 5 test USDC per purchase on Solana devnet.",
       needsLabel: "What you need",
       result: "What you’ll see",
       demo: {
@@ -638,7 +638,7 @@ export const copy = {
         },
         {
           q: "When will I receive a payout after a price drop?",
-          a: "The price must drop within 30 days of purchase and normally remain lower for at least 24 hours. The devnet demo uses a 20-second interval. The pool page shows the current setting. Once the second check confirms the drop, CashDiff sends test USDC to your wallet. On Android, you also receive a notification.",
+          a: "You can add purchases made in the last 7 days. The price must drop within 30 days of activating protection and normally remain lower for at least 24 hours. The devnet demo uses a 20-second interval. The pool page shows the current setting. Once the second check confirms the drop, CashDiff sends test USDC to your wallet. On Android, you also receive a notification.",
         },
         {
           q: "How is the payout calculated?",

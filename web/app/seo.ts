@@ -13,7 +13,7 @@ const pages = {
     home: {
       title: "CashDiff – Alışveriş sonrası fiyat koruması",
       description:
-        "CashDiff, alışverişinizden sonraki 30 gün içinde onaylanan ilk fiyat düşüşünde farkı Solana devnet’te en fazla 5 test USDC olarak öder.",
+        "CashDiff, koruma başladıktan sonraki 30 gün içinde onaylanan ilk fiyat düşüşünde farkı Solana devnet’te en fazla 5 test USDC olarak öder.",
     },
     start: {
       title: "Başlangıç rehberi — CashDiff",
@@ -53,7 +53,7 @@ const pages = {
     home: {
       title: "CashDiff – Price protection after purchase",
       description:
-        "CashDiff tracks prices for 30 days and pays the difference on the first confirmed drop, up to 5 test USDC per purchase on Solana devnet.",
+        "CashDiff tracks prices for 30 days from activation and pays the difference on the first confirmed drop, up to 5 test USDC per purchase on Solana devnet.",
     },
     start: {
       title: "Get started — CashDiff",
