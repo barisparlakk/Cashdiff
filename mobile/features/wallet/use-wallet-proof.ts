@@ -14,7 +14,7 @@ import {
 import { useCallback } from 'react'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { t } from '@/constants/copy'
-import { checkSignInResult, isNoWalletError, isWrongNetworkError, newNonce, signInPayload } from './wallet-logic'
+import { checkSignInResult, classifyWalletError, newNonce, signInPayload } from './wallet-logic'
 
 /** What the wallet signed: the exact text and its signature, as Supabase's Web3 sign-in wants them. */
 export type WalletProof = { address: string; message: string; signature: Uint8Array }
@@ -42,11 +42,7 @@ export function useWalletProof() {
         }),
       )
     } catch (e) {
-      const text = e instanceof Error ? e.message : String(e)
-      return {
-        ok: false,
-        error: isNoWalletError(text) ? 'no_wallet' : isWrongNetworkError(text) ? 'wrong_network' : 'declined',
-      }
+      return { ok: false, error: classifyWalletError(e) }
     }
 
     const message = getUtf8Decoder().decode(result.signedMessage)

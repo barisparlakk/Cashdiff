@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   checkSignInResult,
+  classifyWalletError,
   isNoWalletError,
   isWrongNetworkError,
   newNonce,
@@ -107,11 +108,14 @@ describe('isWrongNetworkError', () => {
     expect(isWrongNetworkError('Cluster not supported by this wallet')).toBe(true)
     expect(isWrongNetworkError('Chain mismatch')).toBe(true)
     expect(isWrongNetworkError('Unsupported chain: solana:devnet')).toBe(true)
+    expect(isWrongNetworkError('Cluster mismatch: the wallet is on mainnet-beta')).toBe(true)
   })
   it('leaves a decline, a timeout and a connection error generic', () => {
     expect(isWrongNetworkError('User rejected the request')).toBe(false)
     expect(isWrongNetworkError('authorization request declined')).toBe(false)
     expect(isWrongNetworkError('Network request failed')).toBe(false)
+    expect(isWrongNetworkError('Invalid network response')).toBe(false)
+    expect(isWrongNetworkError('Network not found')).toBe(false)
     // Our own chain id or RPC host inside an unrelated failure is not a wrong-network signal.
     expect(isWrongNetworkError('authorization failed for solana:devnet')).toBe(false)
     expect(isWrongNetworkError('fetch failed: https://api.devnet.solana.com/')).toBe(false)
@@ -128,5 +132,28 @@ describe('isNoWalletError', () => {
   it('leaves a declined or failed signature alone', () => {
     expect(isNoWalletError('User rejected the request')).toBe(false)
     expect(isNoWalletError('authorization request declined')).toBe(false)
+    // A bare "not found" is not enough: these are network and server failures.
+    expect(isNoWalletError('Network not found')).toBe(false)
+    expect(isNoWalletError('Invalid network response')).toBe(false)
+    expect(isNoWalletError('Account not found')).toBe(false)
+  })
+  it('knows the other wallet-specific phrases', () => {
+    expect(isNoWalletError('No wallet')).toBe(true)
+    expect(isNoWalletError('Wallet not found')).toBe(true)
+    expect(isNoWalletError('No installed wallet')).toBe(true)
+    expect(isNoWalletError('no mobile wallet available')).toBe(true)
+  })
+})
+
+describe('classifyWalletError', () => {
+  it('trusts the adapter error code for a missing wallet', () => {
+    expect(classifyWalletError(Object.assign(new Error('boom'), { code: 'no-wallet-found' }))).toBe('no_wallet')
+    expect(classifyWalletError(Object.assign(new Error('boom'), { code: 'ERROR_WALLET_NOT_FOUND' }))).toBe('no_wallet')
+    expect(classifyWalletError(Object.assign(new Error('boom'), { code: 'request-declined' }))).toBe('declined')
+  })
+  it('falls back to the wallet’s own text, and to a plain failure', () => {
+    expect(classifyWalletError(new Error('Cluster mismatch'))).toBe('wrong_network')
+    expect(classifyWalletError('ActivityNotFoundException')).toBe('no_wallet')
+    expect(classifyWalletError(new Error('Invalid network response'))).toBe('declined')
   })
 })

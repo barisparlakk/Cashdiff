@@ -80,10 +80,16 @@ export function shortAddress(address: string): string {
  * True when signing failed because the phone has no wallet app for Mobile Wallet Adapter.
  * The Seeker SDK says "No Mobile Wallet Adapter wallet is installed"; the MWA protocol says
  * "Found no installed wallet…" (ERROR_WALLET_NOT_FOUND); Android says ActivityNotFoundException.
+ * Wallet-specific phrases only: a bare "not found" also turns up in "Network not found" and the like.
  */
 export function isNoWalletError(text: string): boolean {
-  return /not ?found|no wallet|no installed wallet|wallet is installed|no mobile wallet|ActivityNotFound/i.test(text)
+  return /\bno wallet\b|wallet not found|no installed wallet|no mobile wallet|wallet is installed|ActivityNotFound/i.test(
+    text,
+  )
 }
+
+/** Adapter error codes that mean "no wallet app": Seeker Connect's, and Mobile Wallet Adapter's. */
+const NO_WALLET_CODES = ['no-wallet-found', 'ERROR_WALLET_NOT_FOUND']
 
 /**
  * True when the wallet itself says the network is wrong (mainnet vs devnet/testnet), so the app only
@@ -92,9 +98,25 @@ export function isNoWalletError(text: string): boolean {
 export function isWrongNetworkError(text: string): boolean {
   // Only qualified phrases: a bare "devnet" or "cluster" also shows up in chain ids (solana:devnet) and
   // RPC URLs inside unrelated failures, and we always ask for devnet.
-  return /(wrong|unsupported|invalid|unknown|mismatched?)\s+(network|chain|cluster)|(network|chain|cluster)\s+(mismatch|not supported|unsupported)/i.test(
+  // "Invalid network response" and "Network not found" are transport failures, not a wrong chain.
+  return /\b(wrong|unsupported|unknown|invalid|mismatched?)\s+(chain|cluster)\b|\b(chain|cluster)\s+(mismatch|not supported|unsupported|not allowed)|\bwrong network\b|\bunsupported network\b|\bnetwork\s+(mismatch|not supported)/i.test(
     text,
   )
+}
+
+export type WalletFailure = 'no_wallet' | 'wrong_network' | 'declined'
+
+/**
+ * What a rejected sign-in means for the user. Adapter error codes win where they exist (Seeker
+ * Connect's `no-wallet-found`, MWA's `ERROR_WALLET_NOT_FOUND`); the wallet's own text decides the
+ * rest. There is no wrong-network code, so that one needs an explicit chain or cluster rejection.
+ */
+export function classifyWalletError(error: unknown): WalletFailure {
+  const code = typeof error === 'object' && error !== null ? (error as { code?: unknown }).code : undefined
+  if (typeof code === 'string' && NO_WALLET_CODES.includes(code)) return 'no_wallet'
+  const text = error instanceof Error ? error.message : String(error)
+  if (isNoWalletError(text)) return 'no_wallet'
+  return isWrongNetworkError(text) ? 'wrong_network' : 'declined'
 }
 
 /** Play Store page of a wallet that speaks Mobile Wallet Adapter, for phones that have none. */
