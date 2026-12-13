@@ -36,6 +36,14 @@ describe('WelcomeProvider', () => {
 
       await waitFor(() => expect(screen.getByText(t.welcome.cards[0].title)).toBeTruthy())
       expect(screen.getByRole('button', { name: t.welcome.skip })).toBeTruthy()
+      // The promise card: the real 30-day + 24-hour rule and the test-USDC cap; still three cards.
+      expect(
+        screen.getByText('Fiyatı 30 gün izleriz. Fiyat düşüp 24 saat düşük kalırsa farkı geri alırsın.'),
+      ).toBeTruthy()
+      expect(
+        screen.getByText('Alışveriş başına en fazla 5 test USDC. Solana devnet · Gerçek para kullanılmaz.'),
+      ).toBeTruthy()
+      expect(t.welcome.cards).toHaveLength(3)
       expect(screen.getByRole('button', { name: t.welcome.next })).toBeTruthy()
 
       // Step 1 -> Step 2

@@ -619,9 +619,11 @@ function RequestStatus({
             </View>
             <Pill label={t.track.accepted} tone="up" />
             {row.title ? <Text style={[ui.h2, { textAlign: 'center' }]}>{row.title}</Text> : null}
+            <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.acceptedHint}</Text>
+            <Text style={[ui.small, { textAlign: 'center' }]}>{t.promise.demoWindow}</Text>
             {row.observed_price != null ? (
-              <Text style={[ui.muted, { textAlign: 'center' }]}>
-                {t.track.acceptedHint.replace('{price}', formatKurus(row.observed_price))}
+              <Text style={[ui.small, { textAlign: 'center' }]}>
+                {t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}
               </Text>
             ) : null}
             <View style={{ gap: 10, marginTop: 8, width: '100%' }}>

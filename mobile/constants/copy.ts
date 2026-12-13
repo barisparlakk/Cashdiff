@@ -1,8 +1,24 @@
 // Every user-facing string in one place, Turkish first. English follows the same keys.
 
+// The promise, said once and shared: welcome, the protected screen and the tracking notice all use it.
+// 24 hours is the real rule; on devnet it is 20 seconds, as a minimum between price checks, not a payout time.
+const promise = {
+  tr: {
+    watch: 'Fiyatı 30 gün izleriz. Fiyat düşüp 24 saat düşük kalırsa farkı geri alırsın.',
+    cap: 'Alışveriş başına en fazla 5 test USDC. Solana devnet · Gerçek para kullanılmaz.',
+    demoWindow: 'Demoda bu süre 20 saniye.',
+  },
+  en: {
+    watch: 'We watch the price for 30 days. If it drops and stays down for 24 hours, you get the difference back.',
+    cap: 'Up to 5 test USDC per purchase. Solana devnet · No real money is used.',
+    demoWindow: 'In the demo this window is 20 seconds.',
+  },
+} as const
+
 export const copy = {
   tr: {
     brand: { network: 'Devnet' },
+    promise: promise.tr,
     welcome: {
       skip: 'Geç',
       next: 'İleri',
@@ -12,7 +28,7 @@ export const copy = {
       cards: [
         {
           title: 'Fiyat düşerse farkı geri al',
-          body: 'Alışverişini koru. 30 gün içinde fiyatı düşerse aradaki farkı geri alırsın.',
+          body: promise.tr.watch,
         },
         {
           title: 'İade cüzdanına USDC olarak gelir',
@@ -236,9 +252,9 @@ export const copy = {
       checkAgain: 'Tekrar kontrol et',
       accepted: 'Korunuyor',
       noticeTitle: 'Takip başladı',
-      noticeBody: '{product}: 30 gün boyunca fiyatı izliyoruz. Düşerse farkı USDC olarak cüzdanına öderiz.',
+      noticeBody: `{product}: ${promise.tr.watch} ${promise.tr.demoWindow}`,
       noticeProduct: 'Alışverişin',
-      acceptedHint: '30 gün boyunca fiyat {price} altına düşerse farkı USDC olarak cüzdanına öderiz.',
+      acceptedHint: promise.tr.watch,
       rejected: 'Korunamadı',
       observedPrice: 'Sayfada görünen fiyat: {price}',
       viewPurchases: 'Alışverişlere git',
@@ -266,6 +282,7 @@ export const copy = {
   },
   en: {
     brand: { network: 'Devnet' },
+    promise: promise.en,
     welcome: {
       skip: 'Skip',
       next: 'Next',
@@ -275,7 +292,7 @@ export const copy = {
       cards: [
         {
           title: 'Get the difference if the price drops',
-          body: 'Protect a purchase. If the price drops within 30 days, you get the difference back.',
+          body: promise.en.watch,
         },
         {
           title: 'Refunds arrive in your wallet as USDC',
@@ -499,10 +516,9 @@ export const copy = {
       checkAgain: 'Check again',
       accepted: 'Protected',
       noticeTitle: 'Tracking started',
-      noticeBody:
-        '{product}: we’ll watch the price for 30 days. If it drops, we pay the difference to your wallet in USDC.',
+      noticeBody: `{product}: ${promise.en.watch} ${promise.en.demoWindow}`,
       noticeProduct: 'Your purchase',
-      acceptedHint: 'If the price drops below {price} within 30 days, we pay the difference to your wallet in USDC.',
+      acceptedHint: promise.en.watch,
       rejected: 'Not protected',
       observedPrice: 'Price found on page: {price}',
       viewPurchases: 'View purchases',

@@ -304,7 +304,11 @@ describe('TrackFeature', () => {
     // The first read says pending; the next poll (3 s later) says accepted.
     expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
     expect(screen.getByText('3 Tamam')).toBeTruthy()
-    expect(screen.getByText(/12\.999,90 ₺ altına düşerse/)).toBeTruthy()
+    expect(
+      screen.getByText('Fiyatı 30 gün izleriz. Fiyat düşüp 24 saat düşük kalırsa farkı geri alırsın.'),
+    ).toBeTruthy()
+    expect(screen.getByText('Demoda bu süre 20 saniye.')).toBeTruthy()
+    expect(screen.queryByText(/20 saniye içinde/)).toBeNull()
     // The "tracking started" notice, once, with the product's name.
     expect(notice).toHaveBeenCalledTimes(1)
     expect(notice).toHaveBeenCalledWith('Kulaklık')
