@@ -95,7 +95,7 @@ All the money math uses whole numbers: kuruş per USDC and micro-USDC, the same 
 | İadeler (Refunds)        | [`app/(tabs)/refunds.tsx`](<app/(tabs)/refunds.tsx>)   | The USDC balance, payouts, and what each refund is really worth |
 | Ayarlar (Settings)       | [`app/(tabs)/settings.tsx`](<app/(tabs)/settings.tsx>) | Wallet sign-in and the payout wallet                            |
 
-All user-facing text is in [`constants/copy.ts`](constants/copy.ts). It's Turkish first, with English under the same keys.
+All user-facing text is in [`constants/copy.ts`](constants/copy.ts). It's Turkish first, with English under the same keys. The app follows the phone's language: a phone set to Turkish shows Turkish, any other phone shows English. To force one language for a demo build, set `EXPO_PUBLIC_APP_LANG=tr` or `en` in `.env`.
 
 ## Design
 

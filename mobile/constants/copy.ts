@@ -1,5 +1,7 @@
 // Every user-facing string in one place, Turkish first. English follows the same keys.
 
+import { I18nManager } from 'react-native'
+
 // The promise, said once and shared: welcome, the protected screen and the tracking notice all use it.
 // 24 hours is the real rule; on devnet the lower price must show in two checks at least 20 seconds
 // apart (a gap between checks, not a payout time). The cap and "test USDC" travel with the promise.
@@ -573,5 +575,33 @@ export const copy = {
 
 export type Lang = keyof typeof copy
 
-/** Turkish users first. */
-export const t = copy.tr
+/**
+ * The app's language. Phones set to Turkish get Turkish, every other phone gets English.
+ * EXPO_PUBLIC_APP_LANG ('tr' or 'en') overrides the phone, for a demo build or the tests.
+ */
+export function pickLang(localeTag: string | null | undefined, override?: string | null): Lang {
+  const forced = override?.trim().toLowerCase()
+  if (forced === 'tr' || forced === 'en') return forced
+  if (!localeTag) return 'tr'
+  return /^tr([-_]|$)/i.test(localeTag.trim()) ? 'tr' : 'en'
+}
+
+/** The phone's locale, such as "tr-TR" or "en_US", or null when it can't be read. */
+export function deviceLocale(): string | null {
+  try {
+    const android = I18nManager.getConstants?.().localeIdentifier
+    if (android) return android
+  } catch {
+    // fall through to Intl
+  }
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().locale || null
+  } catch {
+    return null
+  }
+}
+
+export const lang: Lang = pickLang(deviceLocale(), process.env.EXPO_PUBLIC_APP_LANG)
+
+/** Turkish phones get Turkish; everyone else gets English. */
+export const t = copy[lang]

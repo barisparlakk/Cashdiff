@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
+import { t } from '@/constants/copy'
 import { supabase } from '@/utils/supabase'
 import { normalizePermissionStatus, type NotificationPermissionState } from './notification-status'
 import { saveToken } from './push-api'
@@ -13,7 +14,7 @@ import { easProjectId } from './push-logic'
 export async function ensureAndroidNotificationChannel(): Promise<void> {
   if (Platform.OS !== 'android') return
   await Notifications.setNotificationChannelAsync('default', {
-    name: 'İadeler',
+    name: t.tabs.refunds,
     importance: Notifications.AndroidImportance.HIGH,
   })
 }

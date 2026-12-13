@@ -20,7 +20,7 @@ export async function notifyTrackingStarted(title: string | null): Promise<void>
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
-        name: 'İadeler',
+        name: t.tabs.refunds,
         importance: Notifications.AndroidImportance.HIGH,
       })
     }
