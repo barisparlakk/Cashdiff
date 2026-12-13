@@ -1,16 +1,19 @@
 import { NextResponse } from "next/server";
+import { isBotFill } from "@/lib/waitlist";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Adds an email to the Supabase `waitlist` table (docs/INTERFACES.md section 6).
 // RLS lets the anon key insert only, so no service key is needed here.
 export async function POST(req: Request) {
-  let body: { email?: unknown; consent?: unknown };
+  let body: { email?: unknown; consent?: unknown; website?: unknown };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid request.", code: "invalid_request" }, { status: 400 });
   }
+
+  if (isBotFill(body)) return NextResponse.json({ ok: true }); // the bot field: drop it quietly
 
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   if (email.length > 254 || !EMAIL_RE.test(email)) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Copy, WaitlistError } from "./i18n-copy";
 
 type Status = { kind: "idle" | "sending" | "done" | "error"; error?: WaitlistError };
@@ -10,7 +10,11 @@ const KNOWN: WaitlistError[] = ["invalid_request", "invalid_email", "consent_req
 export default function WaitlistForm({ t }: { t: Copy["waitlist"] }) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
+  const [website, setWebsite] = useState(""); // hidden from people; bots fill it in
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  // Before hydration the form would submit as a plain request and put the email in the URL.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -19,7 +23,7 @@ export default function WaitlistForm({ t }: { t: Copy["waitlist"] }) {
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, consent }),
+        body: JSON.stringify({ email, consent, website }),
       });
       if (res.ok) return setStatus({ kind: "done" });
       // The API answers with an error code; the text comes from the page's language.
@@ -41,7 +45,7 @@ export default function WaitlistForm({ t }: { t: Copy["waitlist"] }) {
   }
 
   return (
-    <form className="waitlist" onSubmit={submit}>
+    <form className="waitlist" method="post" action="/api/waitlist" onSubmit={submit}>
       <div className="waitlist-row">
         <input
           type="email"
@@ -56,7 +60,7 @@ export default function WaitlistForm({ t }: { t: Copy["waitlist"] }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <button type="submit" disabled={status.kind === "sending"}>
+        <button type="submit" disabled={!ready || status.kind === "sending"}>
           {status.kind === "sending" ? t.joining : t.join}
         </button>
       </div>
@@ -69,6 +73,13 @@ export default function WaitlistForm({ t }: { t: Copy["waitlist"] }) {
         />
         <span>{t.consent}</span>
       </label>
+      {/* Off-screen and skipped by keyboard and screen readers: only bots fill it in. */}
+      <div className="feedback-trap" aria-hidden="true">
+        <label>
+          Website
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        </label>
+      </div>
       {status.kind === "error" && status.error && (
         <p className="error" role="alert">
           {t.errors[status.error]}
