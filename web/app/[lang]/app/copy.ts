@@ -40,7 +40,7 @@ export const dashCopy = {
     signInMobileNote: "Android uygulamasında e-posta yerine cüzdanınızla giriş yaparsınız.",
     signInMobileLink: "Android kurulum rehberi",
     emailLabel: "E-posta",
-    emailPlaceholder: "sen@ornek.com",
+    emailPlaceholder: "siz@ornek.com",
     codeLabel: "Giriş kodu",
     codePlaceholder: "E-postadaki kod…",
     sendCode: "Kod gönderin",
