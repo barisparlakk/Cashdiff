@@ -296,7 +296,7 @@ export const copy = {
         },
         {
           q: "Ödeme tutarı nasıl hesaplanır?",
-          a: "Ödeme tutarı, ödediğiniz fiyat ile ilk onaylanan düşük fiyat arasındaki farktır. CashDiff bu farkı ödeme anındaki kurla test USDC’ye çevirir. Devnet’te alışveriş başına bir kez, en fazla 5 test USDC ödenir. 30 günlük süre içinde fiyat daha da düşerse ek ödeme yapılmaz.",
+          a: "İki kontrolde de fiyat, doğrulanmış alışveriş fiyatınızın altında olmalıdır. CashDiff iki fiyattan yüksek olanı alışveriş fiyatınızdan çıkarır. Böylece yalnızca iki kontrolde de görülen düşüş için ödeme alırsınız. CashDiff farkı ödeme anındaki havuz kuruyla test USDC’ye çevirir. Devnet’te alışveriş başına bir kez, en fazla 5 test USDC ödenir. 30 günlük süre içinde fiyat daha da düşerse ek ödeme yapılmaz.",
         },
         {
           q: "Mobil uygulamaya ve web paneline nasıl giriş yapabilirim?",
@@ -642,7 +642,7 @@ export const copy = {
         },
         {
           q: "How is the payout calculated?",
-          a: "CashDiff uses the difference between your purchase price and the first confirmed lower price. It converts that difference to test USDC at the rate in effect at payment. Each purchase qualifies for one payout of up to 5 test USDC on devnet. Further price drops during the 30 days do not increase the payout.",
+          a: "Both price checks must be below your verified purchase price. CashDiff subtracts the higher of the two prices from your verified purchase price, so you receive only the drop that held across both checks. It converts the difference to test USDC at the pool’s rate at payment. Each purchase qualifies for one payout of up to 5 test USDC on devnet. Further price drops during the 30 days do not increase the payout.",
         },
         {
           q: "How do I sign in to the mobile app or web dashboard?",
