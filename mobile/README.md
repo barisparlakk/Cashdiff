@@ -11,12 +11,13 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 
 ## Try the Android demo
 
-No current APK is published yet. Build the app from source on a Seeker or another Android phone, following [Run it on an emulator](#run-it-on-an-emulator): with the phone connected over USB, `npm run android` installs on it instead of the emulator. Packaged builds will appear on [GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases). The older preview build there has different screens. This demo uses test USDC on Solana devnet.
+Install [the latest APK from GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases/latest), or build from source following [Run it on an emulator](#run-it-on-an-emulator): with the phone connected over USB, `npm run android` installs on it instead of the emulator. This demo uses test USDC on Solana devnet.
 
 1. On the **Alışverişler** (Purchases) tab, tap **Demo mağazadan al** (Buy from the demo store) and complete a simulated order. No real payment is needed.
 2. On the order confirmation page, tap **CashDiff uygulamasında koru** (Protect it in the CashDiff app). Check the product, paid price and order number in CashDiff.
 3. Tap **Koru** (Protect). If prompted, sign in with a compatible Solana wallet. In Phantom, enable Testnet mode under Settings → Developer Settings. An unchanged order continues after wallet sign-in.
-4. Wait for **Korunuyor** (Protected). A pending request is still being checked. After a qualifying price drop and payout, open **İadeler** (Refunds) to see the test USDC and transaction link.
+4. Wait for **Korunuyor** (Protected). A pending request is still being checked.
+5. About a minute later the demo store lowers that product's price by itself (jury mode, [`agent/src/jury.ts`](../agent/src/jury.ts)). After two price checks at least 20 seconds apart, the refund is paid: a push arrives, and **İadeler** (Refunds) shows the test USDC and the transaction link.
 
 ## What we built since Dec 1
 
@@ -42,7 +43,9 @@ What we reused without changing it: the on-chain program, the pool on devnet, th
 
 CoinGecko answers the question a Turkish shopper actually has: **"did the price really change, or only the lira?"**
 
-**Where the data comes from.** The app never calls CoinGecko itself. It calls our Supabase Edge Function [`market`](../supabase/functions/market/handler.ts) (`GET /functions/v1/market?days=N`), which calls two CoinGecko endpoints:
+**The payout rate.** CoinGecko's USDC price in lira is the rate the on-chain pool pays refunds at. Every 10 minutes the price agent reads it, checks it against Binance and BtcTurk (their median must be within 2%), and writes it to the pool ([`agent/src/rate.ts`](../agent/src/rate.ts), INTERFACES §11). A refund is the lira difference divided by that rate. If CoinGecko can't be read, the exchanges' median is used for that round.
+
+**Where the app's data comes from.** The app never calls CoinGecko itself. It calls our Supabase Edge Function [`market`](../supabase/functions/market/handler.ts) (`GET /functions/v1/market?days=N`), which calls two CoinGecko endpoints:
 
 | CoinGecko endpoint                                                          | What we use it for                     |
 | --------------------------------------------------------------------------- | -------------------------------------- |

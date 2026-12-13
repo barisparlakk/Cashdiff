@@ -8,7 +8,21 @@ CashDiff received the **Best App Overall on Solana** award at Dev3pack in Novemb
 
 [Website](https://www.cashdiff.com) · [Setup guide](https://www.cashdiff.com/start) · [@cashdiffapp on X](https://x.com/cashdiffapp)
 
-> **CashDiff for Seeker and Android** lets shoppers share purchases from store apps, receive test USDC in their wallets and compare values in Turkish lira and US dollars using CoinGecko data. Development for the Long Tail Seeker Mobile Apps track began on 6 December. A current APK is not yet available. The [mobile guide](mobile#readme) covers building from source, changes since 1 December and the CoinGecko and Solana Mobile integrations. Packaged builds will appear on [GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases).
+## CashDiff for Seeker (Long Tail, Seeker Mobile Apps track)
+
+A native Android app, built from the official Solana Mobile template since 6 December. Share a purchase from a store app to CashDiff; if the price drops and stays down, the difference lands in your Seeker wallet as test USDC on devnet, with a push. CoinGecko data sets the payout rate and shows whether the price dropped or only the lira moved.
+
+- **Download:** [the latest APK on GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases/latest) (Android, arm64).
+- **Try it in two minutes:** in the app, tap **Demo mağazadan al**, place the free demo order, tap **CashDiff uygulamasında koru**, then **Koru** and sign in with your wallet. About a minute after the purchase is protected, the demo store lowers that product's price by itself (jury mode), and the refund arrives as test USDC with a push. Signing is free and works with an empty wallet: use Solana Mobile's Fake Wallet, or Phantom with Testnet mode on.
+- **How CoinGecko API is used:**
+  - The **payout rate**: every 10 minutes the price agent reads CoinGecko's USDC price in lira and writes it to the on-chain pool, checked against Binance and BtcTurk ([`agent/src/rate.ts`](agent/src/rate.ts)). Each refund in USDC is the lira difference at that rate.
+  - **"Did the price drop, or the lira?"**: each product's price history in lira and in dollars, from our own store reads and CoinGecko's USDC/TRY history.
+  - **"What your refund is really worth"**: each USDC refund in lira on the day it was paid, next to the same USDC in lira today.
+  - The key stays in a Supabase Edge Function ([`supabase/functions/market`](supabase/functions/market)); the APK has none. Every view with CoinGecko numbers credits CoinGecko. Details: [mobile/README](mobile#how-coingecko-api-is-used).
+- **How Solana Mobile is used:** Mobile Wallet Adapter through Seeker Connect, with Sign In With Solana as the account (no email); the Seeker Genesis Token badge; Digital Asset Links for the dApp identity; refunds paid on-chain by our Anchor program on devnet. Details: [mobile/README](mobile#how-solana-mobile-is-used).
+- **Built since 1 December:** everything in [`mobile/`](mobile#readme), the CoinGecko proxy, push on payout, the CoinGecko payout rate and jury mode. The browser extension, web dashboard and program existed before. See [What we built since Dec 1](mobile#what-we-built-since-dec-1).
+- **Setup:** [`mobile/.env.example`](mobile/.env.example) and [Run it on an emulator](mobile#run-it-on-an-emulator).
+
 
 ## Demo
 
