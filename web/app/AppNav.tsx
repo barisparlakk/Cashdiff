@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Lang } from "./i18n-copy";
 
 const labels = {
-  tr: { nav: "Bölümler", app: "Panel", pool: "Havuz", skip: "İçeriğe geç" },
-  en: { nav: "Sections", app: "Dashboard", pool: "Pool", skip: "Skip to content" },
+  tr: { nav: "Bölümler", app: "Web paneli", pool: "Havuz", skip: "İçeriğe geçin" },
+  en: { nav: "Sections", app: "Web dashboard", pool: "Pool", skip: "Skip to content" },
 };
 
 /** First tab stop on the page: jumps past the header to <main id="main">. */

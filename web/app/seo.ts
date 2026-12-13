@@ -32,13 +32,13 @@ const pages = {
       description: "CashDiff’in Solana ve Seeker altyapısı, planlanan mağaza komisyon modeli ve pilot uygulama olanakları hakkında bilgi alın.",
     },
     app: {
-      title: "Panel — CashDiff",
-      description: "Korunan alışverişlerin, fiyat grafikleri ve tahmini ödemelerin.",
+      title: "Web paneli — CashDiff",
+      description: "Koruma altındaki alışverişlerinizi, fiyat grafiklerini ve tahmini ödemelerinizi inceleyin.",
     },
     pool: {
       title: "Havuz — CashDiff",
       description:
-        "Ödemelerin yapıldığı havuz: rezerv, koruma sınırı, kurallar ve son korumalar, canlı olarak Solana devnet’ten.",
+        "Havuz rezervini, koruma sınırını, kuralları ve son koruma kayıtlarını Solana devnet’ten canlı olarak takip edin.",
     },
     terms: {
       title: "Kullanım koşulları — CashDiff",
@@ -46,7 +46,7 @@ const pages = {
     },
     privacy: {
       title: "Gizlilik ve KVKK aydınlatma metni — CashDiff",
-      description: "CashDiff hangi verileri, neden ve ne kadar süre tutar; hakların ve bize nasıl ulaşacağın.",
+      description: "CashDiff’in hangi verileri neden ve ne kadar süreyle sakladığını, haklarınızı ve bize nasıl ulaşabileceğinizi öğrenin.",
     },
   },
   en: {
@@ -72,13 +72,13 @@ const pages = {
       description: "Learn about CashDiff’s Solana and Seeker integration, the proposed store commission model and opportunities for a pilot.",
     },
     app: {
-      title: "Dashboard — CashDiff",
+      title: "Web dashboard — CashDiff",
       description: "Your protected purchases, with price charts and estimated payouts.",
     },
     pool: {
       title: "Pool — CashDiff",
       description:
-        "The pool payouts come from: reserves, the protection limit, the rules and recent protections, live from Solana devnet.",
+        "View the pool’s reserves, protection limit, rules and recent protected purchases live on Solana devnet.",
     },
     terms: {
       title: "Terms of use — CashDiff",

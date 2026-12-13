@@ -3,8 +3,8 @@ import type { Lang } from "../../i18n-copy";
 
 export const poolCopy = {
   tr: {
-    title: "Ödemeler bu havuzdan",
-    lead: "Fiyatı düşen her alışverişin farkı bu havuzdan USDC olarak ödenir. Hesapların hepsi Solana devnet’te ve herkes görebilir.",
+    title: "Ödemeler bu havuzdan yapılır",
+    lead: "Onaylanan fiyat farkları bu havuzdan test USDC olarak ödenir. Tüm hesaplar Solana devnet’te herkese açıktır.",
     // Hero sum
     limit: (pct: string) => `Koruma sınırı (rezerv × ${pct})`,
     promised: "Aktif korumaların tavanı",
@@ -13,7 +13,7 @@ export const poolCopy = {
     roomFull: "Sınırda yeni bir koruma için yer kalmadı.",
     reserves: (usdc: string) => `Rezerv ${usdc}`,
     // Usage box
-    usageTitle: "Sınırın ne kadarı dolu",
+    usageTitle: "Sınırın ne kadarı dolu?",
     usageBody: (pct: string) =>
       `Havuz en fazla rezerv × ${pct} kadar koruma verir. Sınır dolunca yeni alışverişler korunmaz.`,
     usageOf: (used: string, limit: string) => `Aktif korumalara ayrılan: ${used} / ${limit}`,
@@ -32,9 +32,9 @@ export const poolCopy = {
     },
     rulesTitle: "Kurallar",
     rules: {
-      rate: { label: "Güncel kur", body: "Fiyat farkı bu kurla USDC’ye çevrilir." },
+      rate: { label: "Güncel kur", body: "Fiyat farkı bu kurla test USDC’ye çevrilir." },
       cap: { label: "Alışveriş başına tavan", body: "Bir alışverişe ödenebilecek en yüksek tutar." },
-      duration: { label: "Koruma süresi", body: "Alışverişinden sonra fiyatı bu süre boyunca izleriz." },
+      duration: { label: "Koruma süresi", body: "Alışverişinizden sonra fiyatı bu süre boyunca izleriz." },
       gap: {
         label: "Düşüş en az bu kadar sürmeli",
         body: "Ödeme için düşük fiyatı en az bu kadar arayla iki kez görmemiz gerekir.",
@@ -42,10 +42,10 @@ export const poolCopy = {
       grace: { label: "Ödeme için ek süre", body: "Koruma bittikten sonra ödeme bu süre içinde yapılabilir." },
       ratio: { label: "Koruma sınırı", body: "Aktif korumaların toplam tavanı rezervin bu oranını geçemez." },
     },
-    gapDevnet: "Devnet’te test için kısaltıldı; gerçek kural 24 saat.",
+    gapDevnet: "Devnet’te test için kısaltıldı; normal onay aralığı 24 saattir.",
     ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
     rateLive: (change: string, age: string, updated: string) =>
-      `Fark, ödeme anındaki kurla USDC’ye çevrilir. Ajan kuru piyasadan günceller (tek seferde en fazla ${change}); ${age} güncellenmeyen kurla ödeme yapılmaz. Son güncelleme: ${updated}.`,
+      `Fark, ödeme anındaki kurla test USDC’ye çevrilir. Ajan kuru piyasadan günceller (tek seferde en fazla ${change}); ${age} güncellenmeyen kurla ödeme yapılmaz. Son güncelleme: ${updated}.`,
     // Numbers
     numbersTitle: "Sayılar",
     totalPolicies: "Toplam koruma",
@@ -63,7 +63,7 @@ export const poolCopy = {
     status: { active: "Korunuyor", paid: "Ödendi", expired: "Süresi doldu" },
     explorer: "Explorer",
     // On-chain
-    chainTitle: "Zincirde kontrol et",
+    chainTitle: "Zincirde kontrol edin",
     chainBody: "Bu sayfadaki her sayı aşağıdaki hesaplardan okunur.",
     accounts: {
       program: "Program",
@@ -72,12 +72,12 @@ export const poolCopy = {
       mint: "Test USDC",
       agent: "Fiyat ajanı",
     },
-    error: "Devnet’e şu an ulaşılamıyor. Birkaç saniye sonra sayfayı yenile.",
+    error: "Devnet’e şu an ulaşılamıyor. Birkaç saniye sonra sayfayı yenileyin.",
     readAt: (time: string) => `Devnet’ten ${time} itibarıyla okundu.`,
   },
   en: {
     title: "Payouts come from this pool",
-    lead: "When a price drops, the difference is paid from this pool in USDC. Every account is on Solana devnet, open for anyone to check.",
+    lead: "Confirmed price differences are paid from this pool in test USDC. Every account is on Solana devnet, open for anyone to check.",
     limit: (pct: string) => `Protection limit (reserves × ${pct})`,
     promised: "Caps of active protections",
     room: "Room for new protections",
@@ -102,20 +102,20 @@ export const poolCopy = {
     },
     rulesTitle: "The rules",
     rules: {
-      rate: { label: "Live rate", body: "Price differences are converted to USDC at this rate." },
+      rate: { label: "Live rate", body: "Price differences are converted to test USDC at this rate." },
       cap: { label: "Cap per purchase", body: "The most that can be paid out on a single purchase." },
       duration: { label: "Protection period", body: "How long we watch the price after you buy." },
       gap: {
-        label: "A drop has to last",
+        label: "Minimum duration of a price drop",
         body: "We need to see the lower price twice, at least this far apart, before paying.",
       },
       grace: { label: "Grace period for payouts", body: "A payout can still be made this long after protection ends." },
       ratio: { label: "Protection limit", body: "The caps of active protections can’t add up to more than this share of reserves." },
     },
-    gapDevnet: "Shortened on devnet for testing; the real rule is 24 hours.",
+    gapDevnet: "Shortened on devnet for testing; the standard interval is 24 hours.",
     ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
     rateLive: (change: string, age: string, updated: string) =>
-      `Differences are converted to USDC at the rate when the payout is made. The agent updates it from the market (at most ${change} at a time); no payout uses a rate older than ${age}. Last updated ${updated}.`,
+      `Differences are converted to test USDC at the rate when the payout is made. The agent updates it from the market (at most ${change} at a time); no payout uses a rate older than ${age}. Last updated ${updated}.`,
     numbersTitle: "By the numbers",
     totalPolicies: "Protections so far",
     active: "Active",

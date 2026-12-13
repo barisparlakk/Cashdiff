@@ -33,7 +33,7 @@ export default function GlobalNotFound() {
           <main className="dash legal" id="main">
             <h1>Sayfa bulunamadı</h1>
             <p>
-              Bu adreste bir sayfa yok. <a href="/">Ana sayfaya dön</a>
+              Bu adreste bir sayfa yok. <a href="/">Ana sayfaya dönün</a>
             </p>
             <p lang="en">
               This page doesn’t exist. <a href="/">Back to the home page</a>
