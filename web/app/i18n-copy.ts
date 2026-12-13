@@ -13,7 +13,22 @@ export const LANG_COOKIE = "lang";
  */
 export function switchLang(lang: Lang) {
   document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
-  window.location.reload();
+  const { pathname, search, hash } = window.location;
+  const target = langSwitchTarget(pathname, search, hash, lang);
+  if (target) window.location.assign(target);
+  else window.location.reload();
+}
+
+/**
+ * Where the language switch should go. On a directly prefixed URL (/tr/faq#feedback) the cookie
+ * is not consulted, so a reload would stay in the old language: go to the same page under the
+ * other prefix, keeping query and hash. Null means a plain reload is right (an unprefixed URL, which
+ * the cookie rewrite serves, or the page is already in that language).
+ */
+export function langSwitchTarget(pathname: string, search: string, hash: string, lang: Lang): string | null {
+  const m = /^\/(tr|en)(?=\/|$)(.*)$/.exec(pathname);
+  if (!m || m[1] === lang) return null;
+  return `/${lang}${m[2]}${search}${hash}`;
 }
 
 export type WaitlistError =
