@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SITE_ROUTES } from "../app/home-config.ts";
 import { copy } from "../app/i18n-copy.ts";
+import { dashCopy } from "../app/[lang]/app/copy.ts";
 import { keywords, pageMetadata } from "../app/seo.ts";
 
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -44,6 +45,9 @@ for (const lang of ["tr", "en"] as const) {
     assert.match(answers, lang === "tr" ? /yaklaşık %2/ : /about 2%/);
     assert.match(answers, lang === "tr" ? /Demo mağaza kendi siparişlerini numarasıyla/ : /demo store keeps its own orders with their numbers/);
     assert.doesNotMatch(answers, /—/);
+    const signInAnswer = t.faq.items.find(({ q }) => /giriş yapabilirim|sign in to the mobile/.test(q))?.a ?? "";
+    assert.match(signInAnswer, /Testnet/);
+    assert.ok(dashCopy[lang].signInMobileNote && dashCopy[lang].signInMobileLink);
 
     // The receipt pays the first qualifying drop, not the lowest price.
     assert.doesNotMatch(JSON.stringify(t.hero.receipt), /lowest|en düşük/i);
