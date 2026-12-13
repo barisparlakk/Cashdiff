@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DashCopy } from "./copy";
 
@@ -97,6 +98,9 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
           {error}
         </p>
       )}
+      <p className="side-note">
+        {t.signInMobileNote} <Link href="/start#seeker">{t.signInMobileLink}</Link>
+      </p>
     </div>
   );
 }

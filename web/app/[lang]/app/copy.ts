@@ -37,6 +37,8 @@ export const dashCopy = {
     // Sign in
     signInTitle: "Alışverişlerinizi görüntüleyin",
     signInBody: "Eklentide kullandığınız e-posta adresini girin. Size bir giriş kodu göndereceğiz.",
+    signInMobileNote: "Android uygulamasında e-posta yerine cüzdanınızla giriş yaparsınız.",
+    signInMobileLink: "Android kurulum rehberi",
     emailLabel: "E-posta",
     emailPlaceholder: "sen@ornek.com",
     codeLabel: "Giriş kodu",
@@ -172,6 +174,8 @@ export const dashCopy = {
     estimate: (usdc: string) => `≈ ${usdc} estimated payout`,
     signInTitle: "See your purchases",
     signInBody: "Enter the email you use in the extension and we’ll send you a sign-in code.",
+    signInMobileNote: "The Android app signs in with your wallet instead of email.",
+    signInMobileLink: "Android setup guide",
     emailLabel: "Email",
     emailPlaceholder: "you@example.com",
     codeLabel: "Sign-in code",

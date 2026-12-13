@@ -315,7 +315,7 @@ export const copy = {
         },
         {
           q: "Mobil uygulamaya ve web paneline nasıl giriş yapabilirim?",
-          a: "Seeker ve diğer Android cihazlarda Mobile Wallet Adapter ve Sign In With Solana ile cüzdanınızı kullanarak giriş yapabilirsiniz. E-posta adresi veya SOL bakiyesi gerekmez. Web paneline e-posta adresinize gelen kodla giriş yaptıktan sonra Phantom cüzdanınızı bağlayabilir veya Google hesabınızla ya da e-posta adresinizle yeni bir cüzdan oluşturabilirsiniz.",
+          a: "Seeker ve diğer Android cihazlarda Mobile Wallet Adapter ve Sign In With Solana ile cüzdanınızı kullanarak giriş yapabilirsiniz. E-posta adresi veya SOL bakiyesi gerekmez. Web paneline e-posta adresinize gelen kodla giriş yaptıktan sonra Phantom cüzdanınızı bağlayabilir veya Google hesabınızla ya da e-posta adresinizle yeni bir cüzdan oluşturabilirsiniz. Android uygulamasıyla web paneli ayrı giriş yöntemleri kullanır: Android uygulamasında korunan alışverişler uygulamadaki “Alışverişler” ve “İadeler” sekmelerinde görünür; web paneli ve Chrome eklentisi e-posta koduyla çalışır. Android’de Phantom kullanıyorsanız CashDiff Solana devnet ve test USDC ile çalıştığı için Phantom’da “Ayarlar > Geliştirici Ayarları” altından Testnet modunu açın.",
         },
         {
           q: "CoinGecko verileri nasıl kullanılır?",
@@ -661,7 +661,7 @@ export const copy = {
         },
         {
           q: "How do I sign in to the mobile app or web dashboard?",
-          a: "On Seeker and other Android devices, sign in with your wallet using Mobile Wallet Adapter and Sign In With Solana. No email address or SOL balance is required. On the web dashboard, sign in with an email code, then connect Phantom or create a wallet with Google or email.",
+          a: "On Seeker and other Android devices, sign in with your wallet using Mobile Wallet Adapter and Sign In With Solana. No email address or SOL balance is required. On the web dashboard, sign in with an email code, then connect Phantom or create a wallet with Google or email. The Android app and the web dashboard use separate sign-in methods: purchases protected in the Android app appear in the app’s Purchases and Refunds tabs, while the web dashboard and Chrome extension use an email code. If you use Phantom on Android, turn on Testnet mode in Phantom under Settings > Developer Settings, because CashDiff runs on Solana devnet with test USDC.",
         },
         {
           q: "How does CashDiff use CoinGecko data?",
