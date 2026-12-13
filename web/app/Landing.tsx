@@ -99,7 +99,7 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
           </>
         ) : (
           <div className="home-strip-offline">
-            <p>{t.liveStrip.offline}</p>
+            <p>{t.liveStrip.offline} <Link href="/how-it-works">{t.teasers.rules}</Link></p>
             <Link href="/pool">{t.liveStrip.poolLink}</Link>
           </div>
         )}

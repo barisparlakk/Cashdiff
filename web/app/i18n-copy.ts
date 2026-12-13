@@ -72,7 +72,7 @@ export const copy = {
       rate: "Güncel kur",
       devnetGap: (gap: string) => `Devnet’te onay aralığı ${gap} (normalde 24 saat)`,
       normalGap: (gap: string) => `Onay aralığı ${gap}`,
-      offline: "Devnet havuz verilerine şu anda ulaşılamıyor. Güncel kuru ve kuralları havuz sayfasında inceleyebilirsiniz.",
+      offline: "Devnet havuz verilerine şu anda ulaşılamıyor. Güncel veriler için havuz sayfasında tekrar deneyin.",
       poolLink: "Havuzu inceleyin",
     },
     seeker: {
@@ -416,7 +416,7 @@ export const copy = {
       rate: "Current rate",
       devnetGap: (gap: string) => `Devnet confirmation interval: ${gap} (normally 24 hours)`,
       normalGap: (gap: string) => `Confirmation interval: ${gap}`,
-      offline: "Devnet pool data is temporarily unavailable. Visit the pool page for the current rate and rules.",
+      offline: "Devnet pool data is temporarily unavailable. Retry loading live data on the pool page.",
       poolLink: "View pool",
     },
     seeker: {
