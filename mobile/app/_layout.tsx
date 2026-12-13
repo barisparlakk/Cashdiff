@@ -14,6 +14,10 @@ import { useTheme } from '@/features/theme/theme-provider'
 import { ShareIntentRouter } from '@/features/track/share-intent-router'
 import { WelcomeProvider } from '@/features/welcome/welcome-provider'
 
+// Anchor the root stack to the tabs: a cold start straight into /track (a share, a push, a deep link)
+// still has Purchases underneath it, so Android Back from there lands on Home instead of closing the app.
+export const unstable_settings = { anchor: '(tabs)' }
+
 function RootNavigator() {
   const { colors, resolved } = useTheme()
   const { hasShareIntent } = useShareIntentContext()
