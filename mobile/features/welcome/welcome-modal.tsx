@@ -131,7 +131,7 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
                 <Text style={ui.heroTitle}>{card.title}</Text>
                 <Text style={[ui.text, { color: colors.navy, lineHeight: 23 }]}>{card.body}</Text>
                 {idx === 0 ? (
-                  <Text style={[ui.text, { color: colors.navy, lineHeight: 23 }]}>{t.promise.cap}</Text>
+                  <Text style={[ui.text, { color: colors.navy, lineHeight: 23 }]}>{t.promise.network}</Text>
                 ) : null}
 
                 {idx === cards.length - 1 ? (

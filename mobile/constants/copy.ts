@@ -1,17 +1,20 @@
 // Every user-facing string in one place, Turkish first. English follows the same keys.
 
 // The promise, said once and shared: welcome, the protected screen and the tracking notice all use it.
-// 24 hours is the real rule; on devnet it is 20 seconds, as a minimum between price checks, not a payout time.
+// 24 hours is the real rule; on devnet the lower price must show in two checks at least 20 seconds
+// apart (a gap between checks, not a payout time). The cap and "test USDC" travel with the promise.
 const promise = {
   tr: {
-    watch: 'Fiyatı 30 gün izleriz. Fiyat düşüp 24 saat düşük kalırsa farkı geri alırsın.',
-    cap: 'Alışveriş başına en fazla 5 test USDC. Solana devnet · Gerçek para kullanılmaz.',
-    demoWindow: 'Demoda bu süre 20 saniye.',
+    watch:
+      'Fiyatı 30 gün izleriz. Fiyat düşüp 24 saat düşük kalırsa farkı geri alırsın; alışveriş başına en fazla 5 test USDC.',
+    network: 'Solana devnet · Gerçek para kullanılmaz.',
+    demoWindow: 'Demoda düşük fiyat en az 20 saniye arayla iki kontrolde görülmeli.',
   },
   en: {
-    watch: 'We watch the price for 30 days. If it drops and stays down for 24 hours, you get the difference back.',
-    cap: 'Up to 5 test USDC per purchase. Solana devnet · No real money is used.',
-    demoWindow: 'In the demo this window is 20 seconds.',
+    watch:
+      'We watch the price for 30 days. If it drops and stays down for 24 hours, you get the difference, up to 5 test USDC per purchase.',
+    network: 'Solana devnet · No real money is used.',
+    demoWindow: 'In the demo, the lower price must show in two checks at least 20 seconds apart.',
   },
 } as const
 
@@ -252,7 +255,7 @@ export const copy = {
       signInHint: 'Korumak için cüzdanınla giriş yap. İmza ücretsizdir.',
       notConfigured: 'Bu sürümde sunucu ayarları eksik.',
       pending: 'Siparişin kontrol ediliyor',
-      pendingHint: 'Genelde 30 saniye sürer. Henüz koruma başlamadı.',
+      pendingHint: 'Henüz koruma başlamadı.',
       refreshStatus: 'Durumu yenile',
       stillPending: 'Hâlâ kontrol ediliyor',
       stillPendingHint: 'Kontrol devam ediyor. Biraz sonra tekrar dene.',
@@ -260,7 +263,8 @@ export const copy = {
       accepted: 'Korunuyor',
       previewRefund: 'Örnek iadeyi gör',
       noticeTitle: 'Takip başladı',
-      noticeBody: `{product}: ${promise.tr.watch} ${promise.tr.demoWindow}`,
+      // Short enough for a push: the promise with its cap. The demo-window line stays on the screen.
+      noticeBody: `{product}: ${promise.tr.watch}`,
       noticeProduct: 'Alışverişin',
       acceptedHint: promise.tr.watch,
       rejected: 'Korunamadı',
@@ -524,7 +528,7 @@ export const copy = {
       signInHint: 'Sign in with your wallet to protect. Signing is free.',
       notConfigured: 'This build is missing its server settings.',
       pending: 'Checking your order',
-      pendingHint: 'It usually takes 30 seconds. Protection hasn’t started yet.',
+      pendingHint: 'Protection hasn’t started yet.',
       refreshStatus: 'Refresh status',
       stillPending: 'Still checking',
       stillPendingHint: 'The check is still running. Try again in a moment.',
@@ -532,7 +536,7 @@ export const copy = {
       accepted: 'Protected',
       previewRefund: 'See an example refund',
       noticeTitle: 'Tracking started',
-      noticeBody: `{product}: ${promise.en.watch} ${promise.en.demoWindow}`,
+      noticeBody: `{product}: ${promise.en.watch}`,
       noticeProduct: 'Your purchase',
       acceptedHint: promise.en.watch,
       rejected: 'Not protected',

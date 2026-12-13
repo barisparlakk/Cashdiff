@@ -634,6 +634,7 @@ function RequestStatus({
             {row.title ? <Text style={[ui.h2, { textAlign: 'center' }]}>{row.title}</Text> : null}
             <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.acceptedHint}</Text>
             <Text style={[ui.small, { textAlign: 'center' }]}>{t.promise.demoWindow}</Text>
+            <Text style={[ui.small, { textAlign: 'center' }]}>{t.promise.network}</Text>
             {row.observed_price != null ? (
               <Text style={[ui.small, { textAlign: 'center' }]}>
                 {t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}

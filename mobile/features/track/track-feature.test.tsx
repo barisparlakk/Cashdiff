@@ -295,10 +295,11 @@ describe('TrackFeature', () => {
     await fireEvent.press(screen.getByText(/^koru$/i))
 
     expect(await screen.findByText('Siparişin kontrol ediliyor')).toBeTruthy()
-    expect(screen.getByText('Genelde 30 saniye sürer. Henüz koruma başlamadı.')).toBeTruthy()
+    expect(screen.getByText('Henüz koruma başlamadı.')).toBeTruthy()
     expect(screen.getByText('3 Durum')).toBeTruthy()
     expect(screen.queryByText('3 Tamam')).toBeNull()
     expect(screen.queryByText(/ekrandan çıkabilirsin/)).toBeNull()
+    expect(screen.queryByText(/30 saniye/)).toBeNull()
     const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body))
     expect(body).toMatchObject({
       product_url: 'https://cashdiff-demo-store.vercel.app/p/kulaklik',
@@ -311,9 +312,12 @@ describe('TrackFeature', () => {
     expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
     expect(screen.getByText('3 Tamam')).toBeTruthy()
     expect(
-      screen.getByText('Fiyatı 30 gün izleriz. Fiyat düşüp 24 saat düşük kalırsa farkı geri alırsın.'),
+      screen.getByText(
+        'Fiyatı 30 gün izleriz. Fiyat düşüp 24 saat düşük kalırsa farkı geri alırsın; alışveriş başına en fazla 5 test USDC.',
+      ),
     ).toBeTruthy()
-    expect(screen.getByText('Demoda bu süre 20 saniye.')).toBeTruthy()
+    expect(screen.getByText('Demoda düşük fiyat en az 20 saniye arayla iki kontrolde görülmeli.')).toBeTruthy()
+    expect(screen.getByText('Solana devnet · Gerçek para kullanılmaz.')).toBeTruthy()
     expect(screen.queryByText(/20 saniye içinde/)).toBeNull()
     // The "tracking started" notice, once, with the product's name.
     expect(notice).toHaveBeenCalledTimes(1)
