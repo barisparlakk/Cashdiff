@@ -92,7 +92,7 @@ export const copy = {
         },
         {
           title: "Ödeme bildirimleri",
-          short: "Ödeme cüzdanınıza ulaştığında telefonunuza bildirim gelir.",
+          short: "Firebase yapılandırması olmadan kaynak koddan kurduğunuz uygulamada bildirim alamayabilirsiniz. Ödemelerinizi İadeler sekmesinden kontrol edin.",
         },
       ],
       coingeckoCredit: "Kur verisi: CoinGecko",
@@ -120,7 +120,7 @@ export const copy = {
         },
         {
           title: "Fark cüzdanınıza ödenir",
-          body: "CashDiff farkı ödeme anındaki kurla test USDC’ye çevirir ve Solana cüzdanınıza gönderir. Devnet’te her alışveriş için en fazla 5 test USDC ödenir. Android’de ödeme bildirimi alırsınız.",
+          body: "CashDiff farkı ödeme anındaki kurla test USDC’ye çevirir ve Solana cüzdanınıza gönderir. Devnet’te her alışveriş için en fazla 5 test USDC ödenir. Firebase yapılandırması olmadan kaynak koddan kurduğunuz uygulamada bildirim alamayabilirsiniz. Ödemelerinizi İadeler sekmesinden kontrol edin.",
         },
       ],
       chart: {
@@ -291,7 +291,7 @@ export const copy = {
         },
         {
           q: "Fiyat düştüğünde ödeme ne zaman yapılır?",
-          a: "Son 7 gün içinde yaptığınız alışverişleri ekleyebilirsiniz. Fiyatın korumayı etkinleştirdiğiniz andan itibaren 30 gün içinde düşmesi ve normalde en az 24 saat düşük kalması gerekir. Devnet demosunda onay süresi 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. İkinci kontrol düşüşü doğruladığında CashDiff farkı cüzdanınıza test USDC olarak gönderir. Android’de ödeme bildirimi alırsınız.",
+          a: "Son 7 gün içinde yaptığınız alışverişleri ekleyebilirsiniz. Fiyatın korumayı etkinleştirdiğiniz andan itibaren 30 gün içinde düşmesi ve normalde en az 24 saat düşük kalması gerekir. Devnet demosunda onay süresi 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. İkinci kontrol düşüşü doğruladığında CashDiff farkı cüzdanınıza test USDC olarak gönderir. Firebase yapılandırması olmadan kaynak koddan kurduğunuz uygulamada bildirim alamayabilirsiniz. Ödemelerinizi İadeler sekmesinden kontrol edin.",
         },
         {
           q: "Ödeme tutarı nasıl hesaplanır?",
@@ -436,7 +436,7 @@ export const copy = {
         },
         {
           title: "Payout notifications",
-          short: "Receive a notification when a payout reaches your wallet.",
+          short: "If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
         },
       ],
       coingeckoCredit: "Data by CoinGecko",
@@ -464,7 +464,7 @@ export const copy = {
         },
         {
           title: "Receive the difference in your wallet",
-          body: "CashDiff converts the difference to test USDC at the current exchange rate and sends it to your Solana wallet. The devnet limit is 5 test USDC per purchase. On Android, you also receive a notification.",
+          body: "CashDiff converts the difference to test USDC at the current exchange rate and sends it to your Solana wallet. The devnet limit is 5 test USDC per purchase. If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
         },
       ],
       chart: {
@@ -636,7 +636,7 @@ export const copy = {
         },
         {
           q: "When will I receive a payout after a price drop?",
-          a: "You can add purchases made in the last 7 days. The price must drop within 30 days of activating protection and normally remain lower for at least 24 hours. The devnet demo uses a 20-second interval. The pool page shows the current setting. Once the second check confirms the drop, CashDiff sends test USDC to your wallet. On Android, you also receive a notification.",
+          a: "You can add purchases made in the last 7 days. The price must drop within 30 days of activating protection and normally remain lower for at least 24 hours. The devnet demo uses a 20-second interval. The pool page shows the current setting. Once the second check confirms the drop, CashDiff sends test USDC to your wallet. If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
         },
         {
           q: "How is the payout calculated?",
