@@ -5,6 +5,11 @@ export type Lang = 'tr' | 'en';
 export const LANGS: Lang[] = ['tr', 'en'];
 export const LANG_COOKIE = 'lang';
 
+/** A `?lang=` value from a link: only "tr" or "en" count, anything else is ignored. */
+export function cleanLang(v: string | null | undefined): Lang | null {
+  return v === 'tr' || v === 'en' ? v : null;
+}
+
 /** English names for the seed catalog, by slug. Products not listed keep their Turkish text. */
 const PRODUCTS_EN: Record<string, { name: string; description: string }> = {
   'aurora-anc-kablosuz-kulaklik': {
