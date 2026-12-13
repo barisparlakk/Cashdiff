@@ -18,7 +18,7 @@ import { ProfileCard, SettingsGroup, SettingsListCard, SettingsRow } from './set
 export { ProfileCard, SettingsGroup, SettingsListCard, SettingsRow }
 
 export const LEGAL_URLS = {
-  faq: 'https://www.cashdiff.com/#faq',
+  faq: 'https://www.cashdiff.com/faq',
   terms: 'https://www.cashdiff.com/terms',
   privacy: 'https://www.cashdiff.com/privacy',
   contactEmail: 'iletisimselimsuna@gmail.com',
