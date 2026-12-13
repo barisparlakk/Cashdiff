@@ -17,7 +17,8 @@ export function SectionTitle({ children }: { children: string }) {
           borderTopWidth: size * 0.42,
         }}
       />
-      <Text accessibilityRole="header" style={[ui.h2, { flexShrink: 1 }]}>
+      {/* Remount on theme change: Android keeps the old text measurement and can clip the title. */}
+      <Text accessibilityRole="header" key={colors.mode} style={[ui.h2, { flexShrink: 1 }]}>
         {children}
       </Text>
     </View>
