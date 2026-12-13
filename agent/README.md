@@ -86,6 +86,7 @@ The GitHub workflow (`.github/workflows/collect.yml`) is now manual-only, which 
 - `src/report.ts`: `npm run report [-- --days 3]`. Per-store success rate, how prices were read (jsonld/embedded/llm), top failure reasons.
 - `src/chain.ts`: Anchor client for the program, built from `program/idl/cashdiff.json` and signed with the agent key.
 - `src/policy.ts` + `src/policy-worker.ts`: the policy worker (see above).
+- `src/jury.ts`: **jury mode**, off unless `JURY_MODE=1`. A minute after a demo-store policy goes active, it lowers that demo product's price to 90% of what was paid (10 TL steps), so the drop watcher pays a judge with nobody at the admin panel. When no policy on the product waits any more, it puts back the starting price, but only a price it set itself; a price set by hand in `/admin` is left alone. It keeps no state, so a restart can't strand a dropped price.
 - `src/rate.ts`: the rate keeper (INTERFACES §11). Every 10 min: Binance USDC/TRY and USDT/TRY, BtcTurk USDT/TRY → median (needs 2 sources within 2%) → `update_rate` when it moved ≥ 0.1% or is ≥ 30 min old, never more than the program's per-update limit. Every read goes to `fx_rates`. Until the program has `update_rate`, it only records.
 - `src/drops.ts` + `src/watch.ts`: the drop watcher (see above).
 - `src/contribute.ts`: commission contributions (see above).

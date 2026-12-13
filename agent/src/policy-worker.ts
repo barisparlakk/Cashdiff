@@ -5,6 +5,8 @@
 //    moved or is getting old (rate.ts, INTERFACES §11);
 //  - every 60 s it pays confirmed affiliate commissions into the pool (contribute.ts, INTERFACES §12),
 //    and, with PURCHASE_CHECK=1, cancels policies whose demo order was returned (#127);
+//  - with JURY_MODE=1, it lowers a demo-store price a minute after a demo policy goes active and
+//    puts it back after the payout (jury.ts), so a judge sees a whole payout on their own;
 //  - every 20 s it runs the drop watcher (watch.ts): re-reads products with active policies when
 //    due, attests drops, closes stale attestations, claims payouts and expires old policies. When
 //    the Solana RPC fails it backs off (up to 10 min), so an outage or rate limit isn't made worse.
@@ -23,6 +25,7 @@ import { Watcher, watchDelaySecs } from './watch.js';
 import { sendRefundPush } from './push.js';
 import { RATE_EVERY_SECS, RateKeeper } from './rate.js';
 import { CONTRIBUTE_EVERY_SECS, Contributor } from './contribute.js';
+import { JuryMode } from './jury.js';
 
 const POLL_SECS = 15;
 const MAX_ATTEMPTS = 5; // transient failures (store unreachable, RPC trouble) before we reject
@@ -220,10 +223,11 @@ async function main() {
   let nextRate = 0;
   const contributor = new Contributor(db, chain);
   let nextContribute = 0;
+  const jury = JuryMode.fromEnv(db);
   // The balance is informational: an RPC outage at startup mustn't stop the worker (launchd would
   // restart it every 30 s and hammer the RPC; on Nov 20 that's what kept it rate-limited).
   const balance = await chain.balanceSol().then((b) => `${b.toFixed(3)} SOL`).catch((e) => `balance unknown (${(e as Error).message.slice(0, 80)})`);
-  console.log(`policy worker: agent ${chain.agentKey.toBase58()}, ${balance}${once ? ', once' : `, polling every ${POLL_SECS}s`}; Firecrawl fallback: ${firecrawl ? `on (max ${firecrawl.cfg.maxPerDay}/day)` : 'off'}; purchase check: ${PURCHASE_CHECK ? 'on' : 'off'}`);
+  console.log(`policy worker: agent ${chain.agentKey.toBase58()}, ${balance}${once ? ', once' : `, polling every ${POLL_SECS}s`}; Firecrawl fallback: ${firecrawl ? `on (max ${firecrawl.cfg.maxPerDay}/day)` : 'off'}; purchase check: ${PURCHASE_CHECK ? 'on' : 'off'}; jury mode: ${jury ? `on (${jury.settings})` : 'off'}`);
 
   for (;;) {
     try {
@@ -253,6 +257,8 @@ async function main() {
       if (PURCHASE_CHECK) await cancelReturned().catch((e) => console.error(`! returns: ${(e as Error).message.slice(0, 160)}`));
       nextContribute = Date.now() + CONTRIBUTE_EVERY_SECS * 1000;
     }
+    // Before the watcher, so a fresh drop is read in the same round. Never blocks it.
+    if (jury) await jury.tick().catch((e) => console.error(`! jury: ${(e as Error).message.slice(0, 160)}`));
     if (once || Date.now() >= nextWatch) {
       try {
         await watcher.tick();
