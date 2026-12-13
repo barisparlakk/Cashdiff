@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { charCount, FEEDBACK_KINDS, MAX_MESSAGE, MIN_MESSAGE, type FeedbackKind } from "@/lib/feedback";
 import type { Copy, FeedbackSendError, Lang } from "./i18n-copy";
 
@@ -15,6 +15,9 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState(""); // hidden from people; bots fill it in
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  // Before hydration the form would submit as a plain request and put the message in the URL.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const count = charCount(message.trim());
 
   async function submit(e: React.FormEvent) {
@@ -54,7 +57,7 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
   }
 
   return (
-    <form className="feedback" onSubmit={submit} noValidate>
+    <form className="feedback" method="post" action="/api/feedback" onSubmit={submit} noValidate>
       <fieldset className="feedback-kinds">
         <legend>{t.kindLabel}</legend>
         {FEEDBACK_KINDS.map((k) => (
@@ -109,7 +112,7 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
         </label>
       </div>
 
-      <button type="submit" className="btn" disabled={status.kind === "sending"}>
+      <button type="submit" className="btn" disabled={!ready || status.kind === "sending"}>
         {status.kind === "sending" ? t.sending : t.send}
       </button>
       {status.kind === "error" && status.error && (
