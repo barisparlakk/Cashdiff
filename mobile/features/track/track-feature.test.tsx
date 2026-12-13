@@ -287,7 +287,11 @@ describe('TrackFeature', () => {
     await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
     await fireEvent.press(screen.getByText(/^koru$/i))
 
-    expect(await screen.findByText('Fiyat kontrol ediliyor…')).toBeTruthy()
+    expect(await screen.findByText('Siparişin kontrol ediliyor')).toBeTruthy()
+    expect(screen.getByText('Genelde 30 saniye sürer. Henüz koruma başlamadı.')).toBeTruthy()
+    expect(screen.getByText('3 Durum')).toBeTruthy()
+    expect(screen.queryByText('3 Tamam')).toBeNull()
+    expect(screen.queryByText(/ekrandan çıkabilirsin/)).toBeNull()
     const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body))
     expect(body).toMatchObject({
       product_url: 'https://cashdiff-demo-store.vercel.app/p/kulaklik',
@@ -298,6 +302,7 @@ describe('TrackFeature', () => {
 
     // The first read says pending; the next poll (3 s later) says accepted.
     expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+    expect(screen.getByText('3 Tamam')).toBeTruthy()
     expect(screen.getByText(/12\.999,90 ₺ altına düşerse/)).toBeTruthy()
     // The "tracking started" notice, once, with the product's name.
     expect(notice).toHaveBeenCalledTimes(1)
@@ -318,6 +323,22 @@ describe('TrackFeature', () => {
     expect(screen.getByLabelText('Ürün linki').props.value).toBe('')
   })
 
+  it('refreshes the status on demand while polling carries on', async () => {
+    const pending = { status: 'pending', reason: null, observed_price: null }
+    rows = [{ ...pending }, { ...pending }, { status: 'accepted', reason: null, observed_price: 1_299_990 }]
+    const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    expect(await screen.findByText('Siparişin kontrol ediliyor')).toBeTruthy()
+
+    const reads = () => fetchMock.mock.calls.filter(([url]) => !String(url).endsWith('/create-policy')).length
+    const before = reads()
+    await fireEvent.press(screen.getByRole('button', { name: 'Durumu yenile' }))
+    await waitFor(() => expect(reads()).toBeGreaterThan(before))
+    expect(screen.getByRole('button', { name: 'Durumu yenile' })).toBeTruthy()
+  })
+
   it('stops polling after 2 minutes and lets the user check again', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
@@ -327,10 +348,12 @@ describe('TrackFeature', () => {
       await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
       await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
       await fireEvent.press(screen.getByText(/^koru$/i))
-      expect(await screen.findByText('Fiyat kontrol ediliyor…')).toBeTruthy()
+      expect(await screen.findByText('Siparişin kontrol ediliyor')).toBeTruthy()
 
       await vi.advanceTimersByTimeAsync(POLL_LIMIT_MS)
       expect(await screen.findByText('Hâlâ kontrol ediliyor')).toBeTruthy()
+      expect(screen.getByText('Kontrol devam ediyor. Biraz sonra tekrar dene.')).toBeTruthy()
+      expect(screen.queryByText(/Alışverişler sekmesi/)).toBeNull()
       const reads = fetchMock.mock.calls.length
       await vi.advanceTimersByTimeAsync(30_000)
       expect(fetchMock.mock.calls.length).toBe(reads)

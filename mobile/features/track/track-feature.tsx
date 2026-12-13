@@ -433,7 +433,7 @@ function TrackForm({
   )
 }
 
-function StepIndicator({ active }: { active: 1 | 2 | 3 }) {
+function StepIndicator({ active, lastLabel }: { active: 1 | 2 | 3; lastLabel?: string }) {
   const { colors } = useTheme()
   return (
     <View style={{ gap: 6 }}>
@@ -451,7 +451,8 @@ function StepIndicator({ active }: { active: 1 | 2 | 3 }) {
         ))}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {t.track.steps.map((label, idx) => {
+        {t.track.steps.map((stepLabel, idx) => {
+          const label = idx === 2 && lastLabel ? lastLabel : stepLabel
           const current = idx + 1 === active
           const done = idx + 1 < active
           return (
@@ -550,7 +551,8 @@ function RequestStatus({
   onViewPurchases: () => void
 }) {
   const { colors, ui } = useTheme()
-  const { data: row, isError, timedOut, checkAgain } = useTrackRequest(userId, requestId, accessToken)
+  const { data: row, isError, timedOut, checkAgain, refresh } = useTrackRequest(userId, requestId, accessToken)
+  const verifying = !row || row.status === 'pending'
 
   // "Tracking started": once per accepted request, never for a pending or rejected one (#127).
   const noticed = useRef<string | null>(null)
@@ -571,10 +573,10 @@ function RequestStatus({
 
   return (
     <ScrollView contentContainerStyle={ui.content}>
-      <StepIndicator active={3} />
+      <StepIndicator active={3} lastLabel={verifying ? t.track.statusStep : undefined} />
 
       <View style={[ui.card, { alignItems: 'center', gap: 12, paddingVertical: 28 }]}>
-        {!row || row.status === 'pending' ? (
+        {verifying ? (
           timedOut ? (
             <>
               <View style={[iconBadge, { backgroundColor: colors.accentSoft }]}>
@@ -585,7 +587,6 @@ function RequestStatus({
               <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.stillPendingHint}</Text>
               <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
                 <AppButton onPress={checkAgain} title={t.track.checkAgain} />
-                <AppButton kind="secondary" onPress={onViewPurchases} title={t.track.viewPurchases} />
               </View>
             </>
           ) : isError && !row ? (
@@ -606,7 +607,9 @@ function RequestStatus({
               <Pill label={t.purchases.status.pending} tone="muted" />
               <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.pending}</Text>
               <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.pendingHint}</Text>
-              <Text style={[ui.small, { textAlign: 'center' }]}>{t.track.pendingStayHint}</Text>
+              <View style={{ marginTop: 8, width: '100%' }}>
+                <AppButton icon="clock" kind="secondary" onPress={refresh} title={t.track.refreshStatus} />
+              </View>
             </>
           )
         ) : row.status === 'accepted' ? (

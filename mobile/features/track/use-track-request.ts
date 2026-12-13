@@ -38,6 +38,10 @@ export function useTrackRequest(userId: string, requestId: string | null, access
     data: query.data,
     isError: query.isError,
     timedOut,
+    /** Reads the status right now. The 3-second polling carries on as before. */
+    refresh: () => {
+      void query.refetch()
+    },
     checkAgain: () => {
       setRound((r) => r + 1)
       void query.refetch()
