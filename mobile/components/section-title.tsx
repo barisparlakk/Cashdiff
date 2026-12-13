@@ -6,7 +6,7 @@ export function SectionTitle({ children }: { children: string }) {
   const { colors, ui } = useTheme()
   const size = ui.h2.fontSize
   return (
-    <View style={{ alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 8 }}>
+    <View style={{ alignItems: 'center', flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 8 }}>
       <View
         style={{
           borderLeftColor: 'transparent',
@@ -17,8 +17,9 @@ export function SectionTitle({ children }: { children: string }) {
           borderTopWidth: size * 0.42,
         }}
       />
-      {/* Remount on theme change: Android keeps the old text measurement and can clip the title. */}
-      <Text accessibilityRole="header" key={colors.mode} style={[ui.h2, { flexShrink: 1 }]}>
+      {/* Width comes from the row, not the text: after a theme switch Android reused a stale text
+          measurement and clipped long titles to one line. The key remounts it on theme change. */}
+      <Text accessibilityRole="header" key={colors.mode} style={[ui.h2, { flex: 1 }]}>
         {children}
       </Text>
     </View>
