@@ -25,7 +25,17 @@ export default async function GetStarted(props: LangParams) {
       <section className="home-section" aria-labelledby="start-title">
         <h1 id="start-title">{t.tryIt.title}</h1>
         <p className="home-section-lead">{t.tryIt.lead}</p>
-        <ul className="home-lines">
+        <nav aria-labelledby="choose-path">
+          <h2 id="choose-path">{t.tryIt.choose}</h2>
+          <ul className="guide-steps">
+            {paths.map(({ id, guide }) => (
+              <li key={id}>
+                <a href={`#${id}`}>{guide.name}</a> · {guide.needs}
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <ul className="home-lines home-teasers">
           {paths.map(({ id, guide, href }) => (
             <li id={id} key={id}>
               <span className="badge">{guide.status}</span>
@@ -34,6 +44,7 @@ export default async function GetStarted(props: LangParams) {
               <ol className="guide-steps">
                 {guide.steps.map((step) => <li key={step}>{step}</li>)}
               </ol>
+              <p><strong>{t.tryIt.result}</strong> {guide.result}</p>
               {"note" in guide && <p className="home-note">{guide.note}</p>}
               <div className="home-lines-actions">
                 {href === "/app" ? (
