@@ -9,7 +9,7 @@ import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { Pill, PillTone } from '@/components/pill'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
+import { brandFont, radii } from '@/constants/theme'
 import { formatUsdc, usdcToKurus } from '@/features/refunds/refunds-logic'
 import { useMarket } from '@/features/refunds/use-refunds'
 import { useTheme } from '@/features/theme/theme-provider'
@@ -224,13 +224,13 @@ function HomeGuideCard({
 }) {
   const { colors, ui } = useTheme()
   return (
-    <View style={ui.card}>
+    <View style={[ui.hero, { gap: 16 }]}>
       <View style={{ gap: 10 }}>
         <View
           style={{
             alignItems: 'center',
             alignSelf: 'flex-start',
-            backgroundColor: colors.accentSoft,
+            backgroundColor: colors.accentChip,
             borderRadius: 999,
             flexDirection: 'row',
             gap: 6,
@@ -238,49 +238,43 @@ function HomeGuideCard({
             paddingVertical: 5,
           }}
         >
-          <AppIcon color={colors.accentEmphasis} name="shield" size={14} />
-          <Text style={{ color: colors.accentEmphasis, fontSize: 12, fontWeight: '700' }}>
-            {t.track.protectionWindow}
-          </Text>
+          <AppIcon color={colors.navy} name="shield" size={14} />
+          <Text style={{ color: colors.navy, fontSize: 12, fontWeight: '700' }}>{t.track.protectionWindow}</Text>
         </View>
-        <Text style={ui.h1}>{t.purchases.homeTitle}</Text>
+        <Text style={ui.heroTitle}>{t.purchases.homeTitle}</Text>
         {emptyLabel ? (
           <View
             style={{
               alignItems: 'center',
-              backgroundColor: colors.surfaceSubtle,
-              borderColor: colors.line,
-              borderRadius: 12,
-              borderWidth: 1,
+              backgroundColor: colors.accentChip,
+              borderRadius: radii.inner,
               flexDirection: 'row',
               gap: 10,
               paddingHorizontal: 12,
               paddingVertical: 10,
             }}
           >
-            <AppIcon color={colors.muted} name="bag" size={16} />
-            <Text style={[ui.muted, { flex: 1 }]}>{emptyLabel}</Text>
+            <AppIcon color={colors.navy} name="bag" size={16} />
+            <Text style={[ui.heroNote, { flex: 1 }]}>{emptyLabel}</Text>
           </View>
         ) : null}
       </View>
 
       <View
         style={{
-          backgroundColor: colors.surfaceSubtle,
-          borderColor: colors.line,
-          borderRadius: 16,
-          borderWidth: 1,
+          backgroundColor: 'rgba(255, 255, 255, 0.28)',
+          borderRadius: radii.inner,
           gap: 10,
           padding: 14,
         }}
       >
-        <Text style={ui.label}>{t.purchases.guideTitle}</Text>
+        <Text style={[ui.h3, { color: colors.navy }]}>{t.purchases.guideTitle}</Text>
         {t.purchases.steps.map((step, idx) => (
           <View key={step} style={{ alignItems: 'flex-start', flexDirection: 'row', gap: 10 }}>
             <View
               style={{
                 alignItems: 'center',
-                backgroundColor: colors.accentSoft,
+                backgroundColor: colors.navy,
                 borderRadius: 12,
                 height: 24,
                 justifyContent: 'center',
@@ -289,33 +283,41 @@ function HomeGuideCard({
             >
               <Text
                 style={{
-                  color: colors.accentEmphasis,
-                  fontSize: 12,
+                  color: colors.yellow,
+                  fontFamily: brandFont,
+                  fontSize: 14,
                   fontVariant: ['tabular-nums'],
-                  fontWeight: '700',
                 }}
               >
                 {idx + 1}
               </Text>
             </View>
-            <Text style={[ui.text, { flex: 1, paddingTop: 1 }]}>{step}</Text>
+            <Text style={[ui.text, { color: colors.navy, flex: 1, paddingTop: 1 }]}>{step}</Text>
           </View>
         ))}
       </View>
 
       <View style={{ gap: 10 }}>
-        <AppButton icon="plus" onPress={onProtect} title={t.track.openTrack} />
+        <AppButton icon="plus" onYellow onPress={onProtect} title={t.track.openTrack} />
         <AppButton
           compact
           icon="store"
           kind="secondary"
+          onYellow
           onPress={() => void Linking.openURL(DEMO_STORE_URL)}
           title={t.track.buyDemo}
         />
         {showSignIn && onSignIn ? (
           <>
-            <View style={ui.divider} />
-            <AppButton compact icon="wallet" kind="secondary" onPress={onSignIn} title={t.purchases.signInCta} />
+            <View style={[ui.divider, { backgroundColor: colors.accentLine }]} />
+            <AppButton
+              compact
+              icon="wallet"
+              kind="secondary"
+              onYellow
+              onPress={onSignIn}
+              title={t.purchases.signInCta}
+            />
           </>
         ) : null}
       </View>
@@ -387,16 +389,7 @@ function PurchaseRow({ onPress, purchase: p }: { onPress: () => void; purchase: 
           justifyContent: 'space-between',
         }}
       >
-        <Text
-          style={{
-            color: colors.text,
-            fontSize: 14,
-            fontVariant: ['tabular-nums'],
-            fontWeight: '700',
-          }}
-        >
-          {t.purchases.paidPrice.replace('{price}', formatKurus(p.purchasePrice))}
-        </Text>
+        <Text style={ui.amount}>{t.purchases.paidPrice.replace('{price}', formatKurus(p.purchasePrice))}</Text>
         <Pill label={t.purchases.status[p.status]} tone={tone[p.status]} />
       </View>
 

@@ -11,7 +11,7 @@ import { Pill } from '@/components/pill'
 import { ReceiptRow } from '@/components/receipt-row'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
+import { brandFont, radii } from '@/constants/theme'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
@@ -58,24 +58,29 @@ export function RefundsFeature({ userId }: { userId: string | null }) {
   if (!userId) {
     return (
       <ScrollView contentContainerStyle={ui.content}>
-        <View style={ui.card}>
+        <View style={[ui.hero, { gap: 16 }]}>
           <View
             style={{
               alignItems: 'center',
-              backgroundColor: colors.accentSoft,
+              backgroundColor: colors.accentChip,
               borderRadius: 14,
               height: 44,
               justifyContent: 'center',
               width: 44,
             }}
           >
-            <AppIcon color={colors.accentEmphasis} name="wallet" size={22} />
+            <AppIcon color={colors.navy} name="wallet" size={22} />
           </View>
           <View style={{ gap: 6 }}>
-            <Text style={ui.h2}>{t.refunds.empty}</Text>
-            <Text style={ui.muted}>{t.refunds.signInFirst}</Text>
+            <Text style={ui.heroTitle}>{t.refunds.empty}</Text>
+            <Text style={[ui.text, { color: colors.navy }]}>{t.refunds.signInFirst}</Text>
           </View>
-          <AppButton icon="wallet" onPress={() => router.navigate('/settings')} title={t.refunds.openSettings} />
+          <AppButton
+            icon="wallet"
+            onYellow
+            onPress={() => router.navigate('/settings')}
+            title={t.refunds.openSettings}
+          />
         </View>
       </ScrollView>
     )
@@ -327,9 +332,7 @@ function WorthCard({ failed, market, payouts }: { failed: boolean; market: Marke
           style={{
             alignItems: 'center',
             backgroundColor: colors.surfaceSubtle,
-            borderColor: colors.line,
-            borderRadius: 12,
-            borderWidth: 1,
+            borderRadius: radii.inner,
             flexDirection: 'row',
             gap: 10,
             paddingHorizontal: 12,
@@ -380,9 +383,7 @@ function PayoutRow({ market, payout }: { market: Market | null; payout: Payout }
           style={{
             alignItems: 'center',
             backgroundColor: colors.surfaceSubtle,
-            borderColor: colors.line,
-            borderRadius: 12,
-            borderWidth: 1,
+            borderRadius: radii.inner,
             flexDirection: 'row',
             flexWrap: 'wrap',
             gap: 6,
@@ -396,9 +397,7 @@ function PayoutRow({ market, payout }: { market: Market | null; payout: Payout }
               <Text style={[ui.small, { color: colors.faint }]}>→</Text>
             </>
           ) : null}
-          <Text style={[ui.small, { color: colors.text, fontVariant: ['tabular-nums'], fontWeight: '700' }]}>
-            {formatKurus(w.nowKurus)}
-          </Text>
+          <Text style={[ui.amount, { fontSize: 15 }]}>{formatKurus(w.nowKurus)}</Text>
         </View>
       ) : null}
 
@@ -443,16 +442,14 @@ function Box({ highlight, label, value }: { highlight?: boolean; label: string; 
     <View
       style={{
         backgroundColor: highlight ? colors.accentSoft : colors.surfaceSubtle,
-        borderColor: highlight ? colors.accent : colors.line,
-        borderRadius: 14,
-        borderWidth: 1,
-        flex: 1,
-        gap: 5,
-        minWidth: 130,
+        borderRadius: radii.inner,
+        flexBasis: 130,
+        flexGrow: 1,
+        gap: 3,
         padding: 13,
       }}
     >
-      <Text style={[ui.small, { fontWeight: '600' }]}>{label}</Text>
+      <Text style={ui.small}>{label}</Text>
       <Text
         adjustsFontSizeToFit
         minimumFontScale={0.78}

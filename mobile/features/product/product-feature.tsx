@@ -7,7 +7,7 @@ import { Pill } from '@/components/pill'
 import { ReceiptRow } from '@/components/receipt-row'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
+import { radii } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
 import { PriceChart } from './price-chart'
@@ -123,14 +123,19 @@ export function ProductFeature({ policyId }: { policyId: string }) {
 function Change(props: { color: string; from: string; label: string; percent: number; to: string }) {
   const { colors, ui } = useTheme()
   return (
-    <View style={[ui.row, { flexWrap: 'wrap', backgroundColor: colors.surfaceSubtle, borderRadius: 12, padding: 12 }]}>
+    <View
+      style={[
+        ui.row,
+        { flexWrap: 'wrap', backgroundColor: colors.surfaceSubtle, borderRadius: radii.inner, padding: 12 },
+      ]}
+    >
       <View style={{ gap: 2, flexShrink: 1 }}>
         <Text style={ui.small}>{props.label}</Text>
-        <Text style={ui.text}>
+        <Text style={ui.amount}>
           {props.from} → {props.to}
         </Text>
       </View>
-      <Text style={{ color: props.color, fontFamily: brandFont, fontSize: 18 }}>{formatPercent(props.percent)}</Text>
+      <Text style={[ui.amount, { color: props.color }]}>{formatPercent(props.percent)}</Text>
     </View>
   )
 }
