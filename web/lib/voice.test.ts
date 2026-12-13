@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Item } from "./items.ts";
 import { MAX_PURCHASES, protectionList, protectionStatus } from "./voice.ts";
-import { formatDate, formatDateTime, formatTry, formatUsdc } from "./money.ts";
+import { formatDate, formatDateTime, formatPrice, formatUsdc } from "./money.ts";
 
 const now = Date.parse("2026-11-28T12:00:00.000Z");
 const item: Item = {
@@ -43,7 +43,7 @@ test("protectionStatus reports no_drop and empty readings", () => {
   assert.deepEqual(protectionStatus(item, "en", now), {
     product: "Aurora ANC",
     state: "no_drop",
-    paidTry: formatTry(249_900, "en"),
+    paidTry: formatPrice(249_900, "en"),
     lowestTry: null,
     drop: null,
     payout: null,
@@ -56,7 +56,7 @@ test("protectionStatus reports confirming and the second check due at the bounda
   const result = protectionStatus({ ...item, drop }, "en", now);
   assert.equal(result.state, "confirming");
   assert.deepEqual(result.drop, {
-    priceTry: formatTry(drop.price, "en"),
+    priceTry: formatPrice(drop.price, "en"),
     seenAt: formatDateTime(drop.seenAt, "en"),
     earliestPayoutAt: formatDateTime(drop.payableAt, "en"),
     secondCheckDue: true,
@@ -77,15 +77,24 @@ test("a payout wins over an active status and formats in the conversation langua
   for (const lang of ["en", "tr"] as const) {
     const result = protectionStatus({ ...item, payout, lowestSeen: 199_900 }, lang, now);
     assert.equal(result.state, "paid");
-    assert.equal(result.paidTry, formatTry(item.purchasePrice, lang));
-    assert.equal(result.lowestTry, formatTry(199_900, lang));
+    assert.equal(result.paidTry, formatPrice(item.purchasePrice, lang));
+    assert.equal(result.lowestTry, formatPrice(199_900, lang));
     assert.deepEqual(result.payout, { usdc: formatUsdc(payout.amountUsdc, lang), paidAt: null });
   }
 });
 
+test("voice uses the dashboard rate for English prices and preserves Turkish lira", () => {
+  const row = { ...item, drop, lowestSeen: 199_900 };
+  const [en] = protectionList([row], "en", now, 5_000).purchases;
+  assert.equal(en.paidTry, "$49.98");
+  assert.equal(en.lowestTry, "$39.98");
+  assert.equal(en.drop?.priceTry, "$39.98");
+  assert.deepEqual(protectionList([row], "tr", now, 5_000), protectionList([row], "tr", now));
+});
+
 test("readings use the existing lowest price rule", () => {
   const prices = [{ price: 209_900, at: "2026-11-28T11:00:00.000Z" }];
-  assert.equal(protectionStatus({ ...item, prices }, "en", now).lowestTry, formatTry(209_900, "en"));
+  assert.equal(protectionStatus({ ...item, prices }, "en", now).lowestTry, formatPrice(209_900, "en"));
 });
 
 test("the tool includes no private purchase fields or URL fallback", () => {

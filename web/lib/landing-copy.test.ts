@@ -6,6 +6,13 @@ import { copy } from "../app/i18n-copy.ts";
 import { dashCopy } from "../app/[lang]/app/copy.ts";
 import { keywords, pageMetadata } from "../app/seo.ts";
 
+test("dashboard describes estimated dollar amounts until the pool rate is live", () => {
+  assert.match(dashCopy.en.rateNote(false), /estimates.*approximate/);
+  assert.match(dashCopy.en.rateNote(true), /current rate/);
+  assert.equal(dashCopy.tr.rateNote(false), null);
+  assert.equal(dashCopy.tr.rateNote(true), null);
+});
+
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const storeCopy = source("../../demo-store/lib/i18n-copy.ts");
 const mobileCopy = source("../../mobile/constants/copy.ts");

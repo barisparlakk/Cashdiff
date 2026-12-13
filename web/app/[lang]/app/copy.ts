@@ -27,7 +27,7 @@ export const dashCopy = {
     heroSignedIn: "Fiyat farkınız",
     example: "Örnek: 30 gün içinde fiyatı düşen bir kulaklık.",
     exampleRate: (_rate: string) => null as string | null,
-    rateNote: null as string | null,
+    rateNote: (_live: boolean) => null,
     across: (n: number) => (n === 1 ? "1 korunan alışverişte" : `${n} korunan alışverişte`),
     paid: "Ödediğiniz tutar",
     lowest: "En düşük fiyat",
@@ -165,7 +165,9 @@ export const dashCopy = {
     heroSignedIn: "Your price difference",
     example: "Example: headphones that dropped in price within 30 days.",
     exampleRate: (rate: string) => `Example rate: ${rate}.` as string | null,
-    rateNote: "Prices converted from Turkish lira at the pool’s current rate." as string | null,
+    rateNote: (live: boolean) => live
+      ? "Prices converted from Turkish lira at the pool’s current rate."
+      : "Dollar amounts are estimates based on an approximate exchange rate.",
     across: (n: number) => (n === 1 ? "across 1 protected purchase" : `across ${n} protected purchases`),
     paid: "You paid",
     lowest: "Lowest price",
