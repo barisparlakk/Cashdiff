@@ -14,6 +14,7 @@ import PhoneIcon from "./PhoneIcon";
 
 type Props = {
   itemsRef: RefObject<Item[] | null>;
+  rate?: number;
   lang: Lang;
   t: DashCopy;
   db: SupabaseClient;
@@ -22,7 +23,10 @@ type Props = {
 };
 
 /** The floating call card: an orb that follows the call, the status, the timer and a hang-up button. */
-export default function CallCard({ itemsRef, lang, t, db, userId, close }: Props) {
+export default function CallCard({ itemsRef, rate, lang, t, db, userId, close }: Props) {
+  // Refresh tool prices without reconnecting the active call.
+  const rateRef = useRef(rate);
+  rateRef.current = rate;
   const orbRef = useRef<HTMLDivElement>(null);
   const levelRef = useRef(0);
   const { startSession, endSession, getInputVolume, getOutputVolume } = useConversationControls();
@@ -82,7 +86,7 @@ export default function CallCard({ itemsRef, lang, t, db, userId, close }: Props
           clientTools: {
             get_protection_status: async () => {
               const latest = itemsRef.current;
-              return JSON.stringify(!signal.aborted && latest ? protectionList(latest, lang) : { error: "not_available" });
+              return JSON.stringify(!signal.aborted && latest ? protectionList(latest, lang, Date.now(), rateRef.current) : { error: "not_available" });
             },
           },
           onConnect: () => { if (!signal.aborted) setConnectedAt(performance.now()); },

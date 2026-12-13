@@ -50,7 +50,7 @@ export default function AskCashDiff({ db, session, ...props }: Props) {
       {/* Tied to `open` only, so a refresh of the list never ends the call. */}
       {open && (
         <ConversationProvider>
-          <CallCard itemsRef={itemsRef} lang={lang} t={t} db={db} userId={session.user.id} close={close} />
+          <CallCard itemsRef={itemsRef} rate={props.rate} lang={lang} t={t} db={db} userId={session.user.id} close={close} />
         </ConversationProvider>
       )}
     </>
