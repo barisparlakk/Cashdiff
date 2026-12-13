@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { demoStoreUrl } from "../app/copy";
-import { EXTENSION_URL, MOBILE_README_URL, RELEASES_URL } from "../../home-config";
+import { EXTENSION_URL, MOBILE_README_URL } from "../../home-config";
 import { getLang, type LangParams } from "../../i18n";
 import { copy } from "../../i18n-copy";
 import { pageMetadata } from "../../seo";
@@ -42,9 +42,6 @@ export default async function GetStarted(props: LangParams) {
                   <Link href={href}>{guide.link}</Link>
                 ) : (
                   <a href={href} target="_blank" rel="noreferrer">{guide.link}</a>
-                )}
-                {id === "seeker" && (
-                  <a href={RELEASES_URL} target="_blank" rel="noreferrer">{t.seeker.releasesLink}</a>
                 )}
                 {id === "extension" && (
                   <a href={demoStoreUrl(lang)} target="_blank" rel="noreferrer">{t.tryIt.demo.link}</a>
