@@ -29,7 +29,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} style={ui.screen}>
-      <ScrollView contentContainerStyle={ui.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[ui.content, { gap: 22 }]} keyboardShouldPersistTaps="handled">
         {!supabase ? (
           <View style={ui.card}>
             <Text style={ui.danger}>{t.settings.notConfigured}</Text>

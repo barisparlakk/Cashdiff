@@ -58,7 +58,7 @@ export function PayoutCelebrationModal({
           contentContainerStyle={{
             flexGrow: 1,
             justifyContent: 'space-between',
-            paddingHorizontal: 24,
+            paddingHorizontal: 16,
             paddingVertical: 20,
             gap: 24,
           }}
@@ -68,61 +68,60 @@ export function PayoutCelebrationModal({
           </View>
 
           <View style={{ alignItems: 'center', gap: 18 }}>
-            <View
-              style={{
-                alignItems: 'center',
-                backgroundColor: colors.accentSoft,
-                borderRadius: 52,
-                height: 104,
-                justifyContent: 'center',
-                width: 104,
-              }}
-            >
+            <View style={[ui.hero, { alignItems: 'center', alignSelf: 'stretch', gap: 14, paddingVertical: 24 }]}>
               <View
                 style={{
                   alignItems: 'center',
-                  backgroundColor: colors.accent,
-                  borderRadius: 36,
-                  height: 72,
+                  backgroundColor: colors.accentChip,
+                  borderRadius: 52,
+                  height: 104,
                   justifyContent: 'center',
-                  width: 72,
+                  width: 104,
                 }}
               >
-                <AppIcon color={colors.accentText} name="check" size={36} />
+                <View
+                  style={{
+                    alignItems: 'center',
+                    backgroundColor: colors.navy,
+                    borderRadius: 36,
+                    height: 72,
+                    justifyContent: 'center',
+                    width: 72,
+                  }}
+                >
+                  <AppIcon color={colors.yellow} name="check" size={36} />
+                </View>
               </View>
-            </View>
 
-            <Text style={[ui.label, { color: colors.accentEmphasis, textAlign: 'center' }]}>
-              {t.celebration.eyebrow}
-            </Text>
+              <Text style={[ui.heroLabel, { textAlign: 'center' }]}>{t.celebration.eyebrow}</Text>
 
-            <Text
-              style={{
-                color: colors.text,
-                fontFamily: brandFont,
-                fontSize: 36,
-                letterSpacing: -0.6,
-                lineHeight: 42,
-                textAlign: 'center',
-              }}
-            >
-              {headline}
-            </Text>
-
-            {kurus !== null ? (
-              <View
+              <Text
                 style={{
-                  backgroundColor: colors.accentSoft,
-                  borderColor: colors.accent,
-                  borderRadius: 999,
-                  borderWidth: 1,
-                  paddingHorizontal: 16,
-                  paddingVertical: 7,
+                  color: colors.navy,
+                  fontFamily: brandFont,
+                  fontSize: 36,
+                  fontVariant: ['tabular-nums'],
+                  letterSpacing: -1,
+                  lineHeight: 42,
+                  textAlign: 'center',
                 }}
               >
-                <Text style={{ color: colors.accentEmphasis, fontFamily: brandFont, fontSize: 16 }}>{usdcText}</Text>
-              </View>
-            ) : null}
+                {headline}
+              </Text>
+
+              {kurus !== null ? (
+                <View
+                  style={{
+                    backgroundColor: colors.navy,
+                    borderRadius: 999,
+                    paddingHorizontal: 16,
+                    paddingVertical: 7,
+                  }}
+                >
+                  <Text style={[ui.amount, { color: colors.yellow }]}>{usdcText}</Text>
+                </View>
+              ) : null}
+            </View>
 
             {kurus !== null && market?.attribution ? <CoinGeckoAttribution attribution={market.attribution} /> : null}
             {payout.title ? (

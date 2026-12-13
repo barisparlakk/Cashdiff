@@ -75,14 +75,18 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
             accessibilityRole="button"
             hitSlop={10}
             onPress={onDismiss}
-            style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1, paddingHorizontal: 4, paddingVertical: 6 })}
+            style={({ pressed }) => ({
+              justifyContent: 'center',
+              minHeight: 44,
+              opacity: pressed ? 0.65 : 1,
+              paddingHorizontal: 8,
+            })}
           >
             <Text style={ui.link}>{t.welcome.skip}</Text>
           </Pressable>
         </View>
 
         <ScrollView
-          contentContainerStyle={{ alignItems: 'center' }}
           horizontal
           onMomentumScrollEnd={handleScrollEnd}
           pagingEnabled
@@ -92,37 +96,40 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
           testID="welcome-pager"
         >
           {cards.map((card, idx) => (
-            <View
-              key={card.title}
-              style={{
+            <ScrollView
+              contentContainerStyle={{
+                flexGrow: 1,
                 justifyContent: 'center',
-                paddingHorizontal: 24,
-                width: pageWidth,
+                paddingHorizontal: 16,
+                paddingVertical: 8,
               }}
+              key={card.title}
+              nestedScrollEnabled
+              showsVerticalScrollIndicator={false}
+              style={{ width: pageWidth }}
+              testID={`welcome-page-${idx}`}
             >
-              <View style={[ui.card, { gap: 16, padding: 24 }]}>
+              <View style={[ui.hero, { gap: 16, paddingVertical: 24 }]}>
                 <View style={ui.row}>
                   <View
                     style={{
                       alignItems: 'center',
-                      backgroundColor: colors.accentSoft,
-                      borderColor: colors.accent,
-                      borderRadius: 16,
-                      borderWidth: 1,
+                      backgroundColor: colors.navy,
+                      borderRadius: 28,
                       height: 56,
                       justifyContent: 'center',
                       width: 56,
                     }}
                   >
-                    <AppIcon color={colors.accentEmphasis} name={CARD_ICONS[idx] ?? 'shield'} size={28} />
+                    <AppIcon color={colors.yellow} name={CARD_ICONS[idx] ?? 'shield'} size={28} />
                   </View>
-                  <Text style={ui.small}>
+                  <Text style={ui.heroLabel}>
                     {t.welcome.stepOf.replace('{current}', String(idx + 1)).replace('{total}', String(cards.length))}
                   </Text>
                 </View>
 
-                <Text style={ui.h1}>{card.title}</Text>
-                <Text style={[ui.text, { color: colors.muted, lineHeight: 23 }]}>{card.body}</Text>
+                <Text style={ui.heroTitle}>{card.title}</Text>
+                <Text style={[ui.text, { color: colors.navy, lineHeight: 23 }]}>{card.body}</Text>
 
                 {idx === cards.length - 1 ? (
                   <Pressable
@@ -134,16 +141,29 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
                       alignSelf: 'flex-start',
                       flexDirection: 'row',
                       gap: 6,
+                      minHeight: 44,
                       opacity: pressed ? 0.65 : 1,
                       paddingVertical: 4,
                     })}
                   >
-                    <Text style={ui.link}>{t.welcome.getWallet}</Text>
-                    <AppIcon color={colors.link} name="externalLink" size={14} />
+                    <Text
+                      style={[
+                        ui.link,
+                        {
+                          color: colors.navy,
+                          textDecorationColor: colors.navy,
+                          textDecorationLine: 'underline',
+                          flexShrink: 1,
+                        },
+                      ]}
+                    >
+                      {t.welcome.getWallet}
+                    </Text>
+                    <AppIcon color={colors.navy} name="externalLink" size={14} />
                   </Pressable>
                 ) : null}
               </View>
-            </View>
+            </ScrollView>
           ))}
         </ScrollView>
 

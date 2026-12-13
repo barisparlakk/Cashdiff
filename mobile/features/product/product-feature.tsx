@@ -4,8 +4,10 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'r
 import { AppButton } from '@/components/app-button'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { Pill } from '@/components/pill'
+import { ReceiptRow } from '@/components/receipt-row'
+import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
+import { radii } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
 import { PriceChart } from './price-chart'
@@ -63,9 +65,9 @@ export function ProductFeature({ policyId }: { policyId: string }) {
           tone={p.status === 'paid' ? 'yellow' : p.status === 'active' ? 'up' : 'muted'}
         />
         <Text style={ui.h2}>{p.title ?? t.product.title}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
-          <Stat label={t.product.yourPrice} value={formatKurus(p.purchasePrice)} />
-          {latest !== null ? <Stat highlight label={t.product.todayPrice} value={formatKurus(latest)} /> : null}
+        <View style={ui.receipt}>
+          <ReceiptRow label={t.product.yourPrice} value={formatKurus(p.purchasePrice)} />
+          {latest !== null ? <ReceiptRow label={t.product.todayPrice} value={formatKurus(latest)} /> : null}
         </View>
         {p.url ? (
           <Pressable
@@ -79,7 +81,7 @@ export function ProductFeature({ policyId }: { policyId: string }) {
       </View>
 
       <View style={ui.card}>
-        <Text style={ui.label}>{t.product.chartTitle}</Text>
+        <SectionTitle>{t.product.chartTitle}</SectionTitle>
         {obs.length === 0 ? (
           <Text style={ui.muted}>{t.product.notEnough}</Text>
         ) : market.isError ? (
@@ -118,45 +120,22 @@ export function ProductFeature({ policyId }: { policyId: string }) {
   )
 }
 
-function Stat({ highlight, label, value }: { highlight?: boolean; label: string; value: string }) {
-  const { colors, ui } = useTheme()
-  return (
-    <View
-      style={{
-        backgroundColor: highlight ? colors.accent : colors.surfaceSubtle,
-        borderRadius: 14,
-        flexBasis: 138,
-        flexGrow: 1,
-        gap: 4,
-        padding: 12,
-      }}
-    >
-      <Text style={{ color: highlight ? colors.accentText : colors.muted, fontSize: 12, fontWeight: '600' }}>
-        {label}
-      </Text>
-      <Text
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        numberOfLines={1}
-        style={[ui.h2, { color: highlight ? colors.accentText : colors.text }]}
-      >
-        {value}
-      </Text>
-    </View>
-  )
-}
-
 function Change(props: { color: string; from: string; label: string; percent: number; to: string }) {
   const { colors, ui } = useTheme()
   return (
-    <View style={[ui.row, { flexWrap: 'wrap', backgroundColor: colors.surfaceSubtle, borderRadius: 12, padding: 12 }]}>
+    <View
+      style={[
+        ui.row,
+        { flexWrap: 'wrap', backgroundColor: colors.surfaceSubtle, borderRadius: radii.inner, padding: 12 },
+      ]}
+    >
       <View style={{ gap: 2, flexShrink: 1 }}>
         <Text style={ui.small}>{props.label}</Text>
-        <Text style={ui.text}>
+        <Text style={ui.amount}>
           {props.from} → {props.to}
         </Text>
       </View>
-      <Text style={{ color: props.color, fontFamily: brandFont, fontSize: 18 }}>{formatPercent(props.percent)}</Text>
+      <Text style={[ui.amount, { color: props.color }]}>{formatPercent(props.percent)}</Text>
     </View>
   )
 }

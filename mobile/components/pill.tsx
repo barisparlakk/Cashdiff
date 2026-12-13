@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native'
+import { radii } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 
 export type PillTone = 'yellow' | 'up' | 'down' | 'muted'
@@ -19,9 +20,7 @@ export function Pill({ label, tone = 'muted' }: { label: string; tone?: PillTone
         alignItems: 'center',
         alignSelf: 'flex-start',
         backgroundColor: c.bg,
-        borderColor: tone === 'muted' ? colors.line : 'transparent',
-        borderRadius: 999,
-        borderWidth: tone === 'muted' ? 1 : 0,
+        borderRadius: radii.pill,
         flexDirection: 'row',
         gap: 6,
         paddingHorizontal: 10,

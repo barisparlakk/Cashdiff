@@ -4,7 +4,9 @@
 import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
 import { AppIcon } from '@/components/app-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
+import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
+import { brandFont } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
 import { formatPercent, watchedSummaries, WatchedSummary } from './product-logic'
@@ -34,7 +36,7 @@ export function WatchedList() {
     <View style={{ gap: 10 }}>
       <View style={{ gap: 3, marginTop: 4 }}>
         <View style={ui.sectionRow}>
-          <Text style={ui.label}>{t.watched.title}</Text>
+          <SectionTitle>{t.watched.title}</SectionTitle>
           <View style={ui.countBadge}>
             <Text style={ui.countText}>{list.length}</Text>
           </View>
@@ -117,9 +119,7 @@ function ChangeChip({ dotColor, label, textColor }: { dotColor: string; label: s
       style={{
         alignItems: 'center',
         backgroundColor: colors.surfaceSubtle,
-        borderColor: colors.line,
         borderRadius: 999,
-        borderWidth: 1,
         flexDirection: 'row',
         gap: 5,
         paddingHorizontal: 9,
@@ -127,7 +127,9 @@ function ChangeChip({ dotColor, label, textColor }: { dotColor: string; label: s
       }}
     >
       <View style={{ backgroundColor: dotColor, borderRadius: 3, height: 6, width: 6 }} />
-      <Text style={{ color: textColor, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: textColor, fontFamily: brandFont, fontSize: 13, fontVariant: ['tabular-nums'] }}>
+        {label}
+      </Text>
     </View>
   )
 }
