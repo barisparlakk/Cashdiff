@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   checkSignInResult,
   isNoWalletError,
+  isWrongNetworkError,
   newNonce,
   saveErrorKind,
   shortAddress,
@@ -97,6 +98,24 @@ describe('shortAddress', () => {
   it('keeps the first and last four characters', () => {
     expect(shortAddress(B)).toBe('7xKX…gAsU')
     expect(shortAddress('short')).toBe('short')
+  })
+})
+
+describe('isWrongNetworkError', () => {
+  it('only fires when the wallet itself names the network', () => {
+    expect(isWrongNetworkError('Wrong network: switch to devnet')).toBe(true)
+    expect(isWrongNetworkError('Cluster not supported by this wallet')).toBe(true)
+    expect(isWrongNetworkError('Chain mismatch')).toBe(true)
+    expect(isWrongNetworkError('Unsupported chain: solana:devnet')).toBe(true)
+  })
+  it('leaves a decline, a timeout and a connection error generic', () => {
+    expect(isWrongNetworkError('User rejected the request')).toBe(false)
+    expect(isWrongNetworkError('authorization request declined')).toBe(false)
+    expect(isWrongNetworkError('Network request failed')).toBe(false)
+    // Our own chain id or RPC host inside an unrelated failure is not a wrong-network signal.
+    expect(isWrongNetworkError('authorization failed for solana:devnet')).toBe(false)
+    expect(isWrongNetworkError('fetch failed: https://api.devnet.solana.com/')).toBe(false)
+    expect(isWrongNetworkError('')).toBe(false)
   })
 })
 

@@ -85,5 +85,17 @@ export function isNoWalletError(text: string): boolean {
   return /not ?found|no wallet|no installed wallet|wallet is installed|no mobile wallet|ActivityNotFound/i.test(text)
 }
 
+/**
+ * True when the wallet itself says the network is wrong (mainnet vs devnet/testnet), so the app only
+ * suggests Phantom's Testnet mode when that's really the problem. Any other failure stays generic.
+ */
+export function isWrongNetworkError(text: string): boolean {
+  // Only qualified phrases: a bare "devnet" or "cluster" also shows up in chain ids (solana:devnet) and
+  // RPC URLs inside unrelated failures, and we always ask for devnet.
+  return /(wrong|unsupported|invalid|unknown|mismatched?)\s+(network|chain|cluster)|(network|chain|cluster)\s+(mismatch|not supported|unsupported)/i.test(
+    text,
+  )
+}
+
 /** Play Store page of a wallet that speaks Mobile Wallet Adapter, for phones that have none. */
 export const WALLET_STORE_URL = 'https://play.google.com/store/apps/details?id=app.phantom'

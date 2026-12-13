@@ -14,11 +14,11 @@ import {
 import { useCallback } from 'react'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { t } from '@/constants/copy'
-import { checkSignInResult, isNoWalletError, newNonce, signInPayload } from './wallet-logic'
+import { checkSignInResult, isNoWalletError, isWrongNetworkError, newNonce, signInPayload } from './wallet-logic'
 
 /** What the wallet signed: the exact text and its signature, as Supabase's Web3 sign-in wants them. */
 export type WalletProof = { address: string; message: string; signature: Uint8Array }
-export type ProofError = 'no_wallet' | 'declined' | 'bad_signature'
+export type ProofError = 'no_wallet' | 'wrong_network' | 'declined' | 'bad_signature'
 export type ProofResult = { ok: true; proof: WalletProof } | { ok: false; error: ProofError }
 
 export function useWalletProof() {
@@ -43,7 +43,10 @@ export function useWalletProof() {
       )
     } catch (e) {
       const text = e instanceof Error ? e.message : String(e)
-      return { ok: false, error: isNoWalletError(text) ? 'no_wallet' : 'declined' }
+      return {
+        ok: false,
+        error: isNoWalletError(text) ? 'no_wallet' : isWrongNetworkError(text) ? 'wrong_network' : 'declined',
+      }
     }
 
     const message = getUtf8Decoder().decode(result.signedMessage)
@@ -72,5 +75,6 @@ async function signatureIsValid(address: string, signature: Uint8Array, message:
 export function proofErrorText(error: ProofError): string {
   if (error === 'no_wallet') return t.settings.walletNoApp
   if (error === 'bad_signature') return t.settings.walletBadSignature
+  if (error === 'wrong_network') return t.settings.walletWrongNetwork
   return t.settings.walletSignFailed
 }

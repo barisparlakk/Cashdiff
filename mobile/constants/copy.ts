@@ -150,9 +150,13 @@ export const copy = {
       walletChange: 'Başka bir cüzdan bağla',
       walletTaken: 'Bu cüzdan başka bir CashDiff hesabına bağlı.',
       walletSaveFailed: 'Cüzdan kaydedilemedi. Tekrar dene.',
-      walletSignFailed:
-        'Cüzdan imza atmadı. Tekrar dene. Phantom kullanıyorsan Ayarlar > Geliştirici Ayarları’ndan Testnet modunu aç.',
-      walletSignInFailed: 'Giriş yapılamadı. Biraz sonra tekrar dene.',
+      walletTips: [
+        'İmza ücretsiz. Cüzdanında para olması gerekmez.',
+        'Phantom kullanıyorsan Ayarlar → Geliştirici Ayarları → Testnet modunu aç.',
+      ],
+      walletSignFailed: 'Giriş tamamlanmadı. Tekrar dene.',
+      walletSignInFailed: 'Giriş tamamlanmadı. Tekrar dene.',
+      walletWrongNetwork: 'Cüzdan farklı bir ağda. Phantom’da Testnet modunu aç, sonra tekrar dene.',
       signedInWallet: 'Bu cüzdanla giriş yaptın. İmza ücretsizdir ve para hareketi yapmaz.',
       walletBadSignature: 'İmza bu cüzdana ait değil, kaydetmedik.',
       walletNoApp: 'Bir Solana cüzdanı gerekli (Phantom veya Solflare). Kurduktan sonra tekrar dene.',
@@ -409,9 +413,13 @@ export const copy = {
       walletChange: 'Link another wallet',
       walletTaken: 'This wallet is linked to another CashDiff account.',
       walletSaveFailed: 'Couldn’t save the wallet. Try again.',
-      walletSignFailed:
-        'The wallet didn’t sign. Try again. On Phantom, turn on Testnet mode in Settings > Developer Settings.',
-      walletSignInFailed: 'Couldn’t sign in. Try again in a moment.',
+      walletTips: [
+        'Signing is free. Your wallet doesn’t need any money.',
+        'If you use Phantom, turn on Testnet mode in Settings → Developer Settings.',
+      ],
+      walletSignFailed: 'Sign-in didn’t finish. Try again.',
+      walletSignInFailed: 'Sign-in didn’t finish. Try again.',
+      walletWrongNetwork: 'The wallet is on a different network. Turn on Testnet mode in Phantom, then try again.',
       signedInWallet: 'You’re signed in with this wallet. Signing is free and moves no money.',
       walletBadSignature: 'The signature doesn’t belong to this wallet, so we didn’t save it.',
       walletNoApp: 'You need a Solana wallet (Phantom or Solflare). Install one, then try again.',

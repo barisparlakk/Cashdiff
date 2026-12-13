@@ -100,8 +100,19 @@ describe('WalletAccount', () => {
     const screen = await renderWithProviders(<WalletAccount userId={null} />)
     await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
 
-    await waitFor(() => expect(screen.getByText(/Giriş yapılamadı/)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Giriş tamamlanmadı. Tekrar dene.')).toBeTruthy())
     expect(db.calls.update).toHaveLength(0)
+  })
+
+  it('shows the two Phantom tips before the user taps sign in, and keeps them off a signed-in card', async () => {
+    const screen = await renderWithProviders(<WalletAccount userId={null} />)
+    expect(screen.getByText('İmza ücretsiz. Cüzdanında para olması gerekmez.')).toBeTruthy()
+    expect(screen.getByText('Phantom kullanıyorsan Ayarlar → Geliştirici Ayarları → Testnet modunu aç.')).toBeTruthy()
+    expect(screen.queryByText(/Phantom’u indir/)).toBeNull()
+
+    db.row = { wallet_address: TEST_ADDRESS }
+    const signedIn = await renderWithProviders(<WalletAccount userId="user-1" />)
+    expect(signedIn.queryByText(/Testnet modunu aç/)).toBeNull()
   })
 
   it('stops before Supabase when the wallet doesn’t sign', async () => {

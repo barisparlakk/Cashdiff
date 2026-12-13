@@ -147,6 +147,7 @@ describe('TrackFeature', () => {
     expect(router.replace).not.toHaveBeenCalled()
     expect(fetchMock).not.toHaveBeenCalled()
     expect(screen.getByText('Korumak için cüzdanınla giriş yap. İmza ücretsizdir.')).toBeTruthy()
+    expect(screen.getByText('Phantom kullanıyorsan Ayarlar → Geliştirici Ayarları → Testnet modunu aç.')).toBeTruthy()
 
     await fireEvent.press(screen.getByText(/^cüzdanla giriş yap$/i))
 
