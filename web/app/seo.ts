@@ -25,11 +25,11 @@ const pages = {
     },
     faq: {
       title: "Sık sorulan sorular — CashDiff",
-      description: "Desteklenen mağazalar, cüzdanlar ve test USDC ödemeleri hakkında bilgi alın. Sorularınızı CashDiff ekibine iletin.",
+      description: "Desteklenen mağazalar, cüzdanlar ve test USDC ödemeleri hakkında bilgi alın. Sorularınızı CashDiff’e iletin.",
     },
     about: {
       title: "CashDiff hakkında",
-      description: "CashDiff ekibi, Solana ve Seeker altyapısı, planlanan komisyon modeli ve mağazalara yönelik pilot uygulama hakkında bilgi alın.",
+      description: "CashDiff’in Solana ve Seeker altyapısı, planlanan mağaza komisyon modeli ve pilot uygulama olanakları hakkında bilgi alın.",
     },
     app: {
       title: "Panel — CashDiff",
@@ -65,11 +65,11 @@ const pages = {
     },
     faq: {
       title: "Frequently asked questions — CashDiff",
-      description: "Find answers about supported stores, wallets and test USDC payouts, or send the CashDiff team a question.",
+      description: "Find answers about supported stores, wallets and test USDC payouts, or send CashDiff a question.",
     },
     about: {
       title: "About CashDiff",
-      description: "Learn about the CashDiff team, Solana and Seeker integration, the proposed store commission model and opportunities for a pilot.",
+      description: "Learn about CashDiff’s Solana and Seeker integration, the proposed store commission model and opportunities for a pilot.",
     },
     app: {
       title: "Dashboard — CashDiff",

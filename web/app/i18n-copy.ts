@@ -152,7 +152,7 @@ export const copy = {
         status: "Kaynak koddan kurulum · APK henüz yok",
         body: "Bir ürünün fiyatını takip etmek için ürünü mağaza uygulamasından CashDiff ile paylaşın.",
         steps: [
-          "Projeyi GitHub’dan klonlayın. Node.js 20 veya üzerini, JDK 17’yi ve Android SDK’yı kurun. mobile/ klasöründeki .env.example dosyasını .env adıyla kopyalayın. Derleme için gereken herkese açık Supabase URL’si ve anon anahtarı bu dosyada yer alır.",
+          "CashDiff deposunu GitHub’dan klonlayın. Node.js 20 veya üzerini, JDK 17’yi ve Android SDK’yı kurun. mobile/ klasöründeki .env.example dosyasını .env adıyla kopyalayın. Derleme için gereken herkese açık Supabase URL’si ve anon anahtarı bu dosyada yer alır.",
           "npm install komutunu çalıştırın. Rehberdeki adımları izleyerek emülatörü başlatın ve test cüzdanını kurun. Ardından npm run android komutunu çalıştırın.",
           "Ayarlar bölümünde “Cüzdanla giriş yap” düğmesine dokunun. Cüzdanınızda SOL bulunması gerekmez.",
           "Ürünü CashDiff ile paylaşın. Ödediğiniz tutarı, sipariş numarasını ve alışveriş tarihini girip onaylayın.",
@@ -188,7 +188,7 @@ export const copy = {
         status: "Yalnızca masaüstü · Web Mağazası’nda yok",
         body: "Demo siparişinizi Chrome’da korumaya alın. Android’de CashDiff uygulamasını kullanın.",
         steps: [
-          "Projeyi GitHub’dan indirin ve arşivi açın. Chrome’da chrome://extensions sayfasına gidip geliştirici modunu etkinleştirin.",
+          "CashDiff deposunu GitHub’dan indirin ve arşivi açın. Chrome’da chrome://extensions sayfasına gidip geliştirici modunu etkinleştirin.",
           "“Paketlenmemiş öğe yükle” düğmesine tıklayın ve extension/ klasörünü seçin.",
           "CashDiff simgesini sabitleyin ve simgeye tıklayın. E-posta adresinize gelen kodla giriş yapın ve Solana cüzdan adresinizi kaydedin.",
           "Aşağıdaki bağlantıdan demo mağazayı açın. Sipariş verin ve onay sayfasında “Korumaya al” düğmesine tıklayın.",
@@ -240,13 +240,6 @@ export const copy = {
         body: "Mobil uygulamada Mobile Wallet Adapter ve Sign In With Solana ile cüzdanınız üzerinden giriş yapabilirsiniz. CoinGecko verileriyle fiyatları lira ve dolar cinsinden karşılaştırabilirsiniz. CashDiff’in fiyat takip sistemi imzalı fiyat kayıtlarını Solana’ya gönderir. İlk düşüş onaylandığında devnet’te çalışan Anchor programı havuzdan cüzdanınıza en fazla 5 test USDC aktarır. Onay süresi normalde 24 saat, devnet demosunda 20 saniyedir.",
         program: "Program",
         explorer: "Solana Explorer’da görüntüleyin",
-      },
-      team: {
-        title: "Ekip",
-        members: [
-          { name: "Selim", role: "Program ve web" },
-          { name: "Barış", role: "Ajan, eklenti ve demo mağaza" },
-        ],
       },
     },
     faq: {
@@ -479,7 +472,7 @@ export const copy = {
         status: "Build from source · No APK available",
         body: "Share a product from a store app to track its price.",
         steps: [
-          "Clone the project from GitHub. Install Node.js 20 or later, JDK 17 and the Android SDK. In mobile/, copy .env.example to .env. The file includes the public Supabase URL and anon key required for the build.",
+          "Clone the CashDiff repository from GitHub. Install Node.js 20 or later, JDK 17 and the Android SDK. In mobile/, copy .env.example to .env. The file includes the public Supabase URL and anon key required for the build.",
           "Run npm install. Follow the guide to start the emulator and install the test wallet, then run npm run android.",
           "In Settings, tap “Sign in with wallet”. You can sign in with 0 SOL.",
           "Share the product with CashDiff. Enter the purchase price, order number and date, then confirm.",
@@ -515,7 +508,7 @@ export const copy = {
         status: "Desktop only · Not in Chrome Web Store",
         body: "Protect demo orders in Chrome. On Android, use the CashDiff app.",
         steps: [
-          "Download and unzip the project from GitHub. Open chrome://extensions and turn on Developer mode.",
+          "Download and unzip the CashDiff repository from GitHub. Open chrome://extensions and turn on Developer mode.",
           "Click “Load unpacked” and select the extension/ folder.",
           "Pin and click the CashDiff icon. Sign in with your email code and save your Solana wallet address.",
           "Open the demo store using the link below, place an order and click “Protect” on the confirmation page.",
@@ -568,13 +561,6 @@ export const copy = {
         body: "The mobile app uses Mobile Wallet Adapter and Sign In With Solana for wallet sign-in. CoinGecko data lets shoppers compare prices in lira and dollars. CashDiff records signed price observations on Solana. Once the first price drop is confirmed, the Anchor program transfers up to 5 test USDC from the pool to the shopper’s wallet. Confirmation normally takes 24 hours, or 20 seconds in the devnet demo.",
         program: "Program",
         explorer: "View in Solana Explorer",
-      },
-      team: {
-        title: "Team",
-        members: [
-          { name: "Selim", role: "Program and web" },
-          { name: "Barış", role: "Agent, extension and demo store" },
-        ],
       },
     },
     faq: {
