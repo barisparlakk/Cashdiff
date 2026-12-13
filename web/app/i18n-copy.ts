@@ -66,7 +66,7 @@ export const copy = {
     },
     hero: {
       title: "Fiyat düşerse, farkı cebine.",
-      lead: "CashDiff, telefonunuzdan veya bilgisayarınızdan aldığınız ürünün fiyatını 30 gün izler. Fiyat düşer ve düşük kalırsa farkı Solana cüzdanınıza test USDC olarak gönderir. Başvuru yapmanız gerekmez.",
+      lead: "CashDiff, korumayı etkinleştirdiğiniz andan itibaren ürünün fiyatını 30 gün izler. Fiyat düşer ve düşük kalırsa farkı Solana cüzdanınıza test USDC olarak gönderir. Başvuru yapmanız gerekmez.",
       androidCta: "Seeker ve Android",
       tryDemo: "Demo mağazayı deneyin",
       openApp: "Web panelini açın",
@@ -87,7 +87,7 @@ export const copy = {
       rate: "Güncel kur",
       devnetGap: (gap: string) => `Devnet’te onay aralığı ${gap} (normalde 24 saat)`,
       normalGap: (gap: string) => `Onay aralığı ${gap}`,
-      offline: "Devnet havuz verilerine şu anda ulaşılamıyor. Güncel kuru ve kuralları havuz sayfasında inceleyebilirsiniz.",
+      offline: "Devnet havuz verilerine şu anda ulaşılamıyor. Güncel veriler için havuz sayfasında tekrar deneyin.",
       poolLink: "Havuzu inceleyin",
     },
     seeker: {
@@ -107,11 +107,10 @@ export const copy = {
         },
         {
           title: "Ödeme bildirimleri",
-          short: "Ödeme cüzdanınıza ulaştığında telefonunuza bildirim gelir.",
+          short: "Firebase yapılandırması olmadan kaynak koddan kurduğunuz uygulamada bildirim alamayabilirsiniz. Ödemelerinizi İadeler sekmesinden kontrol edin.",
         },
       ],
       coingeckoCredit: "Kur verisi: CoinGecko",
-      releasesLink: "GitHub’daki sürümler",
     },
     teasers: {
       rules: "24 saat kuralını inceleyin",
@@ -128,7 +127,7 @@ export const copy = {
       steps: [
         {
           title: "Alışverişinizi paylaşın",
-          body: "Seeker veya başka bir Android cihazda ürünü mağaza uygulamasından CashDiff ile paylaşın. Demo mağazada sipariş sayfasındaki “CashDiff uygulamasında koru” düğmesine dokunun. Bilgisayarda Chrome eklentisinin “Korumaya al” düğmesine tıklayın. CashDiff mağazadaki fiyatı doğrular ve korumayı Solana’ya kaydeder.",
+          body: "Seeker veya başka bir Android cihazda ürünü Vatan veya MediaMarkt uygulamasından CashDiff ile paylaşın. Demo mağazada sipariş sayfasındaki “CashDiff uygulamasında koru” düğmesine dokunun. Bilgisayarda yalnızca demo mağazada Chrome eklentisinin “Korumaya al” düğmesine tıklayın. CashDiff mağazadaki fiyatı doğrular ve korumayı Solana’ya kaydeder.",
         },
         {
           title: "CashDiff fiyatı 30 gün izler",
@@ -136,7 +135,7 @@ export const copy = {
         },
         {
           title: "Fark cüzdanınıza ödenir",
-          body: "CashDiff farkı ödeme anındaki kurla test USDC’ye çevirir ve Solana cüzdanınıza gönderir. Devnet’te her alışveriş için en fazla 5 test USDC ödenir. Android’de ödeme bildirimi alırsınız.",
+          body: "CashDiff farkı ödeme anındaki kurla test USDC’ye çevirir ve Solana cüzdanınıza gönderir. Devnet’te her alışveriş için en fazla 5 test USDC ödenir. Firebase yapılandırması olmadan kaynak koddan kurduğunuz uygulamada bildirim alamayabilirsiniz. Ödemelerinizi İadeler sekmesinden kontrol edin.",
         },
       ],
       chart: {
@@ -145,7 +144,7 @@ export const copy = {
         shortDip: "Kısa düşüş ödenmez",
         held: "24 saat",
         payout: "Ödenir",
-        start: "Alışveriş",
+        start: "Koruma başlangıcı",
         end: "30. gün",
       },
       why: {
@@ -161,7 +160,7 @@ export const copy = {
     },
     tryIt: {
       title: "CashDiff’e başlangıç",
-      lead: "İlk denemeniz için demo mağazayı kullanın. Fiyat 30 gün içinde düşer ve düşük kalırsa CashDiff, Solana devnet’te alışveriş başına en fazla 5 test USDC öder.",
+      lead: "İlk denemeniz için demo mağazayı kullanın. Fiyat koruma başladıktan sonraki 30 gün içinde düşer ve düşük kalırsa CashDiff, Solana devnet’te alışveriş başına en fazla 5 test USDC öder.",
       needsLabel: "Gerekenler",
       result: "Sonuç",
       demo: {
@@ -177,7 +176,7 @@ export const copy = {
           "Mobil cihazda “Alışverişi koru” ekranındaki bilgileri onaylayın.",
           "Fiyat düştüğünde ikinci kontrolü bekleyin. İki kontrol arasında normalde 24 saat, devnet demosunda 20 saniye geçer.",
         ],
-        result: "Siparişinizin koruma durumunu web panelinde görebilirsiniz.",
+        result: "Android’deki cüzdan hesabınız ile web’deki e-posta hesabınız ayrıdır. Uygulamada koruduğunuz siparişi Alışverişler sekmesinde görebilirsiniz. Eklentiyi kullandıysanız web paneline aynı e-posta adresiyle giriş yapın.",
         link: "Demo mağazayı açın",
       },
       app: {
@@ -211,13 +210,13 @@ export const copy = {
           "Demo mağazada bir sipariş verin.",
           "Sipariş onay sayfasında “Korumaya al” düğmesine tıklayın.",
         ],
-        result: "Koruma altındaki siparişinizi web panelinde görebilirsiniz.",
+        result: "Koruduğunuz siparişi görmek için web paneline eklentide kullandığınız e-posta adresiyle giriş yapın.",
         link: "Eklenti kurulum rehberini açın",
       },
       mobile: {
         name: "Seeker ve Android",
         needs: "Node.js 20 veya üzeri, JDK 17 ve Android SDK",
-        status: "Kaynak koddan kurulum · Kararlı APK henüz yok",
+        status: "Kaynak koddan kurulum · Güncel APK yayımlanmadı",
         body: "Bir mağaza uygulamasından ürün paylaşmak için CashDiff’i kaynak koddan kurun.",
         steps: [
           "GitHub’daki CashDiff deposunu klonlayın. mobile/.env.example dosyası herkese açık Supabase URL’sini ve anon anahtarını içerir.",
@@ -232,7 +231,7 @@ export const copy = {
           "Alışveriş bilgilerini onaylayın.",
         ],
         result: "Uygulamada fiyat takibini görebilirsiniz. Girdiğiniz fiyat ile mağaza fiyatı arasındaki fark yaklaşık %2’yi aşmamalıdır.",
-        note: "GitHub’daki ön sürüm APK dosyası yalnızca test amaçlıdır.",
+        note: "Yeni APK dosyaları ileride GitHub Releases üzerinden yayımlanacak.",
         link: "Android kurulum rehberini açın",
       },
     },
@@ -287,7 +286,7 @@ export const copy = {
       items: [
         {
           q: "CashDiff’i Seeker veya başka bir Android cihazda nasıl deneyebilirim?",
-          a: "Henüz kararlı bir APK yayımlanmadı. Uygulamayı kaynak koddan kurmak ve emülatörde çalıştırmak için GitHub’daki mobil kurulum rehberini izleyebilirsiniz. GitHub’daki ön sürüm yalnızca test amaçlıdır.",
+          a: "Güncel bir APK yayımlanmadı. Uygulamayı kaynak koddan kurmak ve emülatörde çalıştırmak için GitHub’daki mobil kurulum rehberini izleyebilirsiniz. Yeni APK dosyaları ileride GitHub Releases üzerinden yayımlanacak.",
         },
         {
           q: "Android uygulamasında demo mağazayı nasıl denerim?",
@@ -303,15 +302,15 @@ export const copy = {
         },
         {
           q: "Hangi mağazalar destekleniyor?",
-          a: "CashDiff şu anda Vatan Bilgisayar, MediaMarkt ve demo mağazayı destekliyor. Trendyol, Hepsiburada ve diğer mağazalar henüz desteklenmiyor.",
+          a: "Android uygulamasında Vatan Bilgisayar, MediaMarkt ve demo mağaza alışverişlerinizi koruyabilirsiniz. Bilgisayarda Chrome eklentisi yalnızca demo mağazada koruma sağlar. Vatan, MediaMarkt ve Hepsiburada’da eklenti yalnızca ölçüm için veri kaydeder.",
         },
         {
           q: "Fiyat düştüğünde ödeme ne zaman yapılır?",
-          a: "Fiyatın alışverişten sonraki 30 gün içinde düşmesi ve normalde en az 24 saat düşük kalması gerekir. Devnet demosunda onay süresi 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. İkinci kontrol düşüşü doğruladığında CashDiff farkı cüzdanınıza test USDC olarak gönderir. Android’de ödeme bildirimi alırsınız.",
+          a: "Son 7 gün içinde yaptığınız alışverişleri ekleyebilirsiniz. Fiyatın korumayı etkinleştirdiğiniz andan itibaren 30 gün içinde düşmesi ve normalde en az 24 saat düşük kalması gerekir. Devnet demosunda onay süresi 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. İkinci kontrol düşüşü doğruladığında CashDiff farkı cüzdanınıza test USDC olarak gönderir. Firebase yapılandırması olmadan kaynak koddan kurduğunuz uygulamada bildirim alamayabilirsiniz. Ödemelerinizi İadeler sekmesinden kontrol edin.",
         },
         {
           q: "Ödeme tutarı nasıl hesaplanır?",
-          a: "Ödeme tutarı, ödediğiniz fiyat ile ilk onaylanan düşük fiyat arasındaki farktır. CashDiff bu farkı ödeme anındaki kurla test USDC’ye çevirir. Devnet’te alışveriş başına bir kez, en fazla 5 test USDC ödenir. 30 günlük süre içinde fiyat daha da düşerse ek ödeme yapılmaz.",
+          a: "İki kontrolde de fiyat, doğrulanmış alışveriş fiyatınızın altında olmalıdır. CashDiff iki fiyattan yüksek olanı alışveriş fiyatınızdan çıkarır. Böylece yalnızca iki kontrolde de görülen düşüş için ödeme alırsınız. CashDiff farkı ödeme anındaki havuz kuruyla test USDC’ye çevirir. Devnet’te alışveriş başına bir kez, en fazla 5 test USDC ödenir. 30 günlük süre içinde fiyat daha da düşerse ek ödeme yapılmaz.",
         },
         {
           q: "Mobil uygulamaya ve web paneline nasıl giriş yapabilirim?",
@@ -410,7 +409,7 @@ export const copy = {
     },
     hero: {
       title: "Price dropped? Get the diff.",
-      lead: "CashDiff tracks prices for 30 days after a purchase on your phone or computer. If the price drops and stays lower, CashDiff sends the difference to your Solana wallet in test USDC. No claim is required.",
+      lead: "CashDiff tracks the price for 30 days from the moment you activate protection. If the price drops and stays lower, CashDiff sends the difference to your Solana wallet in test USDC. No claim is required.",
       androidCta: "Seeker & Android",
       tryDemo: "Try the demo store",
       openApp: "Open the web dashboard",
@@ -432,7 +431,7 @@ export const copy = {
       rate: "Current rate",
       devnetGap: (gap: string) => `Devnet confirmation interval: ${gap} (normally 24 hours)`,
       normalGap: (gap: string) => `Confirmation interval: ${gap}`,
-      offline: "Devnet pool data is temporarily unavailable. Visit the pool page for the current rate and rules.",
+      offline: "Devnet pool data is temporarily unavailable. Retry loading live data on the pool page.",
       poolLink: "View pool",
     },
     seeker: {
@@ -452,11 +451,10 @@ export const copy = {
         },
         {
           title: "Payout notifications",
-          short: "Receive a notification when a payout reaches your wallet.",
+          short: "If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
         },
       ],
       coingeckoCredit: "Data by CoinGecko",
-      releasesLink: "GitHub releases",
     },
     teasers: {
       rules: "Review the 24-hour rule",
@@ -473,7 +471,7 @@ export const copy = {
       steps: [
         {
           title: "Share your purchase",
-          body: "On Seeker or another Android device, share the product with CashDiff from the store app. In the demo store, tap “Protect it in the CashDiff app” on the order page. On desktop, click “Protect” in the Chrome extension. CashDiff verifies the store price and records the protection on Solana.",
+          body: "On Seeker or another Android device, share the product with CashDiff from the Vatan or MediaMarkt app. In the demo store, tap “Protect it in the CashDiff app” on the order page. On desktop, use the Chrome extension’s “Protect” button in the demo store only. CashDiff verifies the store price and records the protection on Solana.",
         },
         {
           title: "CashDiff tracks the price for 30 days",
@@ -481,7 +479,7 @@ export const copy = {
         },
         {
           title: "Receive the difference in your wallet",
-          body: "CashDiff converts the difference to test USDC at the current exchange rate and sends it to your Solana wallet. The devnet limit is 5 test USDC per purchase. On Android, you also receive a notification.",
+          body: "CashDiff converts the difference to test USDC at the current exchange rate and sends it to your Solana wallet. The devnet limit is 5 test USDC per purchase. If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
         },
       ],
       chart: {
@@ -490,7 +488,7 @@ export const copy = {
         shortDip: "Brief drop, no payout",
         held: "24 hours",
         payout: "Paid",
-        start: "Purchase",
+        start: "Protection starts",
         end: "Day 30",
       },
       why: {
@@ -506,7 +504,7 @@ export const copy = {
     },
     tryIt: {
       title: "Get started with CashDiff",
-      lead: "Try the demo store first. If the price drops within 30 days and stays lower, CashDiff pays up to 5 test USDC per purchase on Solana devnet.",
+      lead: "Try the demo store first. If the price drops within 30 days of activation and stays lower, CashDiff pays up to 5 test USDC per purchase on Solana devnet.",
       needsLabel: "What you need",
       result: "What you’ll see",
       demo: {
@@ -522,7 +520,7 @@ export const copy = {
           "On mobile, confirm the details on the “Protect a purchase” screen.",
           "If the price drops, wait for the second check. Checks are normally 24 hours apart or 20 seconds apart in the devnet demo.",
         ],
-        result: "The web dashboard shows the protection status of your order.",
+        result: "Your Android wallet account and web email account are separate. For orders protected in the app, check the Purchases tab. If you used the extension, sign in to the web dashboard with the same email address.",
         link: "Open the demo store",
       },
       app: {
@@ -556,13 +554,13 @@ export const copy = {
           "Place an order in the demo store.",
           "Click “Protect” on the order confirmation page.",
         ],
-        result: "Your protected order appears in the web dashboard.",
+        result: "To see your protected order, sign in to the web dashboard with the email address you used in the extension.",
         link: "Open the extension setup guide",
       },
       mobile: {
         name: "Seeker & Android",
         needs: "Node.js 20 or later, JDK 17 and the Android SDK",
-        status: "Build from source · No stable APK yet",
+        status: "Build from source · No current APK available",
         body: "Build CashDiff from source to share products from a store app.",
         steps: [
           "Clone the CashDiff repository from GitHub. The mobile/.env.example file contains the public Supabase URL and anon key.",
@@ -577,7 +575,7 @@ export const copy = {
           "Confirm the purchase details.",
         ],
         result: "The app tracks the product’s price. The price you enter must be within about 2% of the store price.",
-        note: "The prerelease APK on GitHub is for testing only.",
+        note: "Future APK builds will be published on GitHub Releases.",
         link: "Open the Android setup guide",
       },
     },
@@ -633,7 +631,7 @@ export const copy = {
       items: [
         {
           q: "How can I try CashDiff on Seeker or another Android device?",
-          a: "A stable APK is not yet available. The mobile README on GitHub explains how to build the app from source and run it on an emulator. The prerelease on GitHub is for testing only.",
+          a: "No current APK is available. The mobile README on GitHub explains how to build the app from source and run it on an emulator. Future APK builds will be published on GitHub Releases.",
         },
         {
           q: "How do I try the demo store in the Android app?",
@@ -649,15 +647,15 @@ export const copy = {
         },
         {
           q: "Which stores does CashDiff support?",
-          a: "CashDiff currently supports Vatan Bilgisayar, MediaMarkt and the demo store. Support for Trendyol, Hepsiburada and other stores is not yet available.",
+          a: "The Android app protects purchases from Vatan Bilgisayar, MediaMarkt and the demo store. On desktop, the Chrome extension protects only demo store orders. At Vatan, MediaMarkt and Hepsiburada, the extension only records data for measurement.",
         },
         {
           q: "When will I receive a payout after a price drop?",
-          a: "The price must drop within 30 days of purchase and normally remain lower for at least 24 hours. The devnet demo uses a 20-second interval. The pool page shows the current setting. Once the second check confirms the drop, CashDiff sends test USDC to your wallet. On Android, you also receive a notification.",
+          a: "You can add purchases made in the last 7 days. The price must drop within 30 days of activating protection and normally remain lower for at least 24 hours. The devnet demo uses a 20-second interval. The pool page shows the current setting. Once the second check confirms the drop, CashDiff sends test USDC to your wallet. If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
         },
         {
           q: "How is the payout calculated?",
-          a: "CashDiff uses the difference between your purchase price and the first confirmed lower price. It converts that difference to test USDC at the rate in effect at payment. Each purchase qualifies for one payout of up to 5 test USDC on devnet. Further price drops during the 30 days do not increase the payout.",
+          a: "Both price checks must be below your verified purchase price. CashDiff subtracts the higher of the two prices from your verified purchase price, so you receive only the drop that held across both checks. It converts the difference to test USDC at the pool’s rate at payment. Each purchase qualifies for one payout of up to 5 test USDC on devnet. Further price drops during the 30 days do not increase the payout.",
         },
         {
           q: "How do I sign in to the mobile app or web dashboard?",
