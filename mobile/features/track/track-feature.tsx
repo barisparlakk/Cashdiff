@@ -7,6 +7,7 @@ import { Pill } from '@/components/pill'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
+import { PayoutCelebrationModal } from '@/features/refunds/payout-celebration'
 import { useTheme } from '@/features/theme/theme-provider'
 import { createPolicy, CreateResult, purchasedAtFor } from '@/features/track/track-api'
 import {
@@ -148,6 +149,7 @@ function TrackForm({
           resetDetails(null)
         }}
         onViewPurchases={() => router.replace('/')}
+        isDemoOrder={link.kind === 'supported' && link.store === 'demo'}
         requestId={requestId}
       />
     )
@@ -541,18 +543,22 @@ function RequestStatus({
   userId,
   requestId,
   accessToken,
+  isDemoOrder,
   onAnother,
   onViewPurchases,
 }: {
   userId: string
   requestId: string
   accessToken: string
+  /** Only a demo-store order gets the "Örnek iadeyi gör" sample. */
+  isDemoOrder: boolean
   onAnother: () => void
   onViewPurchases: () => void
 }) {
   const { colors, ui } = useTheme()
   const { data: row, isError, timedOut, checkAgain, refresh } = useTrackRequest(userId, requestId, accessToken)
   const verifying = !row || row.status === 'pending'
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   // "Tracking started": once per accepted request, never for a pending or rejected one (#127).
   const noticed = useRef<string | null>(null)
@@ -628,8 +634,19 @@ function RequestStatus({
             ) : null}
             <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
               <AppButton onPress={onViewPurchases} title={t.track.viewPurchases} />
+              {isDemoOrder ? (
+                <AppButton
+                  icon="tag"
+                  kind="secondary"
+                  onPress={() => setPreviewOpen(true)}
+                  title={t.track.previewRefund}
+                />
+              ) : null}
               <AppButton kind="secondary" onPress={onAnother} title={t.track.another} />
             </View>
+            {isDemoOrder && previewOpen ? (
+              <PayoutCelebrationModal onDismiss={() => setPreviewOpen(false)} preview />
+            ) : null}
           </>
         ) : (
           <>

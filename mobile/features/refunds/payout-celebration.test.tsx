@@ -187,4 +187,46 @@ describe('PayoutCelebrationWatcher', () => {
     expect(screen.queryByRole('button', { name: t.celebration.viewExplorer })).toBeNull()
     expect(screen.getByRole('button', { name: t.celebration.done })).toBeTruthy()
   })
+
+  it('previews an example refund with a clear disclaimer, no transaction link and no side effects', async () => {
+    const openURL = vi.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
+    const setItem = vi.spyOn(AsyncStorage, 'setItem')
+    const multiSet = vi.spyOn(AsyncStorage, 'multiSet')
+    const onDismiss = vi.fn()
+    // A rate and a payout with a tx are passed on purpose: preview mode must ignore both.
+    const screen = await renderWithProviders(
+      <PayoutCelebrationModal market={market} onDismiss={onDismiss} payout={existingPayout} preview />,
+    )
+
+    expect(screen.getByText('Örnek iade')).toBeTruthy()
+    expect(screen.getByText('Bu bir önizleme. Cüzdanına ödeme yapılmadı.')).toBeTruthy()
+    expect(screen.getByText('Fark 150,00 ₺')).toBeTruthy()
+    expect(screen.getByText('Ödedin 1.299,00 ₺ · Şimdi 1.149,00 ₺')).toBeTruthy()
+    expect(screen.getByText('Yaklaşık 2,93 test USDC')).toBeTruthy()
+    expect(screen.queryByText(/geri kazandın/)).toBeNull()
+    expect(screen.queryByText(existingPayout.title!)).toBeNull()
+    expect(screen.queryByText('Data by CoinGecko')).toBeNull()
+
+    expect(screen.queryByRole('button', { name: t.celebration.viewExplorer })).toBeNull()
+    expect(openURL).not.toHaveBeenCalled()
+    expect(mocks.haptic).not.toHaveBeenCalled()
+    expect(setItem).not.toHaveBeenCalled()
+    expect(multiSet).not.toHaveBeenCalled()
+    expect(await AsyncStorage.getAllKeys()).toEqual([])
+
+    await fireEvent.press(screen.getByRole('button', { name: t.celebration.done }))
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+    setItem.mockRestore()
+    multiSet.mockRestore()
+    openURL.mockRestore()
+  })
+
+  it('still celebrates a real payout with the haptic and the Explorer button', async () => {
+    const screen = await renderWithProviders(
+      <PayoutCelebrationModal market={market} onDismiss={vi.fn()} payout={newPayout} />,
+    )
+    expect(screen.getByRole('button', { name: t.celebration.viewExplorer })).toBeTruthy()
+    expect(screen.queryByText('Bu bir önizleme. Cüzdanına ödeme yapılmadı.')).toBeNull()
+    await waitFor(() => expect(mocks.haptic).toHaveBeenCalledTimes(1))
+  })
 })

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { act, cleanup, fireEvent, waitFor } from '@testing-library/react-native'
 import { useEffect, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -81,6 +82,11 @@ vi.mock('@/features/wallet/use-wallet-proof', () => ({
 vi.mock('@/features/push/push-feature', () => ({ signOutAndForgetPush: signOut }))
 vi.mock('@/features/genesis/seeker-badge', () => ({ SeekerBadge: () => null }))
 vi.mock('expo-router', () => ({ useRouter: () => router }))
+vi.mock('expo-haptics', () => ({
+  NotificationFeedbackType: { Success: 'success' },
+  notificationAsync: vi.fn(async () => {}),
+}))
+vi.mock('expo-notifications', () => ({}))
 vi.mock('@/features/track/tracking-notice', () => ({ notifyTrackingStarted: notice }))
 vi.mock('@/utils/clipboard', () => clipboard)
 
@@ -312,6 +318,41 @@ describe('TrackFeature', () => {
     // The "tracking started" notice, once, with the product's name.
     expect(notice).toHaveBeenCalledTimes(1)
     expect(notice).toHaveBeenCalledWith('Kulaklık')
+  }, 10_000)
+
+  it('offers the example refund after a demo-store order is protected, and opening it writes nothing', async () => {
+    const setItem = vi.spyOn(AsyncStorage, 'setItem')
+    const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    // Not while the order is still being checked.
+    expect(await screen.findByText('Siparişin kontrol ediliyor')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Örnek iadeyi gör' })).toBeNull()
+    expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Örnek iadeyi gör' }))
+    expect(screen.getByText('Bu bir önizleme. Cüzdanına ödeme yapılmadı.')).toBeTruthy()
+    expect(screen.queryByText('Solana Explorer’da gör')).toBeNull()
+    expect(setItem).not.toHaveBeenCalled()
+    // Only the create call and the status reads went out: no claim, no history write.
+    const paths = new Set(fetchMock.mock.calls.map(([url]) => new URL(url).pathname))
+    expect([...paths].sort()).toEqual(['/functions/v1/create-policy', '/rest/v1/policy_requests'])
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Tamam' }))
+    expect(screen.queryByText('Bu bir önizleme. Cüzdanına ödeme yapılmadı.')).toBeNull()
+    setItem.mockRestore()
+  }, 10_000)
+
+  it('gives a store that isn’t the demo store no example refund', async () => {
+    const screen = await renderWithProviders(
+      <TrackFeature sharedText="https://www.vatanbilgisayar.com/apple-airpods.html" />,
+    )
+    await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+    await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'VT-1')
+    await fireEvent.press(screen.getByText(/^koru$/i))
+    expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Örnek iadeyi gör' })).toBeNull()
   }, 10_000)
 
   it('never says tracking started for a rejected request and lets the user start another purchase', async () => {

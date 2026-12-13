@@ -53,6 +53,18 @@ export function reconcileSeenRefunds(opts: {
   }
 }
 
+/**
+ * The sample behind "Örnek iade": the demo headphones paid at ₺1.299,00, now ₺1.149,00, so the
+ * difference is ₺150,00 (about 2,93 test USDC), the same example the website shows. Display only:
+ * it is never a real payout, so it never reaches a queue, a seen-marker or the refunds history.
+ */
+export const PREVIEW_REFUND = {
+  paidKurus: 129_900,
+  nowKurus: 114_900,
+  diffKurus: 15_000,
+  amountUsdc: 2_930_000, // micro-USDC
+} as const
+
 /** Today's TL value of a payout in kuruş using the loaded market rate, or null when rate is unavailable. */
 export function payoutTlKurus(payout: Pick<Payout, 'amountUsdc'>, market: Market | null | undefined): number | null {
   if (!market || !Number.isFinite(market.kurus_per_usdc)) return null
