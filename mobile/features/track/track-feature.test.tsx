@@ -355,6 +355,57 @@ describe('TrackFeature', () => {
     expect(screen.queryByRole('button', { name: 'Örnek iadeyi gör' })).toBeNull()
   }, 10_000)
 
+  describe('when the link is edited while the request is still being sent', () => {
+    /** The next create-policy call stays open until `release()`, like a slow network. */
+    function delayCreate() {
+      let release = () => {}
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      fetchMock.mockImplementationOnce(async () => {
+        await gate
+        return new Response(JSON.stringify({ request_id: 'req-1', status: 'pending' }), { status: 202 })
+      })
+      return release
+    }
+
+    it('still offers the example refund for the demo-store order that was sent', async () => {
+      const release = delayCreate()
+      const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)
+      await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+      await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'CD-1042')
+      await fireEvent.press(screen.getByText(/^koru$/i))
+      await fireEvent.press(screen.getByText('Değiştir'))
+      await fireEvent.changeText(
+        screen.getByLabelText('Ürün linki'),
+        'https://www.vatanbilgisayar.com/apple-airpods.html',
+      )
+      await act(async () => release())
+
+      expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Örnek iadeyi gör' })).toBeTruthy()
+    }, 10_000)
+
+    it('still gives a store that isn’t the demo store no example refund', async () => {
+      const release = delayCreate()
+      const screen = await renderWithProviders(
+        <TrackFeature sharedText="https://www.vatanbilgisayar.com/apple-airpods.html" />,
+      )
+      await fireEvent.changeText(screen.getByLabelText('Ödediğin fiyat (₺)'), '12.999,90')
+      await fireEvent.changeText(screen.getByLabelText('Sipariş numarası'), 'VT-1')
+      await fireEvent.press(screen.getByText(/^koru$/i))
+      await fireEvent.press(screen.getByText('Değiştir'))
+      await fireEvent.changeText(
+        screen.getByLabelText('Ürün linki'),
+        'https://cashdiff-demo-store.vercel.app/p/kulaklik',
+      )
+      await act(async () => release())
+
+      expect(await screen.findByText('Korunuyor', {}, { timeout: 5_000 })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Örnek iadeyi gör' })).toBeNull()
+    }, 10_000)
+  })
+
   it('never says tracking started for a rejected request and lets the user start another purchase', async () => {
     rows = [{ status: 'rejected', reason: 'price_mismatch', observed_price: 1_500_000 }]
     const screen = await renderWithProviders(<TrackFeature sharedText={DEMO} />)

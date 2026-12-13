@@ -67,7 +67,11 @@ function TrackForm({
   // True while the inline wallet sign-in runs. The session can exist before the payout wallet is
   // saved, so the form stays locked (no edits, no Koru) until the sign-in finishes.
   const [walletBusy, setWalletBusy] = useState(false)
-  const [requestId, setRequestId] = useState<string | null>(null)
+  // The request that was sent, with whether its store is the demo store. This is captured at send
+  // time: the link field stays editable while the request is in flight, so the result screen must
+  // not read the draft's current link.
+  const [submitted, setSubmitted] = useState<{ requestId: string; isDemoOrder: boolean } | null>(null)
+  const requestId = submitted?.requestId ?? null
   const link = useMemo(() => classifyLink(linkText), [linkText])
   const [detailsUrl, setDetailsUrl] = useState(link.kind === 'supported' ? link.url : null)
   const [isPrefilled, setPrefilled] = useState(() => Boolean(detailsUrl && (orderRef || price)))
@@ -95,14 +99,17 @@ function TrackForm({
       if (!orderRef.trim()) return setFormError(t.track.needOrder)
       setFormError(null)
       setSending(true)
+      const isDemoOrder = link.store === 'demo'
       const result: CreateResult = await createPolicy(
         { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, accessToken },
         { productUrl: link.url, orderRef, priceKurus: kurus, purchasedAt: purchasedAtFor(daysAgo) },
       )
       setSending(false)
-      if (result.ok) return setRequestId(result.requestId)
+      if (result.ok) return setSubmitted({ requestId: result.requestId, isDemoOrder })
       // Our own earlier request for this order: show its status instead of an error.
-      if (result.error === 'already_requested' && result.requestId) return setRequestId(result.requestId)
+      if (result.error === 'already_requested' && result.requestId) {
+        return setSubmitted({ requestId: result.requestId, isDemoOrder })
+      }
       setFormError(t.track.errors[result.error])
     },
     [daysAgo, link, orderRef, price],
@@ -141,7 +148,7 @@ function TrackForm({
         accessToken={session.access_token}
         userId={session.user.id}
         onAnother={() => {
-          setRequestId(null)
+          setSubmitted(null)
           setFormError(null)
           setSignInAttempt(null)
           setLinkText('')
@@ -149,7 +156,7 @@ function TrackForm({
           resetDetails(null)
         }}
         onViewPurchases={() => router.replace('/')}
-        isDemoOrder={link.kind === 'supported' && link.store === 'demo'}
+        isDemoOrder={submitted?.isDemoOrder ?? false}
         requestId={requestId}
       />
     )
