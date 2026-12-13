@@ -8,6 +8,7 @@ import { AppIcon } from '@/components/app-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { Pill } from '@/components/pill'
+import { ReceiptRow } from '@/components/receipt-row'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
@@ -156,34 +157,22 @@ function RefundsHero({ count, nowKurus, totalUsdc }: { count: number; nowKurus: 
   const { colors, ui } = useTheme()
   return (
     <View style={ui.hero}>
-      <View style={ui.row}>
-        <Text style={ui.heroLabel}>{t.refunds.totalTitle}</Text>
+      <View style={ui.receipt}>
+        <ReceiptRow label={t.refunds.totalTitle} total value={formatUsdc(totalUsdc)} />
+      </View>
+      <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
         <View
           style={{
             alignItems: 'center',
             backgroundColor: colors.accentChip,
-            borderRadius: 10,
-            height: 30,
-            justifyContent: 'center',
-            width: 30,
-          }}
-        >
-          <AppIcon color={colors.accentText} name="check" size={16} />
-        </View>
-      </View>
-      <Text adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={ui.heroValue}>
-        {formatUsdc(totalUsdc)}
-      </Text>
-      <View style={{ backgroundColor: colors.accentLine, height: 1, marginVertical: 2 }} />
-      <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <View
-          style={{
-            backgroundColor: colors.accentChip,
             borderRadius: 999,
+            flexDirection: 'row',
+            gap: 4,
             paddingHorizontal: 10,
             paddingVertical: 4,
           }}
         >
+          <AppIcon color={colors.accentText} name="check" size={16} />
           <Text style={[ui.heroNote, { fontVariant: ['tabular-nums'] }]}>
             {t.refunds.confirmedCount.replace('{count}', String(count))}
           </Text>

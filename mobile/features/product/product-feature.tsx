@@ -4,6 +4,7 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'r
 import { AppButton } from '@/components/app-button'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { Pill } from '@/components/pill'
+import { ReceiptRow } from '@/components/receipt-row'
 import { t } from '@/constants/copy'
 import { brandFont } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
@@ -63,9 +64,9 @@ export function ProductFeature({ policyId }: { policyId: string }) {
           tone={p.status === 'paid' ? 'yellow' : p.status === 'active' ? 'up' : 'muted'}
         />
         <Text style={ui.h2}>{p.title ?? t.product.title}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
-          <Stat label={t.product.yourPrice} value={formatKurus(p.purchasePrice)} />
-          {latest !== null ? <Stat highlight label={t.product.todayPrice} value={formatKurus(latest)} /> : null}
+        <View style={ui.receipt}>
+          <ReceiptRow label={t.product.yourPrice} value={formatKurus(p.purchasePrice)} />
+          {latest !== null ? <ReceiptRow label={t.product.todayPrice} value={formatKurus(latest)} /> : null}
         </View>
         {p.url ? (
           <Pressable
@@ -115,34 +116,6 @@ export function ProductFeature({ policyId }: { policyId: string }) {
         {market.data ? <CoinGeckoAttribution attribution={market.data.attribution} /> : null}
       </View>
     </ScrollView>
-  )
-}
-
-function Stat({ highlight, label, value }: { highlight?: boolean; label: string; value: string }) {
-  const { colors, ui } = useTheme()
-  return (
-    <View
-      style={{
-        backgroundColor: highlight ? colors.accent : colors.surfaceSubtle,
-        borderRadius: 14,
-        flexBasis: 138,
-        flexGrow: 1,
-        gap: 4,
-        padding: 12,
-      }}
-    >
-      <Text style={{ color: highlight ? colors.accentText : colors.muted, fontSize: 12, fontWeight: '600' }}>
-        {label}
-      </Text>
-      <Text
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        numberOfLines={1}
-        style={[ui.h2, { color: highlight ? colors.accentText : colors.text }]}
-      >
-        {value}
-      </Text>
-    </View>
   )
 }
 

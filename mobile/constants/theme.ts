@@ -158,6 +158,13 @@ export function createUi(c: ThemeColors) {
       lineHeight: 44,
     },
     heroNote: { color: c.accentText, fontSize: 13, fontWeight: '600', lineHeight: 19, opacity: 0.86 },
+    receipt: {
+      backgroundColor: c.navy,
+      borderRadius: radii.receipt,
+      boxShadow: '0 10px 20px -8px rgba(11, 31, 58, 0.45)',
+      gap: 12,
+      padding: 16,
+    },
     h1: { color: c.text, fontFamily: brandFont, fontSize: 26, letterSpacing: -0.45, lineHeight: 32 },
     h2: { color: c.text, fontFamily: brandFont, fontSize: 20, letterSpacing: -0.25, lineHeight: 25 },
     h3: { color: c.text, fontFamily: brandFont, fontSize: 16, lineHeight: 21 },
