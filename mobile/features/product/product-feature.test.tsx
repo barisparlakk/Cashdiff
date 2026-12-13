@@ -220,6 +220,31 @@ describe('PurchasesFeature', () => {
     open.mockRestore()
   })
 
+  it('keeps the demo store first for a signed-in account too: populated, loading and failed', async () => {
+    const open = vi.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
+    const states = {
+      populated: ok([purchase]),
+      loading: { isPending: true, isError: false, refetch: vi.fn(async () => null) },
+      failed: failed<Purchase[]>(),
+    }
+    for (const [name, purchases] of Object.entries(states)) {
+      open.mockClear()
+      state.purchases = purchases as Q<Purchase[]>
+      const screen = await renderWithProviders(<PurchasesFeature userId="u1" />)
+      const names = screen
+        .getAllByRole('button')
+        .map((b) => b.props.accessibilityLabel as string)
+        .filter((n) => n === 'Demo mağazadan al' || n === 'Alışverişi koru')
+      expect(names, name).toEqual(['Demo mağazadan al', 'Alışverişi koru'])
+      expect(screen.getByText(/Demo siparişini tamamla/), name).toBeTruthy()
+      await fireEvent.press(screen.getByRole('button', { name: 'Demo mağazadan al' }))
+      expect(open).toHaveBeenCalledWith(DEMO_STORE_URL)
+      await fireEvent.press(screen.getByRole('button', { name: 'Alışverişi koru' }))
+      expect(router.push).toHaveBeenLastCalledWith('/track')
+    }
+    open.mockRestore()
+  })
+
   it('shows clear loading and retryable error states for signed-in purchases', async () => {
     state.purchases = { isPending: true, isError: false, refetch: vi.fn(async () => null) }
     let screen = await renderWithProviders(<PurchasesFeature userId="u1" />)
