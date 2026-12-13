@@ -42,17 +42,6 @@ export default async function About(props: LangParams) {
               </a>
             </p>
           </div>
-          <div>
-            <h2>{t.judges.team.title}</h2>
-            <ul className="home-team">
-              {t.judges.team.members.map((m) => (
-                <li key={m.name}>
-                  <b>{m.name}</b>
-                  <span>{m.role}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </section>
     </SitePage>
