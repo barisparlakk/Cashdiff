@@ -1,6 +1,15 @@
 import type { Item } from "@/lib/items";
 import { itemName, lowestPrice, payoutPrice } from "@/lib/items";
-import { DEFAULT_CAP_USDC, estimatePayout, formatDate, formatTry, formatUsdc, formatWhen } from "@/lib/money";
+import {
+  DEFAULT_CAP_USDC,
+  estimatePayout,
+  formatDate,
+  formatPrice,
+  formatUsdCents,
+  formatUsdc,
+  formatWhen,
+  kurusToUsdCents,
+} from "@/lib/money";
 import type { Drop } from "@/lib/progress";
 import { explorerUrl } from "@/lib/solana";
 import type { Lang } from "../../i18n-copy";
@@ -83,6 +92,21 @@ export function Row({
   const hasChart = !rejected && item.prices.length > 0;
   const shown: Status = item.status === "active" && item.drop ? "confirming" : item.status;
 
+  let paidText: string;
+  let basisText: string;
+  let diffText: string;
+  if (lang === "tr") {
+    paidText = formatPrice(item.purchasePrice, lang, rate);
+    basisText = formatPrice(basis, lang, rate);
+    diffText = formatPrice(diff, lang, rate);
+  } else {
+    const paidCents = kurusToUsdCents(item.purchasePrice, rate);
+    const basisCents = kurusToUsdCents(basis, rate);
+    paidText = formatUsdCents(paidCents);
+    basisText = formatUsdCents(basisCents);
+    diffText = formatUsdCents(Math.max(paidCents - basisCents, 0));
+  }
+
   return (
     <li className={`row row-${shown}`}>
       <div className="row-head">
@@ -117,17 +141,18 @@ export function Row({
             lowest={lowest}
             purchasedAt={item.purchasedAt}
             expiresAt={item.expiresAt}
+            rate={rate}
             lang={lang}
             t={t}
           />
           <dl className="row-sum">
             <div>
               <dt>{t.paid}</dt>
-              <dd>{formatTry(item.purchasePrice, lang)}</dd>
+              <dd>{paidText}</dd>
             </div>
             <div>
               <dt>{t.basis}</dt>
-              <dd>{formatTry(basis, lang)}</dd>
+              <dd>{basisText}</dd>
             </div>
             <div className={diff > 0 ? "row-diff has-diff" : "row-diff"}>
               <dt>
@@ -135,7 +160,7 @@ export function Row({
                 {diff > 0 && <span className={justPaid ? "tri tri-drop" : "tri"} aria-hidden="true" />}
               </dt>
               <dd>
-                {formatTry(diff, lang)}
+                {diffText}
                 <small>
                   {item.payout
                     ? t.paidOut(formatUsdc(item.payout.amountUsdc, lang))
@@ -155,7 +180,7 @@ export function Row({
       )}
 
       {shown === "confirming" && item.drop && (
-        <p className="row-progress">{dropNote(item.drop, lang, t)}</p>
+        <p className="row-progress">{dropNote(item.drop, rate, lang, t)}</p>
       )}
 
       {(item.policyPubkey || item.createTx) && (
@@ -182,8 +207,8 @@ export function Row({
 }
 
 /** Where a drop being confirmed stands: when we saw it, and when the payout is due. */
-function dropNote(drop: Drop, lang: Lang, t: DashCopy) {
-  const price = formatTry(drop.price, lang);
+function dropNote(drop: Drop, rate: number | undefined, lang: Lang, t: DashCopy) {
+  const price = formatPrice(drop.price, lang, rate);
   const seen = formatWhen(drop.seenAt, lang);
   if (!drop.payableAt) return t.dropSeenNoGap(price, seen);
   if (Date.now() >= Date.parse(drop.payableAt)) return t.dropHeld;

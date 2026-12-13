@@ -10,6 +10,7 @@ import { DEFAULT_CAP_USDC, estimatePayout, formatUsdc, KURUS_PER_USDC } from "@/
 import { loadRate } from "@/lib/pool";
 import { refreshDelay } from "@/lib/progress";
 import { supabase } from "@/lib/supabase";
+import { EXAMPLE, EXAMPLE_USD_TRY, exampleRateLabel, exampleReceipt } from "../../home-config";
 import { switchLang, type Lang } from "../../i18n-copy";
 import { pageTitle } from "../../seo";
 import AppNav, { SkipLink } from "../../AppNav";
@@ -27,10 +28,6 @@ import { useExtensionHandoff } from "./useExtensionHandoff";
 
 const LANGS: Lang[] = ["tr", "en"];
 const AskCashDiff = dynamic(() => import("./AskCashDiff"), { ssr: false });
-
-// Shown before sign-in, and while there's nothing protected yet: a ₺1.299 pair of
-// headphones that dropped to ₺1.149.
-const EXAMPLE = { paid: 129_900, lowest: 114_900 };
 
 export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: Lang; voiceEnabled: boolean }) {
   const [lang, setLang] = useState<Lang>(initialLang);
@@ -63,11 +60,12 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
   // The hero sum covers purchases that are (or were) protected.
   const counted = (items ?? []).filter((i) => i.status === "active" || i.status === "paid");
   const showExample = !session || counted.length === 0;
+  const receiptRate = showExample && lang === "en" ? Math.round(EXAMPLE_USD_TRY * 100) : rate;
   const sum = showExample
     ? {
         paid: EXAMPLE.paid,
-        lowest: EXAMPLE.lowest,
-        payout: estimatePayout(EXAMPLE.paid - EXAMPLE.lowest, DEFAULT_CAP_USDC, rate),
+        lowest: EXAMPLE.qualifying,
+        payout: exampleReceipt(lang, rate).payout,
       }
     : counted.reduce(
         (acc, i) => {
@@ -141,7 +139,9 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
               lowest={sum.lowest}
               payout={sum.payout}
               paidOut={paidOut}
+              rate={receiptRate}
               caption={showExample ? t.example : t.across(counted.length)}
+              note={showExample ? t.exampleRate(exampleRateLabel()) : t.rateNote}
               lang={lang}
               t={t}
             />

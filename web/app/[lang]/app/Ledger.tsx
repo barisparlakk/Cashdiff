@@ -1,4 +1,4 @@
-import { formatTry, formatUsdc } from "@/lib/money";
+import { formatPrice, formatUsdCents, formatUsdc, kurusToUsdCents, KURUS_PER_USDC } from "@/lib/money";
 import type { Lang } from "../../i18n-copy";
 import type { DashCopy } from "./copy";
 
@@ -12,7 +12,9 @@ export default function Ledger({
   lowest,
   payout,
   paidOut = 0,
+  rate = KURUS_PER_USDC,
   caption,
+  note,
   lang,
   t,
 }: {
@@ -20,17 +22,34 @@ export default function Ledger({
   lowest: number; // kuruş: the payout price, summed
   payout: number; // micro-USDC, estimated for what isn't paid yet
   paidOut?: number; // micro-USDC already paid
+  rate?: number; // kuruş per USDC for English USD display
   caption: string;
+  note?: string | null;
   lang: Lang;
   t: DashCopy;
 }) {
-  const diff = Math.max(paid - lowest, 0);
+  // On EN, subtract the rounded cents so the three dollar lines add up exactly.
+  let paidText: string;
+  let lowestText: string;
+  let diffText: string;
+  if (lang === "tr") {
+    paidText = formatPrice(paid, lang, rate);
+    lowestText = formatPrice(lowest, lang, rate);
+    diffText = formatPrice(Math.max(paid - lowest, 0), lang, rate);
+  } else {
+    const paidCents = kurusToUsdCents(paid, rate);
+    const lowestCents = kurusToUsdCents(lowest, rate);
+    paidText = formatUsdCents(paidCents);
+    lowestText = formatUsdCents(lowestCents);
+    diffText = formatUsdCents(Math.max(paidCents - lowestCents, 0));
+  }
+
   return (
     <figure className="ledger">
       <dl>
         <div className="ledger-row">
           <dt>{t.paid}</dt>
-          <dd>{formatTry(paid, lang)}</dd>
+          <dd>{paidText}</dd>
         </div>
         <div className="ledger-row">
           <dt>{t.basis}</dt>
@@ -38,7 +57,7 @@ export default function Ledger({
             <span className="ledger-op" aria-hidden="true">
               −
             </span>
-            {formatTry(lowest, lang)}
+            {lowestText}
           </dd>
         </div>
         <div className="ledger-row ledger-total">
@@ -46,7 +65,7 @@ export default function Ledger({
             {t.diff}
             <span className="tri" aria-hidden="true" />
           </dt>
-          <dd>{formatTry(diff, lang)}</dd>
+          <dd>{diffText}</dd>
         </div>
       </dl>
       <figcaption>
@@ -57,6 +76,7 @@ export default function Ledger({
           </span>
         )}
         <span>{caption}</span>
+        {note && <span>{note}</span>}
       </figcaption>
     </figure>
   );
