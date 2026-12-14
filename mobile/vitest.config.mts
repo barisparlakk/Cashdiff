@@ -25,5 +25,7 @@ export default defineConfig({
       reporter: ['text', 'lcov'],
     },
     include: ['**/*.test.{ts,tsx}'],
+    // The tests read the Turkish copy, whatever language the machine running them is set to.
+    env: { EXPO_PUBLIC_APP_LANG: 'tr' },
   },
 })
