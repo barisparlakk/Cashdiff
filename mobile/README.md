@@ -13,11 +13,11 @@ It started from the official Solana Mobile template `expo-kit-minimal` (`npx sol
 
 Install [the latest APK from GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases/latest), or build from source following [Run it on an emulator](#run-it-on-an-emulator): with the phone connected over USB, `npm run android` installs on it instead of the emulator. This demo uses test USDC on Solana devnet.
 
-1. On the **Alışverişler** (Purchases) tab, tap **Demo mağazadan al** (Buy from the demo store) and complete a simulated order. No real payment is needed.
-2. On the order confirmation page, tap **CashDiff uygulamasında koru** (Protect it in the CashDiff app). Check the product, paid price and order number in CashDiff.
-3. Tap **Koru** (Protect). If prompted, sign in with a compatible Solana wallet. In Phantom, enable Testnet mode under Settings → Developer Settings. An unchanged order continues after wallet sign-in.
-4. Wait for **Korunuyor** (Protected). A pending request is still being checked.
-5. About a minute later the demo store lowers that product's price by itself (jury mode, [`agent/src/jury.ts`](../agent/src/jury.ts)). After two price checks at least 20 seconds apart, the refund is paid: a push arrives, and **İadeler** (Refunds) shows the test USDC and the transaction link.
+1. On the **Purchases** (Alışverişler) tab, tap **Buy from the demo store** (Demo mağazadan al) and complete a simulated order. No real payment is needed.
+2. On the order confirmation page, tap **Protect it in the CashDiff app** (CashDiff uygulamasında koru). Check the product, paid price and order number in CashDiff.
+3. Tap **Protect** (Koru). If prompted, sign in with a compatible Solana wallet. In Phantom, enable Testnet mode under Settings → Developer Settings. An unchanged order continues after wallet sign-in.
+4. Wait for **Protected** (Korunuyor). A pending request is still being checked.
+5. About a minute later the demo store lowers that product's price by itself (jury mode, [`agent/src/jury.ts`](../agent/src/jury.ts)). After two price checks at least 20 seconds apart, the refund is paid: a push arrives, and **Refunds** (İadeler) shows the test USDC and the transaction link.
 
 ## What we built since Dec 1
 
