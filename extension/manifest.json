@@ -23,7 +23,7 @@
     }
   ],
   "externally_connectable": {
-    "matches": ["https://cashdiff.com/*", "https://www.cashdiff.com/*", "http://localhost:3000/*"]
+    "matches": ["https://cashdiff.com/*", "https://www.cashdiff.com/*"]
   },
   "web_accessible_resources": [
     {
