@@ -2,8 +2,10 @@
 // chrome.runtime.sendMessage, either for a one-time code to sign itself in, or to sign the
 // extension in with a code it minted. Each side keeps its own session; nothing is shared.
 // Only our site may ask: the manifest's externally_connectable lists it, and we check again here.
+// No localhost: any program serving localhost:3000 on the user's machine could otherwise ask for a
+// sign-in code and take over the account. For local dashboard work, add it to both lists by hand.
 
-export const HANDOFF_ORIGINS = ['https://cashdiff.com', 'https://www.cashdiff.com', 'http://localhost:3000'];
+export const HANDOFF_ORIGINS = ['https://cashdiff.com', 'https://www.cashdiff.com'];
 
 const CODE = /^\d{6,10}$/;
 
