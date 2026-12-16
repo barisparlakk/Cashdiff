@@ -1,7 +1,7 @@
 import { Linking, Pressable, Text } from 'react-native'
 import { useTheme } from '@/features/theme/theme-provider'
 
-/** "Data by CoinGecko", linked, on every view that shows its numbers (CoinGecko's attribution guide). */
+/** "Data provided by CoinGecko", linked, on every view that shows its numbers (CoinGecko's attribution guide). */
 export function CoinGeckoAttribution({ attribution }: { attribution: { text: string; url: string } }) {
   const { ui } = useTheme()
   return (

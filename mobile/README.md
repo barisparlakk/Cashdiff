@@ -68,7 +68,7 @@ CoinGecko answers the question a Turkish shopper actually has: **"did the price 
 2. **Refunds screen: "what your refund is really worth"** ([`features/refunds/`](features/refunds/)).
    - For each USDC refund, it shows the refund in lira on the day it was paid, next to the same USDC in lira today.
    - The difference is what you kept by holding dollars instead of lira.
-3. **Credit.** Every view that shows CoinGecko numbers carries "Data by CoinGecko", linked to the coin page ([`components/coingecko-attribution.tsx`](components/coingecko-attribution.tsx)), as CoinGecko's attribution guide asks.
+3. **Credit.** Every view that shows CoinGecko numbers carries "Data provided by CoinGecko", linked to the coin page ([`components/coingecko-attribution.tsx`](components/coingecko-attribution.tsx)), as CoinGecko's attribution guide asks.
 
 All the money math uses whole numbers: kuruş per USDC and micro-USDC, the same formula the on-chain payout uses.
 
@@ -142,7 +142,7 @@ The pure rules (sign-in request, answer check, what to show) are in [`wallet-log
 
 ## Before sign-in
 
-The Purchases tab shows what CashDiff watches ([`watched-feature.tsx`](features/product/watched-feature.tsx)), even before sign-in. It lists real-store products from the public `watched_products` view, with each price's change over the last 30 days in lira and in dollars, and "Data by CoinGecko". A signed-in user with no purchases yet sees the same list.
+The Purchases tab shows what CashDiff watches ([`watched-feature.tsx`](features/product/watched-feature.tsx)), even before sign-in. It lists real-store products from the public `watched_products` view, with each price's change over the last 30 days in lira and in dollars, and "Data provided by CoinGecko". A signed-in user with no purchases yet sees the same list.
 
 ## Refunds
 
@@ -152,7 +152,7 @@ The Refunds tab ([`app/(tabs)/refunds.tsx`](<app/(tabs)/refunds.tsx>)) uses the 
 - **Refunds.** Confirmed `claims` (RLS returns only the user's own) with the product title and an explorer link.
 - **What a refund is worth** (INTERFACES §15).
   - It compares the refund in lira on the UTC day it was paid with the same USDC in lira today.
-  - Rates come from the `market` function, and the card shows "Data by CoinGecko".
+  - Rates come from the `market` function, and the card shows "Data provided by CoinGecko".
   - If the rate can't be read, the refunds still show.
 - **Refresh.** Refunds are read again every 30 s, when you come back to the tab, and when you pull down, so a refund shows up even without push. The balance isn't polled, because the public devnet RPC rate-limits.
 

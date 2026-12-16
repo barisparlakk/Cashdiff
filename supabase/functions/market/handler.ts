@@ -30,7 +30,7 @@ export const CACHE_MS = 5 * 60 * 1000;
 export const DEFAULT_DAYS = 30;
 export const MAX_DAYS = 365;
 const TIMEOUT_MS = 8_000;
-const ATTRIBUTION = { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' };
+const ATTRIBUTION = { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' };
 
 export const CORS = {
   'Access-Control-Allow-Origin': '*',

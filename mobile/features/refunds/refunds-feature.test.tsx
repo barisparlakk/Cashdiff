@@ -34,7 +34,7 @@ const market: Market = {
     { day: '2026-12-01', kurus_per_usdc: 5000 },
     { day: '2026-12-07', kurus_per_usdc: 5100 },
   ],
-  attribution: { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
+  attribution: { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
 }
 const payout: Payout = {
   policyId: 'p1',
@@ -70,7 +70,7 @@ describe('RefundsFeature', () => {
     expect(screen.getAllByText('500,00 ₺').length).toBeGreaterThan(0)
     expect(screen.getAllByText('510,00 ₺').length).toBeGreaterThan(0)
     expect(screen.getAllByText('USDC sayesinde 10,00 ₺ daha fazla').length).toBe(2) // total and row
-    expect(screen.getByRole('link', { name: 'Data by CoinGecko' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Data provided by CoinGecko' })).toBeTruthy()
   })
 
   it('says when keeping lira would have been better', async () => {
@@ -84,7 +84,7 @@ describe('RefundsFeature', () => {
     const screen = await renderWithProviders(<RefundsFeature userId="u1" />)
     expect(screen.getByText('Kablosuz Kulaklık')).toBeTruthy()
     expect(screen.getByText(/Kur verisi şu an alınamadı/)).toBeTruthy()
-    expect(screen.queryByText('Data by CoinGecko')).toBeNull()
+    expect(screen.queryByText('Data provided by CoinGecko')).toBeNull()
   })
 
   it('shows the empty state and asks for a wallet when none is linked', async () => {

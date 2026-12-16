@@ -62,7 +62,7 @@ const market: Market = {
     { day: '2026-11-07', kurus_per_usdc: 4000 },
     { day: '2026-12-07', kurus_per_usdc: 4500 },
   ],
-  attribution: { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
+  attribution: { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
 }
 const observations: Observation[] = [
   { price: 40_000, observed_at: '2026-11-07T12:00:00Z' },
@@ -82,7 +82,7 @@ describe('ProductFeature', () => {
     expect(screen.getByText('Fiyat aslında artmadı, lira düştü.')).toBeTruthy()
     expect(screen.getByText('+12,5%')).toBeTruthy()
     expect(screen.getByText('0,0%')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Data by CoinGecko' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Data provided by CoinGecko' })).toBeTruthy()
   })
 
   it('waits for a second day of prices before drawing', async () => {
@@ -96,7 +96,7 @@ describe('ProductFeature', () => {
     const screen = await renderWithProviders(<ProductFeature policyId="pol-1" />)
     expect(screen.getByText(/Kur verisi şu an alınamadı/)).toBeTruthy()
     expect(screen.getByText('450,00 ₺')).toBeTruthy()
-    expect(screen.queryByText('Data by CoinGecko')).toBeNull()
+    expect(screen.queryByText('Data provided by CoinGecko')).toBeNull()
   })
 
   it('says when the purchase isn’t the user’s', async () => {
@@ -120,7 +120,7 @@ describe('PurchasesFeature', () => {
     // 1.93 USDC * 45 TL = 86,85 ₺
     expect(screen.getByText('86,85 ₺')).toBeTruthy()
     expect(screen.getByText('1,93 USDC · 1 iade · 0 ürün korunuyor')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Data by CoinGecko' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Data provided by CoinGecko' })).toBeTruthy()
     expect(screen.getByText('İade ödendi')).toBeTruthy()
     expect(screen.getByText('1,93 USDC iade')).toBeTruthy()
     expect(screen.getByText('06.01.2027 tarihine kadar')).toBeTruthy()
@@ -142,7 +142,7 @@ describe('PurchasesFeature', () => {
     expect(screen.getByText('1,93 USDC')).toBeTruthy()
     expect(screen.getByText('1 iade · 1 ürün korunuyor')).toBeTruthy()
     expect(screen.getByText('12 gün kaldı')).toBeTruthy()
-    expect(screen.queryByText('Data by CoinGecko')).toBeNull()
+    expect(screen.queryByText('Data provided by CoinGecko')).toBeNull()
   })
 
   it('gives guest Home a concise intro, Protect and demo buttons, and wallet sign-in', async () => {
@@ -188,7 +188,7 @@ describe('PurchasesFeature', () => {
     expect(screen.getByText('TL’de +12,5%')).toBeTruthy()
     expect(screen.getByText('Dolarda 0,0%')).toBeTruthy()
     expect(screen.getByText('Fiyat aslında artmadı, lira düştü.')).toBeTruthy()
-    expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
+    expect(screen.getByText('Data provided by CoinGecko')).toBeTruthy()
   })
 
   it('leaves the watched list out when the rates can’t be read', async () => {
