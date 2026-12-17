@@ -51,7 +51,10 @@ export async function readMarket(days: number, deps: MarketDeps): Promise<Market
   const body = (await res.json()) as Market
   if (!Number.isFinite(body?.kurus_per_usdc) || !Array.isArray(body.history)) throw new Error('market shape')
   // Only the known credit link should be able to launch a browser from the market response.
-  return { ...body, attribution: { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' } }
+  return {
+    ...body,
+    attribution: { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
+  }
 }
 
 /** A devnet explorer link for a payout transaction. */

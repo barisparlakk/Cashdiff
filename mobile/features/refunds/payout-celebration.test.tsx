@@ -43,7 +43,7 @@ const market: Market = {
   kurus_per_usdc: 5100,
   at: '2026-12-08T12:00:00.000Z',
   history: [{ day: '2026-12-08', kurus_per_usdc: 5100 }],
-  attribution: { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
+  attribution: { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
 }
 
 const existingPayout: Payout = {
@@ -94,7 +94,7 @@ describe('PayoutCelebrationWatcher', () => {
       // 10 USDC * 5100 kuruş/USDC = 510,00 ₺
       await waitFor(() => expect(screen.getByText('510,00 ₺ geri kazandın')).toBeTruthy())
       expect(screen.getByText('10,00 USDC')).toBeTruthy()
-      expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
+      expect(screen.getByText('Data provided by CoinGecko')).toBeTruthy()
       expect(screen.getByText('Kablosuz Kulaklık')).toBeTruthy()
       expect(mocks.haptic).toHaveBeenCalledWith('success')
 
@@ -205,7 +205,7 @@ describe('PayoutCelebrationWatcher', () => {
     expect(screen.getByText('Yaklaşık 2,93 test USDC')).toBeTruthy()
     expect(screen.queryByText(/geri kazandın/)).toBeNull()
     expect(screen.queryByText(existingPayout.title!)).toBeNull()
-    expect(screen.queryByText('Data by CoinGecko')).toBeNull()
+    expect(screen.queryByText('Data provided by CoinGecko')).toBeNull()
 
     expect(screen.queryByRole('button', { name: t.celebration.viewExplorer })).toBeNull()
     expect(openURL).not.toHaveBeenCalled()

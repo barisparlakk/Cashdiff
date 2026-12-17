@@ -454,7 +454,7 @@ export const copy = {
           short: "If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
         },
       ],
-      coingeckoCredit: "Data by CoinGecko",
+      coingeckoCredit: "Data provided by CoinGecko",
     },
     teasers: {
       rules: "Review the 24-hour rule",
@@ -712,7 +712,7 @@ export const copy = {
     },
     footer: {
       made: "Price-drop protection on Solana devnet. Best App Overall on Solana at Dev3pack, November 2026.",
-      coingecko: "Data by CoinGecko",
+      coingecko: "Data provided by CoinGecko",
       app: "Web dashboard",
       pool: "Pool",
       github: "GitHub",

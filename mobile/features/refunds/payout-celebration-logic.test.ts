@@ -29,7 +29,7 @@ const market: Market = {
   kurus_per_usdc: 5100,
   at: '2026-12-08T12:00:00Z',
   history: [{ day: '2026-12-08', kurus_per_usdc: 5100 }],
-  attribution: { text: 'Data by CoinGecko', url: 'https://www.coingecko.com' },
+  attribution: { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com' },
 }
 
 describe('payout-celebration-logic', () => {

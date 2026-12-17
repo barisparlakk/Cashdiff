@@ -44,7 +44,7 @@ test('rate now and per day in kuruş per USDC, with CoinGecko attribution', asyn
       { day: '2026-12-05', kurus_per_usdc: 5061 },
       { day: '2026-12-06', kurus_per_usdc: 5095 }, // today = the current price
     ],
-    attribution: { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
+    attribution: { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
   });
 });
 

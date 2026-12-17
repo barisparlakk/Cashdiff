@@ -22,7 +22,7 @@ const market: Market = {
     { day: '2026-12-04', kurus_per_usdc: 5050 },
     { day: '2026-12-07', kurus_per_usdc: 5100 },
   ],
-  attribution: { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
+  attribution: { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com/en/coins/usd-coin' },
 }
 
 describe('utcDay', () => {

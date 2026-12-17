@@ -389,7 +389,7 @@ Shown on the Purchases tab before sign-in, and while a signed-in user has no pur
 - **One row per real-store product** (`vatan`, `mediamarkt`, `amazon`; demo products are left out because their price is the admin slider's): `id, store, title, url, first_at, first_price, last_at, last_price`. The first read is the oldest in the last 30 days and the last is the newest; prices are kuruş.
 - **Only products still being read** (a read in the last 3 days) **with reads on at least two days.** LLM reads are left out (§4).
 - `security_invoker`, so it adds no access: products and price reads are public already (§6). Read with the anon key.
-- **The app** converts both prices to micro-USDC with that day's rate from `market` (same formula as below) and shows the change in lira and in dollars, biggest lira rise first, with "Data by CoinGecko".
+- **The app** converts both prices to micro-USDC with that day's rate from `market` (same formula as below) and shows the change in lira and in dollars, biggest lira rise first, with "Data provided by CoinGecko".
 
 ### Market data: `GET /functions/v1/market` (Barış)
 
@@ -403,7 +403,7 @@ Response `200`:
   "kurus_per_usdc": 5095,
   "at": "2026-12-06T13:00:00.000Z",
   "history": [{ "day": "2026-11-06", "kurus_per_usdc": 5032 }, …],
-  "attribution": { "text": "Data by CoinGecko", "url": "https://www.coingecko.com/en/coins/usd-coin" }
+  "attribution": { "text": "Data provided by CoinGecko", "url": "https://www.coingecko.com/en/coins/usd-coin" }
 }
 ```
 
