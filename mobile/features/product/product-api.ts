@@ -83,21 +83,45 @@ export async function readPurchase(db: SupabaseClient, userId: string, policyId:
   return data ? toPurchase(data as unknown as PolicyRow) : null
 }
 
-/** At most this many reads; enough for a year of daily prices even when a store changes price often. */
-export const MAX_OBSERVATIONS = 1000
+/** How many UTC days of prices the Product screen reads, today included. */
+export const CHART_DAYS = 31
 
-/** The product's price reads, oldest first (the newest MAX_OBSERVATIONS). */
-export async function readObservations(db: SupabaseClient, productId: string): Promise<Observation[]> {
-  const { data, error } = await db
-    .from('price_observations')
-    .select('price, observed_at')
-    .eq('product_id', productId)
-    .order('observed_at', { ascending: false })
-    .limit(MAX_OBSERVATIONS)
-  if (error) throw new Error(error.message)
-  return (data as { price: number | string; observed_at: string }[])
-    .map((o) => ({ price: Number(o.price), observed_at: o.observed_at }))
-    .reverse()
+/**
+ * The product's price, one read per UTC day (the day's last read), oldest first, for the last
+ * CHART_DAYS days. One small query per day: the agent reads a demo product every few seconds, so
+ * "the newest N reads" covers only the last few hours and the chart never had two days to compare.
+ */
+export async function readObservations(
+  db: SupabaseClient,
+  productId: string,
+  now = new Date(),
+): Promise<Observation[]> {
+  const reads = await Promise.all(
+    chartDays(now, CHART_DAYS).map(async ({ from, to }) => {
+      const { data, error } = await db
+        .from('price_observations')
+        .select('price, observed_at')
+        .eq('product_id', productId)
+        .gte('observed_at', from)
+        .lt('observed_at', to)
+        .order('observed_at', { ascending: false })
+        .limit(1)
+      if (error) throw new Error(error.message)
+      return (data as { price: number | string; observed_at: string }[])[0] ?? null
+    }),
+  )
+  return reads.flatMap((o) => (o ? [{ price: Number(o.price), observed_at: o.observed_at }] : []))
+}
+
+/** The last `count` UTC days up to `now`, oldest first, each as [from, to) in ISO time. */
+export function chartDays(now: Date, count: number): { from: string; to: string }[] {
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  const days: { from: string; to: string }[] = []
+  for (let i = count - 1; i >= 0; i--) {
+    const start = today - i * 86_400_000
+    days.push({ from: new Date(start).toISOString(), to: new Date(start + 86_400_000).toISOString() })
+  }
+  return days
 }
 
 /** Real-store products CashDiff reads, with their first and last price of the last 30 days. */
