@@ -194,4 +194,4 @@ dateTable(policyStores, 14);
 table('Vatan + MediaMarkt, uncertain products excluded', clean, true);
 for (const store of ['vatan', 'mediamarkt']) table(`${store} only (suspects excluded)`, clean.filter((p) => p.store === store));
 const amazon = products.filter((p) => p.store === 'amazon');
-console.log(`\nAmazon: ${amazon.length} products, ${amazon.reduce((a, p) => a + p.reads.length, 0)} deterministic reads (selector since Nov 18); too little data for horizons.`);
+console.log(`\nAmazon: ${amazon.length} products, ${amazon.reduce((a, p) => a + p.reads.length, 0)} deterministic reads (selector since Nov 18). Left out of the tables above: only Vatan and MediaMarkt are real payout stores, so an Amazon purchase can't be protected.`);
