@@ -242,13 +242,13 @@ export const copy = {
       title: "Fiyat ve ödeme verileri",
       dataTitle: "Mağaza fiyatlarının analizi",
       facts: [
-        ["İlk 3 günde fiyat düşüşü görülen alışverişler", "%23"],
-        ["Bir günde sona eren fiyat düşüşleri", "yaklaşık yarısı"],
-        ["Ödeme koşullarını karşılayan alışverişler", "%4–5"],
-        ["Alışveriş başına ödeme maliyeti", "fiyatın %0,06–0,10’u"],
+        ["İlk 3 günde ödeme alan alışverişler", "%6"],
+        ["30 gün içinde ödeme alan alışverişler", "%43"],
+        ["30 günlük ödeme maliyeti (5 USDC üst sınırıyla)", "fiyatın %0,52’si"],
+        ["Üst sınırın karşıladığı fiyat düşüşü", "yaklaşık %9"],
       ],
       dataNote:
-        "Vatan ve MediaMarkt’ta 79 ürünün 14–20 Kasım arasındaki yaklaşık 6 günlük fiyat verilerini inceledik. Ödeme kurallarını bu verilerle oluşturduğumuz örnek alışverişlere uyguladık. Sonuçlar 3 günlük izleme dönemine aittir ve 30 günlük dönem için alt sınır niteliğindedir.",
+        "Vatan ve MediaMarkt’ta 86 ürünün 14 Kasım–22 Aralık arasındaki fiyatlarını inceledik ve ödeme kurallarını örnek alışverişlere uyguladık. 30 günlük sonuçlar yalnızca 14–22 Kasım arasında yapılan alışverişleri kapsadığı için Black Friday dönemini de içerir. Ürün sepetini elle seçtik; çoğunluğu elektronik ürünler. Üst sınır olmasaydı maliyet fiyatın yaklaşık %3,3’ü olurdu; bu, varsaydığımız %1–3 komisyonun üzerindedir.",
       liveTitle: "Güncel havuz verileri",
       live: {
         reserves: "Rezerv",
@@ -274,7 +274,7 @@ export const copy = {
       title: "CashDiff hakkında",
       model: {
         title: "İş modeli",
-        body: "CashDiff alışveriş yapanlar için ücretsizdir. Planlanan modelde mağazalar, CashDiff bağlantısı üzerinden yapılan satışlar için komisyon öder. Bu komisyonlar havuza aktarılır ve fiyat farkı ödemelerini karşılar. Ölçtüğümüz ortalama ödeme maliyeti satış fiyatının yaklaşık binde biridir. Şu anda komisyonlar yalnızca devnet’te simüle edilmektedir.",
+        body: "CashDiff alışveriş yapanlar için ücretsizdir. Planlanan modelde mağazalar, CashDiff bağlantısı üzerinden yapılan satışlar için komisyon öder. Bu komisyonlar havuza aktarılır ve fiyat farkı ödemelerini karşılar. 30 günlük fiyat analizimizde, 5 test USDC üst sınırıyla ortalama ödeme maliyeti satış fiyatının yaklaşık %0,5’i oldu. Şu anda komisyonlar yalnızca devnet’te simüle edilmektedir.",
         pilot: "Mağazanızda pilot uygulama başlatmak için bizimle iletişime geçin.",
       },
       solana: {
@@ -588,13 +588,13 @@ export const copy = {
       title: "Price and payout data",
       dataTitle: "Store price analysis",
       facts: [
-        ["Purchases with a price drop within 3 days", "23%"],
-        ["Drops reversed within a day", "about half"],
-        ["Purchases qualifying for a payout", "4–5%"],
-        ["Payout cost per purchase", "0.06–0.10% of the price"],
+        ["Purchases paid within 3 days", "6%"],
+        ["Purchases paid within 30 days", "43%"],
+        ["30-day payout cost (5 USDC cap)", "0.52% of the price"],
+        ["Share of the price drop the cap covers", "about 9%"],
       ],
       dataNote:
-        "We applied CashDiff’s payout rules to simulated purchases using about 6 days of price data for 79 products at Vatan and MediaMarkt from 14 to 20 November. These results cover a 3-day tracking period and provide lower bounds for the 30-day period.",
+        "We applied CashDiff’s payout rules to simulated purchases, using prices for 86 products at Vatan and MediaMarkt from 14 November to 22 December. The 30-day results cover only purchases made 14–22 November, so they include Black Friday. The basket is hand-picked and mostly electronics. Without the cap, the cost would be about 3.3% of the price, above the 1–3% commission we assume.",
       liveTitle: "Current pool data",
       live: {
         reserves: "Reserves",
@@ -621,7 +621,7 @@ export const copy = {
       title: "About CashDiff",
       model: {
         title: "Business model",
-        body: "CashDiff is free for shoppers. Under the proposed model, stores would pay a commission on sales through CashDiff links. These commissions would fund the pool that covers price differences. Our analysis puts the average payout cost at about 0.1% of the purchase price. CashDiff currently simulates commissions on devnet.",
+        body: "CashDiff is free for shoppers. Under the proposed model, stores would pay a commission on sales through CashDiff links. These commissions would fund the pool that covers price differences. With the 5 test USDC cap, our 30-day price analysis puts the average payout cost at about 0.5% of the purchase price. CashDiff currently simulates commissions on devnet.",
         pilot: "Contact us to discuss a pilot for your store.",
       },
       solana: {
