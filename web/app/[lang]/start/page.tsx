@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { demoStoreUrl } from "../app/copy";
-import { EXTENSION_URL, MOBILE_README_URL } from "../../home-config";
+import { APK_URL, EXTENSION_URL, MOBILE_README_URL } from "../../home-config";
 import { getLang, type LangParams } from "../../i18n";
 import { copy } from "../../i18n-copy";
 import { pageMetadata } from "../../seo";
@@ -38,6 +38,7 @@ export default async function GetStarted(props: LangParams) {
               <p><strong>{t.tryIt.result}</strong> {guide.result}</p>
               {"note" in guide && <p className="home-note">{guide.note}</p>}
               <div className="home-lines-actions">
+                {"apk" in guide && <a href={APK_URL} target="_blank" rel="noreferrer">{guide.apk}</a>}
                 {href === "/app" ? (
                   <Link href={href}>{guide.link}</Link>
                 ) : (
