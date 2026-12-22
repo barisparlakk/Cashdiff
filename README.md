@@ -35,7 +35,7 @@ A native Android app, built from the official Solana Mobile template since 6 Dec
 | [![CashDiff landing page](docs/images/landing.png)](https://www.cashdiff.com) | [![Dashboard with a paid-out purchase](docs/images/dashboard.png)](https://www.cashdiff.com/app) | [![Pool page read live from devnet](docs/images/pool.png)](https://www.cashdiff.com/pool) |
 | "Price dropped? Get the diff." | Protected purchases, price charts and payouts | Reserves, rules and payouts, read live from devnet |
 
-We simulated purchases using prices for 79 products at Vatan and MediaMarkt. Prices fell within three days for **23% of simulated purchases**. About half of those price drops reversed within a day. Under the 24-hour rule, **4–5%** of purchases qualified for a payout, with an average payout cost of **0.06–0.10% of the purchase price**. See the [price analysis](docs/DROP_ANALYSIS.md) for the method and limitations.
+We simulated purchases using prices collected at Vatan and MediaMarkt from 14 November to 22 December, replayed through the agent's own payout rules. Within 30 days, about **43% of purchases** (95% interval 34–53%, across 80 products) qualified for a payout under the 24-hour rule. With the 5 USDC cap this costs **0.52% of the purchase price** (0.38–0.72%) but covers only about **9% of the price drop**; without the cap it would cost **3.27%** (2.44–4.41%), above the 1–3% commission we assume. The 30-day figure rests on purchases made 14–22 November, so it includes Black Friday; see the [price analysis](docs/DROP_ANALYSIS.md) for the method and limitations.
 
 Under the proposed business model, store commissions on sales through CashDiff links would fund payouts. Commissions are currently simulated on devnet.
 
@@ -61,7 +61,7 @@ Under the proposed business model, store commissions on sales through CashDiff l
 
 ## Building in public
 
-- **Real store data, not a mockup.** Since Nov 14 the collector has read real product pages three times a day: **3,673 price reads of 96 products** at Vatan, MediaMarkt and Amazon (as of Nov 29). The drop numbers above come from the first pass on the 79-product Vatan and MediaMarkt basket ([`docs/DROP_ANALYSIS.md`](docs/DROP_ANALYSIS.md)).
+- **Real store data, not a mockup.** Since Nov 14 the collector has read real product pages three times a day: **3,673 price reads of 96 products** at Vatan, MediaMarkt and Amazon (as of Nov 29). The drop numbers above come from the 22 December run on the 86-product Vatan and MediaMarkt basket ([`docs/DROP_ANALYSIS.md`](docs/DROP_ANALYSIS.md)).
 - **End to end on devnet.** Policies, attestations and payouts are on-chain and public: see the [program on Solana Explorer](https://explorer.solana.com/address/F4hYmbfuoiiu7JHu5Tn7E3EZyeqUbnFianqK92rRosJb?cluster=devnet) and the live [pool page](https://www.cashdiff.com/pool).
 - **Built in the open.** This repo is public with its full history: [170+ commits](https://github.com/barisparlakk/Cashdiff/commits/main) and [65+ merged pull requests](https://github.com/barisparlakk/Cashdiff/pulls?q=is%3Apr+is%3Amerged) since Nov 14, each skimmed by the other teammate.
 - **Waitlist:** **27 signups** on [cashdiff.com](https://www.cashdiff.com).
