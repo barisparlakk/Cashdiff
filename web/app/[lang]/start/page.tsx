@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { demoStoreUrl } from "../app/copy";
-import { EXTENSION_URL, MOBILE_README_URL } from "../../home-config";
+import { EXTENSION_URL, MOBILE_README_URL, RELEASES_URL } from "../../home-config";
 import { getLang, type LangParams } from "../../i18n";
 import { copy } from "../../i18n-copy";
 import { pageMetadata } from "../../seo";
@@ -17,7 +17,7 @@ export default async function GetStarted(props: LangParams) {
     { id: "demo", guide: t.tryIt.demo, href: demoStoreUrl(lang) },
     { id: "dashboard", guide: t.tryIt.app, href: "/app" },
     { id: "extension", guide: t.tryIt.extension, href: EXTENSION_URL },
-    { id: "seeker", guide: t.tryIt.mobile, href: MOBILE_README_URL },
+    { id: "seeker", guide: t.tryIt.mobile, href: RELEASES_URL },
   ];
 
   return (
@@ -36,7 +36,6 @@ export default async function GetStarted(props: LangParams) {
                 {guide.steps.map((step) => <li key={step}>{step}</li>)}
               </ol>
               <p><strong>{t.tryIt.result}</strong> {guide.result}</p>
-              {"note" in guide && <p className="home-note">{guide.note}</p>}
               <div className="home-lines-actions">
                 {href === "/app" ? (
                   <Link href={href}>{guide.link}</Link>
@@ -45,6 +44,11 @@ export default async function GetStarted(props: LangParams) {
                 )}
                 {id === "extension" && (
                   <a href={demoStoreUrl(lang)} target="_blank" rel="noreferrer">{t.tryIt.demo.link}</a>
+                )}
+                {"sourceLink" in guide && (
+                  <a className="home-lines-secondary" href={MOBILE_README_URL} target="_blank" rel="noreferrer">
+                    {guide.sourceLink}
+                  </a>
                 )}
               </div>
             </li>

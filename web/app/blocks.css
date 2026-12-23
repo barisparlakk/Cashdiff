@@ -191,7 +191,8 @@ html .home-teasers {
 .home-lines-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
   margin-top: auto;
   padding-top: 0.45rem;
 }
@@ -216,6 +217,17 @@ html .home-lines-actions a {
     background: var(--yellow);
     color: var(--navy);
   }
+}
+
+html .home-lines-actions a.home-lines-secondary {
+  padding: 0.35rem 0.25rem;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.22em;
 }
 
 html .home-numbers,
