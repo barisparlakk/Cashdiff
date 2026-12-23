@@ -24,7 +24,7 @@ export default async function About(props: LangParams) {
             <h2>{t.judges.model.title}</h2>
             <p>{t.judges.model.body}</p>
             <p className="home-note">
-              <Link href="/faq#feedback">{t.judges.model.pilot}</Link>
+              <Link href="/stores">{t.judges.model.pilot}</Link>
             </p>
           </div>
           <div>

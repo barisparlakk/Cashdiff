@@ -86,7 +86,7 @@ for (const lang of ["tr", "en"] as const) {
   });
 
   test(`${lang}: public pages have localized metadata and matching canonical paths`, () => {
-    for (const key of ["home", "start", "how-it-works", "faq", "about"] as const) {
+    for (const key of ["home", "start", "how-it-works", "stores", "faq", "about"] as const) {
       const metadata = pageMetadata(key, lang);
       const other = pageMetadata(key, lang === "en" ? "tr" : "en");
       const path = key === "home" ? "/" : `/${key}`;
@@ -108,10 +108,26 @@ test("TR and EN have matching guides, rules, questions and features", () => {
   assert.equal(tr.today.live.length, en.today.live.length);
   assert.equal(tr.today.next.length, en.today.next.length);
   assert.equal(tr.how.steps.length, en.how.steps.length);
+  assert.equal(tr.stores.pilotSteps.length, en.stores.pilotSteps.length);
+  assert.equal(tr.stores.rules.length, en.stores.rules.length);
+  assert.equal(tr.stores.exists.length, en.stores.exists.length);
+  assert.equal(tr.stores.notYet.length, en.stores.notYet.length);
+  assert.equal(tr.stores.faq.length, en.stores.faq.length);
   assert.equal(tr.numbers.facts.length, en.numbers.facts.length);
   assert.equal(tr.numbers.offlineRules.length, en.numbers.offlineRules.length);
   assert.equal(tr.faq.items.length, en.faq.items.length);
   assert.equal(tr.seeker.features.length, en.seeker.features.length);
+});
+
+test("the stores page labels its cost figures as a capped, short simulation", () => {
+  for (const lang of ["tr", "en"] as const) {
+    const cost = copy[lang].stores.exists.find((item) => /0[.,]06/.test(item));
+    assert.ok(cost);
+    assert.match(cost, /simülasyon|simulation/);
+    assert.match(cost, /240 TL/);
+    assert.match(cost, /0[.,]29–0[.,]49/);
+    assert.match(cost, /3 (günlük|days)/);
+  }
 });
 
 test("public copy and metadata use typographic apostrophes", () => {
@@ -120,14 +136,14 @@ test("public copy and metadata use typographic apostrophes", () => {
   assert.doesNotMatch(strings, /'/);
   assert.doesNotMatch(keywords, /'/);
   for (const lang of ["tr", "en"] as const) {
-    for (const key of ["home", "start", "how-it-works", "faq", "about", "app", "pool", "privacy", "terms"] as const) {
+    for (const key of ["home", "start", "how-it-works", "stores", "faq", "about", "app", "pool", "privacy", "terms"] as const) {
       assert.doesNotMatch(JSON.stringify(pageMetadata(key, lang)), /'/);
     }
   }
 });
 
 test("each navigation route has a page and internal fragments resolve on the target page", () => {
-  assert.deepEqual(Object.values(SITE_ROUTES), ["/", "/start", "/how-it-works", "/faq", "/about"]);
+  assert.deepEqual(Object.values(SITE_ROUTES), ["/", "/start", "/how-it-works", "/stores", "/faq", "/about"]);
   const shell = source("../app/SitePage.tsx") + source("../app/AppNav.tsx");
   const pages = new Map<string, string>();
   for (const [key, path] of Object.entries(SITE_ROUTES)) {

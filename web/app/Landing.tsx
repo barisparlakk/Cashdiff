@@ -143,7 +143,7 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
         <div className="home-card home-stores-card">
           <h2>{t.homeStores.title}</h2>
           <p>{t.homeStores.body}</p>
-          <Link className="btn" href="/faq#feedback">
+          <Link className="btn" href="/stores">
             {t.homeStores.button}
           </Link>
         </div>

@@ -9,6 +9,7 @@ export const SITE_ROUTES = {
   home: "/",
   start: "/start",
   how: "/how-it-works",
+  stores: "/stores",
   faq: "/faq",
   about: "/about",
 } as const;

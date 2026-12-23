@@ -23,6 +23,10 @@ const pages = {
       title: "Nasıl çalışır? — CashDiff",
       description: "30 günlük fiyat takibini, 24 saat kuralını ve ilk onaylanan fiyat düşüşünde ödemenin nasıl hesaplandığını inceleyin.",
     },
+    stores: {
+      title: "Mağazalar için fiyat koruması — CashDiff",
+      description: "Sattığınız ürünün fiyatı düştüğünde farkı müşterinize ödemek için CashDiff pilotuna katılın. Farkı biz hesaplarız, ödemeyi siz yaparsınız.",
+    },
     faq: {
       title: "Sık sorulan sorular — CashDiff",
       description: "Desteklenen mağazalar, cüzdanlar ve test USDC ödemeleri hakkında bilgi alın. Sorularınızı CashDiff’e iletin.",
@@ -62,6 +66,10 @@ const pages = {
     "how-it-works": {
       title: "How it works — CashDiff",
       description: "Learn how CashDiff tracks prices for 30 days, applies the 24-hour rule and calculates the payout for the first confirmed price drop.",
+    },
+    stores: {
+      title: "Price protection for stores — CashDiff",
+      description: "Join the CashDiff pilot. When something you sold gets cheaper, we work out the difference and you pay your customer your own way.",
     },
     faq: {
       title: "Frequently asked questions — CashDiff",

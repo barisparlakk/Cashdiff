@@ -1414,6 +1414,76 @@ html .home-story {
   text-underline-offset: 0.2em;
 }
 
+/* Stores pilot page (/stores) */
+.stores-hero .home-section-lead {
+  margin-bottom: 1.15rem;
+}
+
+:where(.home-page) .stores-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--tile);
+  color: var(--fg);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.stores-status-dot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+.stores-actions {
+  margin-top: 1.4rem;
+}
+
+.stores-actions .btn {
+  border-radius: 999px;
+  padding: 0.85rem 1.4rem;
+}
+
+.stores-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stores-rules li {
+  padding: 1.35rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--tile);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.stores-rules strong {
+  color: var(--fg);
+}
+
+.stores-today {
+  margin-top: 0;
+}
+
+.stores-faq {
+  max-width: 48rem;
+}
+
+@media (max-width: 760px) {
+  .stores-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Short links card below live numbers */
 .home-links-card {
   display: flex;
