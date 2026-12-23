@@ -66,11 +66,11 @@ export const copy = {
     },
     hero: {
       title: "Fiyat düşerse, farkı cebine.",
-      lead: "CashDiff, korumayı etkinleştirdiğiniz andan itibaren ürünün fiyatını 30 gün izler. Fiyat düşer ve düşük kalırsa farkı Solana cüzdanınıza test USDC olarak gönderir. Başvuru yapmanız gerekmez.",
-      androidCta: "Seeker ve Android",
+      lead: "Aldığınız ürünün fiyatını 30 gün boyunca izleriz. Fiyat düşer ve düşük kalırsa aradaki farkı size göndeririz. Başvuru yapmanız gerekmez.",
+      androidCta: "Android’e indirin",
       tryDemo: "Demo mağazayı deneyin",
       openApp: "Web panelini açın",
-      devnet: "Solana devnet’te ödeme sınırı alışveriş başına 5 test USDC’dir.",
+      devnet: "Test aşamasındayız. Ödemeler gerçek para değil, test USDC ile yapılır. Üst sınır alışveriş başına 5 test USDC’dir.",
       receipt: {
         paid: "Ödediğiniz tutar",
         qualifying: "Onaylanan fiyat",
@@ -79,8 +79,61 @@ export const copy = {
         caption: (_rate: string) => "Örnek ödeme, 30 gün içinde onaylanan ilk fiyat düşüşüne göre hesaplanır. Üst sınır 5 test USDC’dir.",
       },
     },
+    homeHow: {
+      title: "Nasıl çalışır?",
+      steps: [
+        {
+          title: "Alışverişinizi ekleyin",
+          body: "Vatan veya MediaMarkt uygulamasından ürünü CashDiff ile paylaşın. Denemek için demo mağazadan da sipariş verebilirsiniz.",
+          pictureLabel: "CashDiff uygulamasında koruma altındaki Kablosuz Kulaklık alışverişi kartı",
+        },
+        {
+          title: "Fiyatı biz izleriz",
+          body: "30 gün boyunca kontrol ederiz. Birkaç saatlik düşüşler sayılmaz, fiyatın normalde 24 saat düşük kalması gerekir.",
+          pictureLabel: "CashDiff uygulamasında ürün fiyatının ödediğiniz tutarın altına düşüp düşük kaldığını gösteren grafik",
+        },
+        {
+          title: "Farkı size göndeririz",
+          body: "Düşüş onaylanınca aradaki fark cüzdanınıza test USDC olarak gelir.",
+          pictureLabel: "CashDiff uygulamasında onaylanan fiyat farkının test USDC olarak ödendiğini gösteren iade kartı",
+        },
+      ],
+      note: "Görsellerdeki ürün ve tutarlar örnektir.",
+      picture: {
+        product: "Kablosuz Kulaklık",
+        store: "Demo Mağaza",
+        paid: (amount: string) => `Ödedin ${amount}`,
+        protected: "Korunuyor",
+        daysLeft: "30 gün kaldı",
+        paidLine: (amount: string) => `Ödediğin fiyat ${amount}`,
+        todayLine: (amount: string) => `Bugünkü fiyat ${amount}`,
+        refundPaid: "İade ödendi",
+        approxUsdc: (amount: string) => `≈ ${amount} test USDC`,
+      },
+    },
+    today: {
+      title: "Bugün neler çalışıyor?",
+      liveTitle: "Kullanıma açık, test parasıyla",
+      live: [
+        "Demo mağaza: siparişten ödemeye kadar tüm adımlar",
+        "Android uygulaması: Vatan, MediaMarkt ve demo mağaza alışverişleri",
+        "Web paneli: fiyat grafikleri ve ödemeler",
+        "Chrome eklentisi: bilgisayarda, demo mağaza için",
+      ],
+      nextTitle: "Sırada",
+      next: [
+        "Gerçek parayla ilk ödemeler",
+        "İlk pilot mağazalar",
+      ],
+    },
+    homeStores: {
+      title: "Mağazanız mı var?",
+      body: "Sattığınız ürünün fiyatı düştüğünde farkı müşterinize ödemek isterseniz birlikte deneyelim. İlk pilot mağazaları arıyoruz.",
+      button: "Bizimle iletişime geçin",
+    },
     liveStrip: {
-      label: "Canlı devnet havuz özeti",
+      heading: "Test havuzundan canlı sayılar",
+      readAt: (date: string) => `Son okuma: ${date}`,
       reserves: "Rezerv",
       active: "Aktif koruma",
       paid: "Toplam ödeme",
@@ -115,12 +168,9 @@ export const copy = {
     teasers: {
       rules: "24 saat kuralını inceleyin",
       setup: "Android kurulum rehberi",
-      start: "Demo mağazada ödeme yapmadan sipariş verebilirsiniz. Telefon ve bilgisayar için kurulum adımlarını başlangıç rehberinde bulabilirsiniz.",
       guide: "Başlangıç rehberini açın",
-      questions: "Koruma ve ödemeler hakkında bilgi edinin.",
       faqLink: "Sık sorulan sorular",
-      stores: "Mağazanızda pilot uygulama başlatmak ister misiniz?",
-      storesLink: "Bizimle iletişime geçin",
+      moreLabel: "Diğer sayfalar",
     },
     how: {
       title: "Nasıl çalışır?",
@@ -406,11 +456,11 @@ export const copy = {
     },
     hero: {
       title: "Price dropped? Get the diff.",
-      lead: "CashDiff tracks the price for 30 days from the moment you activate protection. If the price drops and stays lower, CashDiff sends the difference to your Solana wallet in test USDC. No claim is required.",
-      androidCta: "Seeker & Android",
+      lead: "We watch the price of what you bought for 30 days. If it drops and stays lower, we send you the difference. You don’t need to make a claim.",
+      androidCta: "Get it for Android",
       tryDemo: "Try the demo store",
       openApp: "Open the web dashboard",
-      devnet: "Payouts on Solana devnet are limited to 5 test USDC per purchase.",
+      devnet: "We’re in a test phase. Payouts are in test USDC, not real money, up to 5 test USDC per purchase.",
       receipt: {
         paid: "Purchase price",
         qualifying: "Confirmed lower price",
@@ -420,8 +470,61 @@ export const copy = {
           `Example rate: ${rate}. The first confirmed price drop within 30 days determines the payout, up to 5 test USDC.`,
       },
     },
+    homeHow: {
+      title: "How it works",
+      steps: [
+        {
+          title: "Add your purchase",
+          body: "Share the product with CashDiff from the Vatan or MediaMarkt app. To try it, you can also order from our demo store.",
+          pictureLabel: "CashDiff app screen showing a protected Wireless Headphones purchase card",
+        },
+        {
+          title: "We watch the price",
+          body: "We check it for 30 days. A dip of a few hours doesn’t count. The price normally has to stay lower for 24 hours.",
+          pictureLabel: "CashDiff app screen showing the product price dropping below the price paid and staying lower",
+        },
+        {
+          title: "We send you the difference",
+          body: "Once the drop is confirmed, the difference arrives in your wallet as test USDC.",
+          pictureLabel: "CashDiff app screen showing the confirmed price difference paid out in test USDC",
+        },
+      ],
+      note: "The product and amounts in the pictures are examples.",
+      picture: {
+        product: "Wireless Headphones",
+        store: "Demo Store",
+        paid: (amount: string) => `Paid ${amount}`,
+        protected: "Protected",
+        daysLeft: "30 days left",
+        paidLine: (amount: string) => `Price you paid ${amount}`,
+        todayLine: (amount: string) => `Today’s price ${amount}`,
+        refundPaid: "Refund paid",
+        approxUsdc: (amount: string) => `≈ ${amount} test USDC`,
+      },
+    },
+    today: {
+      title: "What works today",
+      liveTitle: "Available now, with test money",
+      live: [
+        "Demo store: every step from order to payout",
+        "Android app: purchases from Vatan, MediaMarkt and the demo store",
+        "Web dashboard: price charts and payouts",
+        "Chrome extension: on desktop, for the demo store",
+      ],
+      nextTitle: "Next",
+      next: [
+        "First payouts in real money",
+        "First pilot stores",
+      ],
+    },
+    homeStores: {
+      title: "Do you run a store?",
+      body: "If you’d like to pay your customers the difference when something you sold gets cheaper, let’s try it together. We’re looking for our first pilot stores.",
+      button: "Contact us",
+    },
     liveStrip: {
-      label: "Live devnet pool summary",
+      heading: "Live numbers from the test pool",
+      readAt: (date: string) => `Last read: ${date}`,
       reserves: "Reserves",
       active: "Active protections",
       paid: "Paid out",
@@ -456,12 +559,9 @@ export const copy = {
     teasers: {
       rules: "Review the 24-hour rule",
       setup: "Android setup guide",
-      start: "Place a demo order without making a payment. The setup guide covers both mobile and desktop.",
       guide: "Open the setup guide",
-      questions: "Learn about protection and payouts.",
       faqLink: "Read the FAQ",
-      stores: "Interested in a pilot for your store?",
-      storesLink: "Contact us",
+      moreLabel: "More pages",
     },
     how: {
       title: "How it works",

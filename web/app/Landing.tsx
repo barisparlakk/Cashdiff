@@ -3,8 +3,9 @@ import { formatTry, formatUsdc } from "@/lib/money";
 import { demoStoreUrl } from "./[lang]/app/copy";
 import { COINGECKO_USDC_URL, exampleRateLabel, exampleReceipt } from "./home-config";
 import { copy, type Lang } from "./i18n-copy";
-import { confirmationGap, type PoolStats } from "./pool-stats";
+import { confirmationGap, formatReadAt, type PoolStats } from "./pool-stats";
 import SitePage from "./SitePage";
+import StepPictures from "./StepPictures";
 import WaitlistForm from "./WaitlistForm";
 
 export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats | null }) {
@@ -27,12 +28,11 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
               {t.hero.tryDemo}
             </a>
           </div>
+          <p className="home-hero-devnet">{t.hero.devnet}</p>
           <p className="home-hero-sub">
             <Link className="home-hero-link" href="/app">
               {t.hero.openApp}
             </Link>
-            <span aria-hidden="true">·</span>
-            <span>{t.hero.devnet}</span>
           </p>
         </div>
         <figure className="ledger home-receipt">
@@ -65,7 +65,95 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
         </figure>
       </section>
 
-      <section className="home-strip" aria-label={t.liveStrip.label}>
+      <section className="home-section home-story" aria-labelledby="how-title">
+        <h2 id="how-title">{t.homeHow.title}</h2>
+        <ol className="story-steps">
+          {t.homeHow.steps.map((step, idx) => (
+            <li key={step.title}>
+              <StepPictures
+                step={idx as 0 | 1 | 2}
+                lang={lang}
+                example={example}
+                t={t.homeHow.picture}
+                label={step.pictureLabel}
+              />
+              <div className="story-step-copy">
+                <h3>
+                  <span className="story-step-num" aria-hidden="true">
+                    {idx + 1}
+                  </span>
+                  <span>{step.title}</span>
+                </h3>
+                <p>{step.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="story-foot">
+          <p>{t.homeHow.note}</p>
+          <Link href="/how-it-works">{t.teasers.rules}</Link>
+        </div>
+      </section>
+
+      <section className="home-today" aria-labelledby="today-title">
+        <h2 id="today-title">{t.today.title}</h2>
+        <div className="home-today-grid">
+          <div>
+            <h3>{t.today.liveTitle}</h3>
+            <ul className="today-list today-list-live">
+              {t.today.live.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3>{t.today.nextTitle}</h3>
+            <ul className="today-list today-list-next">
+              {t.today.next.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div className="home-app-stores">
+        <div className="home-card home-seeker-card">
+          <h2>{t.seeker.title}</h2>
+          <ul className="seeker-grid">
+            {t.seeker.features.map((item, idx) => (
+              <li key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.short}</p>
+                {idx === 2 && (
+                  <p className="seeker-credit">
+                    <a href={COINGECKO_USDC_URL} target="_blank" rel="noreferrer">
+                      {t.seeker.coingeckoCredit}
+                    </a>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+          <Link className="home-card-cta" href="/start#seeker">
+            {t.teasers.setup}
+          </Link>
+        </div>
+
+        <div className="home-card home-stores-card">
+          <h2>{t.homeStores.title}</h2>
+          <p>{t.homeStores.body}</p>
+          <Link className="btn" href="/faq#feedback">
+            {t.homeStores.button}
+          </Link>
+        </div>
+      </div>
+
+      <section className="home-strip" aria-labelledby="live-numbers-title">
+        <div className="home-strip-head">
+          <h2 id="live-numbers-title">{t.liveStrip.heading}</h2>
+          {stats && <span className="home-strip-read">{t.liveStrip.readAt(formatReadAt(stats.readAt, lang))}</span>}
+        </div>
         {stats ? (
           <>
             <dl className="home-strip-stats">
@@ -99,57 +187,26 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
           </>
         ) : (
           <div className="home-strip-offline">
-            <p>{t.liveStrip.offline} <Link href="/how-it-works">{t.teasers.rules}</Link></p>
+            <p>
+              {t.liveStrip.offline} <Link href="/how-it-works">{t.teasers.rules}</Link>
+            </p>
             <Link href="/pool">{t.liveStrip.poolLink}</Link>
           </div>
         )}
       </section>
 
-      <ul className="home-lines home-teasers">
-        <li>
-          <h2>{t.how.title}</h2>
-          <ol className="guide-steps">
-            {t.how.steps.map((step) => <li key={step.title}>{step.title}</li>)}
-          </ol>
-          <Link href="/how-it-works">{t.teasers.rules}</Link>
-        </li>
-        <li>
-          <h2>{t.seeker.title}</h2>
-          <ul className="seeker-grid">
-            {t.seeker.features.map((item, idx) => (
-              <li key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.short}</p>
-                {idx === 2 && (
-                  <p className="seeker-credit">
-                    <a href={COINGECKO_USDC_URL} target="_blank" rel="noreferrer">
-                      {t.seeker.coingeckoCredit}
-                    </a>
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-          <Link href="/start#seeker">{t.teasers.setup}</Link>
-        </li>
-      </ul>
-      <section className="seeker-setup" id="start">
-        <h2>{t.nav.start}</h2>
-        <p>{t.teasers.start}</p>
-        {/* Older Android builds still link to /#faq. */}
-        <p id="faq">
-          {t.teasers.questions}{" "}
-          <Link className="seeker-setup-link" href="/faq">{t.teasers.faqLink}</Link>
-        </p>
-        <p>
-          {t.teasers.stores}{" "}
-          <Link className="seeker-setup-link" href="/faq#feedback">{t.teasers.storesLink}</Link>
-        </p>
-        <div className="seeker-setup-actions">
-          <Link className="btn" href="/start">{t.teasers.guide}</Link>
-          <Link className="seeker-setup-link" href="/about">{t.judges.title}</Link>
-        </div>
-      </section>
+      {/* Keep id="start" and id="faq" for bookmarks and older Android builds linking to /#faq. */}
+      <nav className="home-links-card" id="start" aria-label={t.teasers.moreLabel}>
+        <Link className="btn" href="/start">
+          {t.teasers.guide}
+        </Link>
+        <Link className="home-links-item" id="faq" href="/faq">
+          {t.teasers.faqLink}
+        </Link>
+        <Link className="home-links-item" href="/about">
+          {t.judges.title}
+        </Link>
+      </nav>
 
       <section className="home-section home-join" id="join" aria-labelledby="join-title">
         <h2 id="join-title">{t.join.title}</h2>
