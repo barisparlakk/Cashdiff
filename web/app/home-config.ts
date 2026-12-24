@@ -14,6 +14,7 @@ export const SITE_ROUTES = {
 } as const;
 
 export const REPO_URL = "https://github.com/barisparlakk/Cashdiff";
+export const RELEASES_URL = `${REPO_URL}/releases/latest`;
 export const X_URL = "https://x.com/cashdiffapp";
 export const EXTENSION_URL = `${REPO_URL}/tree/main/extension#readme`;
 export const MOBILE_README_URL = `${REPO_URL}/tree/main/mobile#readme`;

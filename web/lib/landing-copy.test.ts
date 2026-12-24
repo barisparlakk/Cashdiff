@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SITE_ROUTES } from "../app/home-config.ts";
+import { MOBILE_README_URL, RELEASES_URL, SITE_ROUTES } from "../app/home-config.ts";
 import { copy } from "../app/i18n-copy.ts";
 import { dashCopy } from "../app/[lang]/app/copy.ts";
 import { keywords, pageMetadata } from "../app/seo.ts";
@@ -69,9 +69,10 @@ for (const lang of ["tr", "en"] as const) {
     assert.match(lead, /5 test USDC/);
     assert.match(lead, /devnet/);
     assert.match(mobile.status, /APK/);
-    assert.match(mobile.note, /APK/);
-    assert.doesNotMatch(mobile.steps.join(" "), /APK/);
-    assert.match(mobile.steps.join(" "), /npm install.*npm run android/);
+    assert.match(mobile.link, /APK/);
+    assert.ok(mobile.sourceLink);
+    assert.match(mobile.steps[0], /\.apk/);
+    assert.doesNotMatch(mobile.steps.join(" "), /npm install|npm run android|\.env\.example/i);
     assert.match(demo.steps.join(" "), /24 (hours|saat).*20 (seconds|saniye)/);
     assert.match(app.steps.join(" "), /Phantom.*Google/);
     assert.match(extension.status, /masaüstü|Desktop/);
@@ -160,12 +161,19 @@ test("hero receipt: English in dollars at the fixed example rate, Turkish in lir
 });
 
 for (const lang of ["tr", "en"] as const) {
-  test(`${lang}: Seeker steps start with the repo and the public Supabase settings; shoppers are not asked to lower prices`, () => {
+  test(`${lang}: Android APK is downloadable from GitHub Releases; no Firebase or outdated APK caveats`, () => {
     const { mobile, demo } = copy[lang].tryIt;
-    assert.match(mobile.steps[0], /GitHub/);
-    assert.match(mobile.steps[0], /\.env\.example/);
-    assert.match(mobile.steps[0], /anon/);
+    const allPublic = JSON.stringify(copy[lang], (_, value) => typeof value === "function" ? value("1") : value);
+    assert.match(RELEASES_URL, /\/releases\/latest$/);
+    assert.match(MOBILE_README_URL, /\/mobile#readme$/);
+    const startPage = source("../app/[lang]/start/page.tsx");
+    assert.ok(startPage.includes("RELEASES_URL"));
+    assert.ok(startPage.includes("MOBILE_README_URL"));
+    assert.doesNotMatch(allPublic, /no current APK|yayımlanmadı/i);
+    assert.doesNotMatch(allPublic, /Firebase/i);
+    assert.doesNotMatch(demo.body, /store operator|mağaza yetkilisi/i);
     assert.doesNotMatch(demo.steps.join(" "), /yönetici panelinden|open the admin/i);
+    assert.doesNotMatch(mobile.steps.join(" "), /npm /i);
     for (const f of copy[lang].seeker.features) assert.ok(f.short);
   });
 }

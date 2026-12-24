@@ -107,7 +107,7 @@ export const copy = {
         },
         {
           title: "Ödeme bildirimleri",
-          short: "Firebase yapılandırması olmadan kaynak koddan kurduğunuz uygulamada bildirim alamayabilirsiniz. Ödemelerinizi İadeler sekmesinden kontrol edin.",
+          short: "Bildirimlere izin verirseniz fark ödendiğinde telefonunuza haber gelir.",
         },
       ],
       coingeckoCredit: "Kur verisi: CoinGecko",
@@ -135,7 +135,7 @@ export const copy = {
         },
         {
           title: "Fark cüzdanınıza ödenir",
-          body: "CashDiff farkı ödeme anındaki kurla test USDC’ye çevirir ve Solana cüzdanınıza gönderir. Devnet’te her alışveriş için en fazla 5 test USDC ödenir. Firebase yapılandırması olmadan kaynak koddan kurduğunuz uygulamada bildirim alamayabilirsiniz. Ödemelerinizi İadeler sekmesinden kontrol edin.",
+          body: "CashDiff farkı ödeme anındaki kurla test USDC’ye çevirir ve Solana cüzdanınıza gönderir. Devnet’te her alışveriş için en fazla 5 test USDC ödenir. Ödemelerinizi İadeler sekmesinde görebilirsiniz. Bildirimlere izin verdiyseniz telefonunuza da haber gelir.",
         },
       ],
       chart: {
@@ -167,14 +167,14 @@ export const copy = {
         name: "Demo mağaza",
         needs: "CashDiff uygulaması veya Chrome eklentisi",
         status: "Kullanıma açık",
-        body: "Gerçek ödeme yapmadan bir siparişi korumaya alın. Yalnızca mağaza yetkilisi parola korumalı panelden fiyatı düşürebilir.",
+        body: "Gerçek ödeme yapmadan bir siparişi korumaya alın. Yaklaşık bir dakika sonra demo mağaza o ürünün fiyatını kendisi düşürür, siz de ödemenin geldiğini görürsünüz.",
         steps: [
           "Uygulamada “Demo mağazadan al” düğmesine dokunun veya bilgisayarda aşağıdaki bağlantıdan mağazayı açın.",
           "Bir ürün seçin.",
           "Demo siparişinizi tamamlayın.",
           "Sipariş sayfasında “CashDiff uygulamasında koru” düğmesine dokunun veya bilgisayarda “Korumaya al” düğmesine tıklayın.",
           "Mobil cihazda “Alışverişi koru” ekranındaki bilgileri onaylayın.",
-          "Fiyat düştüğünde ikinci kontrolü bekleyin. İki kontrol arasında normalde 24 saat, devnet demosunda 20 saniye geçer.",
+          "Demo mağaza yaklaşık bir dakika sonra fiyatı düşürür. İki kontrol arasında normalde 24 saat, devnet demosunda 20 saniye geçer. Ardından fark ödenir.",
         ],
         result: "Android’deki cüzdan hesabınız ile web’deki e-posta hesabınız ayrıdır. Uygulamada koruduğunuz siparişi Alışverişler sekmesinde görebilirsiniz. Eklentiyi kullandıysanız web paneline aynı e-posta adresiyle giriş yapın.",
         link: "Demo mağazayı açın",
@@ -215,24 +215,21 @@ export const copy = {
       },
       mobile: {
         name: "Seeker ve Android",
-        needs: "Node.js 20 veya üzeri, JDK 17 ve Android SDK",
-        status: "Kaynak koddan kurulum · Güncel APK yayımlanmadı",
-        body: "Bir mağaza uygulamasından ürün paylaşmak için CashDiff’i kaynak koddan kurun.",
+        needs: "Android telefon ve bir Solana cüzdan uygulaması (Seeker Wallet, Phantom veya Solflare)",
+        status: "Kullanıma açık · APK",
+        body: "Uygulama henüz Google Play’de değil. Kurulum dosyasını (APK) GitHub’dan indirip Android telefonunuza kurabilirsiniz.",
         steps: [
-          "GitHub’daki CashDiff deposunu klonlayın. mobile/.env.example dosyası herkese açık Supabase URL’sini ve anon anahtarını içerir.",
-          "mobile/ klasöründe .env.example dosyasını .env adıyla kopyalayın.",
-          "Aynı klasörde npm install komutunu çalıştırın.",
-          "Kurulum rehberine göre cihazınızı veya emülatörünüzü hazırlayın.",
-          "Test cüzdanını kurun.",
-          "mobile/ klasöründe npm run android komutunu çalıştırın.",
-          "Ayarlar’da “Cüzdanla giriş yap” düğmesine dokunun. Cüzdanınızda SOL olması gerekmez.",
-          "Mağaza uygulamasından bir ürünü CashDiff ile paylaşın.",
-          "Ödediğiniz tutarı, sipariş numarasını ve alışveriş tarihini girin.",
-          "Alışveriş bilgilerini onaylayın.",
+          "Telefonunuzda aşağıdaki indirme bağlantısını açın ve .apk dosyasını indirin (yaklaşık 150 MB).",
+          "İndirilen dosyayı açın. Android sorarsa tarayıcınızın uygulama yüklemesine izin verin.",
+          "Phantom kullanıyorsanız Phantom’da “Ayarlar > Geliştirici Ayarları” altından Testnet modunu açın.",
+          "CashDiff’i açın, Alışverişler sekmesinde “Demo mağazadan al” düğmesine dokunun ve demo siparişinizi verin. Gerçek ödeme alınmaz.",
+          "Sipariş sayfasında “CashDiff uygulamasında koru” düğmesine dokunun, bilgileri kontrol edip “Koru” düğmesine dokunun.",
+          "Uygulama isterse “Cüzdanla giriş yap” düğmesine dokunun. Cüzdanınızda SOL olması gerekmez.",
+          "“Korunuyor” yazısını gördükten yaklaşık bir dakika sonra demo mağaza fiyatı kendisi düşürür. İki kontrolün ardından fark İadeler sekmesinde görünür.",
         ],
-        result: "Uygulamada fiyat takibini görebilirsiniz. Girdiğiniz fiyat ile mağaza fiyatı arasındaki fark yaklaşık %2’yi aşmamalıdır.",
-        note: "Yeni APK dosyaları ileride GitHub Releases üzerinden yayımlanacak.",
-        link: "Android kurulum rehberini açın",
+        result: "Vatan ve MediaMarkt uygulamalarından da ürün paylaşabilirsiniz. Girdiğiniz fiyat ile mağaza fiyatı arasındaki fark yaklaşık %2’yi aşmamalıdır.",
+        link: "APK’yı indirin",
+        sourceLink: "Kaynak koddan kurulum rehberi",
       },
     },
     numbers: {
@@ -286,7 +283,7 @@ export const copy = {
       items: [
         {
           q: "CashDiff’i Seeker veya başka bir Android cihazda nasıl deneyebilirim?",
-          a: "Güncel bir APK yayımlanmadı. Uygulamayı kaynak koddan kurmak ve emülatörde çalıştırmak için GitHub’daki mobil kurulum rehberini izleyebilirsiniz. Yeni APK dosyaları ileride GitHub Releases üzerinden yayımlanacak.",
+          a: "Kurulum dosyasını (APK) GitHub Releases sayfasından indirip telefonunuza kurabilirsiniz. Adımlar başlangıç rehberindedir. Uygulama henüz Google Play’de değil. Kaynak koddan kurmak isterseniz GitHub’daki mobil kurulum rehberini izleyebilirsiniz.",
         },
         {
           q: "Android uygulamasında demo mağazayı nasıl denerim?",
@@ -306,7 +303,7 @@ export const copy = {
         },
         {
           q: "Fiyat düştüğünde ödeme ne zaman yapılır?",
-          a: "Son 7 gün içinde yaptığınız alışverişleri ekleyebilirsiniz. Fiyatın korumayı etkinleştirdiğiniz andan itibaren 30 gün içinde düşmesi ve normalde en az 24 saat düşük kalması gerekir. Devnet demosunda onay süresi 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. İkinci kontrol düşüşü doğruladığında CashDiff farkı cüzdanınıza test USDC olarak gönderir. Firebase yapılandırması olmadan kaynak koddan kurduğunuz uygulamada bildirim alamayabilirsiniz. Ödemelerinizi İadeler sekmesinden kontrol edin.",
+          a: "Son 7 gün içinde yaptığınız alışverişleri ekleyebilirsiniz. Fiyatın korumayı etkinleştirdiğiniz andan itibaren 30 gün içinde düşmesi ve normalde en az 24 saat düşük kalması gerekir. Devnet demosunda onay süresi 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. İkinci kontrol düşüşü doğruladığında CashDiff farkı cüzdanınıza test USDC olarak gönderir. Ödemelerinizi İadeler sekmesinde görebilirsiniz. Bildirimlere izin verdiyseniz telefonunuza da haber gelir.",
         },
         {
           q: "Ödeme tutarı nasıl hesaplanır?",
@@ -451,7 +448,7 @@ export const copy = {
         },
         {
           title: "Payout notifications",
-          short: "If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
+          short: "Allow notifications and your phone tells you when the difference is paid.",
         },
       ],
       coingeckoCredit: "Data provided by CoinGecko",
@@ -479,7 +476,7 @@ export const copy = {
         },
         {
           title: "Receive the difference in your wallet",
-          body: "CashDiff converts the difference to test USDC at the current exchange rate and sends it to your Solana wallet. The devnet limit is 5 test USDC per purchase. If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
+          body: "CashDiff converts the difference to test USDC at the current exchange rate and sends it to your Solana wallet. The devnet limit is 5 test USDC per purchase. You can see payouts in the Refunds tab. Your phone also notifies you if you allow notifications.",
         },
       ],
       chart: {
@@ -511,14 +508,14 @@ export const copy = {
         name: "Demo store",
         needs: "CashDiff app or Chrome extension",
         status: "Available",
-        body: "Protect an order without making a payment. Only the store operator can lower the price through the password-protected admin panel.",
+        body: "Protect an order without making a payment. About a minute later, the demo store lowers that product’s price by itself, so you can see a payout arrive.",
         steps: [
           "In the app, tap “Buy from the demo store” or, on desktop, open the store using the link below.",
           "Select a product.",
           "Complete the demo checkout.",
           "On the order page, tap “Protect it in the CashDiff app” or click “Protect” on desktop.",
           "On mobile, confirm the details on the “Protect a purchase” screen.",
-          "If the price drops, wait for the second check. Checks are normally 24 hours apart or 20 seconds apart in the devnet demo.",
+          "The demo store lowers the price after about a minute. The two checks are normally 24 hours apart, or 20 seconds apart in the devnet demo. Then the difference is paid.",
         ],
         result: "Your Android wallet account and web email account are separate. For orders protected in the app, check the Purchases tab. If you used the extension, sign in to the web dashboard with the same email address.",
         link: "Open the demo store",
@@ -559,24 +556,21 @@ export const copy = {
       },
       mobile: {
         name: "Seeker & Android",
-        needs: "Node.js 20 or later, JDK 17 and the Android SDK",
-        status: "Build from source · No current APK available",
-        body: "Build CashDiff from source to share products from a store app.",
+        needs: "An Android phone and a Solana wallet app (Seeker Wallet, Phantom or Solflare)",
+        status: "Available · APK",
+        body: "The app isn’t on Google Play yet. Download the install file (APK) from GitHub and install it on your Android phone.",
         steps: [
-          "Clone the CashDiff repository from GitHub. The mobile/.env.example file contains the public Supabase URL and anon key.",
-          "In mobile/, copy .env.example to .env.",
-          "Run npm install in the same folder.",
-          "Follow the setup guide to prepare your device or emulator.",
-          "Install the test wallet.",
-          "Run npm run android in mobile/.",
-          "In Settings, tap “Sign in with wallet”. You can sign in with 0 SOL.",
-          "Share a product with CashDiff from a store app.",
-          "Enter the purchase price, order number and purchase date.",
-          "Confirm the purchase details.",
+          "On your phone, open the download link below and download the .apk file (about 150 MB).",
+          "Open the file. If Android asks, allow your browser to install apps.",
+          "If you use Phantom, turn on Testnet mode under “Settings > Developer Settings” in Phantom.",
+          "Open CashDiff, tap “Buy from the demo store” in the Purchases tab and place a demo order. No real payment is taken.",
+          "On the order page, tap “Protect it in the CashDiff app”, check the details and tap “Protect”.",
+          "If the app asks, tap “Sign in with wallet”. Your wallet doesn’t need any SOL.",
+          "About a minute after you see “Protected”, the demo store lowers the price by itself. After two checks, the difference appears in the Refunds tab.",
         ],
-        result: "The app tracks the product’s price. The price you enter must be within about 2% of the store price.",
-        note: "Future APK builds will be published on GitHub Releases.",
-        link: "Open the Android setup guide",
+        result: "You can also share products from the Vatan and MediaMarkt apps. The price you enter must be within about 2% of the store price.",
+        link: "Download the APK",
+        sourceLink: "Build from source",
       },
     },
     numbers: {
@@ -631,7 +625,7 @@ export const copy = {
       items: [
         {
           q: "How can I try CashDiff on Seeker or another Android device?",
-          a: "No current APK is available. The mobile README on GitHub explains how to build the app from source and run it on an emulator. Future APK builds will be published on GitHub Releases.",
+          a: "Download the install file (APK) from our GitHub Releases page and install it on your phone. The setup guide lists the steps. The app isn’t on Google Play yet. To build it from source, follow the mobile README on GitHub.",
         },
         {
           q: "How do I try the demo store in the Android app?",
@@ -651,7 +645,7 @@ export const copy = {
         },
         {
           q: "When will I receive a payout after a price drop?",
-          a: "You can add purchases made in the last 7 days. The price must drop within 30 days of activating protection and normally remain lower for at least 24 hours. The devnet demo uses a 20-second interval. The pool page shows the current setting. Once the second check confirms the drop, CashDiff sends test USDC to your wallet. If you build the app from source without Firebase configuration, notifications may not arrive. Check the Refunds tab for payouts.",
+          a: "You can add purchases made in the last 7 days. The price must drop within 30 days of activating protection and normally remain lower for at least 24 hours. The devnet demo uses a 20-second interval. The pool page shows the current setting. Once the second check confirms the drop, CashDiff sends test USDC to your wallet. You can see payouts in the Refunds tab. Your phone also notifies you if you allow notifications.",
         },
         {
           q: "How is the payout calculated?",
