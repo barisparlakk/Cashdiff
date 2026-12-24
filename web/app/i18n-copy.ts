@@ -59,6 +59,7 @@ export const copy = {
       home: "Ana sayfa",
       start: "Başlayın",
       how: "Nasıl çalışır?",
+      stores: "Mağazalar için",
       faq: "SSS",
       about: "Hakkımızda",
       app: "Web paneli",
@@ -314,11 +315,69 @@ export const copy = {
       ],
       poolLink: "Havuzun ayrıntıları",
     },
+    stores: {
+      title: "Mağazalar için fiyat koruması",
+      lead: "Müşteriniz aldığı ürünü birkaç gün sonra daha ucuza görünce ya iade edip yeniden alır ya da size yazar. CashDiff hangi siparişlerde fiyatın düştüğünü bulur ve farkı hesaplar. Ödemeyi siz, kendi yönteminizle yaparsınız.",
+      status: "Mağaza sürümü pilot aşamasında. İlk mağazaları arıyoruz.",
+      writeButton: "Bize yazın",
+      emailSubject: "Mağaza pilotu",
+      demoButton: "Demo mağazayı görün",
+      pilotTitle: "Pilot nasıl işler?",
+      pilotSteps: [
+        {
+          title: "Sipariş bilgisini paylaşırsınız",
+          body: "Ürün, ödenen fiyat, tarih ve sipariş numarası yeterlidir. Müşterinizin adına veya telefonuna ihtiyacımız yok.",
+        },
+        {
+          title: "Fiyatı biz izleriz",
+          body: "Sitenizdeki fiyatı belirlediğiniz süre boyunca kontrol eder, birkaç saatlik düşüşleri ayırırız.",
+        },
+        {
+          title: "Kararı siz verirsiniz",
+          body: "Hangi siparişte ne kadar fark oluştuğunu size listeleriz. Karta iade, kupon veya hediye çekiyle ödersiniz.",
+        },
+      ],
+      rulesTitle: "Kuralları siz koyarsınız",
+      rules: [
+        ["Süre", "örneğin 14 veya 30 gün"],
+        ["Kapsam", "hangi ürünler ve kampanyalar"],
+        ["Üst sınır", "ürün, müşteri veya ay başına"],
+        ["Ödeme şekli", "karta iade, kupon veya hediye çeki"],
+      ],
+      todayTitle: "Bugün ne var, ne yok?",
+      existsTitle: "Var",
+      exists: [
+        "Demo mağazada siparişten ödemeye kadar çalışan sistem",
+        "Fiyat düşüşünü iki ayrı kontrolde doğrulayan takip",
+        "79 ürünün fiyatlarıyla simülasyon: örnek alışverişlerin %4–5’i ödeme koşulunu karşıladı. Alışveriş başına ortalama maliyet, 240 TL üst sınırla fiyatın %0,06–0,10’u, farkın tamamı ödenirse %0,29–0,49’u çıktı. Gerçek sipariş kullanmadık. Sonuçlar 3 günlük izlemeye dayanır (14–20 Kasım 2026), daha uzun sürede maliyet artar.",
+      ],
+      notYetTitle: "Henüz yok",
+      notYet: [
+        "Anlaşmalı mağaza",
+        "Gerçek parayla yapılmış ödeme",
+        "E-ticaret altyapıları için hazır eklenti. Pilotta kurulumu birlikte yaparız.",
+      ],
+      faqTitle: "Sık sorulanlar",
+      faq: [
+        {
+          q: "Para sizden mi geçiyor?",
+          a: "Hayır. Pilotta ödemeyi mağaza yapar. Paranızı biz tutmayız.",
+        },
+        {
+          q: "Kripto para gerekiyor mu?",
+          a: "Hayır. Müşterinize lira, kupon veya hediye çekiyle ödersiniz. Solana’yı yalnızca kendi test uygulamamızda kullanıyoruz.",
+        },
+        {
+          q: "Ücreti ne kadar?",
+          a: "Henüz belirlemedik. Önce işinize yarayıp yaramadığını birlikte görmek istiyoruz.",
+        },
+      ],
+    },
     judges: {
       title: "CashDiff hakkında",
       model: {
         title: "İş modeli",
-        body: "CashDiff alışveriş yapanlar için ücretsizdir. Planlanan modelde mağazalar, CashDiff bağlantısı üzerinden yapılan satışlar için komisyon öder. Bu komisyonlar havuza aktarılır ve fiyat farkı ödemelerini karşılar. Ölçtüğümüz ortalama ödeme maliyeti satış fiyatının yaklaşık binde biridir. Şu anda komisyonlar yalnızca devnet’te simüle edilmektedir.",
+        body: "CashDiff alışveriş yapanlar için ücretsizdir. Planlanan modelde mağazalar, CashDiff bağlantısı üzerinden yapılan satışlar için komisyon öder. Bu komisyonlar havuza aktarılır ve fiyat farkı ödemelerini karşılar. 3 günlük simülasyonumuzda ortalama ödeme maliyeti, alışveriş başına 5 USDC üst sınırla satış fiyatının yaklaşık binde biri çıktı. Şu anda komisyonlar yalnızca devnet’te simüle edilmektedir.",
         pilot: "Mağazanızda pilot uygulama başlatmak için bizimle iletişime geçin.",
       },
       solana: {
@@ -449,6 +508,7 @@ export const copy = {
       home: "Home",
       start: "Get started",
       how: "How it works",
+      stores: "For stores",
       faq: "FAQ",
       about: "About",
       app: "Web dashboard",
@@ -706,11 +766,69 @@ export const copy = {
       ],
       poolLink: "Pool details",
     },
+    stores: {
+      title: "Price protection for stores",
+      lead: "When a customer sees something they bought get cheaper a few days later, they either return it and buy it again or write to you. CashDiff finds the orders where the price dropped and works out the difference. You make the payment, your own way.",
+      status: "The version for stores is in its pilot phase. We’re looking for the first stores.",
+      writeButton: "Write to us",
+      emailSubject: "Store pilot",
+      demoButton: "See the demo store",
+      pilotTitle: "How the pilot works",
+      pilotSteps: [
+        {
+          title: "You share the order details",
+          body: "The product, the price paid, the date and the order number are enough. We don’t need your customer’s name or phone number.",
+        },
+        {
+          title: "We watch the price",
+          body: "We check the price on your site for as long as you choose and leave out dips of a few hours.",
+        },
+        {
+          title: "You decide",
+          body: "We list which order is owed how much. You pay by card refund, coupon or gift card.",
+        },
+      ],
+      rulesTitle: "You set the rules",
+      rules: [
+        ["Period", "for example 14 or 30 days"],
+        ["Scope", "which products and campaigns"],
+        ["Limit", "per product, customer or month"],
+        ["Payment", "card refund, coupon or gift card"],
+      ],
+      todayTitle: "What exists today and what doesn’t",
+      existsTitle: "Exists",
+      exists: [
+        "A working system from order to payout in our demo store",
+        "Tracking that confirms a price drop in two separate checks",
+        "A simulation using prices for 79 products: 4–5% of the sample purchases qualified. The average cost per purchase was 0.06–0.10% of the price with a 240 TL cap, or 0.29–0.49% if the full difference is paid. We didn’t use real orders. The results cover 3 days of tracking (14–20 November 2026), and a longer period costs more.",
+      ],
+      notYetTitle: "Not yet",
+      notYet: [
+        "A partner store",
+        "A payment made with real money",
+        "A ready plugin for e-commerce platforms. In the pilot we set it up together.",
+      ],
+      faqTitle: "Common questions",
+      faq: [
+        {
+          q: "Does the money go through you?",
+          a: "No. In the pilot the store makes the payment. We don’t hold your money.",
+        },
+        {
+          q: "Is crypto needed?",
+          a: "No. You pay your customer in lira, by coupon or by gift card. We use Solana only in our own test app.",
+        },
+        {
+          q: "How much does it cost?",
+          a: "We haven’t decided yet. First we want to see together whether it helps you.",
+        },
+      ],
+    },
     judges: {
       title: "About CashDiff",
       model: {
         title: "Business model",
-        body: "CashDiff is free for shoppers. Under the proposed model, stores would pay a commission on sales through CashDiff links. These commissions would fund the pool that covers price differences. Our analysis puts the average payout cost at about 0.1% of the purchase price. CashDiff currently simulates commissions on devnet.",
+        body: "CashDiff is free for shoppers. Under the proposed model, stores would pay a commission on sales through CashDiff links. These commissions would fund the pool that covers price differences. In our 3-day simulation, the average payout cost was about 0.1% of the purchase price with a cap of 5 USDC per purchase. CashDiff currently simulates commissions on devnet.",
         pilot: "Contact us to discuss a pilot for your store.",
       },
       solana: {
