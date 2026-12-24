@@ -836,12 +836,15 @@ html .home-header {
   }
 }
 
-:where(.home-page) .home-hero-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.6rem;
+:where(.home-page) .home-hero-devnet {
   margin-top: 1.15rem;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: var(--navy);
+}
+
+:where(.home-page) .home-hero-sub {
+  margin-top: 0.7rem;
   font-size: 0.92rem;
   color: var(--muted);
 }
@@ -854,12 +857,475 @@ html .home-header {
   text-underline-offset: 0.2em;
 }
 
-/* Compact live pool strip directly below the hero */
-.home-strip {
-  margin-top: 1rem;
-  padding: 1.15rem 1.4rem;
+/* Front page: how it works in three illustrated cards */
+html .home-story {
+  padding-top: clamp(2rem, 4.5vw, 3.25rem);
+}
+
+.story-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-steps > li {
+  display: flex;
+  flex-direction: column;
   border-radius: var(--radius);
   background: var(--tile);
+  overflow: hidden;
+}
+
+.story-picture {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  height: 224px;
+  padding: 1rem 1rem 0;
+  background: var(--tile-2);
+  overflow: hidden;
+}
+
+.phone-frame {
+  --phone-up: #4ade80;
+  --phone-muted: #a9b6c8;
+  width: 100%;
+  max-width: 264px;
+  min-height: 230px;
+  padding: 0.65rem 0.75rem 1.25rem;
+  border: 3px solid color-mix(in srgb, var(--navy) 74%, #fff);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 14px 28px -12px rgba(11, 31, 58, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  .phone-frame {
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+}
+
+.phone-notch {
+  width: 3.25rem;
+  height: 0.3rem;
+  margin: 0 auto 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.phone-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.085);
+}
+
+.phone-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.phone-card-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.phone-product {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.phone-store {
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--phone-muted);
+}
+
+.phone-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.phone-pill-green {
+  background: rgba(74, 222, 128, 0.18);
+  color: var(--phone-up);
+}
+
+.phone-pill-yellow {
+  align-self: flex-start;
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.phone-paid {
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.phone-bar {
+  height: 0.42rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.phone-bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--yellow);
+}
+
+.phone-meta {
+  font-size: 0.74rem;
+  color: var(--phone-muted);
+}
+
+.phone-card-chart {
+  padding: 0.7rem 0.75rem;
+}
+
+.phone-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.phone-chart-fill {
+  fill: var(--yellow);
+  fill-opacity: 0.14;
+}
+
+.phone-chart-hatch {
+  stroke: var(--yellow);
+  stroke-width: 1.6;
+  opacity: 0.42;
+}
+
+.phone-chart-paid {
+  stroke: var(--yellow);
+  stroke-width: 1.75;
+  stroke-dasharray: 5 4;
+}
+
+.phone-chart-price {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.phone-chart-dot {
+  fill: var(--yellow);
+}
+
+.phone-chart-paid-label {
+  fill: var(--phone-muted);
+  font-family: var(--font-brand);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.phone-chart-today-label {
+  fill: var(--yellow);
+  font-family: var(--font-brand);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.phone-card-refund {
+  gap: 0.6rem;
+  padding: 1.2rem 1rem 1.45rem;
+}
+
+.phone-diff {
+  margin-top: 0.25rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--yellow);
+}
+
+.phone-usdc {
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--phone-muted);
+}
+
+.story-step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.35rem 1.45rem 1.5rem;
+}
+
+:where(.home-page) .story-step-copy h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.story-step-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.home-page) .story-step-copy p {
+  font-size: 0.98rem;
+}
+
+.story-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.9rem;
+}
+
+:where(.home-page) .story-foot p {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.story-foot a {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.22em;
+}
+
+/* Front page: what works today, two columns inside one wide card */
+.home-today {
+  margin-top: 1.5rem;
+  padding: 1.75rem;
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+
+:where(.home-page) .home-today > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+}
+
+.home-today > h2::before {
+  content: "";
+  flex: none;
+  border-left: 0.26em solid transparent;
+  border-right: 0.26em solid transparent;
+  border-top: 0.4em solid var(--yellow);
+}
+
+.home-today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.25rem 2.25rem;
+}
+
+:where(.home-page) .home-today-grid h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.today-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-list li {
+  position: relative;
+  padding-left: 1.85rem;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+.today-list-live li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.16em;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+.today-list-live li::after {
+  content: "";
+  position: absolute;
+  left: 0.38rem;
+  top: 0.48em;
+  width: 0.46rem;
+  height: 0.26rem;
+  border-left: 2.2px solid var(--navy);
+  border-bottom: 2.2px solid var(--navy);
+  transform: rotate(-45deg);
+}
+
+.today-list-next li::before {
+  content: "";
+  position: absolute;
+  left: 0.05rem;
+  top: 0.22em;
+  width: 1.08rem;
+  height: 1.08rem;
+  border: 2px solid color-mix(in srgb, var(--fg) 42%, transparent);
+  border-radius: 50%;
+}
+
+/* Front page: Seeker & Android card beside the pilot stores card */
+.home-app-stores {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.home-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.5rem 1.6rem;
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+
+:where(.home-page) .home-card > h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.home-card-cta {
+  margin-top: auto;
+  padding: 0.6rem 1.15rem;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .home-card-cta {
+    background: var(--yellow);
+    color: var(--navy);
+  }
+}
+
+.home-stores-card {
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 2rem 1.75rem;
+  background: var(--navy);
+  color: #fff;
+  --fg: #fff;
+  --muted: #c3cedd;
+}
+
+@media (prefers-color-scheme: dark) {
+  .home-stores-card {
+    background: var(--tile-2);
+  }
+}
+
+:where(.home-page) .home-stores-card > h2 {
+  font-size: clamp(1.5rem, 2.5vw, 1.85rem);
+  line-height: 1.15;
+  color: var(--fg);
+}
+
+:where(.home-page) .home-stores-card > p {
+  font-size: 1.06rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.home-stores-card .btn {
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  padding: 0.8rem 1.4rem;
+}
+
+.home-stores-card :focus-visible {
+  outline-color: var(--yellow);
+}
+
+/* Live pool numbers card */
+.home-strip {
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+
+.home-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+:where(.home-page) .home-strip-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--fg);
+}
+
+.home-strip-read {
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
 .home-strip-stats {
@@ -948,54 +1414,33 @@ html .home-header {
   text-underline-offset: 0.2em;
 }
 
-.seeker-setup {
-  display: grid;
-  gap: 1.15rem;
-  margin-top: 1rem;
-  padding: 1.6rem;
-  border-radius: var(--radius);
-  background: var(--navy);
-  color: #fff;
-  --fg: #fff;
-  --muted: #c3cedd;
-  --line: rgba(255, 255, 255, 0.22);
-}
-
-@media (prefers-color-scheme: dark) {
-  .seeker-setup {
-    background: var(--tile-2);
-  }
-}
-
-.seeker-setup h2 {
-  margin: 0;
-  color: var(--fg);
-}
-
-.seeker-setup-actions {
+/* Short links card below live numbers */
+.home-links-card {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1rem;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
+  padding: 1.2rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--tile);
+  scroll-margin-top: 1rem;
 }
 
-.seeker-setup .btn {
+.home-links-card .btn {
   border-radius: 999px;
-  padding: 0.75rem 1.3rem;
+  padding: 0.68rem 1.25rem;
 }
 
-.seeker-setup :focus-visible {
-  outline-color: var(--yellow);
-}
-
-.seeker-setup-link {
-  color: #fff;
-  font-size: 0.95rem;
-  font-weight: 600;
+.home-links-item {
+  color: var(--fg);
+  font-size: 0.98rem;
+  font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: var(--yellow);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 0.12em;
   text-underline-offset: 0.22em;
+  scroll-margin-top: 1rem;
 }
 
 :where(.home-page) .drop-rule-note {
@@ -1024,7 +1469,18 @@ html .home-footer-links {
   gap: 0.6rem 1.25rem;
 }
 
+@media (max-width: 860px) {
+  .story-steps,
+  .home-app-stores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 760px) {
+  .home-today-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .home-strip-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

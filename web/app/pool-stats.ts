@@ -8,6 +8,7 @@ export type PoolStats = {
   totalPaid: number; // micro-USDC
   kurusPerUsdc: number;
   minAttestationGapSecs: number;
+  readAt: string; // ISO timestamp
 };
 
 const STATS_TIMEOUT_MS = 4_000;
@@ -21,6 +22,7 @@ export async function poolStats(): Promise<PoolStats | null> {
       totalPaid: pool.totalPaid,
       kurusPerUsdc: pool.kurusPerUsdc,
       minAttestationGapSecs: pool.minAttestationGapSecs,
+      readAt: new Date().toISOString(),
     }))
     .catch((e) => {
       console.warn("public page pool stats", e);
@@ -35,6 +37,17 @@ export async function poolStats(): Promise<PoolStats | null> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+export function formatReadAt(iso: string, lang: Lang): string {
+  return new Date(iso).toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Istanbul",
+  });
 }
 
 export function confirmationGap(stats: PoolStats | null, lang: Lang) {

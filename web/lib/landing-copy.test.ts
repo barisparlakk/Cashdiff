@@ -42,7 +42,13 @@ for (const lang of ["tr", "en"] as const) {
     }
 
     // Wherever USDC is promised as a payout, devnet test USDC is said in the same breath.
-    assert.match(t.hero.lead, /test USDC/);
+    assert.match(t.hero.devnet, /test USDC/);
+    const landingSrc = source("../app/Landing.tsx");
+    const heroMatch = landingSrc.match(/<section className="home-hero">[\s\S]*?<\/section>/);
+    assert.ok(heroMatch && heroMatch[0].includes("t.hero.devnet"), "Landing must render t.hero.devnet inside hero");
+    for (const step of t.homeHow.steps) if (/USDC/.test(step.body)) assert.match(step.body, /test USDC/);
+    assert.match(t.homeHow.picture.approxUsdc("2.96"), /test USDC/);
+    assert.doesNotMatch(t.homeHow.picture.approxUsdc("2.96"), /USDC.*USDC/);
     for (const step of t.how.steps) if (/USDC/.test(step.body)) assert.match(step.body, /test USDC/);
     for (const f of t.seeker.features) {
       const feature = `${f.title} ${f.short}`;
@@ -98,6 +104,9 @@ test("TR and EN have matching guides, rules, questions and features", () => {
   for (const key of ["demo", "app", "extension", "mobile"] as const) {
     assert.equal(tr.tryIt[key].steps.length, en.tryIt[key].steps.length, key);
   }
+  assert.equal(tr.homeHow.steps.length, en.homeHow.steps.length);
+  assert.equal(tr.today.live.length, en.today.live.length);
+  assert.equal(tr.today.next.length, en.today.next.length);
   assert.equal(tr.how.steps.length, en.how.steps.length);
   assert.equal(tr.numbers.facts.length, en.numbers.facts.length);
   assert.equal(tr.numbers.offlineRules.length, en.numbers.offlineRules.length);
