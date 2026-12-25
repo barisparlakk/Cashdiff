@@ -94,10 +94,11 @@ const pages = {
 export const keywords =
   "fiyat farkı iadesi, fiyat düştü iade, indirim koruma, fiyat koruma, fiyat takip, Hepsiburada fiyat farkı, Trendyol fiyat farkı";
 
-// The preview image from app/opengraph-image.tsx, named explicitly: a page's own
+// The preview image app/opengraph-image.jpg, named explicitly: a page's own
 // openGraph settings would otherwise drop the image the root adds.
 const PREVIEW_IMAGE = {
-  url: "/opengraph-image",
+  url: "/opengraph-image.jpg",
+  type: "image/jpeg",
   width: 1200,
   height: 630,
   alt: "CashDiff: fiyat düşerse, farkı cebine.",

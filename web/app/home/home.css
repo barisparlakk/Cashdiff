@@ -1,0 +1,699 @@
+/* Homepage only (app/Landing.tsx). Every class carries the hm- prefix. */
+
+/* ---- 30 days of one purchase ---- */
+
+.hm-day {
+  padding-bottom: clamp(64px, 8vw, 120px);
+}
+
+.hm-day-top {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: clamp(32px, 6vw, 96px);
+}
+
+.hm-day-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.hm-day .lead {
+  margin-top: 20px;
+}
+
+.hm-read {
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+.hm-read-day {
+  margin-left: -0.04em;
+  font-size: clamp(64px, 7.4vw, 108px);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+
+.hm-read-state {
+  margin-top: 20px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.hm-read-text {
+  max-width: 25em;
+  min-height: 3.1em;
+  color: var(--ink2);
+}
+
+.hm-sun {
+  position: relative;
+  height: clamp(360px, 31vw, 440px);
+  border-radius: var(--r);
+  overflow: hidden;
+  background: #cfd1d2;
+}
+
+.hm-sun img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 14%;
+  opacity: 0;
+}
+
+.hm-sun img:first-child {
+  opacity: 1;
+}
+
+.hm-chart {
+  position: relative;
+  height: 280px;
+  margin-top: 40px;
+  touch-action: pan-y;
+}
+
+.hm-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hm-chart text {
+  font: 500 15px var(--font-sans);
+  fill: var(--ink);
+}
+
+.hm-chart text.hm-diff {
+  font-size: 36px;
+  letter-spacing: -0.035em;
+}
+
+.hm-chart text.hm-end {
+  font-weight: 400;
+  font-size: 14px;
+  fill: var(--ink2);
+}
+
+.hm-chart input {
+  position: absolute;
+  left: -22px;
+  bottom: 16px;
+  width: calc(100% + 44px);
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+}
+
+.hm-chart input:active {
+  cursor: grabbing;
+}
+
+.hm-chart input::-webkit-slider-runnable-track {
+  height: 44px;
+  background: none;
+}
+
+.hm-chart input::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0 11px, #fff 11.5px 14px, transparent 14.5px);
+}
+
+.hm-chart input::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0 11px, #fff 11.5px 14px, transparent 14.5px);
+}
+
+.hm-chart input:focus-visible {
+  outline: none;
+}
+
+.hm-chart input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: -4px;
+}
+
+.hm-chart input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: -4px;
+}
+
+.hm-rate {
+  margin-top: 18px;
+}
+
+/* ---- how it works ---- */
+
+.hm-how {
+  padding-top: 0;
+}
+
+.hm-how-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.hm-how ol {
+  list-style: none;
+  margin-top: auto;
+  padding: 48px 0 0;
+}
+
+.hm-how li {
+  border-top: 1px solid var(--line);
+}
+
+.hm-how li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.hm-how h3 {
+  font-size: clamp(21px, 1.75vw, 25px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.hm-how button {
+  display: block;
+  width: 100%;
+  padding: 22px 0;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-wrap: balance;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+
+.hm-how button:hover,
+.hm-how .hm-on button {
+  color: var(--ink);
+}
+
+.hm-how button:focus-visible {
+  outline-offset: 2px;
+}
+
+.hm-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hm-body > div {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0.4s;
+}
+
+.hm-on .hm-body {
+  grid-template-rows: 1fr;
+}
+
+.hm-on .hm-body > div {
+  visibility: visible;
+}
+
+.hm-body > div > p {
+  max-width: 29em;
+  padding-bottom: 26px;
+  color: var(--ink2);
+}
+
+.hm-shot {
+  display: none;
+}
+
+.hm-pan {
+  --z: 0.78;
+  display: grid;
+  place-items: center;
+  height: 730px;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: #c9cccf var(--hm-wall) center / cover;
+}
+
+/* ---- why 24 hours ---- */
+
+.hm-why-lead {
+  max-width: 25em;
+  font-size: clamp(23px, 2.15vw, 31px);
+  line-height: 1.36;
+  letter-spacing: -0.018em;
+}
+
+.hm-lanes {
+  display: grid;
+  gap: 36px;
+  margin-top: 56px;
+}
+
+.hm-lane {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 24px;
+  align-items: end;
+}
+
+.hm-lane svg {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 84px;
+  overflow: visible;
+}
+
+.hm-lane b {
+  font-weight: 600;
+}
+
+.hm-gap {
+  margin-top: 36px;
+}
+
+/* ---- the lira or the price ---- */
+
+.hm-fx .g {
+  gap: clamp(40px, 6vw, 96px);
+  align-items: end;
+}
+
+.hm-fx .lead,
+.hm-fx .small,
+.hm-fx .hm-cap a {
+  color: var(--night2);
+}
+
+.hm-fx .lead {
+  margin-top: 20px;
+}
+
+.hm-verdict {
+  margin-top: clamp(48px, 7vw, 104px);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.hm-fx svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hm-fx text {
+  font: 500 17px var(--font-sans);
+  fill: #fff;
+}
+
+.hm-fx text.hm-figure {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+
+.hm-fx text.hm-usd {
+  fill: var(--sun);
+}
+
+.hm-fx svg.hm-fx-narrow {
+  display: none;
+}
+
+.hm-cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 20px;
+  margin-top: 8px;
+}
+
+.hm-cap a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+
+/* ---- where it works ---- */
+
+.hm-after {
+  max-width: 36em;
+  margin: 20px 0 4px;
+}
+
+.hm-pilot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  color: var(--ink2);
+}
+
+/* ---- the pool ---- */
+
+.hm-pool-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px 32px;
+}
+
+.hm-pool .lead {
+  margin-top: 18px;
+}
+
+.hm-pool .figs {
+  grid-template-columns: 1.5fr 1.4fr 0.9fr 1.7fr;
+  margin-top: clamp(48px, 6vw, 88px);
+}
+
+.hm-pool-note {
+  margin-top: 40px;
+}
+
+.hm-offline {
+  max-width: 36em;
+  margin-top: clamp(40px, 5vw, 64px);
+  border-top: 1px solid #c3cad3;
+  padding-top: 20px;
+  font-size: 19px;
+}
+
+/* ---- questions ---- */
+
+.hm-faq .link {
+  margin-top: 16px;
+}
+
+/* ---- waitlist, on the evening photo ---- */
+
+.hm-join {
+  height: min(820px, 100svh);
+  min-height: 640px;
+  background: #4c6a94;
+  color: #fff;
+}
+
+.hm-join .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(14, 26, 44, 0.34), rgba(14, 26, 44, 0.2) 34%, transparent 46%);
+  pointer-events: none;
+}
+
+.hm-join .scr {
+  z-index: 1;
+}
+
+.hm-join > .wrap {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.hm-join .txt {
+  width: 100%;
+  max-width: min(36.5vw, 500px);
+}
+
+.hm-join h2 {
+  font-size: clamp(34px, 3.9vw, 54px);
+}
+
+.hm-join-lead {
+  margin: 18px 0 28px;
+  font-size: 18px;
+}
+
+.hm-wl {
+  max-width: 480px;
+}
+
+.hm-wl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hm-wl .inp {
+  flex: 1 1 220px;
+  width: auto;
+  min-width: 0;
+  border-color: #fff;
+}
+
+.hm-wl .inp[aria-invalid="true"] {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 2px var(--bad);
+}
+
+.hm-wl .btn:disabled {
+  opacity: 0.75;
+}
+
+.hm-wl-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 34em;
+  margin: 8px 0 0 -12px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+/* A 20px box inside a 44px target. */
+.hm-wl-consent input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 12px;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.hm-wl-consent span {
+  padding-top: 11px;
+}
+
+/* Red text would be lost on the photo, so errors sit on white. */
+.hm-wl-error {
+  margin-top: 12px;
+  border-radius: var(--r);
+  padding: 11px 16px;
+  background: #fff;
+  color: var(--bad);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.hm-wl-done {
+  max-width: 26em;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+/* Off-screen: only bots fill it in. */
+.hm-wl-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 820px) {
+  .hm-day-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Photo first, then the day it shows, then the chart. */
+  .hm-day-left {
+    display: contents;
+  }
+
+  .hm-day .lead {
+    margin-top: 14px;
+  }
+
+  .hm-sun {
+    order: 1;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin-top: 28px;
+    margin-inline: calc(-1 * var(--pad));
+    border-radius: 0;
+  }
+
+  .hm-read {
+    order: 2;
+    margin-top: 24px;
+    padding-top: 0;
+  }
+
+  .hm-read-day {
+    font-size: 60px;
+  }
+
+  .hm-read-state {
+    margin-top: 12px;
+  }
+
+  .hm-read-text {
+    min-height: 4.7em;
+  }
+
+  .hm-chart {
+    height: 250px;
+    margin-top: 14px;
+  }
+
+  .hm-chart text.hm-diff {
+    font-size: 20px;
+  }
+
+  /* The side padding is 20px here: a wider slider would scroll the page. */
+  .hm-chart input {
+    left: -20px;
+    width: calc(100% + 40px);
+  }
+
+  .hm-pan {
+    display: none;
+  }
+
+  .hm-how ol {
+    padding-top: 12px;
+  }
+
+  .hm-how li,
+  .hm-how li:last-child {
+    border: 0;
+  }
+
+  .hm-how h3 {
+    font-size: 25px;
+  }
+
+  .hm-how button {
+    padding: 28px 0 12px;
+    color: var(--ink);
+    cursor: default;
+  }
+
+  .hm-body {
+    grid-template-rows: 1fr;
+  }
+
+  .hm-body > div {
+    visibility: visible;
+  }
+
+  .hm-body > div > p {
+    padding-bottom: 24px;
+  }
+
+  .hm-shot {
+    display: block;
+    --z: 0.74;
+    height: 440px;
+    padding-top: 36px;
+    border-radius: var(--r);
+    overflow: hidden;
+    background: #c9cccf var(--hm-wall) center / cover;
+  }
+
+  .hm-shot .dev {
+    margin-inline: auto;
+  }
+
+  .hm-why .g {
+    gap: 24px;
+  }
+
+  .hm-lanes {
+    margin-top: 36px;
+  }
+
+  .hm-fx svg.hm-fx-wide {
+    display: none;
+  }
+
+  .hm-fx svg.hm-fx-narrow {
+    display: block;
+  }
+
+  .hm-fx svg.hm-fx-narrow text {
+    font-size: 16px;
+  }
+
+  .hm-fx svg.hm-fx-narrow text.hm-figure {
+    font-size: 24px;
+  }
+
+  .hm-pool .figs {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 20px;
+  }
+
+  .hm-pool .figs dd {
+    font-size: 23px;
+  }
+
+  .hm-join {
+    height: auto;
+    min-height: 0;
+  }
+
+  .hm-join > .wrap {
+    display: block;
+    height: var(--jh, 900px);
+    padding-top: 72px;
+  }
+
+  .hm-join .txt {
+    max-width: none;
+  }
+
+  .hm-join .stage::after {
+    top: -100%;
+    background: linear-gradient(
+      rgba(14, 26, 44, 0.42),
+      rgba(14, 26, 44, 0.42) 70%,
+      rgba(14, 26, 44, 0.34) 75.5%,
+      transparent 83%
+    );
+  }
+
+  .hm-wl .btn {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,164 @@
+/* FAQ: the questions beside a sticky title, and the feedback form. */
+.fq-top h1 {
+  max-width: 9.5em;
+}
+
+.fq-top .sticky .link {
+  margin-top: 28px;
+}
+
+.fq-form,
+.fq-done {
+  max-width: 38em;
+}
+
+.fq-form fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fq-form legend {
+  padding: 0;
+}
+
+.fq-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid #8793a3;
+  border-radius: var(--r);
+  background: #fff;
+}
+
+.fq-kinds label {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.fq-kinds label + label {
+  border-left: 1px solid #8793a3;
+}
+
+.fq-kinds input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.fq-kinds span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 8px;
+  font-weight: 500;
+  text-align: center;
+  pointer-events: none;
+}
+
+.fq-kinds label:first-child span {
+  border-radius: 9px 0 0 9px;
+}
+
+.fq-kinds label:last-child span {
+  border-radius: 0 9px 9px 0;
+}
+
+.fq-kinds input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+
+.fq-kinds input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.fq-field {
+  margin-top: 28px;
+}
+
+.fq-field .small {
+  margin-top: 8px;
+}
+
+.fq-field .fq-count {
+  text-align: right;
+}
+
+.fq-field .fq-count.fq-over {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* Bots fill this in; people never see or reach it. */
+.fq-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.fq-form .btn {
+  min-width: 160px;
+  margin-top: 28px;
+}
+
+.fq-form .msg {
+  margin-top: 16px;
+}
+
+.fq-done:focus {
+  outline: none;
+}
+
+.fq-done:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 8px;
+}
+
+.fq-again {
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+/* An answer may end with a link on its own line. */
+.fq-top .qa details p:has(+ p) {
+  padding-bottom: 6px;
+}
+
+.fq-top .qa details p + p {
+  padding-bottom: 16px;
+}
+
+.fq-top .qa details p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 500;
+  text-underline-offset: 5px;
+}
+
+@media (max-width: 820px) {
+  .fq-top .sticky .link {
+    margin-top: 16px;
+  }
+
+  .fq-form .btn {
+    width: 100%;
+  }
+}

@@ -169,3 +169,57 @@ for (const lang of ["tr", "en"] as const) {
     for (const f of copy[lang].seeker.features) assert.ok(f.short);
   });
 }
+
+test("homepage words: TR and EN have the same shape and typographic apostrophes", async () => {
+  const { homeCopy } = await import("../app/home/home-copy.ts");
+  const shape = (value: unknown): unknown =>
+    value && typeof value === "object"
+      ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)]))
+      : typeof value;
+  assert.deepEqual(shape(homeCopy.tr), shape(homeCopy.en));
+  const strings = JSON.stringify(homeCopy, (_, v) => (typeof v === "function" ? v("1") : v));
+  assert.doesNotMatch(strings, /'/);
+});
+
+test("homepage words say test USDC wherever USDC is promised", async () => {
+  const { homeCopy } = await import("../app/home/home-copy.ts");
+  for (const lang of ["tr", "en"] as const) {
+    const sentences: string[] = [];
+    JSON.stringify(homeCopy[lang], (key, v) => {
+      // The example rate line states a rate, not a payout.
+      if (typeof v === "string" && key !== "rate") sentences.push(v);
+      return v;
+    });
+    for (const s of sentences) if (/USDC/.test(s)) assert.match(s, /test USDC/i, s);
+    // Landing takes the fee and stored-data answers from the FAQ page by position.
+    assert.match(copy[lang].faq.items[2].q, /ücretli|fee/);
+    assert.match(copy[lang].faq.items[10].q, /bilgilerimi|information/);
+  }
+});
+
+test("30-day chart: the payout is the receipt's, after a 24-hour wait", async () => {
+  const { exampleReceipt } = await import("../app/home-config.ts");
+  const { chartAmounts, priceOn, stateOn, FOUND_DAY, PAID_DAY, REST_STEP } = await import("../app/home/day.ts");
+  for (const lang of ["tr", "en"] as const) {
+    const receipt = exampleReceipt(lang);
+    const amounts = chartAmounts(lang);
+    assert.equal(amounts.diff, receipt.diff);
+    assert.equal(amounts.price.paid, receipt.paid);
+    assert.equal(amounts.price.low, receipt.qualifying);
+  }
+  assert.equal(PAID_DAY - FOUND_DAY, 1);
+  assert.deepEqual(
+    [0, 6, 7, 14, 14.5, 15, 22, 30].map((d) => [stateOn(d), priceOn(d)]),
+    [
+      ["watching", "paid"],
+      ["brief", "brief"],
+      ["watching", "paid"],
+      ["found", "low"],
+      ["found", "low"],
+      ["paid", "low"],
+      ["done", "later"],
+      ["done", "later"],
+    ],
+  );
+  assert.equal(stateOn(REST_STEP / 2), "paid");
+});

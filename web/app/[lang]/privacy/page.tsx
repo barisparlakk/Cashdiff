@@ -10,5 +10,5 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 
 export default async function PrivacyPage(props: LangParams) {
   const lang = await getLang(props);
-  return <LegalPage lang={lang} copy={privacyCopy[lang]} current="privacy" />;
+  return <LegalPage lang={lang} copy={privacyCopy[lang]} />;
 }
