@@ -163,7 +163,7 @@ const shortAddress = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 function emptyState(title, hint, linkText) {
   const li = el('li', 'empty');
   li.append(el('strong', '', title), el('span', 'hint', hint));
-  if (linkText) li.append(link(DEMO_STORE, `${linkText} →`));
+  if (linkText) li.append(link(DEMO_STORE, linkText));
   return li;
 }
 
@@ -187,9 +187,8 @@ function paint() {
   if (!s) return;
   const paidByPolicy = new Map(state.claims.map((c) => [c.policyId, c]));
 
-  // Header: who, and the payout wallet (click to copy), like a wallet app's account row.
+  // Header: who, and the payout wallet (click to copy).
   $('who').textContent = s.user.email;
-  $('avatar').textContent = (s.user.email ?? '?').slice(0, 1);
   $('wallet-short').className = `wallet-short${state.wallet ? '' : ' missing'}`;
   $('wallet-short-text').textContent = state.wallet ? shortAddress(state.wallet) : t.addWalletShort;
   $('wallet-short').title = state.wallet ?? t.addWallet;
@@ -224,9 +223,8 @@ function paint() {
       : state.requests.map((r) => {
           const li = el('li', 'req');
           const paid = r.policy_id ? paidByPolicy.get(r.policy_id) : null;
-          const pill = el('span', `pill ${paid ? 'paid' : r.status}`, paid ? `${t.status.paid} · ${formatUsdc(paid.amountUsdc, lang)} USDC` : (t.status[r.status] ?? r.status));
-          const meta = el('span', 'meta', `${tl(r.claimed_price)} · ${new Date(r.created_at).toLocaleDateString(t.locale)}`);
-          li.append(el('span', 'name', nameFromUrl(r.product_url)), pill, meta);
+          const status = el('span', `stat ${paid ? 'paid' : r.status}`, paid ? `${t.status.paid} · ${formatUsdc(paid.amountUsdc, lang)} USDC` : (t.status[r.status] ?? r.status));
+          li.append(el('span', 'name', nameFromUrl(r.product_url)), status, el('span', 'price', tl(r.claimed_price)), el('span', 'date', new Date(r.created_at).toLocaleDateString(t.locale)));
           return li;
         })),
   );
@@ -239,15 +237,15 @@ function paint() {
           const li = el('li', 'payout');
           const drop = c.purchasePrice != null && c.paidOnPrice != null ? c.purchasePrice - c.paidOnPrice : null;
           const meta = el('span', 'meta', [drop > 0 ? t.dropped(tl(drop)) : null, new Date(c.createdAt).toLocaleDateString(t.locale)].filter(Boolean).join(' · '));
-          if (c.txSignature) meta.append(' · ', link(explorerTx(c.txSignature), t.viewTx));
-          li.append(el('span', 'coin', '$'), el('span', 'name', productLabel(c) ?? t.product), el('span', 'amount', `+${formatUsdc(c.amountUsdc, lang)} USDC`), meta);
+          li.append(el('span', 'name', productLabel(c) ?? t.product), el('span', 'amount', `+${formatUsdc(c.amountUsdc, lang)} USDC`), meta);
+          if (c.txSignature) li.append(link(explorerTx(c.txSignature), t.viewTx));
           return li;
         })),
   );
 
   // Settings
   const chip = $('wallet-chip');
-  chip.className = `chip ${state.wallet ? 'ok' : 'missing'}`;
+  chip.className = `stat ${state.wallet ? 'accepted' : 'missing'}`;
   chip.textContent = state.wallet ? t.walletLinked : t.walletMissing;
   $('settings-email').textContent = s.user.email;
   $('version').textContent = chrome.runtime?.getManifest?.().version ?? '';

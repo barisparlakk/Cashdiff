@@ -96,8 +96,8 @@ async function findNewPayouts() {
       requireInteraction: true, // stays until dismissed, so it isn't missed
     });
   }
-  chrome.action.setBadgeBackgroundColor({ color: '#f5c518' });
-  chrome.action.setBadgeTextColor?.({ color: '#0b1f3a' });
+  chrome.action.setBadgeBackgroundColor({ color: '#f5c242' });
+  chrome.action.setBadgeTextColor?.({ color: '#0f1b2d' });
   chrome.action.setBadgeText({ text: '$' }); // cleared when the popup opens
   return fresh.length;
 }

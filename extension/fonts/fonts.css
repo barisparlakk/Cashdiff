@@ -1,6 +1,12 @@
-/* Outfit Bold (SIL Open Font License 1.1), the CashDiff brand font, used for the wordmark and
-   headings. Bundled so the popup makes no outside requests. Two subsets: Latin, and Latin
-   Extended for Turkish letters. */
+/* Bundled so the popup makes no outside requests (SIL Open Font License 1.1, OFL.txt).
+   CashDiff Sans is the text font. Outfit Bold is for the wordmark only, in two subsets:
+   Latin, and Latin Extended for Turkish letters. */
+@font-face {
+  font-family: 'CashDiff Sans';
+  src: url('cashdiff-sans.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
 @font-face {
   font-family: 'CashDiff Outfit';
   src: url('outfit-latin.woff2') format('woff2');
