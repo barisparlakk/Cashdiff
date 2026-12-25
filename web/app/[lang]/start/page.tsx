@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { demoStoreUrl } from "../app/copy";
-import { EXTENSION_URL, MOBILE_README_URL } from "../../home-config";
+import { APK_URL, EXTENSION_URL, MOBILE_README_URL } from "../../home-config";
 import { getLang, type LangParams } from "../../i18n";
 import { copy } from "../../i18n-copy";
 import { PhotoHeader } from "../../photo/PhotoHeader";
@@ -25,7 +25,7 @@ export default async function GetStarted(props: LangParams) {
     { id: "demo", guide: t.tryIt.demo, href: demoStoreUrl(lang) },
     { id: "dashboard", guide: t.tryIt.app, href: "/app" },
     { id: "extension", guide: t.tryIt.extension, href: EXTENSION_URL },
-    { id: "seeker", guide: t.tryIt.mobile, href: MOBILE_README_URL },
+    { id: "seeker", guide: t.tryIt.mobile, href: APK_URL },
   ];
   const spacing = ["st-first", "st-next", "st-next", ""];
 
@@ -59,7 +59,7 @@ export default async function GetStarted(props: LangParams) {
           <div className="wrap g">
             <div className="sticky">
               <h2 id={`${id}-title`}>{guide.name}</h2>
-              <p className={id === "extension" || id === "seeker" ? "stat off" : "stat"}>{guide.status}</p>
+              <p className={id === "extension" ? "stat off" : "stat"}>{guide.status}</p>
               <p className="body">{guide.body}</p>
               <dl className="st-needs">
                 <dt className="small">{t.tryIt.needsLabel}</dt>
@@ -76,6 +76,11 @@ export default async function GetStarted(props: LangParams) {
                     {t.tryIt.demo.link}
                   </a>
                 )}
+                {"sourceLink" in guide && (
+                  <a className="btn q" href={MOBILE_README_URL} target="_blank" rel="noreferrer">
+                    {guide.sourceLink}
+                  </a>
+                )}
               </div>
             </div>
             <div className="st-side">
@@ -88,7 +93,6 @@ export default async function GetStarted(props: LangParams) {
               </ol>
               <p className="st-res">{t.tryIt.result}</p>
               <p className="body">{guide.result}</p>
-              {"note" in guide && <p className="small st-note">{guide.note}</p>}
             </div>
           </div>
         </section>

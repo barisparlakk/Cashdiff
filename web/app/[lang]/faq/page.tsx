@@ -26,6 +26,11 @@ export default async function Faq(props: LangParams) {
             <details key={item.q} open={i === 0}>
               <summary>{item.q}</summary>
               <p>{item.a}</p>
+              {"link" in item && item.link && (
+                <p>
+                  <a href={item.link.href} target="_blank" rel="noreferrer">{item.link.label}</a>
+                </p>
+              )}
             </details>
           ))}
         </div>

@@ -98,10 +98,6 @@
   font-weight: 600;
 }
 
-.st-note {
-  margin-top: 14px;
-}
-
 @media (max-width: 820px) {
   .st-jump {
     grid-template-columns: minmax(0, 1fr);
