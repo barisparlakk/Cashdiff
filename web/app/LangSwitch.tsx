@@ -2,25 +2,32 @@
 
 import { switchLang, type Lang } from "./i18n-copy";
 
-const LANGS: Lang[] = ["tr", "en"];
-
-/** TR/EN for server-rendered pages: saves the cookie and loads this page in that language. */
-export default function LangSwitch({ lang, label }: { lang: Lang; label: string }) {
+/**
+ * One button that shows the other language. By default it saves the cookie and loads this page in
+ * that language; pass `onSwitch` to change the language without a reload.
+ */
+export default function LangSwitch({
+  lang,
+  label,
+  onSwitch = switchLang,
+}: {
+  lang: Lang;
+  label?: string;
+  onSwitch?: (lang: Lang) => void;
+}) {
+  const other: Lang = lang === "tr" ? "en" : "tr";
   return (
-    <nav className="lang-switch inline" aria-label={label}>
-      {LANGS.map((l) => (
-        <button
-          key={l}
-          type="button"
-          lang={l}
-          aria-pressed={l === lang}
-          onClick={() => {
-            switchLang(l);
-          }}
-        >
-          {l.toUpperCase()}
-        </button>
-      ))}
-    </nav>
+    <button
+      type="button"
+      className="lng"
+      lang={other}
+      aria-label={other === "tr" ? "Türkçe" : "English"}
+      title={label}
+      onClick={() => {
+        onSwitch(other);
+      }}
+    >
+      {other.toUpperCase()}
+    </button>
   );
 }

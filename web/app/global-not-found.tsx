@@ -2,17 +2,9 @@
 // globalNotFound), so stray bot requests start no function. It has no language of its own,
 // so it says it in both, Turkish first.
 import type { Metadata } from "next";
-import { Outfit } from "next/font/google";
+import { fontVariables } from "./fonts";
 import Wordmark from "./Wordmark";
-import "./globals.css";
-import "./blocks.css";
-
-const outfit = Outfit({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "600", "700"],
-  variable: "--font-outfit",
-  display: "swap",
-});
+import "./styles/base.css";
 
 export const metadata: Metadata = {
   title: "Sayfa bulunamadı / Page not found — CashDiff",
@@ -21,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="tr" className={outfit.variable}>
+    <html lang="tr" className={fontVariables}>
       <body>
         <div className="app">
           <header className="app-header">

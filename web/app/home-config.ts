@@ -31,6 +31,10 @@ export const EXAMPLE_USD_TRY = 50.75;
 /** ₺1.299 headphones with a first qualifying drop to ₺1.149, in kuruş. */
 export const EXAMPLE = { paid: 129_900, qualifying: 114_900 } as const;
 
+/** The chart's two other example prices: a drop that is back by morning, and a later, lower one. */
+export const EXAMPLE_BRIEF_DROP = 122_900;
+export const EXAMPLE_LATER_DROP = 109_900;
+
 /** Rate used for the Turkish payout line until the pool's live rate is known. */
 const FALLBACK_RATE = 5_075;
 
