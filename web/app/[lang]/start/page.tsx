@@ -17,7 +17,7 @@ export default async function GetStarted(props: LangParams) {
     { id: "demo", guide: t.tryIt.demo, href: demoStoreUrl(lang) },
     { id: "dashboard", guide: t.tryIt.app, href: "/app" },
     { id: "extension", guide: t.tryIt.extension, href: EXTENSION_URL },
-    { id: "seeker", guide: t.tryIt.mobile, href: MOBILE_README_URL },
+    { id: "seeker", guide: t.tryIt.mobile, href: APK_URL },
   ];
 
   return (
@@ -36,9 +36,7 @@ export default async function GetStarted(props: LangParams) {
                 {guide.steps.map((step) => <li key={step}>{step}</li>)}
               </ol>
               <p><strong>{t.tryIt.result}</strong> {guide.result}</p>
-              {"note" in guide && <p className="home-note">{guide.note}</p>}
               <div className="home-lines-actions">
-                {"apk" in guide && <a href={APK_URL} target="_blank" rel="noreferrer">{guide.apk}</a>}
                 {href === "/app" ? (
                   <Link href={href}>{guide.link}</Link>
                 ) : (
@@ -46,6 +44,9 @@ export default async function GetStarted(props: LangParams) {
                 )}
                 {id === "extension" && (
                   <a href={demoStoreUrl(lang)} target="_blank" rel="noreferrer">{t.tryIt.demo.link}</a>
+                )}
+                {"sourceLink" in guide && (
+                  <a href={MOBILE_README_URL} target="_blank" rel="noreferrer">{guide.sourceLink}</a>
                 )}
               </div>
             </li>

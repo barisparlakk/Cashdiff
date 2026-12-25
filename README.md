@@ -12,7 +12,7 @@ CashDiff received the **Best App Overall on Solana** award at Dev3pack in Novemb
 
 A native Android app, built from the official Solana Mobile template since 6 December. Share a purchase from a store app to CashDiff; if the price drops and stays down, the difference lands in your Seeker wallet as test USDC on devnet, with a push. CoinGecko data sets the payout rate and shows whether the price dropped or only the lira moved.
 
-- **Download:** [the latest APK on GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases/latest) (Android, arm64).
+- **Download:** [the latest APK on GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases/latest) (Android).
 - **Try it in two minutes:** in the app, tap **Buy from the demo store**, place the free demo order, tap **Protect it in the CashDiff app**, then **Protect** and sign in with your wallet. The app follows the phone's language, so a phone set to Turkish shows **Demo mağazadan al**, **CashDiff uygulamasında koru** and **Koru**. About a minute after the purchase is protected, the demo store lowers that product's price by itself (jury mode), and the refund arrives as test USDC with a push. Signing is free and works with an empty wallet: use Solana Mobile's Fake Wallet, or Phantom with Testnet mode on.
 - **How CoinGecko API is used:**
   - The **payout rate**: every 10 minutes the price agent reads CoinGecko's USDC price in lira and writes it to the on-chain pool, checked against Binance and BtcTurk ([`agent/src/rate.ts`](agent/src/rate.ts)). Each refund in USDC is the lira difference at that rate.
@@ -117,7 +117,7 @@ flowchart TB
 - **Why the agent signs policies:** the user could otherwise claim any purchase price. The agent co-signs with the price it observed itself, within ±2% of what the user paid.
 - **Why two attestations:** a flash sale or a page error shouldn't pay out. The drop has to hold across two observations a full gap apart, both inside the 30-day window.
 - **Why a pool with an exposure limit:** every open policy reserves its cap. New policies are refused when open caps would exceed a share of the reserves, so a Black Friday wave of drops can't drain the pool.
-- **Where the money comes from:** affiliate commissions from the stores fund the pool, so protection is free for users. For the hackathon the affiliate network is simulated inside the demo store, and the agent pays each confirmed commission into the pool with `contribute`. The devnet pool was seeded with test USDC.
+- **Where the money comes from:** under the planned model, stores pay a commission on sales made through CashDiff links, and those commissions fund the pool, so protection is free for users. For the hackathon the affiliate network is simulated inside the demo store, and the agent pays each confirmed commission into the pool with `contribute`. The devnet pool was seeded with test USDC.
 
 The contracts between the parts (account layouts, units, the attestation rules, the API) are in [`docs/INTERFACES.md`](docs/INTERFACES.md).
 
