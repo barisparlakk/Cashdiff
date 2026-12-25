@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { formatTL } from '@/lib/format';
 import { productName, type Lang } from '@/lib/i18n-copy';
+import ProductImage from '@/lib/ProductImage';
 import type { AffiliateEvent, Order, Product } from '@/lib/types';
 
 type AdminOrder = Order & { commission: AffiliateEvent | null };
@@ -181,11 +182,12 @@ export default function AdminPanel({
             const change = p.base_price ? Math.round(((value - p.base_price) / p.base_price) * 100) : 0;
             return (
               <tr key={p.id}>
-                <td>
-                  <span aria-hidden>{p.emoji}</span> {name}
+                <td className="item">
+                  <ProductImage slug={p.slug} name="" emoji={p.emoji} size="small" />
+                  {name}
                 </td>
-                <td className="mono">{tl(p.base_price)}</td>
-                <td>
+                <td data-label={t.base}>{tl(p.base_price)}</td>
+                <td className="slide">
                   <input
                     type="range"
                     min={min}
@@ -195,7 +197,7 @@ export default function AdminPanel({
                     aria-label={t.priceOf(name)}
                     onChange={(e) => setDraft((d) => ({ ...d, [p.id]: Number(e.target.value) }))}
                   />
-                  <span className={`mono ${value < p.base_price ? 'down' : value > p.base_price ? 'up' : ''}`}>
+                  <span className={`${value < p.base_price ? 'down' : value > p.base_price ? 'up' : ''}`}>
                     {tl(value)} {change !== 0 && `(${change > 0 ? '+' : ''}${change}%)`}
                   </span>
                 </td>
@@ -224,7 +226,7 @@ export default function AdminPanel({
       {orders.length === 0 ? (
         <p className="note">{t.noOrders}</p>
       ) : (
-        <table className="admin">
+        <table className="admin orders">
           <thead>
             <tr>
               <th>{t.orderNo}</th>
@@ -239,14 +241,14 @@ export default function AdminPanel({
           <tbody>
             {orders.map((o) => (
               <tr key={o.order_no}>
-                <td className="mono">{o.order_no}</td>
-                <td>{productName(lang, o.product_slug, o.product_name)}</td>
-                <td className="mono">{tl(o.price)}</td>
-                <td>{o.affiliate ?? '—'}</td>
-                <td>
+                <td data-label={t.orderNo}>{o.order_no}</td>
+                <td data-label={t.product}>{productName(lang, o.product_slug, o.product_name)}</td>
+                <td data-label={t.amount}>{tl(o.price)}</td>
+                <td data-label="Affiliate">{o.affiliate ?? '—'}</td>
+                <td data-label={t.commissionCol}>
                   {o.commission ? (
                     <>
-                      <span className="mono">{tl(o.commission.commission)}</span> · {t.commission[o.commission.status]}
+                      <span>{tl(o.commission.commission)}</span> · {t.commission[o.commission.status]}
                       {o.commission.status === 'sale_pending' && o.status === 'placed' && (
                         <button className="secondary small" disabled={busy !== null} onClick={() => confirmNow(o)} title={t.endWindow}>
                           {t.confirm}
@@ -257,7 +259,7 @@ export default function AdminPanel({
                     '—'
                   )}
                 </td>
-                <td>{o.status === 'returned' ? t.returned : t.placed}</td>
+                <td data-label={t.status}>{o.status === 'returned' ? t.returned : t.placed}</td>
                 <td>
                   <button className="secondary" disabled={busy !== null} onClick={() => setStatus(o, o.status === 'returned' ? 'placed' : 'returned')}>
                     {o.status === 'returned' ? t.undo : t.doReturn}

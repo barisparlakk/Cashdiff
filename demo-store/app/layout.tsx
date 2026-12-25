@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import Link from 'next/link';
 import { getLang } from '@/lib/i18n';
 import { copy } from '@/lib/i18n-copy';
@@ -7,7 +7,7 @@ import { SearchIcon } from '@/lib/icons';
 import LangSwitch from '@/lib/LangSwitch';
 import './globals.css';
 
-const font = Plus_Jakarta_Sans({ subsets: ['latin', 'latin-ext'], display: 'swap' });
+const font = localFont({ src: './fonts/cashdiff-sans.woff2', weight: '300 700', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Demo Mağaza',

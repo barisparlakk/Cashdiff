@@ -3,7 +3,6 @@ import Price from '@/lib/Price';
 import ProductImage from '@/lib/ProductImage';
 import { db } from '@/lib/db';
 import { cleanAffiliate, discountPercent, formatTL, withQuery } from '@/lib/format';
-import { BoltIcon, ReturnIcon, ShieldIcon, TruckIcon } from '@/lib/icons';
 import { getLang } from '@/lib/i18n';
 import { categoryName, copy, productName, type Lang } from '@/lib/i18n-copy';
 import type { Product } from '@/lib/types';
@@ -45,22 +44,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
       {!active && !q && featured && (
         <section className="hero">
           <div className="hero-copy">
-            <p className="hero-kicker">{featuredOff > 0 ? t.kickerDrop(featuredOff) : t.kickerDefault}</p>
             <h1>{t.heroTitle}</h1>
-            <p className="hero-sub">
-              {productName(lang, featured.slug, featured.name)}
+            <p className="hero-sub">{productName(lang, featured.slug, featured.name)}</p>
+            <p className="hero-price">
               {featuredOff > 0 ? (
                 <>
-                  {' '}
                   <s>{formatTL(featured.base_price, lang)}</s> <strong>{formatTL(featured.price, lang)}</strong>
                 </>
               ) : (
                 <>
-                  {' '}
-                  {t.heroNow} {formatTL(featured.price, lang)}
+                  {t.heroNow} <strong>{formatTL(featured.price, lang)}</strong>
                 </>
               )}
             </p>
+            <p className={`hero-kicker${featuredOff > 0 ? ' drop' : ''}`}>{featuredOff > 0 ? t.kickerDrop(featuredOff) : t.kickerDefault}</p>
             <Link href={withQuery(`/products/${featured.slug}`, { aff })} className="hero-cta">
               {t.heroCta}
             </Link>
@@ -73,13 +70,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
 
       {!active && !q && (
         <ul className="trust">
-          {[TruckIcon, BoltIcon, ReturnIcon, ShieldIcon].map((Icon, i) => (
-            <li key={i}>
-              <Icon />
-              <span>
-                <strong>{t.trust[i][0]}</strong>
-                {t.trust[i][1]}
-              </span>
+          {t.trust.map(([title, note]) => (
+            <li key={title}>
+              <strong>{title}</strong>
+              <span>{note}</span>
             </li>
           ))}
         </ul>
@@ -104,15 +98,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
                 <Link href={withQuery(`/products/${p.slug}`, { aff })}>
                   <div className="card-media">
                     <ProductImage slug={p.slug} name={name} emoji={p.emoji} />
-                    {off > 0 && <span className="corner-badge">{lang === 'en' ? `-${off}%` : `%${off}`}</span>}
-                    {!p.in_stock && <span className="corner-badge muted">{t.soldOut}</span>}
                   </div>
                   <div className="card-body">
                     <span className="name">
                       <strong>{p.brand}</strong> {name.startsWith(p.brand) ? name.slice(p.brand.length).trim() : name}
                     </span>
                     <Price price={p.price} basePrice={p.base_price} lang={lang} />
-                    <span className="tag">{p.in_stock ? t.freeShipping : t.outOfStock}</span>
+                    <span className="tag">{p.in_stock ? t.freeShipping : t.soldOut}</span>
                   </div>
                 </Link>
               </li>
