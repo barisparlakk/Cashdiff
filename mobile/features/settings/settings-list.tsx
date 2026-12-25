@@ -2,10 +2,10 @@
 // imports so wallet components can reuse them cleanly.
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { AppIcon, type AppIconName } from '@/components/app-icon'
+import { AppIcon } from '@/components/app-icon'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont, radii } from '@/constants/theme'
+import { fonts, radii } from '@/constants/theme'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
 import { useTheme } from '@/features/theme/theme-provider'
 import { shortAddress } from '@/features/wallet/wallet-logic'
@@ -13,7 +13,7 @@ import { copyToClipboard } from '@/utils/clipboard'
 
 export function SettingsGroup({ children, title }: { children: React.ReactNode; title: string }) {
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       <SectionTitle>{title}</SectionTitle>
       {children}
     </View>
@@ -22,14 +22,13 @@ export function SettingsGroup({ children, title }: { children: React.ReactNode; 
 
 export function SettingsListCard({ children }: { children: React.ReactNode }) {
   const { ui } = useTheme()
-  return <View style={[ui.card, { gap: 0, paddingHorizontal: 16, paddingVertical: 4 }]}>{children}</View>
+  return <View style={[ui.list, { borderTopColor: ui.rule.borderTopColor, borderTopWidth: 1 }]}>{children}</View>
 }
 
 export function SettingsRow({
   accessibilityRole = 'button',
   danger,
   disabled,
-  icon,
   label,
   onPress,
   right,
@@ -39,7 +38,6 @@ export function SettingsRow({
   accessibilityRole?: 'button' | 'link'
   danger?: boolean
   disabled?: boolean
-  icon?: AppIconName
   label: string
   onPress?: () => void
   right?: React.ReactNode
@@ -49,16 +47,9 @@ export function SettingsRow({
   const { colors, ui } = useTheme()
   const labelColor = danger ? colors.down : tone === 'accent' ? colors.link : colors.text
   const content = (
-    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10, paddingVertical: 12 }}>
-      {icon ? <AppIcon color={danger ? colors.down : colors.muted} name={icon} size={18} /> : null}
+    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12, minHeight: 56, paddingVertical: 12 }}>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text
-          style={[
-            ui.text,
-            { color: labelColor, fontWeight: danger || tone === 'accent' ? '600' : '500' },
-            accessibilityRole === 'link' && ui.link,
-          ]}
-        >
+        <Text style={[ui.text, { color: labelColor }, (danger || tone === 'accent') && { fontFamily: fonts.semibold }]}>
           {label}
         </Text>
         {subtitle ? <Text style={ui.small}>{subtitle}</Text> : null}
@@ -77,11 +68,8 @@ export function SettingsRow({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        backgroundColor: pressed ? colors.surfaceRaised : 'transparent',
-        borderRadius: 12,
-        marginHorizontal: -8,
-        opacity: disabled ? 0.5 : 1,
-        paddingHorizontal: 8,
+        backgroundColor: pressed ? colors.surfaceSubtle : 'transparent',
+        opacity: disabled ? 0.55 : 1,
       })}
     >
       {content}
@@ -108,30 +96,11 @@ export function ProfileCard({ subtitle, wallet }: { subtitle?: string | null; wa
     copyTimer.current = setTimeout(() => setCopied(false), 2_000)
   }
 
-  const avatarText = wallet ? wallet.slice(0, 2) : null
-
   return (
-    <View style={[ui.card, { gap: 10, padding: 14 }]}>
-      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
-        <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.accent,
-            borderRadius: 22,
-            height: 44,
-            justifyContent: 'center',
-            width: 44,
-          }}
-        >
-          {avatarText ? (
-            <Text style={{ color: colors.accentText, fontFamily: brandFont, fontSize: 16 }}>{avatarText}</Text>
-          ) : (
-            <AppIcon color={colors.accentText} name="wallet" size={20} />
-          )}
-        </View>
-
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text numberOfLines={1} selectable style={{ color: colors.text, fontFamily: brandFont, fontSize: 18 }}>
+    <View style={[ui.card, { gap: 8 }]}>
+      <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        <View style={{ flexGrow: 1, flexShrink: 1, gap: 2 }}>
+          <Text numberOfLines={1} selectable style={ui.h2}>
             {wallet ? shortAddress(wallet) : (subtitle ?? t.settings.walletTitle)}
           </Text>
           <Text numberOfLines={1} style={ui.small}>
@@ -147,17 +116,15 @@ export function ProfileCard({ subtitle, wallet }: { subtitle?: string | null; wa
             style={({ pressed }) => ({
               alignItems: 'center',
               backgroundColor: colors.surfaceRaised,
-              borderRadius: radii.pill,
-              flexDirection: 'row',
-              gap: 6,
-              minHeight: 44,
+              borderRadius: radii.button,
+              justifyContent: 'center',
+              minHeight: 48,
               opacity: pressed ? 0.75 : 1,
-              paddingHorizontal: 12,
+              paddingHorizontal: 16,
               paddingVertical: 10,
             })}
           >
-            <AppIcon color={copied ? colors.up : colors.text} name={copied ? 'check' : 'copy'} size={14} />
-            <Text style={{ color: copied ? colors.up : colors.text, fontSize: 12, fontWeight: '700' }}>
+            <Text style={[ui.label, { color: colors.text }]}>
               {copied ? t.settings.copiedAddress : t.settings.copyAddress}
             </Text>
           </Pressable>

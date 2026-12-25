@@ -2,11 +2,10 @@
 // last 30 days, in lira and in dollars. Public data only (products, price reads, CoinGecko), so it
 // works without an account and shows what the app does before anyone signs in.
 import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
-import { AppIcon } from '@/components/app-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
+import { fonts } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
 import { formatPercent, watchedSummaries, WatchedSummary } from './product-logic'
@@ -21,7 +20,7 @@ export function WatchedList() {
 
   if (watched.isPending || market.isPending) {
     return (
-      <View style={[ui.card, { alignItems: 'center', flexDirection: 'row', gap: 12, paddingVertical: 16 }]}>
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
         <ActivityIndicator color={colors.accent} />
         <Text style={[ui.muted, { flex: 1 }]}>{t.watched.loading}</Text>
       </View>
@@ -33,27 +32,17 @@ export function WatchedList() {
   if (list.length === 0) return null
 
   return (
-    <View style={{ gap: 10 }}>
-      <View style={{ gap: 3, marginTop: 4 }}>
-        <View style={ui.sectionRow}>
-          <SectionTitle>{t.watched.title}</SectionTitle>
-          <View style={ui.countBadge}>
-            <Text style={ui.countText}>{list.length}</Text>
-          </View>
-        </View>
-        <Text style={[ui.small, { paddingHorizontal: 2 }]}>{t.watched.hint}</Text>
+    <View style={{ gap: 12 }}>
+      <View style={{ gap: 4 }}>
+        <SectionTitle>{t.watched.title}</SectionTitle>
+        <Text style={ui.small}>{t.watched.hint}</Text>
       </View>
-      <View style={[ui.card, { gap: 0, paddingHorizontal: 16, paddingVertical: 6 }]}>
-        {list.map((s, idx) => (
-          <View key={s.product.id}>
-            {idx > 0 ? <View style={ui.divider} /> : null}
-            <WatchedRow summary={s} />
-          </View>
+      <View style={ui.list}>
+        {list.map((s) => (
+          <WatchedRow key={s.product.id} summary={s} />
         ))}
       </View>
-      <View style={{ alignItems: 'flex-end' }}>
-        <CoinGeckoAttribution attribution={market.data.attribution} />
-      </View>
+      <CoinGeckoAttribution attribution={market.data.attribution} />
     </View>
   )
 }
@@ -66,70 +55,28 @@ function WatchedRow({ summary: s }: { summary: WatchedSummary }) {
       accessibilityLabel={s.product.title ?? t.product.title}
       accessibilityRole="link"
       onPress={() => void Linking.openURL(s.product.url)}
-      style={({ pressed }) => [
-        {
-          borderRadius: 12,
-          gap: 8,
-          marginHorizontal: -6,
-          paddingHorizontal: 6,
-          paddingVertical: 13,
-        },
-        pressed && { backgroundColor: colors.surfaceRaised },
-      ]}
+      style={({ pressed }) => [ui.rule, { gap: 6 }, pressed && { backgroundColor: colors.surfaceSubtle }]}
     >
       <View style={{ alignItems: 'flex-start', flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1, gap: 3 }}>
+        <View style={{ flex: 1, gap: 2 }}>
           <Text numberOfLines={2} style={ui.strong}>
             {s.product.title ?? t.product.title}
           </Text>
-          <View style={{ alignItems: 'center', flexDirection: 'row', gap: 5 }}>
-            <Text numberOfLines={1} style={ui.small}>
-              {storeName}
-            </Text>
-            <AppIcon color={colors.faint} name="externalLink" size={11} />
-          </View>
+          <Text numberOfLines={1} style={ui.small}>
+            {storeName}
+          </Text>
         </View>
-        <Text style={[ui.amount, { flexShrink: 0, fontSize: 16 }]}>{formatKurus(s.last.kurus)}</Text>
+        <Text style={[ui.amount, { flexShrink: 0 }]}>{formatKurus(s.last.kurus)}</Text>
       </View>
 
-      <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        <ChangeChip
-          dotColor={colors.chartTry}
-          label={`${t.product.changeTry} ${formatPercent(s.tryChange)}`}
-          textColor={colors.chartTry}
-        />
-        <ChangeChip
-          dotColor={colors.chartUsd}
-          label={`${t.product.changeUsd} ${formatPercent(s.usdChange)}`}
-          textColor={colors.usdText}
-        />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 }}>
+        <Text style={ui.small}>{`${t.product.changeTry} ${formatPercent(s.tryChange)}`}</Text>
+        <Text style={ui.small}>{`${t.product.changeUsd} ${formatPercent(s.usdChange)}`}</Text>
       </View>
 
-      <Text style={[ui.small, s.verdict === 'real_drop' && { color: colors.up, fontWeight: '600' }]}>
+      <Text style={[ui.small, { color: colors.text }, s.verdict === 'real_drop' && { fontFamily: fonts.semibold }]}>
         {t.product.verdict[s.verdict]}
       </Text>
     </Pressable>
-  )
-}
-
-function ChangeChip({ dotColor, label, textColor }: { dotColor: string; label: string; textColor: string }) {
-  const { colors } = useTheme()
-  return (
-    <View
-      style={{
-        alignItems: 'center',
-        backgroundColor: colors.surfaceSubtle,
-        borderRadius: 999,
-        flexDirection: 'row',
-        gap: 5,
-        paddingHorizontal: 9,
-        paddingVertical: 3,
-      }}
-    >
-      <View style={{ backgroundColor: dotColor, borderRadius: 3, height: 6, width: 6 }} />
-      <Text style={{ color: textColor, fontFamily: brandFont, fontSize: 13, fontVariant: ['tabular-nums'] }}>
-        {label}
-      </Text>
-    </View>
   )
 }

@@ -3,11 +3,10 @@ import { StyleSheet } from 'react-native'
 export const appStyles = StyleSheet.create({
   card: {
     backgroundColor: '#ffffff',
-    borderColor: '#d1d1d1',
-    borderRadius: 2,
+    borderColor: '#d6dbe1',
+    borderRadius: 10,
     borderWidth: 1,
-    elevation: 1,
-    padding: 4,
+    padding: 12,
   },
   screen: {
     flex: 1,
@@ -21,10 +20,10 @@ export const appStyles = StyleSheet.create({
     color: '#b3261e',
   },
   textSuccess: {
-    color: '#1b6b30',
+    color: '#1f8a5b',
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontFamily: 'CashDiffSans-Medium',
+    fontSize: 22,
   },
 })

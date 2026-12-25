@@ -102,17 +102,17 @@ All user-facing text is in [`constants/copy.ts`](constants/copy.ts). It's Turkis
 
 ## Design
 
-The app uses the CashDiff brand (docs/PRODUCT.md, "Brand"), the same as the web dashboard's dark mode:
+The app uses the CashDiff look, the same as the website (docs/PRODUCT.md, "Brand"):
 
-- navy screens
-- yellow for the one number a screen is about
-- Outfit Bold for the wordmark and headings
+- white screens with ink text and ink buttons; a dark theme on night blue
+- one very large amount per screen, hairline rows instead of cards, text tabs at the bottom
+- yellow only for refund money; status is a green dot, paid is the small dropped triangle
 
 - **Colors and text styles** are in [`constants/theme.ts`](constants/theme.ts). Use `ui.*` and `colors.*` there instead of hex codes.
-- **Shared pieces** are in `components/`: `Wordmark`, `Pill` (status chips), `TabIcon`, `AppButton` and `EmptyState`.
-- **The font** is [`assets/fonts/Outfit-Bold.ttf`](assets/fonts/Outfit-Bold.ttf) (SIL Open Font License, [`OFL.txt`](assets/fonts/OFL.txt)), bundled by the `expo-font` plugin in `app.json`. It is a Bold copy cut from Google Fonts' `Outfit[wght].ttf`. It has no ₺ sign, so Android draws that one character in the system font.
+- **Shared pieces** are in `components/`: `Wordmark`, `Pill` (status lines), `AppButton`, `ReceiptRow` and `EmptyState`.
+- **The fonts** are CashDiff Sans (Regular, Medium, SemiBold) and Outfit Bold for the wordmark only, in [`assets/fonts/`](assets/fonts/) (SIL Open Font License, [`OFL.txt`](assets/fonts/OFL.txt)), bundled by the `expo-font` plugin in `app.json`. On Android each weight is its own family, so pick the family from `fonts` instead of setting `fontWeight`.
 - **The app icon and splash** are the brand mark, a yellow "dropped dot" triangle on navy.
-- **Share to track** (`app/track.tsx`) still uses the old light styles from `constants/app-styles.ts`, so the root layout gives it a light header and background.
+- **Share to track** (`app/track.tsx`) uses the same theme as the rest of the app.
 
 ## Supabase settings
 

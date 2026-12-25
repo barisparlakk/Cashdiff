@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
+import { fonts } from '@/constants/theme'
 import { PushRegistrar } from '@/features/push/push-feature'
 import { PayoutCelebrationHost } from '@/features/refunds/payout-celebration'
 import { statusBarStyleFor } from '@/features/theme/theme-logic'
@@ -35,7 +35,7 @@ function RootNavigator() {
           headerShadowVisible: false,
           headerStyle: { backgroundColor: colors.headerBg },
           headerTintColor: colors.text,
-          headerTitleStyle: { fontFamily: brandFont },
+          headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 17 },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

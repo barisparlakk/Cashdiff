@@ -56,7 +56,6 @@ export function WalletFeature({ email, userId }: { email?: string | null; userId
           <>
             <SettingsRow
               disabled={working}
-              icon="wallet"
               label={`${t.settings.walletSwitch} (${shortAddress(view.connected)})`}
               onPress={() => void switchTo(view.connected)}
               subtitle={t.settings.walletDifferent}
@@ -70,7 +69,6 @@ export function WalletFeature({ email, userId }: { email?: string | null; userId
           <>
             <SettingsRow
               disabled={working}
-              icon="wallet"
               label={
                 working
                   ? t.settings.walletWorking

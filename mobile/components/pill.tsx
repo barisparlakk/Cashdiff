@@ -1,34 +1,40 @@
 import { Text, View } from 'react-native'
-import { radii } from '@/constants/theme'
+import { fonts } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 
 export type PillTone = 'yellow' | 'up' | 'down' | 'muted'
 
-/** A rounded status chip with a dot: "● İade ödendi". */
+/** A status line: a dot and its word. Paid ('yellow') is the small dropped triangle. */
 export function Pill({ label, tone = 'muted' }: { label: string; tone?: PillTone }) {
   const { colors } = useTheme()
-  const tones: Record<PillTone, { bg: string; fg: string }> = {
-    yellow: { bg: colors.accent, fg: colors.accentText },
-    up: { bg: colors.upSoft, fg: colors.up },
-    down: { bg: colors.downSoft, fg: colors.down },
-    muted: { bg: colors.surfaceSubtle, fg: colors.muted },
-  }
-  const c = tones[tone]
+  const dot = { up: colors.up, down: colors.down, muted: colors.faint, yellow: colors.paid }[tone]
   return (
-    <View
-      style={{
-        alignItems: 'center',
-        alignSelf: 'flex-start',
-        backgroundColor: c.bg,
-        borderRadius: radii.pill,
-        flexDirection: 'row',
-        gap: 6,
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-      }}
-    >
-      <View style={{ backgroundColor: c.fg, borderRadius: 3, height: 6, width: 6 }} />
-      <Text style={{ color: c.fg, fontSize: 12, fontWeight: '700' }}>{label}</Text>
+    <View style={{ alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 8 }}>
+      {tone === 'yellow' ? (
+        <View
+          style={{
+            borderLeftColor: 'transparent',
+            borderLeftWidth: 5,
+            borderRightColor: 'transparent',
+            borderRightWidth: 5,
+            borderTopColor: dot,
+            borderTopWidth: 8,
+          }}
+        />
+      ) : (
+        <View style={{ backgroundColor: dot, borderRadius: 5, height: 9, width: 9 }} />
+      )}
+      <Text
+        style={{
+          color: tone === 'down' ? colors.down : colors.text,
+          flexShrink: 1,
+          fontFamily: fonts.semibold,
+          fontSize: 14,
+          lineHeight: 20,
+        }}
+      >
+        {label}
+      </Text>
     </View>
   )
 }

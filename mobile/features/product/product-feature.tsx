@@ -5,13 +5,11 @@ import { AppButton } from '@/components/app-button'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { Pill } from '@/components/pill'
 import { ReceiptRow } from '@/components/receipt-row'
-import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { radii } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
 import { PriceChart } from './price-chart'
-import { formatPercent, formatUsd, series, summarize } from './product-logic'
+import { formatPercent, formatUsd, protectionProgress, series, summarize } from './product-logic'
 import { useMarketFor, useObservations, usePurchase } from './use-product'
 
 export function ProductFeature({ policyId }: { policyId: string }) {
@@ -57,31 +55,47 @@ export function ProductFeature({ policyId }: { policyId: string }) {
   const points = market.data ? series(obs, market.data.history) : []
   const summary = summarize(points)
 
+  const progress = p.status === 'active' && p.expiresAt ? protectionProgress(p.expiresAt) : null
+
   return (
     <ScrollView contentContainerStyle={ui.content}>
       <View style={ui.card}>
-        <Pill
-          label={t.purchases.status[p.status]}
-          tone={p.status === 'paid' ? 'yellow' : p.status === 'active' ? 'up' : 'muted'}
-        />
-        <Text style={ui.h2}>{p.title ?? t.product.title}</Text>
-        <View style={ui.receipt}>
+        <Text style={ui.h1}>{p.title ?? t.product.title}</Text>
+        <View style={{ gap: 8 }}>
+          <View style={[ui.row, { flexWrap: 'wrap', gap: 8 }]}>
+            <Pill
+              label={t.purchases.status[p.status]}
+              tone={p.status === 'paid' ? 'yellow' : p.status === 'active' ? 'up' : 'muted'}
+            />
+            {progress ? (
+              <Text style={ui.small}>{t.purchases.daysLeft.replace('{days}', String(progress.daysLeft))}</Text>
+            ) : null}
+          </View>
+          {progress ? (
+            <View style={{ backgroundColor: colors.surfaceRaised, borderRadius: 3, height: 5, overflow: 'hidden' }}>
+              <View
+                style={{ backgroundColor: colors.accent, height: 5, width: `${Math.round(progress.ratio * 100)}%` }}
+              />
+            </View>
+          ) : null}
+        </View>
+        <View>
           <ReceiptRow label={t.product.yourPrice} value={formatKurus(p.purchasePrice)} />
           {latest !== null ? <ReceiptRow label={t.product.todayPrice} value={formatKurus(latest)} /> : null}
         </View>
         {p.url ? (
           <Pressable
             accessibilityRole="link"
-            style={{ minHeight: 44, justifyContent: 'center' }}
+            style={{ minHeight: 48, justifyContent: 'center' }}
             onPress={() => void Linking.openURL(p.url!)}
           >
-            <Text style={ui.link}>{t.product.openStore} ›</Text>
+            <Text style={ui.link}>{t.product.openStore}</Text>
           </Pressable>
         ) : null}
       </View>
 
       <View style={ui.card}>
-        <SectionTitle>{t.product.chartTitle}</SectionTitle>
+        <Text style={ui.heroLabel}>{t.product.chartTitle}</Text>
         {obs.length === 0 ? (
           <Text style={ui.muted}>{t.product.notEnough}</Text>
         ) : market.isError ? (
@@ -92,18 +106,18 @@ export function ProductFeature({ policyId }: { policyId: string }) {
           <Text style={ui.muted}>{t.product.notEnough}</Text>
         ) : (
           <>
-            <Text style={ui.h2}>{t.product.verdict[summary.verdict]}</Text>
-            <Text style={ui.small}>{t.product.since.replace('{date}', dayLabel(summary.first.day))}</Text>
-            <View style={{ gap: 8, marginVertical: 4 }}>
+            <View style={{ gap: 6 }}>
+              <Text style={ui.h1}>{t.product.verdict[summary.verdict]}</Text>
+              <Text style={ui.small}>{t.product.since.replace('{date}', dayLabel(summary.first.day))}</Text>
+            </View>
+            <View style={ui.list}>
               <Change
-                color={colors.chartTry}
                 from={formatKurus(summary.first.kurus)}
                 label={t.product.changeTry}
                 percent={summary.tryChange}
                 to={formatKurus(summary.last.kurus)}
               />
               <Change
-                color={colors.usdText}
                 from={formatUsd(summary.first.microUsd)}
                 label={t.product.changeUsd}
                 percent={summary.usdChange}
@@ -120,22 +134,17 @@ export function ProductFeature({ policyId }: { policyId: string }) {
   )
 }
 
-function Change(props: { color: string; from: string; label: string; percent: number; to: string }) {
-  const { colors, ui } = useTheme()
+function Change(props: { from: string; label: string; percent: number; to: string }) {
+  const { ui } = useTheme()
   return (
-    <View
-      style={[
-        ui.row,
-        { flexWrap: 'wrap', backgroundColor: colors.surfaceSubtle, borderRadius: radii.inner, padding: 12 },
-      ]}
-    >
+    <View style={[ui.row, ui.rule, { flexWrap: 'wrap' }]}>
       <View style={{ gap: 2, flexShrink: 1 }}>
         <Text style={ui.small}>{props.label}</Text>
         <Text style={ui.amount}>
           {props.from} → {props.to}
         </Text>
       </View>
-      <Text style={[ui.amount, { color: props.color }]}>{formatPercent(props.percent)}</Text>
+      <Text style={[ui.h2, { marginLeft: 'auto' }]}>{formatPercent(props.percent)}</Text>
     </View>
   )
 }

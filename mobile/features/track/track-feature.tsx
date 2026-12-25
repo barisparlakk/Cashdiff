@@ -2,11 +2,10 @@ import { useRouter } from 'expo-router'
 import { ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
-import { AppIcon } from '@/components/app-icon'
 import { Pill } from '@/components/pill'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
+import { fonts } from '@/constants/theme'
 import { PayoutCelebrationModal } from '@/features/refunds/payout-celebration'
 import { useTheme } from '@/features/theme/theme-provider'
 import { createPolicy, CreateResult, purchasedAtFor } from '@/features/track/track-api'
@@ -202,7 +201,13 @@ function TrackForm({
                   setLinkText('')
                   setFormError(null)
                 }}
-                style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
+                style={({ pressed }) => ({
+                  alignItems: 'flex-end',
+                  justifyContent: 'center',
+                  minHeight: 48,
+                  minWidth: 48,
+                  opacity: pressed ? 0.65 : 1,
+                })}
               >
                 <Text style={ui.link}>{t.track.clearLink}</Text>
               </Pressable>
@@ -226,12 +231,7 @@ function TrackForm({
             value={linkText}
           />
 
-          <AppButton
-            icon="clipboard"
-            kind="secondary"
-            onPress={() => void pasteLink()}
-            title={t.track.pasteClipboard}
-          />
+          <AppButton kind="secondary" onPress={() => void pasteLink()} title={t.track.pasteClipboard} />
 
           <LinkFeedback link={link} />
 
@@ -255,55 +255,39 @@ function TrackForm({
           <View pointerEvents={walletBusy ? 'none' : 'auto'} style={ui.card}>
             <SectionTitle>{t.track.stepDetailsTitle}</SectionTitle>
 
-            <View style={{ gap: 6 }}>
-              <Text style={ui.label}>{t.track.priceLabel}</Text>
-              <View
-                style={{
-                  alignItems: 'center',
-                  backgroundColor: colors.surfaceSubtle,
-                  borderColor: colors.lineStrong,
-                  borderRadius: 14,
-                  borderWidth: 1,
-                  flexDirection: 'row',
-                  gap: 8,
-                  paddingHorizontal: 14,
-                  paddingVertical: 10,
-                }}
-              >
-                <Text style={{ color: colors.muted, fontFamily: brandFont, fontSize: 24 }}>₺</Text>
+            <View style={{ gap: 10 }}>
+              <View style={ui.field}>
+                <Text style={ui.small}>{t.track.priceLabel}</Text>
+                <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
+                  <Text style={[ui.fieldInput, { minHeight: 0 }]}>₺</Text>
+                  <TextInput
+                    accessibilityLabel={t.track.priceLabel}
+                    editable={!walletBusy}
+                    keyboardType="decimal-pad"
+                    onChangeText={setPrice}
+                    placeholder={t.track.pricePlaceholder}
+                    placeholderTextColor={colors.faint}
+                    style={[ui.fieldInput, { flex: 1 }]}
+                    value={price}
+                  />
+                </View>
+              </View>
+
+              <View style={ui.field}>
+                <Text style={ui.small}>{t.track.orderLabel}</Text>
                 <TextInput
-                  accessibilityLabel={t.track.priceLabel}
+                  accessibilityLabel={t.track.orderLabel}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
                   editable={!walletBusy}
-                  keyboardType="decimal-pad"
-                  onChangeText={setPrice}
-                  placeholder={t.track.pricePlaceholder}
+                  onChangeText={setOrderRef}
+                  placeholder="CD-1042"
                   placeholderTextColor={colors.faint}
-                  style={{
-                    color: colors.text,
-                    flex: 1,
-                    fontFamily: brandFont,
-                    fontSize: 26,
-                    fontVariant: ['tabular-nums'],
-                    paddingVertical: 2,
-                  }}
-                  value={price}
+                  style={ui.fieldInput}
+                  value={orderRef}
                 />
               </View>
-            </View>
-
-            <View style={{ gap: 6 }}>
-              <Text style={ui.label}>{t.track.orderLabel}</Text>
-              <TextInput
-                accessibilityLabel={t.track.orderLabel}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                editable={!walletBusy}
-                onChangeText={setOrderRef}
-                placeholder="CD-1042"
-                placeholderTextColor={colors.faint}
-                style={ui.input}
-                value={orderRef}
-              />
+              <Text style={ui.small}>{t.track.orderHint}</Text>
             </View>
 
             <View style={{ gap: 8 }}>
@@ -346,9 +330,7 @@ function TrackForm({
                       pressed && { opacity: 0.8 },
                     ]}
                   >
-                    <Text style={[ui.segmentText, { fontSize: 13 }, chip.selected && ui.segmentTextSelected]}>
-                      {chip.label}
-                    </Text>
+                    <Text style={[ui.segmentText, chip.selected && ui.segmentTextSelected]}>{chip.label}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -364,25 +346,13 @@ function TrackForm({
                         accessibilityState={{ selected }}
                         key={label}
                         onPress={() => setDaysAgo(dayIndex)}
-                        style={({ pressed }) => ({
-                          backgroundColor: selected ? colors.accent : colors.surfaceSubtle,
-                          borderRadius: 999,
-                          justifyContent: 'center',
-                          minHeight: 44,
-                          opacity: pressed ? 0.8 : 1,
-                          paddingHorizontal: 14,
-                          paddingVertical: 6,
-                        })}
+                        style={({ pressed }) => [
+                          ui.segment,
+                          selected && ui.segmentSelected,
+                          pressed && { opacity: 0.8 },
+                        ]}
                       >
-                        <Text
-                          style={{
-                            color: selected ? colors.accentText : colors.text,
-                            fontSize: 13,
-                            fontWeight: selected ? '700' : '500',
-                          }}
-                        >
-                          {label}
-                        </Text>
+                        <Text style={[ui.segmentText, selected && ui.segmentTextSelected]}>{label}</Text>
                       </Pressable>
                     )
                   })}
@@ -390,41 +360,15 @@ function TrackForm({
               ) : null}
             </View>
 
-            <View
-              style={{
-                alignItems: 'center',
-                backgroundColor: colors.surfaceRaised,
-                borderRadius: 14,
-                flexDirection: 'row',
-                gap: 10,
-                paddingHorizontal: 12,
-                paddingVertical: 10,
-              }}
-            >
-              <AppIcon color={colors.muted} name="lock" size={16} />
-              <Text style={[ui.small, { flex: 1 }]}>{t.track.orderHint}</Text>
+            {formError ? <Text style={ui.danger}>{formError}</Text> : null}
+
+            <View style={{ gap: 4, marginTop: 12 }}>
+              <Text style={ui.strong}>{t.track.protectionWindow}</Text>
+              <Text style={ui.small}>{t.promise.network}</Text>
             </View>
 
-            {formError ? (
-              <View
-                style={{
-                  backgroundColor: colors.downSoft,
-                  borderRadius: 12,
-                  paddingHorizontal: 12,
-                  paddingVertical: 10,
-                }}
-              >
-                <Text style={ui.danger}>{formError}</Text>
-              </View>
-            ) : null}
-
             {!needsSignIn && !walletBusy ? (
-              <AppButton
-                disabled={sending}
-                icon="shield"
-                onPress={submit}
-                title={sending ? t.track.submitting : t.track.submit}
-              />
+              <AppButton disabled={sending} onPress={submit} title={sending ? t.track.submitting : t.track.submit} />
             ) : null}
           </View>
 
@@ -443,36 +387,20 @@ function TrackForm({
 }
 
 function StepIndicator({ active, lastLabel }: { active: 1 | 2 | 3; lastLabel?: string }) {
-  const { colors } = useTheme()
+  const { colors, ui } = useTheme()
   return (
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {[1, 2, 3].map((n) => (
-          <View
-            key={n}
-            style={{
-              backgroundColor: n <= active ? colors.accent : colors.surfaceRaised,
-              borderRadius: 99,
-              flex: 1,
-              height: 4,
-            }}
-          />
+          <View key={n} style={{ backgroundColor: n <= active ? colors.accent : colors.line, flex: 1, height: 3 }} />
         ))}
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'space-between' }}>
         {t.track.steps.map((stepLabel, idx) => {
           const label = idx === 2 && lastLabel ? lastLabel : stepLabel
           const current = idx + 1 === active
-          const done = idx + 1 < active
           return (
-            <Text
-              key={label}
-              style={{
-                color: current ? colors.text : done ? colors.muted : colors.faint,
-                fontSize: 12,
-                fontWeight: current ? '700' : '600',
-              }}
-            >
+            <Text key={label} style={[ui.small, current && { color: colors.text, fontFamily: fonts.semibold }]}>
               {label}
             </Text>
           )
@@ -483,22 +411,14 @@ function StepIndicator({ active, lastLabel }: { active: 1 | 2 | 3; lastLabel?: s
 }
 
 function LinkFeedback({ link }: { link: ReturnType<typeof classifyLink> }) {
-  const { colors, ui } = useTheme()
+  const { ui } = useTheme()
   switch (link.kind) {
     case 'no_link':
       return <Text style={ui.small}>{t.track.linkHint}</Text>
     case 'not_a_store':
-      return (
-        <View style={{ backgroundColor: colors.downSoft, borderRadius: 12, padding: 12 }}>
-          <Text style={ui.danger}>{t.track.notAStore}</Text>
-        </View>
-      )
+      return <Text style={ui.danger}>{t.track.notAStore}</Text>
     case 'unsupported':
-      return (
-        <View style={{ backgroundColor: colors.downSoft, borderRadius: 12, padding: 12 }}>
-          <Text style={ui.danger}>{t.track.unsupported.replace('{store}', link.storeName)}</Text>
-        </View>
-      )
+      return <Text style={ui.danger}>{t.track.unsupported.replace('{store}', link.storeName)}</Text>
     case 'supported':
       return null
   }
@@ -513,35 +433,31 @@ function ProductSummaryCard({
   link: Extract<ReturnType<typeof classifyLink>, { kind: 'supported' }>
   onChangeLink: () => void
 }) {
-  const { colors, ui } = useTheme()
+  const { ui } = useTheme()
   return (
-    <View style={[ui.card, { gap: 10, padding: 14 }]}>
+    <View style={[ui.list, { gap: 4, paddingBottom: 14 }]}>
       <View style={ui.row}>
         <Text style={ui.small}>{t.track.summaryTitle}</Text>
         <Pressable
           accessibilityLabel={t.track.changeLink}
           accessibilityRole="button"
           onPress={onChangeLink}
-          style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
+          style={({ pressed }) => ({
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            minHeight: 48,
+            minWidth: 48,
+            opacity: pressed ? 0.65 : 1,
+          })}
         >
           <Text style={ui.link}>{t.track.changeLink}</Text>
         </Pressable>
       </View>
-      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
-        <View style={ui.iconTile}>
-          <AppIcon color={colors.accentEmphasis} name={link.store === 'demo' ? 'store' : 'bag'} size={20} />
-        </View>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text numberOfLines={2} style={ui.strong}>
-            {summarizeProductUrl(link.url)}
-          </Text>
-          <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            <Pill label={STORE_NAMES[link.store]} tone="up" />
-            <Text style={ui.small}>{t.track.protectionWindow}</Text>
-          </View>
-        </View>
-      </View>
-      {isPrefilled ? <Pill label={t.track.prefilledBadge} tone="yellow" /> : null}
+      <Text numberOfLines={2} style={ui.h3}>
+        {summarizeProductUrl(link.url)}
+      </Text>
+      <Text style={ui.muted}>{STORE_NAMES[link.store]}</Text>
+      {isPrefilled ? <Text style={[ui.small, { marginTop: 8 }]}>{t.track.prefilledBadge}</Text> : null}
     </View>
   )
 }
@@ -576,79 +492,61 @@ function RequestStatus({
     void notifyTrackingStarted(row?.title ?? null)
   }, [accepted, requestId, row?.title])
 
-  const iconBadge = {
-    alignItems: 'center' as const,
-    borderRadius: 24,
-    height: 72,
-    justifyContent: 'center' as const,
-    width: 72,
-  }
-
   return (
     <ScrollView contentContainerStyle={ui.content}>
       <StepIndicator active={3} lastLabel={verifying ? t.track.statusStep : undefined} />
 
-      <View style={[ui.card, { alignItems: 'center', gap: 12, paddingVertical: 28 }]}>
+      <View style={[ui.card, { gap: 14 }]}>
         {verifying ? (
           timedOut ? (
             <>
-              <View style={[iconBadge, { backgroundColor: colors.accentSoft }]}>
-                <AppIcon color={colors.accentEmphasis} name="clock" size={32} />
-              </View>
               <Pill label={t.purchases.status.pending} tone="muted" />
-              <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.stillPending}</Text>
-              <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.stillPendingHint}</Text>
-              <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
+              <Text style={ui.h1}>{t.track.stillPending}</Text>
+              <Text style={ui.muted}>{t.track.stillPendingHint}</Text>
+              <View style={{ marginTop: 8 }}>
                 <AppButton onPress={checkAgain} title={t.track.checkAgain} />
               </View>
             </>
           ) : isError && !row ? (
             <>
-              <View style={[iconBadge, { backgroundColor: colors.downSoft }]}>
-                <AppIcon color={colors.down} name="alert" size={32} />
-              </View>
-              <Text style={[ui.danger, { textAlign: 'center' }]}>{t.track.statusFailed}</Text>
-              <View style={{ marginTop: 8, width: '100%' }}>
-                <AppButton kind="secondary" onPress={checkAgain} title={t.track.checkAgain} />
-              </View>
+              <Text style={ui.danger}>{t.track.statusFailed}</Text>
+              <AppButton kind="secondary" onPress={checkAgain} title={t.track.checkAgain} />
             </>
           ) : (
             <>
-              <View style={[iconBadge, { backgroundColor: colors.accentSoft }]}>
-                <ActivityIndicator color={colors.accentEmphasis} size="large" />
+              <View style={{ alignItems: 'flex-start' }}>
+                <ActivityIndicator color={colors.accent} size="large" />
               </View>
               <Pill label={t.purchases.status.pending} tone="muted" />
-              <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.pending}</Text>
-              <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.pendingHint}</Text>
-              <View style={{ marginTop: 8, width: '100%' }}>
-                <AppButton icon="clock" kind="secondary" onPress={refresh} title={t.track.refreshStatus} />
+              <Text style={ui.h1}>{t.track.pending}</Text>
+              <Text style={ui.muted}>{t.track.pendingHint}</Text>
+              <View style={{ marginTop: 8 }}>
+                <AppButton kind="secondary" onPress={refresh} title={t.track.refreshStatus} />
               </View>
             </>
           )
         ) : row.status === 'accepted' ? (
           <>
-            <View style={[iconBadge, { backgroundColor: colors.upSoft }]}>
-              <AppIcon color={colors.up} name="shield" size={34} />
-            </View>
             <Pill label={t.track.accepted} tone="up" />
-            {row.title ? <Text style={[ui.h2, { textAlign: 'center' }]}>{row.title}</Text> : null}
-            <Text style={[ui.muted, { textAlign: 'center' }]}>{t.track.acceptedHint}</Text>
-            <Text style={[ui.small, { textAlign: 'center' }]}>{t.promise.demoWindow}</Text>
-            <Text style={[ui.small, { textAlign: 'center' }]}>{t.promise.network}</Text>
-            {row.observed_price != null ? (
-              <Text style={[ui.small, { textAlign: 'center' }]}>
-                {t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}
-              </Text>
-            ) : null}
-            <View style={{ gap: 10, marginTop: 8, width: '100%' }}>
+            {row.title ? <Text style={ui.h1}>{row.title}</Text> : null}
+            <Text style={ui.text}>{t.track.acceptedHint}</Text>
+            <View style={ui.list}>
+              <View style={[ui.rule, { gap: 4 }]}>
+                <Text style={ui.small}>{t.promise.demoWindow}</Text>
+                <Text style={ui.small}>{t.promise.network}</Text>
+              </View>
+              {row.observed_price != null ? (
+                <View style={ui.rule}>
+                  <Text style={ui.small}>
+                    {t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+            <View style={{ gap: 10, marginTop: 8 }}>
               <AppButton onPress={onViewPurchases} title={t.track.viewPurchases} />
               {isDemoOrder ? (
-                <AppButton
-                  icon="tag"
-                  kind="secondary"
-                  onPress={() => setPreviewOpen(true)}
-                  title={t.track.previewRefund}
-                />
+                <AppButton kind="secondary" onPress={() => setPreviewOpen(true)} title={t.track.previewRefund} />
               ) : null}
               <AppButton kind="secondary" onPress={onAnother} title={t.track.another} />
             </View>
@@ -658,17 +556,12 @@ function RequestStatus({
           </>
         ) : (
           <>
-            <View style={[iconBadge, { backgroundColor: colors.downSoft }]}>
-              <AppIcon color={colors.down} name="xCircle" size={34} />
-            </View>
             <Pill label={t.track.rejected} tone="down" />
-            <Text style={[ui.h2, { textAlign: 'center' }]}>{t.track.reasons[row.reason ?? 'internal_error']}</Text>
+            <Text style={ui.h1}>{t.track.reasons[row.reason ?? 'internal_error']}</Text>
             {row.observed_price != null ? (
-              <Text style={[ui.muted, { textAlign: 'center' }]}>
-                {t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}
-              </Text>
+              <Text style={ui.muted}>{t.track.observedPrice.replace('{price}', formatKurus(row.observed_price))}</Text>
             ) : null}
-            <View style={{ marginTop: 8, width: '100%' }}>
+            <View style={{ marginTop: 8 }}>
               <AppButton onPress={onAnother} title={t.track.another} />
             </View>
           </>
@@ -682,9 +575,7 @@ function Notice({ text }: { text: string }) {
   const { ui } = useTheme()
   return (
     <View style={ui.content}>
-      <View style={ui.card}>
-        <Text style={ui.text}>{text}</Text>
-      </View>
+      <Text style={ui.text}>{text}</Text>
     </View>
   )
 }

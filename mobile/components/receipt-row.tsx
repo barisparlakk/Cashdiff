@@ -1,26 +1,13 @@
 import { Text, View } from 'react-native'
-import Svg, { Line } from 'react-native-svg'
-import { darkColors, darkUi } from '@/constants/theme'
+import { useTheme } from '@/features/theme/theme-provider'
 
-/** A receipt always uses navy paper, including in the light theme. */
-export function ReceiptRow({ label, total, value }: { label: string; total?: boolean; value: string }) {
+/** A label and its value on a hairline row. */
+export function ReceiptRow({ label, value }: { label: string; value: string }) {
+  const { ui } = useTheme()
   return (
-    <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 }}>
-      <Text style={[darkUi.muted, { maxWidth: '100%' }]}>{label}</Text>
-      <View style={{ flex: 1 }}>
-        <Svg height={2} width="100%">
-          <Line x1="0" x2="100%" y1={1} y2={1} stroke={darkColors.receiptRule} strokeDasharray="1 4" strokeWidth={2} />
-        </Svg>
-      </View>
-      <Text
-        style={[
-          total ? darkUi.big : darkUi.amount,
-          total && { color: darkColors.receiptTotal },
-          { marginLeft: 'auto', maxWidth: '100%', textAlign: 'right' },
-        ]}
-      >
-        {value}
-      </Text>
+    <View style={[ui.row, ui.rule, { flexWrap: 'wrap', gap: 8 }]}>
+      <Text style={ui.muted}>{label}</Text>
+      <Text style={[ui.amount, { marginLeft: 'auto', textAlign: 'right' }]}>{value}</Text>
     </View>
   )
 }

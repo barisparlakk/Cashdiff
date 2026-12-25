@@ -4,14 +4,11 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
-import { AppIcon } from '@/components/app-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { Pill } from '@/components/pill'
-import { ReceiptRow } from '@/components/receipt-row'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont, radii } from '@/constants/theme'
 import { SeekerBadge } from '@/features/genesis/seeker-badge'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
@@ -58,30 +55,11 @@ export function RefundsFeature({ userId }: { userId: string | null }) {
   if (!userId) {
     return (
       <ScrollView contentContainerStyle={ui.content}>
-        <View style={[ui.hero, { gap: 16 }]}>
-          <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: colors.accentChip,
-              borderRadius: 14,
-              height: 44,
-              justifyContent: 'center',
-              width: 44,
-            }}
-          >
-            <AppIcon color={colors.navy} name="wallet" size={22} />
-          </View>
-          <View style={{ gap: 6 }}>
-            <Text style={ui.heroTitle}>{t.refunds.empty}</Text>
-            <Text style={[ui.text, { color: colors.navy }]}>{t.refunds.signInFirst}</Text>
-          </View>
-          <AppButton
-            icon="wallet"
-            onYellow
-            onPress={() => router.navigate('/settings')}
-            title={t.refunds.openSettings}
-          />
+        <View style={{ gap: 10 }}>
+          <Text style={ui.heroTitle}>{t.refunds.empty}</Text>
+          <Text style={ui.muted}>{t.refunds.signInFirst}</Text>
         </View>
+        <AppButton onPress={() => router.navigate('/settings')} title={t.refunds.openSettings} />
       </ScrollView>
     )
   }
@@ -108,46 +86,26 @@ export function RefundsFeature({ userId }: { userId: string | null }) {
           <RefundsHero count={list.length} nowKurus={sum.nowKurus} totalUsdc={sum.usdc} />
           <WorthCard failed={market.isError} market={market.data ?? null} payouts={list} />
           <WalletCard balance={balance.data} failed={balance.isError} saved={saved} />
-          <View style={[ui.sectionRow, { marginTop: 2 }]}>
+          <View style={{ gap: 12 }}>
             <SectionTitle>{t.refunds.historyTitle}</SectionTitle>
-            <View style={ui.countBadge}>
-              <Text style={ui.countText}>{list.length}</Text>
+            <View style={ui.list}>
+              {list.map((p) => (
+                <PayoutRow key={p.policyId} market={market.data ?? null} payout={p} />
+              ))}
             </View>
-          </View>
-          <View style={[ui.card, { gap: 0, paddingHorizontal: 16, paddingVertical: 6 }]}>
-            {list.map((p, idx) => (
-              <View key={p.policyId}>
-                {idx > 0 ? <View style={ui.divider} /> : null}
-                <PayoutRow market={market.data ?? null} payout={p} />
-              </View>
-            ))}
           </View>
         </>
       ) : (
         <>
           <WalletCard balance={balance.data} failed={balance.isError} hero saved={saved} />
           {payouts.isPending ? (
-            <View style={[ui.card, { alignItems: 'center', flexDirection: 'row', gap: 12, paddingVertical: 18 }]}>
+            <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
               <ActivityIndicator color={colors.accent} />
               <Text style={[ui.muted, { flex: 1 }]}>{t.refunds.loading}</Text>
             </View>
           ) : payouts.isError ? (
             <View style={ui.card}>
-              <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
-                <View
-                  style={{
-                    alignItems: 'center',
-                    backgroundColor: colors.downSoft,
-                    borderRadius: 12,
-                    height: 36,
-                    justifyContent: 'center',
-                    width: 36,
-                  }}
-                >
-                  <AppIcon color={colors.down} name="alert" size={18} />
-                </View>
-                <Text style={[ui.danger, { flex: 1 }]}>{t.refunds.readFailed}</Text>
-              </View>
+              <Text style={ui.danger}>{t.refunds.readFailed}</Text>
               <AppButton compact kind="secondary" onPress={() => void refetchAll()} title={t.product.retry} />
             </View>
           ) : (
@@ -160,35 +118,23 @@ export function RefundsFeature({ userId }: { userId: string | null }) {
 }
 
 function RefundsHero({ count, nowKurus, totalUsdc }: { count: number; nowKurus: number | null; totalUsdc: number }) {
-  const { colors, ui } = useTheme()
+  const { ui } = useTheme()
   return (
     <View style={ui.hero}>
-      <View style={ui.receipt}>
-        <ReceiptRow label={t.refunds.totalTitle} total value={formatUsdc(totalUsdc)} />
-      </View>
-      <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-        <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.accentChip,
-            borderRadius: 999,
-            flexDirection: 'row',
-            gap: 4,
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-          }}
-        >
-          <AppIcon color={colors.accentText} name="check" size={16} />
-          <Text style={[ui.heroNote, { fontVariant: ['tabular-nums'] }]}>
-            {t.refunds.confirmedCount.replace('{count}', String(count))}
-          </Text>
-        </View>
-        {nowKurus !== null ? (
-          <Text style={[ui.heroNote, { fontVariant: ['tabular-nums'], fontWeight: '700' }]}>
-            {t.refunds.todayWorth.replace('{value}', formatKurus(nowKurus))}
-          </Text>
-        ) : null}
-      </View>
+      <Text style={ui.heroLabel}>{t.refunds.totalTitle}</Text>
+      <Text
+        adjustsFontSizeToFit
+        maxFontSizeMultiplier={1.1}
+        minimumFontScale={0.6}
+        numberOfLines={1}
+        style={ui.heroValue}
+      >
+        {formatUsdc(totalUsdc)}
+      </Text>
+      <Text style={ui.heroNote}>{t.refunds.confirmedCount.replace('{count}', String(count))}</Text>
+      {nowKurus !== null ? (
+        <Text style={ui.strong}>{t.refunds.todayWorth.replace('{value}', formatKurus(nowKurus))}</Text>
+      ) : null}
     </View>
   )
 }
@@ -205,55 +151,31 @@ function WalletCard({
   saved: string | null | undefined
 }) {
   const { colors, ui } = useTheme()
+  const value = balance !== undefined ? formatUsdc(balance) : failed ? '—' : '…'
   if (hero) {
     return (
       <View style={ui.hero}>
-        <View style={ui.row}>
-          <Text style={ui.heroLabel}>{t.refunds.balanceTitle}</Text>
-          <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: colors.accentChip,
-              borderRadius: 10,
-              height: 30,
-              justifyContent: 'center',
-              width: 30,
-            }}
-          >
-            <AppIcon color={colors.accentText} name="wallet" size={16} />
-          </View>
-        </View>
+        <Text style={ui.heroLabel}>{t.refunds.balanceTitle}</Text>
         {saved === undefined ? (
           <View style={{ alignItems: 'flex-start', paddingVertical: 8 }}>
-            <ActivityIndicator color={colors.accentText} />
+            <ActivityIndicator color={colors.accent} />
           </View>
         ) : saved === null ? (
-          <Text style={[ui.heroNote, { fontSize: 15, lineHeight: 21 }]}>{t.refunds.noWallet}</Text>
+          <Text style={ui.text}>{t.refunds.noWallet}</Text>
         ) : (
           <>
-            <Text adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={ui.heroValue}>
-              {balance !== undefined ? formatUsdc(balance) : failed ? '—' : '…'}
+            <Text
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.1}
+              minimumFontScale={0.6}
+              numberOfLines={1}
+              style={ui.heroValue}
+            >
+              {value}
             </Text>
-            {failed ? (
-              <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
-                <AppIcon color={colors.accentText} name="alert" size={15} />
-                <Text style={[ui.heroNote, { flex: 1, fontWeight: '700' }]}>{t.refunds.balanceFailed}</Text>
-              </View>
-            ) : null}
-            <View style={{ backgroundColor: colors.accentLine, height: 1, marginVertical: 2 }} />
-            <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <View
-                style={{
-                  backgroundColor: colors.accentChip,
-                  borderRadius: 999,
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
-                }}
-              >
-                <Text style={[ui.heroNote, { fontVariant: ['tabular-nums'] }]}>{shortAddress(saved)}</Text>
-              </View>
-              <SeekerBadge wallet={saved} />
-            </View>
+            {failed ? <Text style={ui.danger}>{t.refunds.balanceFailed}</Text> : null}
+            <Text style={ui.heroNote}>{shortAddress(saved)}</Text>
+            <SeekerBadge wallet={saved} />
           </>
         )}
       </View>
@@ -261,12 +183,9 @@ function WalletCard({
   }
 
   return (
-    <View style={[ui.card, { gap: 10, padding: 15 }]}>
-      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
-        <View style={[ui.iconTile, { backgroundColor: colors.accentSoft }]}>
-          <AppIcon color={colors.accentEmphasis} name="wallet" size={19} />
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
+    <View style={[ui.list, ui.rule, { gap: 6 }]}>
+      <View style={[ui.row, { flexWrap: 'wrap' }]}>
+        <View style={{ flexShrink: 1, gap: 2 }}>
           <Text style={ui.small}>{t.refunds.balanceTitle}</Text>
           {saved === undefined ? (
             <View style={{ alignItems: 'flex-start', paddingTop: 2 }}>
@@ -275,30 +194,13 @@ function WalletCard({
           ) : saved === null ? (
             <Text style={ui.muted}>{t.refunds.noWallet}</Text>
           ) : (
-            <Text style={[ui.strong, { fontVariant: ['tabular-nums'] }]}>{shortAddress(saved)}</Text>
+            <Text style={ui.strong}>{shortAddress(saved)}</Text>
           )}
         </View>
-        {saved ? (
-          <Text
-            style={{
-              color: colors.accentEmphasis,
-              flexShrink: 0,
-              fontFamily: brandFont,
-              fontSize: 19,
-              fontVariant: ['tabular-nums'],
-            }}
-          >
-            {balance !== undefined ? formatUsdc(balance) : failed ? '—' : '…'}
-          </Text>
-        ) : null}
+        {saved ? <Text style={[ui.h2, { marginLeft: 'auto' }]}>{value}</Text> : null}
       </View>
       {saved ? <SeekerBadge wallet={saved} /> : null}
-      {failed ? (
-        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
-          <AppIcon color={colors.down} name="alert" size={15} />
-          <Text style={[ui.danger, { flex: 1 }]}>{t.refunds.balanceFailed}</Text>
-        </View>
-      ) : null}
+      {failed ? <Text style={ui.danger}>{t.refunds.balanceFailed}</Text> : null}
     </View>
   )
 }
@@ -314,36 +216,20 @@ function WorthCard({ failed, market, payouts }: { failed: boolean; market: Marke
       </View>
       {market && sum.nowKurus !== null ? (
         <>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          <View>
             {sum.thenKurus !== null ? <Box label={t.refunds.worthThen} value={formatKurus(sum.thenKurus)} /> : null}
             <Box highlight label={t.refunds.worthNow} value={formatKurus(sum.nowKurus)} />
           </View>
           {sum.diffKurus !== null ? <Verdict diffKurus={sum.diffKurus} /> : null}
-          <View style={ui.divider} />
-          <View style={[ui.row, { flexWrap: 'wrap', gap: 8 }]}>
-            <Text style={[ui.small, { fontVariant: ['tabular-nums'] }]}>
-              {t.refunds.rateNow.replace('{rate}', formatKurus(market.kurus_per_usdc))}
-            </Text>
+          <View>
+            <Text style={ui.small}>{t.refunds.rateNow.replace('{rate}', formatKurus(market.kurus_per_usdc))}</Text>
             <CoinGeckoAttribution attribution={market.attribution} />
           </View>
         </>
       ) : failed ? (
-        <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.surfaceSubtle,
-            borderRadius: radii.inner,
-            flexDirection: 'row',
-            gap: 10,
-            paddingHorizontal: 12,
-            paddingVertical: 10,
-          }}
-        >
-          <AppIcon color={colors.muted} name="alert" size={16} />
-          <Text style={[ui.muted, { flex: 1 }]}>{t.refunds.worthUnavailable}</Text>
-        </View>
+        <Text style={ui.muted}>{t.refunds.worthUnavailable}</Text>
       ) : (
-        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10, paddingVertical: 4 }}>
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }}>
           <ActivityIndicator color={colors.accent} size="small" />
           <Text style={ui.muted}>{t.refunds.worthLoading}</Text>
         </View>
@@ -355,109 +241,65 @@ function WorthCard({ failed, market, payouts }: { failed: boolean; market: Marke
 function PayoutRow({ market, payout }: { market: Market | null; payout: Payout }) {
   const { colors, ui } = useTheme()
   const w = market ? worth(payout, market) : null
-  const hasFooter = Boolean((w && w.diffKurus !== null) || payout.tx)
   return (
-    <View style={{ gap: 10, paddingVertical: 14 }}>
+    <View style={[ui.rule, { gap: 8 }]}>
       <View style={{ alignItems: 'flex-start', flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1, gap: 3 }}>
+        <View style={{ flex: 1, gap: 2 }}>
           <Text numberOfLines={2} style={ui.strong}>
             {payout.title ?? t.refunds.unknownProduct}
           </Text>
-          <Text style={ui.small}>{t.refunds.paidOn.replace('{date}', localDate(payout.createdAt))}</Text>
+          <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
+            <View
+              style={{
+                borderLeftColor: 'transparent',
+                borderLeftWidth: 5,
+                borderRightColor: 'transparent',
+                borderRightWidth: 5,
+                borderTopColor: colors.paid,
+                borderTopWidth: 8,
+              }}
+            />
+            <Text style={[ui.small, { flexShrink: 1 }]}>
+              {t.refunds.paidOn.replace('{date}', localDate(payout.createdAt))}
+            </Text>
+          </View>
         </View>
-        <Text
-          style={{
-            color: colors.accentEmphasis,
-            flexShrink: 0,
-            fontFamily: brandFont,
-            fontSize: 17,
-            fontVariant: ['tabular-nums'],
-          }}
-        >
-          {formatUsdc(payout.amountUsdc)}
-        </Text>
+        <Text style={[ui.amount, { flexShrink: 0 }]}>{formatUsdc(payout.amountUsdc)}</Text>
       </View>
 
       {w ? (
-        <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.surfaceSubtle,
-            borderRadius: radii.inner,
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            gap: 6,
-            paddingHorizontal: 11,
-            paddingVertical: 8,
-          }}
-        >
-          {w.thenKurus !== null ? (
-            <>
-              <Text style={[ui.small, { fontVariant: ['tabular-nums'] }]}>{formatKurus(w.thenKurus)}</Text>
-              <Text style={[ui.small, { color: colors.faint }]}>→</Text>
-            </>
-          ) : null}
-          <Text style={[ui.amount, { fontSize: 15 }]}>{formatKurus(w.nowKurus)}</Text>
-        </View>
+        <Text style={ui.small}>
+          {w.thenKurus !== null ? `${formatKurus(w.thenKurus)} → ` : ''}
+          <Text style={[ui.amount, { fontSize: 14 }]}>{formatKurus(w.nowKurus)}</Text>
+        </Text>
       ) : null}
+      {w && w.diffKurus !== null ? <Verdict diffKurus={w.diffKurus} /> : null}
 
-      {hasFooter ? (
-        <View
-          style={{
-            alignItems: 'center',
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            gap: 8,
-            justifyContent: 'space-between',
-          }}
+      {payout.tx ? (
+        <Pressable
+          accessibilityLabel={t.refunds.viewTx}
+          accessibilityRole="link"
+          onPress={() => void Linking.openURL(explorerTx(payout.tx!))}
+          style={({ pressed }) => ({
+            alignSelf: 'flex-start',
+            justifyContent: 'center',
+            minHeight: 48,
+            opacity: pressed ? 0.65 : 1,
+          })}
         >
-          {w && w.diffKurus !== null ? <Verdict diffKurus={w.diffKurus} /> : <View />}
-          {payout.tx ? (
-            <Pressable
-              accessibilityLabel={t.refunds.viewTx}
-              accessibilityRole="link"
-              hitSlop={8}
-              onPress={() => void Linking.openURL(explorerTx(payout.tx!))}
-              style={({ pressed }) => ({
-                alignItems: 'center',
-                flexDirection: 'row',
-                gap: 4,
-                opacity: pressed ? 0.65 : 1,
-                paddingVertical: 2,
-              })}
-            >
-              <Text style={[ui.link, { fontSize: 12 }]}>{t.refunds.viewTx}</Text>
-              <AppIcon color={colors.link} name="externalLink" size={12} />
-            </Pressable>
-          ) : null}
-        </View>
+          <Text style={ui.link}>{t.refunds.viewTx}</Text>
+        </Pressable>
       ) : null}
     </View>
   )
 }
 
 function Box({ highlight, label, value }: { highlight?: boolean; label: string; value: string }) {
-  const { colors, ui } = useTheme()
+  const { ui } = useTheme()
   return (
-    <View
-      style={{
-        backgroundColor: highlight ? colors.accentSoft : colors.surfaceSubtle,
-        borderRadius: radii.inner,
-        flexBasis: 130,
-        flexGrow: 1,
-        gap: 3,
-        padding: 13,
-      }}
-    >
-      <Text style={ui.small}>{label}</Text>
-      <Text
-        adjustsFontSizeToFit
-        minimumFontScale={0.78}
-        numberOfLines={1}
-        style={[ui.h2, { color: highlight ? colors.accentEmphasis : colors.text, fontVariant: ['tabular-nums'] }]}
-      >
-        {value}
-      </Text>
+    <View style={[ui.row, highlight ? ui.money : ui.rule, { flexWrap: 'wrap', gap: 8 }]}>
+      <Text style={highlight ? ui.text : ui.muted}>{label}</Text>
+      <Text style={[ui.amount, { marginLeft: 'auto' }]}>{value}</Text>
     </View>
   )
 }
