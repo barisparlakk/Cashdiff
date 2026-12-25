@@ -3,6 +3,8 @@
 // or anyone who picks it with the TR/EN switch (saved in the `lang` cookie).
 // Turkish copy never puts a suffix right after a variable; sentences are built around them.
 
+import { APK_URL } from "./home-config.ts";
+
 export type Lang = "tr" | "en";
 export const LANG_COOKIE = "lang";
 
@@ -215,9 +217,9 @@ export const copy = {
       },
       mobile: {
         name: "Seeker ve Android",
-        needs: "Node.js 20 veya üzeri, JDK 17 ve Android SDK",
-        status: "Kaynak koddan kurulum · Güncel APK yayımlanmadı",
-        body: "Bir mağaza uygulamasından ürün paylaşmak için CashDiff’i kaynak koddan kurun.",
+        needs: "Kaynak koddan kurmak için: Node.js 20 veya üzeri, JDK 17 ve Android SDK",
+        status: "APK indirin · veya kaynak koddan kurun",
+        body: "APK’yı GitHub Releases’tan indirip Seeker veya Android telefonunuza (arm64) kurun. Uygulamayı kendiniz derlemek isterseniz aşağıdaki adımları izleyin.",
         steps: [
           "GitHub’daki CashDiff deposunu klonlayın. mobile/.env.example dosyası herkese açık Supabase URL’sini ve anon anahtarını içerir.",
           "mobile/ klasöründe .env.example dosyasını .env adıyla kopyalayın.",
@@ -231,7 +233,8 @@ export const copy = {
           "Alışveriş bilgilerini onaylayın.",
         ],
         result: "Uygulamada fiyat takibini görebilirsiniz. Girdiğiniz fiyat ile mağaza fiyatı arasındaki fark yaklaşık %2’yi aşmamalıdır.",
-        note: "Yeni APK dosyaları ileride GitHub Releases üzerinden yayımlanacak.",
+        note: "APK v1.0.0, GitHub Releases’ta yayımlandı (Android, arm64).",
+        apk: "APK’yı indirin",
         link: "Android kurulum rehberini açın",
       },
     },
@@ -239,13 +242,13 @@ export const copy = {
       title: "Fiyat ve ödeme verileri",
       dataTitle: "Mağaza fiyatlarının analizi",
       facts: [
-        ["İlk 3 günde fiyat düşüşü görülen alışverişler", "%23"],
-        ["Bir günde sona eren fiyat düşüşleri", "yaklaşık yarısı"],
-        ["Ödeme koşullarını karşılayan alışverişler", "%4–5"],
-        ["Alışveriş başına ödeme maliyeti", "fiyatın %0,06–0,10’u"],
+        ["İlk 3 günde ödeme alan alışverişler", "%6"],
+        ["30 gün içinde ödeme alan alışverişler", "%43"],
+        ["30 günlük ödeme maliyeti (5 USDC üst sınırıyla)", "fiyatın %0,52’si"],
+        ["Üst sınırın karşıladığı fiyat düşüşü", "yaklaşık %9"],
       ],
       dataNote:
-        "Vatan ve MediaMarkt’ta 79 ürünün 14–20 Kasım arasındaki yaklaşık 6 günlük fiyat verilerini inceledik. Ödeme kurallarını bu verilerle oluşturduğumuz örnek alışverişlere uyguladık. Sonuçlar 3 günlük izleme dönemine aittir ve 30 günlük dönem için alt sınır niteliğindedir.",
+        "Vatan ve MediaMarkt’ta 86 ürünün 14 Kasım–22 Aralık arasındaki fiyatlarını inceledik ve ödeme kurallarını örnek alışverişlere uyguladık. 30 günlük sonuçlar yalnızca 14–22 Kasım arasında yapılan alışverişleri kapsadığı için Black Friday dönemini de içerir. Ürün sepetini elle seçtik; çoğunluğu elektronik ürünler. Üst sınır olmasaydı maliyet fiyatın yaklaşık %3,3’ü olurdu; bu, varsaydığımız %1–3 komisyonun üzerindedir.",
       liveTitle: "Güncel havuz verileri",
       live: {
         reserves: "Rezerv",
@@ -271,7 +274,7 @@ export const copy = {
       title: "CashDiff hakkında",
       model: {
         title: "İş modeli",
-        body: "CashDiff alışveriş yapanlar için ücretsizdir. Planlanan modelde mağazalar, CashDiff bağlantısı üzerinden yapılan satışlar için komisyon öder. Bu komisyonlar havuza aktarılır ve fiyat farkı ödemelerini karşılar. Ölçtüğümüz ortalama ödeme maliyeti satış fiyatının yaklaşık binde biridir. Şu anda komisyonlar yalnızca devnet’te simüle edilmektedir.",
+        body: "CashDiff alışveriş yapanlar için ücretsizdir. Planlanan modelde mağazalar, CashDiff bağlantısı üzerinden yapılan satışlar için komisyon öder. Bu komisyonlar havuza aktarılır ve fiyat farkı ödemelerini karşılar. 30 günlük fiyat analizimizde, 5 test USDC üst sınırıyla ortalama ödeme maliyeti satış fiyatının yaklaşık %0,5’i oldu. Şu anda komisyonlar yalnızca devnet’te simüle edilmektedir.",
         pilot: "Mağazanızda pilot uygulama başlatmak için bizimle iletişime geçin.",
       },
       solana: {
@@ -286,7 +289,8 @@ export const copy = {
       items: [
         {
           q: "CashDiff’i Seeker veya başka bir Android cihazda nasıl deneyebilirim?",
-          a: "Güncel bir APK yayımlanmadı. Uygulamayı kaynak koddan kurmak ve emülatörde çalıştırmak için GitHub’daki mobil kurulum rehberini izleyebilirsiniz. Yeni APK dosyaları ileride GitHub Releases üzerinden yayımlanacak.",
+          a: "APK’yı GitHub Releases’tan indirip Seeker veya Android telefonunuza (arm64) kurabilirsiniz. Uygulamayı kaynak koddan derlemek isterseniz GitHub’daki mobil kurulum rehberini izleyin.",
+          link: { href: APK_URL, label: "APK’yı indirin" },
         },
         {
           q: "Android uygulamasında demo mağazayı nasıl denerim?",
@@ -559,9 +563,9 @@ export const copy = {
       },
       mobile: {
         name: "Seeker & Android",
-        needs: "Node.js 20 or later, JDK 17 and the Android SDK",
-        status: "Build from source · No current APK available",
-        body: "Build CashDiff from source to share products from a store app.",
+        needs: "To build from source: Node.js 20 or later, JDK 17 and the Android SDK",
+        status: "Download the APK · or build from source",
+        body: "Download the APK from GitHub Releases and install it on a Seeker or Android phone (arm64). To build the app yourself, follow the steps below.",
         steps: [
           "Clone the CashDiff repository from GitHub. The mobile/.env.example file contains the public Supabase URL and anon key.",
           "In mobile/, copy .env.example to .env.",
@@ -575,7 +579,8 @@ export const copy = {
           "Confirm the purchase details.",
         ],
         result: "The app tracks the product’s price. The price you enter must be within about 2% of the store price.",
-        note: "Future APK builds will be published on GitHub Releases.",
+        note: "APK v1.0.0 is on GitHub Releases (Android, arm64).",
+        apk: "Download the APK",
         link: "Open the Android setup guide",
       },
     },
@@ -583,13 +588,13 @@ export const copy = {
       title: "Price and payout data",
       dataTitle: "Store price analysis",
       facts: [
-        ["Purchases with a price drop within 3 days", "23%"],
-        ["Drops reversed within a day", "about half"],
-        ["Purchases qualifying for a payout", "4–5%"],
-        ["Payout cost per purchase", "0.06–0.10% of the price"],
+        ["Purchases paid within 3 days", "6%"],
+        ["Purchases paid within 30 days", "43%"],
+        ["30-day payout cost (5 USDC cap)", "0.52% of the price"],
+        ["Share of the price drop the cap covers", "about 9%"],
       ],
       dataNote:
-        "We applied CashDiff’s payout rules to simulated purchases using about 6 days of price data for 79 products at Vatan and MediaMarkt from 14 to 20 November. These results cover a 3-day tracking period and provide lower bounds for the 30-day period.",
+        "We applied CashDiff’s payout rules to simulated purchases, using prices for 86 products at Vatan and MediaMarkt from 14 November to 22 December. The 30-day results cover only purchases made 14–22 November, so they include Black Friday. The basket is hand-picked and mostly electronics. Without the cap, the cost would be about 3.3% of the price, above the 1–3% commission we assume.",
       liveTitle: "Current pool data",
       live: {
         reserves: "Reserves",
@@ -616,7 +621,7 @@ export const copy = {
       title: "About CashDiff",
       model: {
         title: "Business model",
-        body: "CashDiff is free for shoppers. Under the proposed model, stores would pay a commission on sales through CashDiff links. These commissions would fund the pool that covers price differences. Our analysis puts the average payout cost at about 0.1% of the purchase price. CashDiff currently simulates commissions on devnet.",
+        body: "CashDiff is free for shoppers. Under the proposed model, stores would pay a commission on sales through CashDiff links. These commissions would fund the pool that covers price differences. With the 5 test USDC cap, our 30-day price analysis puts the average payout cost at about 0.5% of the purchase price. CashDiff currently simulates commissions on devnet.",
         pilot: "Contact us to discuss a pilot for your store.",
       },
       solana: {
@@ -631,7 +636,8 @@ export const copy = {
       items: [
         {
           q: "How can I try CashDiff on Seeker or another Android device?",
-          a: "No current APK is available. The mobile README on GitHub explains how to build the app from source and run it on an emulator. Future APK builds will be published on GitHub Releases.",
+          a: "Download the APK from GitHub Releases and install it on a Seeker or Android phone (arm64). To build the app from source instead, follow the mobile README on GitHub.",
+          link: { href: APK_URL, label: "Download the APK" },
         },
         {
           q: "How do I try the demo store in the Android app?",
