@@ -228,6 +228,8 @@
 @media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled) {
   .sec.hm-day {
     padding-bottom: 0;
+    /* The slider shifts by a few pixels between its stops. */
+    overflow-x: clip;
   }
 
   .hm-day-lead-still {
