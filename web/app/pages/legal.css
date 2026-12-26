@@ -192,8 +192,15 @@
 
 /* ---- 404 ---- */
 
+/* A short page: the footer sits at the bottom of the window. */
+body:has(> .lg-nf) {
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  min-height: 100svh;
+}
+
 .lg-nf {
-  min-height: 60vh;
+  width: 100%;
   align-content: start;
 }
 
