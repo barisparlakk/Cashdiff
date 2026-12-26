@@ -13,10 +13,12 @@ export type ScreenName = "hero" | "track" | "watch" | "list";
 
 type Values = ReturnType<typeof values>;
 
-function values(lang: Lang) {
+// eager: for pictures that wait out of sight but must be there when they slide in.
+function values(lang: Lang, eager?: boolean) {
   const receipt = exampleReceipt(lang);
   return {
     lang,
+    eager,
     t: screenCopy[lang],
     paid: receipt.paid,
     low: receipt.qualifying,
@@ -82,12 +84,15 @@ function Refund({ lang, t, paid, low, diff, usdc }: Values) {
   );
 }
 
-function Track({ t, paid }: Values) {
+const loading = (eager?: boolean) =>
+  eager ? ({ fetchPriority: "low" } as const) : ({ loading: "lazy" } as const);
+
+function Track({ t, paid, eager }: Values) {
   return (
     <>
       <div className="hd">{t.track}</div>
       <div className="prod" style={{ margin: "24px 0 22px" }}>
-        <img src={thumb.src} alt="" width={76} height={76} loading="lazy" style={{ width: 76, height: 76 }} />
+        <img src={thumb.src} alt="" width={76} height={76} {...loading(eager)} style={{ width: 76, height: 76 }} />
         <div>
           <b style={{ fontSize: 17 }}>{t.product}</b>
           <span className="mut">{t.store}</span>
@@ -118,14 +123,14 @@ function Track({ t, paid }: Values) {
   );
 }
 
-function Watch({ t, paid, low }: Values) {
+function Watch({ t, paid, low, eager }: Values) {
   return (
     <>
       <div className="hd">{t.product}</div>
       <img
         src={product.src}
         alt=""
-        loading="lazy"
+        {...loading(eager)}
         style={{
           width: "calc(100% + 48px)",
           height: 236,
@@ -231,6 +236,38 @@ export function AppScreen({
       <div className="isl">
         <i />
         <b>{live ? `+${v.diff}` : ""}</b>
+      </div>
+    </div>
+  );
+}
+
+const STRIP: ScreenName[] = ["hero", "track", "watch", "hero"];
+
+/**
+ * The app as one screen that scrolls: the status bar and the island stay, four pages move under
+ * them. `--at` (0 to 3) on the phone says where, the class `wide` opens the island
+ * (app/home/Steps.tsx sets both).
+ */
+export function PhoneStrip({ lang }: { lang: Lang }) {
+  const v = values(lang, true);
+  return (
+    <div className="scr reel" aria-hidden="true" suppressHydrationWarning>
+      <div className="strip">
+        {STRIP.map((screen, i) => {
+          const Body = SCREENS[screen];
+          return (
+            <div className="in" key={i}>
+              <Body {...v} />
+            </div>
+          );
+        })}
+      </div>
+      <div className="top">
+        <StatusBar />
+      </div>
+      <div className="isl">
+        <i />
+        <b>{`+${v.diff}`}</b>
       </div>
     </div>
   );

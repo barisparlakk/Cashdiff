@@ -5,6 +5,8 @@ const tr = {
   day: {
     title: "Bir alışverişi 30 gün boyunca izleyin",
     lead: "Grafik üzerinde sürükleyin. Bu bir örnektir, ödeme kuralları gerçektir.",
+    leadScroll:
+      "Sayfayı kaydırdıkça günler ilerler; grafiği de sürükleyebilirsiniz. Bu bir örnektir, ödeme kuralları gerçektir.",
     day: (n: number) => `${n}. gün`,
     range: "Koruma günü",
     paid: "Ödediğiniz tutar",
@@ -76,6 +78,7 @@ const en: HomeCopy = {
   day: {
     title: "Follow one purchase for 30 days",
     lead: "Drag along the chart. This is an example, using the real payout rules.",
+    leadScroll: "Scroll to move through the days, or drag along the chart. This is an example; the payout rules are real.",
     day: (n: number) => `Day ${n}`,
     range: "Day of protection",
     paid: "Purchase price",

@@ -9,19 +9,25 @@ import sun5 from "../photos/sun5.webp";
 import sun6 from "../photos/sun6.webp";
 import sun7 from "../photos/sun7.webp";
 import type { Lang } from "../i18n-copy";
+import { progress } from "../../lib/motion";
+import { MOTION, useScroll } from "../motion/useScroll";
 import {
   chartAmounts,
   chartRate,
+  dayAtProgress,
   DAYS,
   FOUND_DAY,
   PAID_DAY,
   PRICE_KURUS,
   priceOn,
   REST_STEP,
+  scrollAtStep,
   stateOn,
+  stepAt,
   STEPS,
 } from "./day";
 import { homeCopy } from "./home-copy";
+import "./day.css";
 
 // The light moves from morning to evening as the 30 days pass.
 const SUNS = [sun1, sun2, sun3, sun4, sun5, sun6, sun7];
@@ -30,10 +36,13 @@ const PLAY_MS = 5200;
 export default function DayChart({ lang }: { lang: Lang }) {
   const t = homeCopy[lang].day;
   const amounts = chartAmounts(lang);
-  const [step, setStep] = useState(0);
+  const [day, setDay] = useState(0);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const chart = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const runway = useRef<HTMLDivElement>(null);
   const touched = useRef(false);
   const touch = () => {
     touched.current = true;
@@ -46,10 +55,24 @@ export default function DayChart({ lang }: { lang: Lang }) {
     return () => observer.disconnect();
   }, []);
 
-  // Plays once when the chart comes into view, until the visitor takes over.
+  // The pinned box: the whole frame on wide windows, the part under the title on narrow ones
+  // (there the frame has no box of its own). The run after it is how long it stays.
+  const pin = () => {
+    const height = (scene.current!.offsetHeight ? scene : body).current!.getBoundingClientRect().height;
+    const { top, height: length } = runway.current!.getBoundingClientRect();
+    return { start: top - height, length };
+  };
+
+  const motion = useScroll(() => {
+    const { start, length } = pin();
+    setDay(Math.round(dayAtProgress(progress(-start, 0, length)) * 100) / 100);
+  });
+
+  // Without scroll motion: plays once when the chart comes into view, until the visitor takes over.
   useEffect(() => {
+    if (window.matchMedia(MOTION).matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      if (!touched.current) setStep(REST_STEP);
+      if (!touched.current) setDay(REST_STEP / 2);
       return;
     }
     let frame = 0;
@@ -61,7 +84,7 @@ export default function DayChart({ lang }: { lang: Lang }) {
         const run = (now: number) => {
           if (touched.current) return;
           const k = Math.max(0, Math.min(1, (now - t0) / PLAY_MS));
-          setStep(Math.round(REST_STEP * (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2)));
+          setDay(Math.round(REST_STEP * (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2)) / 2);
           if (k < 1) frame = requestAnimationFrame(run);
         };
         frame = requestAnimationFrame(run);
@@ -73,20 +96,32 @@ export default function DayChart({ lang }: { lang: Lang }) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [motion]);
 
-  const day = step / 2;
+  // With scroll motion the slider moves the page, so that the two always agree.
+  const choose = (step: number) => {
+    touch();
+    setDay(step / 2);
+    if (!motion) return;
+    const { start, length } = pin();
+    window.scrollTo({ top: scrollAtStep(step, window.scrollY + start, length), behavior: "instant" });
+  };
+
+  const step = stepAt(day);
   const state = t.states[stateOn(day)];
   const price = priceOn(day);
   const label = t.day(Math.floor(day));
   const light = (day / DAYS) * (SUNS.length - 1);
 
   return (
-    <div className="wrap">
-      <div className="hm-day-top">
-        <div className="hm-day-left">
+    <div className="wrap hm-day-track">
+      <div className="hm-day-frame" ref={scene}>
+        <div className="hm-day-head">
           <h2>{t.title}</h2>
-          <p className="lead">{t.lead}</p>
+          <p className="lead hm-day-lead-still">{t.lead}</p>
+          <p className="lead hm-day-lead-scroll">{t.leadScroll}</p>
+        </div>
+        <div className="hm-day-body" ref={body}>
           <div className="hm-read">
             <p className="hm-read-day">{label}</p>
             <p className="hm-read-state">{state.name}</p>
@@ -94,58 +129,58 @@ export default function DayChart({ lang }: { lang: Lang }) {
               {state.text.replace("{low}", amounts.price.low).replace("{diff}", amounts.diff)}
             </p>
           </div>
-        </div>
-        <div className="hm-sun" aria-hidden="true">
-          {SUNS.map((sun, i) => (
-            <img
-              key={sun.src}
-              src={sun.src}
-              width={sun.width}
-              height={sun.height}
-              alt=""
-              loading="lazy"
-              style={i ? { opacity: Math.min(1, Math.max(0, light - i + 1)) } : undefined}
+          <div className="hm-sun" aria-hidden="true">
+            {SUNS.map((sun, i) => (
+              <img
+                key={sun.src}
+                src={sun.src}
+                width={sun.width}
+                height={sun.height}
+                alt=""
+                loading="lazy"
+                style={i ? { opacity: Math.min(1, Math.max(0, light - i + 1)) } : undefined}
+              />
+            ))}
+          </div>
+          <div className="hm-chart" ref={chart}>
+            {size && (
+              <Plot
+                day={day}
+                w={size.w}
+                h={size.h}
+                paidLabel={`${t.paid} ${amounts.price.paid}`}
+                priceLabel={amounts.price[price]}
+                diff={amounts.diff}
+                start={t.start}
+                end={t.end}
+              />
+            )}
+            <input
+              ref={input}
+              type="range"
+              min={0}
+              max={STEPS}
+              step={1}
+              value={step}
+              // The handle only stops on half days; the shift keeps it under the day line between them.
+              style={size && motion ? { translate: `${((day - step / 2) / DAYS) * size.w}px` } : undefined}
+              aria-label={t.range}
+              aria-valuetext={`${label}, ${amounts.price[price]}, ${state.name}`}
+              onPointerDown={touch}
+              onKeyDown={touch}
+              onChange={(e) => choose(Number(e.target.value))}
             />
-          ))}
+          </div>
+          <p className="small hm-rate">{t.rate(chartRate(lang))}</p>
         </div>
       </div>
-      <div className="hm-chart" ref={chart}>
-        {size && (
-          <Plot
-            step={step}
-            w={size.w}
-            h={size.h}
-            paidLabel={`${t.paid} ${amounts.price.paid}`}
-            priceLabel={amounts.price[price]}
-            diff={amounts.diff}
-            start={t.start}
-            end={t.end}
-          />
-        )}
-        <input
-          ref={input}
-          type="range"
-          min={0}
-          max={STEPS}
-          step={1}
-          value={step}
-          aria-label={t.range}
-          aria-valuetext={`${label}, ${amounts.price[price]}, ${state.name}`}
-          onPointerDown={touch}
-          onKeyDown={touch}
-          onChange={(e) => {
-            touch();
-            setStep(Number(e.target.value));
-          }}
-        />
-      </div>
-      <p className="small hm-rate">{t.rate(chartRate(lang))}</p>
+      <div className="hm-day-run" ref={runway} aria-hidden="true" />
     </div>
   );
 }
 
 type PlotProps = {
-  step: number;
+  day: number;
   w: number;
   h: number;
   paidLabel: string;
@@ -156,10 +191,10 @@ type PlotProps = {
 };
 
 /** The price line up to the chosen day, drawn in real pixels so that the text stays upright. */
-function Plot({ step, w, h, paidLabel, priceLabel, diff, start, end }: PlotProps) {
-  const day = step / 2;
+function Plot({ day, w, h, paidLabel, priceLabel, diff, start, end }: PlotProps) {
   const top = 34;
-  const bottom = h - 84;
+  // A low chart keeps more of its height for the price.
+  const bottom = h - (h < 240 ? 68 : 84);
   const x = (d: number) => (d / DAYS) * w;
   const { paid, low, later } = PRICE_KURUS;
   const y = (kurus: number) => top + ((paid - kurus) / (paid - later)) * (bottom - top);
@@ -167,7 +202,7 @@ function Plot({ step, w, h, paidLabel, priceLabel, diff, start, end }: PlotProps
 
   let line = `M0 ${y(paid)}`;
   let last = paid;
-  for (let i = 0; i <= step; i++) {
+  for (let i = 0; i <= stepAt(day); i++) {
     const next = PRICE_KURUS[priceOn(i / 2)];
     if (next !== last) {
       line += `H${x(i / 2)}V${y(next)}`;
@@ -180,6 +215,8 @@ function Plot({ step, w, h, paidLabel, priceLabel, diff, start, end }: PlotProps
   const confirmed = day >= PAID_DAY;
   const band = x(Math.min(day, DAYS)) - x(FOUND_DAY);
   const flip = day > 24;
+  // The later price reads above its dot; a low or narrow chart has no room between the price lines.
+  const priceAt = day < 22 ? 28 : h < 240 || narrow ? 22 : -12;
 
   return (
     <svg aria-hidden="true">
@@ -201,7 +238,7 @@ function Plot({ step, w, h, paidLabel, priceLabel, diff, start, end }: PlotProps
       <path d={`M${x(day)} ${top}V${h - 38}`} stroke="#0f1b2d" strokeWidth="1" />
       <circle cx={x(day)} cy={y(now)} r="6" fill="#0f1b2d" />
       {now < paid && (
-        <text x={x(day) + (flip ? -14 : 14)} y={y(now) + (day >= 22 ? -12 : 28)} textAnchor={flip ? "end" : "start"}>
+        <text x={x(day) + (flip ? -14 : 14)} y={y(now) + priceAt} textAnchor={flip ? "end" : "start"}>
           {priceLabel}
         </text>
       )}

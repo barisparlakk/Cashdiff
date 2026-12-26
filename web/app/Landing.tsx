@@ -6,6 +6,7 @@ import { COINGECKO_USDC_URL } from "./home-config";
 import DayChart from "./home/DayChart";
 import FxChart from "./home/FxChart";
 import { homeCopy } from "./home/home-copy";
+import Lane from "./home/Lane";
 import Steps from "./home/Steps";
 import { copy, type Lang } from "./i18n-copy";
 import { PhotoHeader } from "./photo/PhotoHeader";
@@ -15,6 +16,7 @@ import { confirmationGap, type PoolStats } from "./pool-stats";
 import SitePage from "./SitePage";
 import WaitlistForm from "./WaitlistForm";
 import "./home/home.css";
+import "./home/how.css";
 
 export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats | null }) {
   const t = copy[lang];
@@ -34,7 +36,7 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
 
   return (
     <SitePage lang={lang} current="home" nav="photo">
-      <PhotoHeader photo="hero" alt={h.heroAlt} screen={<AppScreen screen="hero" lang={lang} live />}>
+      <PhotoHeader photo="hero" empty alt={h.heroAlt} screen={<AppScreen screen="hero" lang={lang} live />}>
         <h1>
           {t.hero.title.slice(0, cut)}
           <br />
@@ -52,12 +54,12 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
         <p className="note">{t.hero.devnet}</p>
       </PhotoHeader>
 
-      <section className="sec hm-day">
-        <DayChart lang={lang} />
-      </section>
-
       <section className="sec hm-how" id="how" style={{ "--hm-wall": `url(${wall.src})` } as CSSProperties}>
         <Steps lang={lang} title={t.how.title} steps={t.how.steps.map(({ title, body }) => ({ title, body }))} />
+      </section>
+
+      <section className="sec hm-day">
+        <DayChart lang={lang} />
       </section>
 
       <section className="sec hm-why">
@@ -212,16 +214,5 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
         <WaitlistForm t={t.waitlist} />
       </PhotoHeader>
     </SitePage>
-  );
-}
-
-/** One price line over 24 hours, with the paid amount shaded. */
-function Lane({ line, band }: { line: string; band?: boolean }) {
-  return (
-    <svg viewBox="0 0 700 84" preserveAspectRatio="none" aria-hidden="true">
-      {band && <path d="M70 14H700V64H70Z" fill="#fbe9b7" />}
-      <path d="M0 14H700" stroke="#aeb8c4" strokeDasharray="3 6" vectorEffect="non-scaling-stroke" />
-      <path d={line} fill="none" stroke="#0f1b2d" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-    </svg>
   );
 }

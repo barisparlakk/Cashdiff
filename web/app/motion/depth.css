@@ -1,0 +1,10 @@
+/* app/motion/Depth.tsx: the arriving photo grows from the phone's foot. */
+.photo:has([data-depth="arrive"]) > .stage {
+  transform-origin: 65% 80%;
+}
+
+@media (max-width: 820px) {
+  .photo:has([data-depth="arrive"]) > .stage {
+    transform-origin: 30% 90%;
+  }
+}

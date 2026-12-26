@@ -729,6 +729,18 @@ td.no {
   visibility: hidden;
 }
 
+/* The same photo without the phone, for the phone to leave it (app/home/Steps.tsx). */
+.stage .empty {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage .empty img {
+  height: 100%;
+}
+
 .hero > .wrap {
   height: 100%;
   display: flex;
@@ -922,6 +934,52 @@ td.no {
   }
 }
 
+/* The app as a strip of pages under a fixed status bar (PhoneStrip). --at: the page, 0 to 3. */
+.scr .strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 360px;
+  translate: 0 calc(var(--at, 1) * -792px);
+  transition: translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.scr .strip > .in {
+  position: relative;
+  height: 792px;
+}
+
+.scr .top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 54px;
+  background: #fff;
+}
+
+.scr.reel .isl {
+  transition: width 0.35s cubic-bezier(0.3, 1.2, 0.5, 1),
+    margin-left 0.35s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.scr.reel .isl i,
+.scr.reel .isl b {
+  transition: opacity 0.2s ease;
+}
+
+.scr.reel.wide .isl {
+  width: 172px;
+  margin-left: -86px;
+}
+
+.scr.reel.wide .isl::after {
+  display: none;
+}
+
+.scr.reel.wide .isl i,
+.scr.reel.wide .isl b {
+  opacity: 1;
+}
+
 .scr .hd {
   display: flex;
   align-items: center;
@@ -1095,8 +1153,20 @@ td.no {
   height: calc(816px * var(--z, 1));
   border-radius: calc(62px * var(--z, 1));
   background: #0b0f16;
-  box-shadow: 0 0 0 1px #2b3442 inset, 18px 30px 60px -18px rgba(30, 45, 70, 0.55),
+  box-shadow: 0 0 0 calc(2px * var(--z, 1)) #30363f inset, 18px 30px 60px -18px rgba(30, 45, 70, 0.55),
     4px 8px 18px -6px rgba(30, 45, 70, 0.35);
+}
+
+/* The two side buttons, where the phone in the photos has them. */
+.dev::before {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 20.4%;
+  width: calc(3px * var(--z, 1));
+  height: 30.2%;
+  margin-left: -1px;
+  background: linear-gradient(#262b33 0 50.9%, transparent 50.9% 72.5%, #262b33 72.5%);
 }
 
 /* Screens stacked in one frame cross-fade: .off hides one. */

@@ -2,6 +2,7 @@
 // site's example amounts, and the states follow the payout rules.
 
 import { formatTry } from "../../lib/money.ts";
+import { clamp01 } from "../../lib/motion.ts";
 import {
   EXAMPLE,
   EXAMPLE_BRIEF_DROP,
@@ -22,6 +23,47 @@ export const REST_STEP = 36;
 /** The day the first lasting drop is seen, and the day of the second check that confirms it. */
 export const FOUND_DAY = 14;
 export const PAID_DAY = 15;
+
+// Scroll motion: which day each point of the pin shows. It rests on both ends and slows down
+// around the payout, so that "found" (day 14) and "paid" (day 15) can be read.
+const PACE: [number, number][] = [
+  [0, 0],
+  [0.06, 0],
+  [0.38, FOUND_DAY],
+  [0.51, PAID_DAY],
+  [0.62, PAID_DAY + 1],
+  [0.94, DAYS],
+  [1, DAYS],
+];
+
+/** The day, not rounded, for the pin's progress from 0 to 1. */
+export function dayAtProgress(p: number) {
+  const at = clamp01(p);
+  const i = PACE.findIndex(([end], n) => n > 0 && at <= end);
+  const [p0, d0] = PACE[i - 1];
+  const [p1, d1] = PACE[i];
+  return d0 + ((at - p0) / (p1 - p0)) * (d1 - d0);
+}
+
+/** The way back. For day 0 and day 30 it is the point where the rest begins or ends. */
+export function progressAtDay(day: number) {
+  if (day <= 0) return PACE[1][0];
+  const i = PACE.findIndex(([, d]) => day <= d);
+  if (i < 0) return PACE[PACE.length - 2][0];
+  const [p0, d0] = PACE[i - 1];
+  const [p1, d1] = PACE[i];
+  return p0 + ((day - d0) / (d1 - d0)) * (p1 - p0);
+}
+
+/** The slider's half-day step for a day: the last one reached. */
+export const stepAt = (day: number) => Math.floor(day * 2 + 1e-6);
+
+/**
+ * Where to scroll so that the pin shows a slider step: `start` is the page position where the pin
+ * begins, `pin` its length. One pixel past the exact spot, so rounding can't fall back a step.
+ */
+export const scrollAtStep = (step: number, start: number, pin: number) =>
+  Math.ceil(start + progressAtDay(step / 2) * pin) + 1;
 
 export type DayState = "watching" | "brief" | "found" | "paid" | "done";
 

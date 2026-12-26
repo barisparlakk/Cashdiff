@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useDrawn } from "./home/Lane";
 
 type Labels = {
   label: string;
@@ -21,6 +22,7 @@ const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLa
  */
 export default function DropRuleChart({ t }: { t: Labels }) {
   const box = useRef<HTMLDivElement>(null);
+  const drawing = useDrawn();
   const [size, setSize] = useState<{ W: number; H: number; fonts?: boolean } | null>(null);
 
   useEffect(() => {
@@ -61,19 +63,27 @@ export default function DropRuleChart({ t }: { t: Labels }) {
   const e = W * 0.72;
   const br = low + 12;
   const mid = (x: number) => ({ x, "data-mid": x, textAnchor: "middle" as const });
+  // The empty rect gives both clipped groups the same box: the whole chart.
+  const whole = <rect width={W} height={H} fill="none" />;
 
   return (
     <div ref={box} className="hw-chart">
-      <svg role="img" aria-label={t.label} viewBox={size ? undefined : `0 0 ${W} ${H}`}>
-        <rect x={e} y={paid} width={W - e} height={low - paid} fill="#fbe9b7" />
+      <svg ref={drawing} role="img" aria-label={t.label} viewBox={size ? undefined : `0 0 ${W} ${H}`}>
+        <g data-draw>
+          {whole}
+          <rect x={e} y={paid} width={W - e} height={low - paid} fill="#fbe9b7" />
+        </g>
         <path d={`M0 ${paid}H${W}`} stroke="#aeb8c4" strokeDasharray="3 6" fill="none" />
-        <path
-          d={`M0 ${paid}H${a}V${dip}H${b}V${paid}H${c}V${low}H${W}`}
-          fill="none"
-          stroke="#0f1b2d"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
+        <g data-draw>
+          {whole}
+          <path
+            d={`M0 ${paid}H${a}V${dip}H${b}V${paid}H${c}V${low}H${W}`}
+            fill="none"
+            stroke="#0f1b2d"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+        </g>
         <path d={`M${c + 1} ${br}v7H${e - 1}v-7`} fill="none" stroke="#0f1b2d" strokeWidth="1.5" />
         <text x="0" y={paid - 14}>{t.paid}</text>
         <text {...mid((a + b) / 2)} y={dip + 24}>{t.shortDip}</text>
