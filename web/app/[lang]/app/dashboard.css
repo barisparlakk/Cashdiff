@@ -1,0 +1,793 @@
+/* Dashboard: signed-out photo panel, the one big difference, purchases, payouts and wallet. */
+
+/* ---- header ---- */
+
+.da-net {
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+.da-conn {
+  display: flex;
+}
+
+@media (min-width: 1081px) {
+  .da-net {
+    margin-left: -16px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .nav.da-head > .wrap {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 72px;
+    row-gap: 0;
+  }
+}
+
+/* On a phone the connected wallet drops to its own row. */
+@media (max-width: 600px) {
+  .nav.da-head > .wrap {
+    padding-top: 14px;
+  }
+
+  /* The open menu stays above the wallet row under it. */
+  .da-head .nav-menu > :not(summary) {
+    z-index: 2;
+  }
+
+  .da-conn {
+    order: 9;
+    width: 100%;
+    padding-bottom: 12px;
+  }
+}
+
+/* ---- signed out, loading, unavailable ---- */
+
+.da-out {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+  min-height: calc(100vh - 88px);
+  min-height: calc(100svh - 88px);
+  padding-block: 24px 40px;
+}
+
+.da-side {
+  min-width: 0;
+}
+
+.da-side h1 {
+  font-size: clamp(42px, 4.9vw, 72px);
+  line-height: 1.02;
+  letter-spacing: -0.038em;
+}
+
+.da-side > .lead {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+
+.da-form {
+  margin-top: 32px;
+  max-width: 440px;
+}
+
+.da-form .btn {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.da-state {
+  margin-top: 16px;
+  font-size: 16px;
+}
+
+.da-textbtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  font: 400 16px/1.4 var(--font-sans);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.da-side > .da-textbtn {
+  margin-top: 8px;
+}
+
+.da-more {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  max-width: 440px;
+}
+
+.da-more p {
+  color: var(--ink2);
+  font-size: 16px;
+}
+
+@media (max-width: 1080px) {
+  .da-out {
+    min-height: calc(100svh - 72px);
+    gap: 40px;
+  }
+}
+
+@media (max-width: 820px) {
+  .da-out {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 24px 0;
+  }
+
+  .da-still[data-still] {
+    margin-inline: calc(-1 * var(--pad));
+    border-radius: 0;
+  }
+}
+
+/* ---- the difference ---- */
+
+.da-top {
+  padding-top: clamp(40px, 5.4vw, 80px);
+  align-items: end;
+}
+
+.da-top > * {
+  min-width: 0;
+}
+
+.da-lead {
+  container-type: inline-size;
+}
+
+.da-lead h1 {
+  font-size: clamp(24px, 2.1vw, 30px);
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+
+.da-fig {
+  margin: 14px 0 14px -0.04em;
+  font-size: min(clamp(64px, 9vw, 132px), calc(170cqi / var(--n, 6)));
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+.da-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  color: var(--ink2);
+}
+
+.da-strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.da-caption {
+  flex-basis: 100%;
+}
+
+.da-top .rows > div {
+  align-items: center;
+}
+
+.da-top .rows dd {
+  white-space: nowrap;
+}
+
+.da-top .rows dd.pay {
+  margin-right: -11px;
+}
+
+.da-note {
+  margin-top: 16px;
+}
+
+@media (max-width: 820px) {
+  .da-top {
+    align-items: start;
+  }
+}
+
+/* ---- purchases ---- */
+
+.da-buys {
+  padding-block: clamp(64px, 7vw, 112px) clamp(72px, 8vw, 128px);
+}
+
+.da-count {
+  margin-left: 0.4em;
+  font-size: 0.5em;
+  letter-spacing: 0;
+  color: var(--ink2);
+}
+
+.da-empty {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.da-empty-title {
+  font-size: clamp(24px, 2.1vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+
+.da-empty .body {
+  margin: 12px 0 24px;
+}
+
+.da-list {
+  margin-top: 40px;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.da-row {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+  padding: 36px 0 28px;
+  border-top: 1px solid var(--line);
+}
+
+.da-info {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.da-info h3 a {
+  display: inline-block;
+  padding-block: 9px;
+  text-decoration: none;
+}
+
+.da-info h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.da-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin: 0 0 8px;
+  color: var(--ink2);
+}
+
+.da-why {
+  margin-top: 14px;
+}
+
+.da-sum {
+  margin-top: 18px;
+}
+
+.da-sum div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  padding: 5px 0;
+  font-size: 16px;
+}
+
+.da-sum dt {
+  color: var(--ink2);
+}
+
+.da-sum dd {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.da-sum dd.pay {
+  margin-right: -11px;
+}
+
+.da-under,
+.da-drop {
+  margin-top: 12px;
+}
+
+.da-drop {
+  font-size: 16px;
+}
+
+.da-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 8px;
+  font-size: 16px;
+}
+
+.da-links .link {
+  min-width: 44px;
+}
+
+/* A payout that arrived while the page was open: the paid triangle drops in once. */
+.da-justpaid .stat::before {
+  animation: da-drop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes da-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+/* ---- price chart ---- */
+
+.da-chart {
+  min-width: 0;
+}
+
+.da-plot {
+  position: relative;
+  height: 168px;
+  border-bottom: 1px solid var(--line);
+}
+
+.da-plot svg {
+  display: block;
+  overflow: visible;
+}
+
+.da-gap {
+  fill: var(--sun2);
+}
+
+.da-paidline {
+  stroke: #aeb8c4;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 6;
+}
+
+.da-price {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.da-dot {
+  fill: var(--ink);
+}
+
+.da-paidlabel {
+  position: absolute;
+  right: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.da-axis {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+.da-axis-now {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (max-width: 820px) {
+  .da-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+/* ---- payouts and wallet ---- */
+
+.da-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.da-two > * {
+  min-width: 0;
+}
+
+.da-pays {
+  margin-top: 32px;
+}
+
+.da-pays li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+}
+
+.da-date {
+  color: var(--ink2);
+}
+
+.da-pay-name {
+  flex: 1 1 8em;
+  min-width: 0;
+}
+
+.da-pay-amount {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.da-pays .link {
+  flex-basis: 100%;
+  font-size: 16px;
+}
+
+.da-wallet > .body,
+.da-saved {
+  margin-top: 20px;
+}
+
+.da-wallet h3 {
+  font-size: 19px;
+  letter-spacing: -0.012em;
+}
+
+.da-choices {
+  margin-top: 28px;
+}
+
+.da-choices section {
+  padding: 24px 0;
+  border-top: 1px solid #c5ccd5;
+}
+
+.da-choices p {
+  margin-top: 8px;
+  color: var(--ink2);
+  font-size: 16px;
+}
+
+.da-action,
+.da-wide {
+  margin-top: 16px;
+}
+
+.da-wide {
+  width: 100%;
+}
+
+.da-addr {
+  margin-top: 24px;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.da-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  font-weight: 600;
+}
+
+.da-kind > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.da-badge {
+  font-weight: 400;
+  color: var(--ink2);
+}
+
+.da-balance {
+  margin-top: 20px;
+  padding-block: 18px;
+  border-block: 1px solid #c5ccd5;
+  color: var(--ink2);
+}
+
+.da-balance b {
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.da-bal-net,
+.da-bal-sol {
+  margin-left: 14px;
+  font-size: 14px;
+}
+
+.da-notice {
+  margin-top: 20px;
+}
+
+.da-notice .btn {
+  margin-top: 14px;
+}
+
+.da-live {
+  margin-top: 14px;
+  font-weight: 500;
+}
+
+/* Kept in the DOM as a live region; takes no space until it has text. */
+.da-live:empty {
+  margin: 0;
+}
+
+.da-pollar {
+  margin-top: 20px;
+}
+
+.da-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 14px;
+}
+
+.da-pollar .small {
+  margin-top: 8px;
+}
+
+.da-wallet .btn.q {
+  background: #fff;
+}
+
+.da-wallet .btn.q:hover {
+  background: #f6f7f9;
+}
+
+.da-change {
+  margin-top: 16px;
+}
+
+.da-account {
+  margin-top: 28px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 820px) {
+  .da-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+  }
+}
+
+/* Room under the last block, so the call button never covers a link. */
+.da-main:has(.vo-fab) .da-after {
+  padding-bottom: calc(128px + env(safe-area-inset-bottom));
+}
+
+/* ---- wallet adapter (its own classes) ---- */
+
+.da-wallet-ph {
+  display: inline-block;
+  width: 9rem;
+  height: 44px;
+}
+
+.da .wallet-adapter-button {
+  justify-content: center;
+  height: 52px;
+  padding: 0 20px;
+  border-radius: var(--r);
+  font: 500 17px/1 var(--font-sans);
+  color: #fff;
+  background-color: var(--ink);
+}
+
+.da .wallet-adapter-button:not([disabled]):hover {
+  background-color: #22344f;
+}
+
+.da .wallet-adapter-button:not([disabled]):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.da .wallet-adapter-button-start-icon,
+.da .wallet-adapter-button-start-icon img {
+  width: 20px;
+  height: 20px;
+}
+
+.da-action .wallet-adapter-dropdown {
+  display: block;
+  width: 100%;
+}
+
+.da-action .wallet-adapter-button {
+  width: 100%;
+}
+
+.da-conn .wallet-adapter-button {
+  height: 44px;
+  padding: 0 14px;
+  font-size: 16px;
+  color: var(--ink);
+  background-color: #edf0f3;
+}
+
+.da-conn .wallet-adapter-button:not([disabled]):hover {
+  background-color: var(--wall2);
+}
+
+.da .wallet-adapter-dropdown-list {
+  grid-row-gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: #fff;
+  box-shadow: none;
+  font-family: var(--font-sans);
+}
+
+.da .wallet-adapter-dropdown-list-item {
+  justify-content: flex-start;
+  height: 44px;
+  padding: 0 14px;
+  color: var(--ink);
+  font: 500 16px/1.3 var(--font-sans);
+}
+
+.da .wallet-adapter-dropdown-list-item:not([disabled]):hover {
+  background-color: var(--wall);
+}
+
+.da .wallet-adapter-dropdown-list-item:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+@media (max-width: 600px) {
+  .da-conn .wallet-adapter-dropdown-list {
+    left: 0;
+    right: auto;
+  }
+}
+
+/* The modal sits outside the page, on <body>. */
+body .wallet-adapter-modal {
+  background: rgba(15, 27, 45, 0.55);
+}
+
+body .wallet-adapter-modal-overlay {
+  background: transparent;
+}
+
+body .wallet-adapter-modal-wrapper {
+  border-radius: var(--r);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: none;
+  font-family: var(--font-sans);
+}
+
+body .wallet-adapter-modal-title {
+  padding: 68px 24px 28px;
+  color: var(--ink);
+  font: 500 26px/1.2 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+
+body .wallet-adapter-modal-list .wallet-adapter-button {
+  height: 56px;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink);
+  font: 500 17px/1 var(--font-sans);
+}
+
+body .wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background: var(--wall);
+}
+
+body .wallet-adapter-modal-list .wallet-adapter-button span {
+  color: var(--ink2);
+  opacity: 1;
+}
+
+body .wallet-adapter-modal-button-close {
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r);
+  background: #edf0f3;
+}
+
+body .wallet-adapter-modal-button-close svg,
+body .wallet-adapter-modal-button-close:hover svg,
+body .wallet-adapter-modal-list-more svg {
+  fill: var(--ink);
+}
+
+body .wallet-adapter-modal-list-more {
+  min-height: 44px;
+  color: var(--ink);
+  font: 500 15px/1.3 var(--font-sans);
+}
+
+body .wallet-adapter-modal-middle-button {
+  border-radius: var(--r);
+  background: var(--ink);
+  font: 500 17px/1.3 var(--font-sans);
+}
+
+body .wallet-adapter-modal .wallet-adapter-button:not([disabled]):focus-visible,
+body .wallet-adapter-modal button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* ---- Pollar dialogs (its own classes) ---- */
+
+.pollar-modal-card {
+  --pollar-accent: var(--ink);
+  --pollar-btn-primary-fg: #fff;
+  --pollar-bg: #fff;
+  --pollar-text: var(--ink);
+  --pollar-muted: var(--ink2);
+  --pollar-border: var(--line);
+  --pollar-input-bg: #fff;
+  --pollar-error-text: var(--bad);
+  --pollar-modal-border-radius: var(--r);
+  --pollar-buttons-border-radius: var(--r);
+  --pollar-input-border-radius: var(--r);
+  --pollar-font-family: var(--font-sans);
+  color-scheme: light;
+}
+
+.pollar-modal-card.pollar-modal-card {
+  box-shadow: none;
+}
+
+.pollar-overlay {
+  --pollar-overlay-bg: rgba(15, 27, 45, 0.55);
+}
+
+.pollar-modal-card :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

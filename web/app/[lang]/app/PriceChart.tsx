@@ -6,14 +6,13 @@ import { formatDate, formatPrice } from "@/lib/money";
 import type { Lang } from "../../i18n-copy";
 import type { DashCopy } from "./copy";
 
-const H = 150;
-const PAD_Y = 18;
+const H = 168;
+const PAD_Y = 22;
 const DAY = 86_400_000;
 
 /**
- * The price over the 30-day protection window, drawn on the ledger grid.
- * Dashed yellow: what you paid. Hatched yellow: the gap below it, which CashDiff pays back.
- * Each drop gets the brand's dropped triangle.
+ * The price over the 30-day protection window. Dashed: what you paid. Yellow: the gap below it,
+ * which CashDiff pays back.
  */
 export default function PriceChart({
   prices,
@@ -68,13 +67,11 @@ export default function PriceChart({
 
   const firstX = prices.length ? x(Date.parse(prices[0].at)) : 0;
   let line = "";
-  const drops: { x: number; y: number }[] = [];
   prices.forEach((p, i) => {
     const px = x(Date.parse(p.at));
     const py = y(p.price);
     // The first reading may be after the purchase when older ones were capped away.
     line += i === 0 ? `M${px},${py}` : `H${px}V${py}`;
-    if (i > 0 && p.price < prices[i - 1].price) drops.push({ x: px, y: py });
   });
   line += `H${x(now)}`;
   const last = prices.length ? y(prices[prices.length - 1].price) : yPaid;
@@ -83,9 +80,9 @@ export default function PriceChart({
   const labelBelow = yPaid < 30;
 
   return (
-    <figure className="chart">
+    <figure className="da-chart">
       <div
-        className="chart-plot"
+        className="da-plot"
         ref={box}
         role="img"
         aria-label={t.chartLabel(formatPrice(purchasePrice, lang, rate), formatPrice(lowest, lang, rate))}
@@ -93,52 +90,29 @@ export default function PriceChart({
         {w > 0 && (
           <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} aria-hidden="true">
             <defs>
-              <pattern
-                id={`h${id}`}
-                width="7"
-                height="7"
-                patternUnits="userSpaceOnUse"
-                patternTransform="rotate(45)"
-              >
-                <rect className="chart-hatch" width="2.5" height="7" />
-              </pattern>
               <clipPath id={`c${id}`}>
                 <rect x={0} y={yPaid} width={w} height={H - yPaid} />
               </clipPath>
             </defs>
-            <rect
-              className="chart-future"
-              x={x(now)}
-              y={0}
-              width={Math.max(w - x(now), 0)}
-              height={H}
-            />
             {prices.length > 0 && (
-              <path d={`${line}V0H${firstX}Z`} fill={`url(#h${id})`} clipPath={`url(#c${id})`} />
+              <path className="da-gap" d={`${line}V0H${firstX}Z`} clipPath={`url(#c${id})`} />
             )}
-            <line className="chart-paid" x1={0} x2={w} y1={yPaid} y2={yPaid} />
-            {prices.length > 0 && <path className="chart-line" d={line} />}
-            {drops.map((d, i) => (
-              <polygon
-                key={i}
-                className="chart-drop"
-                points={`${d.x - 5},${d.y - 14} ${d.x + 5},${d.y - 14} ${d.x},${d.y - 6}`}
-              />
-            ))}
-            {prices.length > 0 && <circle className="chart-now" cx={x(now)} cy={last} r={4} />}
+            <line className="da-paidline" x1={0} x2={w} y1={yPaid} y2={yPaid} />
+            {prices.length > 0 && <path className="da-price" d={line} />}
+            {prices.length > 0 && <circle className="da-dot" cx={x(now)} cy={last} r={6} />}
           </svg>
         )}
-        <span className="chart-paid-label" style={{ top: labelBelow ? yPaid + 6 : yPaid - 22 }}>
+        <span className="da-paidlabel" style={{ top: labelBelow ? yPaid + 6 : yPaid - 26 }}>
           {t.paid} {formatPrice(purchasePrice, lang, rate)}
         </span>
       </div>
-      <div className="chart-axis" aria-hidden="true">
+      <div className="da-axis" aria-hidden="true">
         <span>
           {t.bought} {formatDate(purchasedAt, lang)}
         </span>
         {/* Only when it has room between the two end labels. */}
         {w > 0 && x(now) > 90 && x(now) < w - 110 && (
-          <span className="chart-axis-now" style={{ left: `${nowPct}%` }}>
+          <span className="da-axis-now" style={{ left: `${nowPct}%` }}>
             {t.today}
           </span>
         )}

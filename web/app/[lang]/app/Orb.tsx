@@ -5,7 +5,7 @@ import { parseColor } from "@/lib/call";
 
 // A smoky, slowly flowing sphere drawn with one small WebGL shader (domain-warped noise).
 // Colours come from the card's --orb-a/b/c/d CSS variables, so the state colours and their
-// transitions stay in globals.css. If WebGL fails, the canvas stays empty and the CSS orb
+// transitions stay in voice.css. If WebGL fails, the canvas stays empty and the CSS orb
 // underneath shows instead.
 
 const VERTEX = `
@@ -150,5 +150,5 @@ export default function Orb({ level }: { level: RefObject<number> }) {
     };
   }, [level]);
 
-  return <div ref={boxRef} className="voice-orb-canvas" />;
+  return <div ref={boxRef} className="vo-orb-canvas" />;
 }

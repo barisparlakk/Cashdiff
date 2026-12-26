@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import type { CSSProperties } from "react";
 import { loadPool, type PolicySummary, type PoolState } from "@/lib/pool";
 import type { RatePoint } from "@/lib/rate-chart";
 import { loadRateHistory } from "@/lib/rates";
@@ -12,13 +12,13 @@ import {
   formatUsdc,
 } from "@/lib/money";
 import { explorerUrl, PROGRAM_ID } from "@/lib/solana";
-import AppNav, { SkipLink } from "../../AppNav";
 import { getLang, type LangParams } from "../../i18n";
 import { pageMetadata } from "../../seo";
-import type { Lang } from "../../i18n-copy";
-import Wordmark from "../../Wordmark";
-import LangSwitch from "../../LangSwitch";
+import { copy, type Lang } from "../../i18n-copy";
+import { CoverHeader } from "../../photo/PhotoHeader";
+import SitePage from "../../SitePage";
 import { poolCopy, type PoolCopy } from "./copy";
+import "./pool.css";
 
 // Static page, rebuilt in the background at most once a minute: a payout shows up within a
 // minute, and visitors never wait on devnet.
@@ -30,6 +30,7 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const RECENT = 8;
+const MARK = { active: "", paid: " pd", expired: " off" } as const;
 const POOL_TIMEOUT_MS = 8_000; // the public devnet RPC can hang; show the error state instead
 
 export default async function PoolPage(props: LangParams) {
@@ -57,33 +58,18 @@ export default async function PoolPage(props: LangParams) {
   const history = await historyRead;
 
   return (
-    <div className="app" lang={lang}>
-      <SkipLink lang={lang} />
-      <header className="app-header">
-        <Link href="/" className="wordmark-link" aria-label="CashDiff">
-          <Wordmark />
-        </Link>
-        <span className="badge">Devnet</span>
-        <AppNav lang={lang} current="pool" />
-        <div className="spacer" />
-        <LangSwitch lang={lang} label={lang === "tr" ? "Dil" : "Language"} />
-      </header>
-
-      <main className="dash" id="main">
-        {!data ? (
-          <section className="hero">
-            <div className="hero-sum">
-              <h1>{t.title}</h1>
-              <p className="error" role="alert">
-                {t.error}
-              </p>
-            </div>
-          </section>
-        ) : (
-          <Pool pool={data.pool} policies={data.policies} history={history} lang={lang} t={t} />
-        )}
-      </main>
-    </div>
+    <SitePage lang={lang} current="pool" nav="photo">
+      {!data ? (
+        <CoverHeader photo="pool" alt="" className="po-hero">
+          <h1>{t.title}</h1>
+          <p className="msg bad po-error" role="alert">
+            {t.error}
+          </p>
+        </CoverHeader>
+      ) : (
+        <Pool pool={data.pool} policies={data.policies} history={history} lang={lang} t={t} />
+      )}
+    </SitePage>
   );
 }
 
@@ -160,48 +146,39 @@ function Pool({
     timeZone: "Europe/Istanbul",
   });
 
+  const reserves = usdc(pool.reserves);
+
   return (
     <>
-      <section className="hero">
-        <div className="hero-sum">
-          <h1>{t.title}</h1>
-          <p className="hero-lead">{t.lead}</p>
-          <figure className="ledger">
-            <dl>
-              <div className="ledger-row">
-                <dt>{t.limit(pct)}</dt>
-                <dd>{usdc(limit)}</dd>
-              </div>
-              <div className="ledger-row">
-                <dt>{t.promised}</dt>
-                <dd>
-                  <span className="ledger-op" aria-hidden="true">
-                    −
-                  </span>
-                  {usdc(pool.outstandingExposure)}
-                </dd>
-              </div>
-              <div className="ledger-row ledger-total ledger-total-usdc">
-                <dt>{t.room}</dt>
-                <dd>{usdc(room)}</dd>
-              </div>
+      <CoverHeader
+        photo="pool"
+        alt=""
+        className="po-hero"
+        foot={
+          <div className="po-foot">
+            {/* The figure shrinks with its length, so large reserves stay on one line. */}
+            <dl className="po-res" style={{ "--n": reserves.length } as CSSProperties}>
+              <dt>{copy[lang].liveStrip.reserves}</dt>
+              <dd>{reserves}</dd>
             </dl>
-            <figcaption>
-              <span className="ledger-usdc">
-                {pool.capUsdc > 0 && more === 0 ? t.roomFull : t.roomCaption(more, usdc(pool.capUsdc))}
-              </span>
-              <span>{t.reserves(usdc(pool.reserves))}</span>
-            </figcaption>
-          </figure>
-        </div>
+            <p className="po-readat">{t.readAt(time)}</p>
+          </div>
+        }
+      >
+        <h1>{t.title}</h1>
+        <p>{t.lead}</p>
+      </CoverHeader>
 
-        <aside className="hero-side">
-          <div className="side-box">
-            <h2>{t.usageTitle}</h2>
-            <p>{t.usageBody(pct)}</p>
-            <p className="usage-pct">{formatPercent(used, lang)}</p>
+      <section className="sec" aria-labelledby="usage-title">
+        <div className="wrap g">
+          <div>
+            <h2 id="usage-title">{t.usageTitle}</h2>
+            <p className="body po-intro">{t.usageBody(pct)}</p>
+          </div>
+          <div>
+            <p className="po-pct">{formatPercent(used, lang)}</p>
             <div
-              className="meter"
+              className="po-meter"
               role="meter"
               aria-valuemin={0}
               aria-valuemax={100}
@@ -209,100 +186,125 @@ function Pool({
               aria-valuetext={formatPercent(used, lang)}
               aria-label={t.usageTitle}
             >
-              <span style={{ width: `${Math.max(used * 100, used > 0 ? 1.5 : 0)}%` }} />
+              <i style={{ width: `${Math.max(used * 100, used > 0 ? 1.5 : 0)}%` }} />
             </div>
-            <p className="side-note">{t.usageOf(usdc(pool.outstandingExposure), usdc(limit))}</p>
+            <p className="small">{t.usageOf(usdc(pool.outstandingExposure), usdc(limit))}</p>
+            <dl className="rows kv po-led">
+              <div>
+                <dt>{t.limit(pct)}</dt>
+                <dd>{usdc(limit)}</dd>
+              </div>
+              <div>
+                <dt>{t.promised}</dt>
+                <dd>
+                  <span aria-hidden="true">− </span>
+                  {usdc(pool.outstandingExposure)}
+                </dd>
+              </div>
+              <div>
+                <dt>{t.room}</dt>
+                <dd>{usdc(room)}</dd>
+              </div>
+            </dl>
+            <p className="small">
+              {pool.capUsdc > 0 && more === 0 ? t.roomFull : t.roomCaption(more, usdc(pool.capUsdc))}
+            </p>
           </div>
-        </aside>
-      </section>
-
-      <section className="pool-section" aria-labelledby="rules-title">
-        <h2 id="rules-title">{t.rulesTitle}</h2>
-        <dl className="rules">
-          {rules.map(([value, rule]) => (
-            <div key={rule.label}>
-              <dt>{rule.label}</dt>
-              <dd>
-                <b>{value}</b>
-                <span>{rule.body}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        </div>
       </section>
 
       {history && <RateHistory points={history} poolRate={pool.kurusPerUsdc} lang={lang} t={t} />}
 
-      <section className="pool-section" aria-labelledby="numbers-title">
-        <h2 id="numbers-title">{t.numbersTitle}</h2>
-        <dl className="ledger ledger-compact">
-          <div className="ledger-row">
-            <dt>{t.totalPolicies}</dt>
-            <dd>{pool.policyCount}</dd>
-          </div>
-          <div className="ledger-row">
-            <dt>{t.active}</dt>
-            <dd>{active}</dd>
-          </div>
-          <div className="ledger-row">
-            <dt>{t.paid}</dt>
-            <dd>{paid}</dd>
-          </div>
-          <div className="ledger-row">
-            <dt>{t.expired}</dt>
-            <dd>{expired}</dd>
-          </div>
-          <div className="ledger-row">
-            <dt>{t.totalPaid}</dt>
-            <dd>{usdc(pool.totalPaid)}</dd>
-          </div>
-          <div className="ledger-row">
-            <dt>{t.dropRate}</dt>
-            <dd>{resolved > 0 ? formatPercent(paid / resolved, lang) : "—"}</dd>
-          </div>
-        </dl>
-        <p className="pool-note">{resolved > 0 ? t.dropRateNote : t.dropRateNone}</p>
+      <section className="sec wall" aria-labelledby="rules-title">
+        <div className="wrap">
+          <h2 id="rules-title">{t.rulesTitle}</h2>
+          <dl className="po-rules">
+            {rules.map(([value, rule]) => (
+              <div key={rule.label}>
+                <dt>{rule.label}</dt>
+                <dd className="po-val">{value}</dd>
+                <dd className="body">{rule.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
-      <section className="pool-section" aria-labelledby="recent-title">
-        <h2 id="recent-title">{t.recentTitle}</h2>
-        {policies.length === 0 ? (
-          <p className="pool-note">{t.noPolicies}</p>
-        ) : (
-          <div className="table-wrap">
-            <table className="policies">
+      <section className="sec" aria-labelledby="numbers-title">
+        <div className="wrap g">
+          <h2 id="numbers-title">{t.numbersTitle}</h2>
+          <dl className="figs po-figs">
+            <div>
+              <dt>{t.totalPolicies}</dt>
+              <dd>{pool.policyCount}</dd>
+            </div>
+            <div>
+              <dt>{t.active}</dt>
+              <dd>{active}</dd>
+            </div>
+            <div>
+              <dt>{t.paid}</dt>
+              <dd>{paid}</dd>
+            </div>
+            <div>
+              <dt>{t.expired}</dt>
+              <dd>{expired}</dd>
+            </div>
+            <div>
+              <dt>{t.totalPaid}</dt>
+              <dd>{usdc(pool.totalPaid)}</dd>
+            </div>
+            <div>
+              <dt>{t.dropRate}</dt>
+              <dd>{resolved > 0 ? formatPercent(paid / resolved, lang) : "—"}</dd>
+              <dd className="po-figure-note">{resolved > 0 ? t.dropRateNote : t.dropRateNone}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section className="sec po-recent" aria-labelledby="recent-title">
+        <div className="wrap">
+          <h2 id="recent-title">{t.recentTitle}</h2>
+          {policies.length === 0 ? (
+            <p className="body po-intro">{t.noPolicies}</p>
+          ) : (
+            <table className="stack po-tab">
               <thead>
                 <tr>
                   <th scope="col">{t.col.date}</th>
-                  <th scope="col" className="num">
+                  <th scope="col" className="po-num">
                     {t.col.price}
                   </th>
-                  <th scope="col" className="num hide-sm">
+                  <th scope="col" className="po-num">
                     {t.col.cap}
                   </th>
                   <th scope="col">{t.col.status}</th>
-                  <th scope="col" className="num">
+                  <th scope="col" className="po-num">
                     {t.col.payout}
                   </th>
-                  <th scope="col" className="hide-sm">
-                    {t.col.link}
-                  </th>
+                  <th scope="col">{t.col.link}</th>
                 </tr>
               </thead>
               <tbody>
                 {policies.slice(0, RECENT).map((p) => (
                   <tr key={p.address}>
-                    <td>{formatUnixDate(p.startTs, lang, "Europe/Istanbul")}</td>
-                    <td className="num">{formatTry(p.purchasePrice, lang)}</td>
-                    <td className="num hide-sm">{usdc(p.capUsdc)}</td>
-                    <td>
-                      <span className={`status status-${p.status}`}>{t.status[p.status]}</span>
+                    <th scope="row">{formatUnixDate(p.startTs, lang, "Europe/Istanbul")}</th>
+                    <td className="po-num" data-l={t.col.price}>
+                      {formatTry(p.purchasePrice, lang)}
                     </td>
-                    <td className={p.payoutUsdc > 0 ? "num payout" : "num muted"}>
+                    <td className="po-num" data-l={t.col.cap}>
+                      {usdc(p.capUsdc)}
+                    </td>
+                    <td data-l={t.col.status}>
+                      <span className={`stat${MARK[p.status]}`}>{t.status[p.status]}</span>
+                    </td>
+                    <td className={p.payoutUsdc > 0 ? "po-num po-paid" : "po-num no"} data-l={t.col.payout}>
                       {p.payoutUsdc > 0 ? usdc(p.payoutUsdc) : "—"}
                     </td>
-                    <td className="hide-sm">
+                    <td data-l={t.col.link}>
                       <a
+                        className="po-acct"
                         href={explorerUrl("address", p.address)}
                         target="_blank"
                         rel="noreferrer"
@@ -315,31 +317,38 @@ function Pool({
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
-      <section className="pool-section" aria-labelledby="chain-title">
-        <h2 id="chain-title">{t.chainTitle}</h2>
-        <p className="pool-note">{t.chainBody}</p>
-        <dl className="ledger ledger-compact accounts">
-          {accounts.map(([label, address]) => (
-            <div className="ledger-row" key={label}>
-              <dt>{label}</dt>
-              <dd>
-                <a
-                  href={explorerUrl("address", address)}
-                  target="_blank"
-                  rel="noreferrer"
-                  translate="no"
-                >
-                  {short(address)}
-                </a>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="pool-note">{t.readAt(time)}</p>
+      <section className="sec night dark po-chain" aria-labelledby="chain-title">
+        <div className="wrap g">
+          <div>
+            <h2 id="chain-title">{t.chainTitle}</h2>
+            <p className="body po-intro">{t.chainBody}</p>
+          </div>
+          <div>
+            <dl className="rows kv">
+              {accounts.map(([label, address]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>
+                    <a
+                      className="po-acct"
+                      href={explorerUrl("address", address)}
+                      target="_blank"
+                      rel="noreferrer"
+                      translate="no"
+                    >
+                      {short(address)}
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="small po-intro">{t.readAt(time)}</p>
+          </div>
+        </div>
       </section>
     </>
   );

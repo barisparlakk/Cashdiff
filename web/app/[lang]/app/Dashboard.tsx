@@ -11,9 +11,13 @@ import { loadRate } from "@/lib/pool";
 import { refreshDelay } from "@/lib/progress";
 import { supabase } from "@/lib/supabase";
 import { EXAMPLE, EXAMPLE_USD_TRY, exampleRateLabel, exampleReceipt } from "../../home-config";
-import { switchLang, type Lang } from "../../i18n-copy";
+import { copy, switchLang, type Lang } from "../../i18n-copy";
 import { pageTitle } from "../../seo";
-import AppNav, { SkipLink } from "../../AppNav";
+import AppNav, { AppLinks, SkipLink } from "../../AppNav";
+import LangSwitch from "../../LangSwitch";
+import MobileNav from "../../MobileNav";
+import { StillPhoto } from "../../photo/PhotoHeader";
+import { AppScreen } from "../../photo/screens";
 import Wordmark from "../../Wordmark";
 import { dashCopy } from "./copy";
 import Ledger from "./Ledger";
@@ -25,8 +29,8 @@ import WalletButton from "./WalletButton";
 import { usePollarWallet } from "./PollarWallet";
 import { rememberSignOut } from "@/lib/extension";
 import { useExtensionHandoff } from "./useExtensionHandoff";
+import "./dashboard.css";
 
-const LANGS: Lang[] = ["tr", "en"];
 const AskCashDiff = dynamic(() => import("./AskCashDiff"), { ssr: false });
 
 export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: Lang; voiceEnabled: boolean }) {
@@ -87,53 +91,71 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
 
   const paidOut = showExample ? 0 : counted.reduce((n, i) => n + (i.payout?.amountUsdc ?? 0), 0);
 
+  const signOutButton = db && session && (
+    <button
+      type="button"
+      aria-label={t.signOut}
+      title={session.user.email ?? undefined}
+      onClick={() => {
+        rememberSignOut(); // the extension's account doesn't sign the dashboard back in (§7)
+        pollar?.logout(); // the next account on this browser mustn't get this Pollar wallet
+        // "local": end only this browser's session. The default ("global") ends every
+        // session of the user, so the extension would be signed out too.
+        db.auth.signOut({ scope: "local" });
+      }}
+    >
+      {t.signOut}
+    </button>
+  );
+  const menu = copy[lang].nav.menu;
+  const title = <h1>{showExample ? t.heroSignedOut : t.heroSignedIn}</h1>;
+
   return (
-    <div className="app" lang={lang}>
+    <div className="da" lang={lang}>
       <SkipLink lang={lang} />
-      <header className="app-header">
-        <Link href="/" className="wordmark-link" aria-label="CashDiff">
-          <Wordmark />
-        </Link>
-        <span className="badge">Devnet</span>
-        <AppNav lang={lang} current="app" />
-        <div className="spacer" />
-        <nav className="lang-switch inline" aria-label={t.switchLabel}>
-          {LANGS.map((l) => (
-            <button key={l} type="button" lang={l} aria-pressed={l === lang} onClick={() => choose(l)}>
-              {l.toUpperCase()}
-            </button>
-          ))}
-        </nav>
-        {/* Once connected, the header button shows the wallet and lets you disconnect. */}
-        {publicKey && <WalletButton lang={lang} />}
-        {db && session && (
-          <button
-            type="button"
-            className="header-signout"
-            aria-label={t.signOut}
-            title={session.user.email ?? undefined}
-            onClick={() => {
-              rememberSignOut(); // the extension's account doesn't sign the dashboard back in (§7)
-              pollar?.logout(); // the next account on this browser mustn't get this Pollar wallet
-              // "local": end only this browser's session. The default ("global") ends every
-              // session of the user, so the extension would be signed out too.
-              db.auth.signOut({ scope: "local" });
-            }}
-          >
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
-              <path d="M10 17l-5-5 5-5" />
-              <path d="M5 12h11" />
-            </svg>
-            <span className="header-signout-label">{t.signOut}</span>
-          </button>
-        )}
+      <header className="nav solid da-head">
+        <div className="wrap">
+          <Link href="/" className="mark-link" aria-label="CashDiff">
+            <Wordmark />
+          </Link>
+          <span className="da-net">Devnet</span>
+          <AppNav lang={lang} current="app">
+            {signOutButton}
+          </AppNav>
+          <LangSwitch lang={lang} label={t.switchLabel} onSwitch={choose} />
+          {/* Once connected, the header button shows the wallet and lets you disconnect. */}
+          {publicKey && (
+            <div className="da-conn">
+              <WalletButton lang={lang} />
+            </div>
+          )}
+          <MobileNav menu={menu}>
+            <nav aria-label={menu}>
+              <AppLinks lang={lang} current="app">
+                {signOutButton}
+              </AppLinks>
+            </nav>
+          </MobileNav>
+        </div>
       </header>
 
-      <main className="dash" id="main">
-        <section className="hero">
-          <div className="hero-sum">
-            <h1>{showExample ? t.heroSignedOut : t.heroSignedIn}</h1>
+      <main className="da-main" id="main">
+        {!db || !session ? (
+          <div className="wrap da-out">
+            <div className="da-side">
+              {db && session === null ? (
+                <SignIn db={db} t={t} />
+              ) : (
+                <>
+                  <h1>{t.signInTitle}</h1>
+                  {!db ? <p className="msg bad da-state">{t.noSupabase}</p> : <p className="lead">{t.loading}</p>}
+                </>
+              )}
+            </div>
+            <StillPhoto photo="signin" alt="" className="da-still" screen={<AppScreen screen="list" lang={lang} />} />
+          </div>
+        ) : (
+          <>
             <Ledger
               paid={sum.paid}
               lowest={sum.lowest}
@@ -144,48 +166,40 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
               note={showExample ? t.exampleRate(exampleRateLabel()) : t.rateNote(live)}
               lang={lang}
               t={t}
-            />
-          </div>
-          <aside className="hero-side">
-            {!db ? (
-              <div className="side-box">
-                <p className="error">{t.noSupabase}</p>
-              </div>
-            ) : session === undefined ? (
-              <div className="side-box">
-                <p className="muted">{t.loading}</p>
-              </div>
-            ) : session === null ? (
-              <SignIn db={db} t={t} />
-            ) : (
-              <WalletBox db={db} session={session} lang={lang} t={t} />
-            )}
-          </aside>
-        </section>
+            >
+              {title}
+            </Ledger>
 
-        {session && (voiceEnabled && db ? (
-          <AskCashDiff
-            key={session.user.id}
-            db={db}
-            session={session}
-            items={items}
-            error={error}
-            justPaid={justPaid.map((i) => i.key)}
-            rate={rate}
-            lang={lang}
-            t={t}
-          />
-        ) : (
-          <Purchases
-            items={items}
-            error={error}
-            justPaid={justPaid.map((i) => i.key)}
-            rate={rate}
-            lang={lang}
-            t={t}
-          />
-        ))}
-        {session && items && <Payouts items={items} lang={lang} t={t} />}
+            {voiceEnabled ? (
+              <AskCashDiff
+                key={session.user.id}
+                db={db}
+                session={session}
+                items={items}
+                error={error}
+                justPaid={justPaid.map((i) => i.key)}
+                rate={rate}
+                lang={lang}
+                t={t}
+              />
+            ) : (
+              <Purchases
+                items={items}
+                error={error}
+                justPaid={justPaid.map((i) => i.key)}
+                rate={rate}
+                lang={lang}
+                t={t}
+              />
+            )}
+            <div className="sec wall da-after">
+              <div className="wrap da-two">
+                {items && <Payouts items={items} lang={lang} t={t} />}
+                <WalletBox db={db} session={session} lang={lang} t={t} />
+              </div>
+            </div>
+          </>
+        )}
         <p className="sr-only" aria-live="polite">
           {justPaid.map((i) => t.payoutAnnounce(itemName(i, lang), formatUsdc(i.payout!.amountUsdc, lang))).join(" ")}
         </p>

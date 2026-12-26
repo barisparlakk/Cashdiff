@@ -11,22 +11,18 @@ export default function Payouts({ items, lang, t }: { items: Item[]; lang: Lang;
   if (paid.length === 0) return null;
 
   return (
-    <section className="payouts" aria-labelledby="payouts-title">
+    <section aria-labelledby="payouts-title">
       <h2 id="payouts-title">{t.payoutsTitle}</h2>
-      <ul>
+      <ul className="rows da-pays">
         {paid.map((i) => (
-          <li key={i.key} className="payout-line">
-            <span className="payout-date">{formatDate(when(i), lang)}</span>
-            <span className="payout-name">
-              <span>{itemName(i, lang)}</span>
-            </span>
-            <span className="payout-amount">{formatUsdc(i.payout!.amountUsdc, lang)}</span>
-            {i.payout!.tx ? (
-              <a className="payout-tx" href={explorerUrl("tx", i.payout!.tx)} target="_blank" rel="noreferrer">
+          <li key={i.key}>
+            <span className="da-date">{formatDate(when(i), lang)}</span>
+            <span className="da-pay-name">{itemName(i, lang)}</span>
+            <span className="pay da-pay-amount">{formatUsdc(i.payout!.amountUsdc, lang)}</span>
+            {i.payout!.tx && (
+              <a className="link" href={explorerUrl("tx", i.payout!.tx)} target="_blank" rel="noreferrer">
                 {t.payoutLink}
               </a>
-            ) : (
-              <span className="payout-tx" />
             )}
           </li>
         ))}

@@ -138,29 +138,29 @@ export default function WalletBox({
     });
 
   return (
-    <div className="side-box">
-      <h2>{t.walletTitle}</h2>
+    <section className="da-wallet" aria-labelledby="da-wallet-title">
+      <h2 id="da-wallet-title">{t.walletTitle}</h2>
       {showChoices || !wallet ? (
         <>
-          <p>{pollar ? t.connectChoose : t.connectBody}</p>
-          {saved && <p className="side-note">{t.payoutSaved(short(saved))}</p>}
-          <div className="wallet-choices">
-            <section className="wallet-choice" aria-labelledby="choice-have">
+          <p className="body">{pollar ? t.connectChoose : t.connectBody}</p>
+          {saved && <p className="small da-saved">{t.payoutSaved(short(saved))}</p>}
+          <div className="da-choices">
+            <section aria-labelledby="choice-have">
               <h3 id="choice-have">{t.choiceHaveTitle}</h3>
               {pollar && <p>{t.choiceHaveBody}</p>}
-              <div className="side-action">
+              <div className="da-action">
                 <WalletButton lang={lang} />
               </div>
             </section>
             {pollar && (
-              <section className="wallet-choice" aria-labelledby="choice-new">
+              <section aria-labelledby="choice-new">
                 <h3 id="choice-new">{t.choiceNewTitle}</h3>
                 {!pollar.signedIn ? (
                   <>
                     <p>{t.choiceNewBody}</p>
                     <button
                       type="button"
-                      className="btn wallet-choice-btn"
+                      className="btn da-wide"
                       onClick={() => {
                         claimPollar(session.user.id);
                         pollar.openLogin();
@@ -175,13 +175,13 @@ export default function WalletBox({
                       <p role={pollar.failed ? "alert" : undefined}>
                         {pollar.failed ? t.pollarFailed : t.pollarCreating}
                       </p>
-                      <p className="side-pollar-actions">
+                      <p className="da-actions">
                         {pollar.failed && (
-                          <button type="button" className="btn btn-small btn-ghost" onClick={pollar.retry}>
+                          <button type="button" className="btn q" onClick={pollar.retry}>
                             {t.pollarRetry}
                           </button>
                         )}
-                        <button type="button" className="link-button" onClick={pollar.logout}>
+                        <button type="button" className="da-textbtn" onClick={pollar.logout}>
                           {t.pollarSignOut}
                         </button>
                       </p>
@@ -192,7 +192,7 @@ export default function WalletBox({
             )}
           </div>
           {changing && saved && (
-            <button type="button" className="link-button" onClick={() => setChanging(false)}>
+            <button type="button" className="da-textbtn" onClick={() => setChanging(false)}>
               {t.walletKeep}
             </button>
           )}
@@ -200,7 +200,7 @@ export default function WalletBox({
       ) : (
         <>
           <a
-            className="wallet-addr"
+            className="link da-addr"
             href={explorerUrl("address", wallet)}
             target="_blank"
             rel="noreferrer"
@@ -208,71 +208,71 @@ export default function WalletBox({
           >
             {short(wallet)}
           </a>
-          <p className="wallet-kind-row">
-            <span className="wallet-kind">
+          <p className="da-kind">
+            <span>
               {live && fromPollar && <GoogleIcon />}
               {!live ? t.kindSaved : fromPollar ? t.kindPollar : t.kindAdapter(adapterName ?? "Solana")}
             </span>
             {/* Says who holds the wallet: Pollar, our embedded-wallet partner (INTERFACES §13). */}
-            {live && fromPollar && <span className="wallet-badge">Pollar</span>}
+            {live && fromPollar && <span className="da-badge">Pollar</span>}
           </p>
-          <p className="balance" aria-live="polite">
+          <p className="da-balance" aria-live="polite">
             <b>{usdc === null ? "…" : fmt(usdc / 1e6, 2)}</b> {t.usdcUnit}
-            <span className="balance-net">{t.devnetTag}</span>
+            <span className="da-bal-net">{t.devnetTag}</span>
             {/* SOL only matters to someone who manages their own wallet (Phantom/Solflare). */}
-            {!fromPollar && <span className="balance-sol">{sol === null ? "" : `${fmt(sol, 3)} SOL`}</span>}
+            {!fromPollar && <span className="da-bal-sol">{sol === null ? "" : `${fmt(sol, 3)} SOL`}</span>}
           </p>
           {live && saved !== undefined && saved !== live && (
-            <div className="side-notice">
+            <div className="da-notice">
               <p>{saved ? t.payoutDifferent : t.payoutMissing}</p>
-              <button type="button" className="btn btn-small" onClick={() => saveWallet(live)}>
+              <button type="button" className="btn" onClick={() => saveWallet(live)}>
                 {saved ? t.payoutSwitch : t.payoutSave}
               </button>
             </div>
           )}
-          <p className="side-note" aria-live="polite">
+          <p className="da-live" aria-live="polite">
             {justSaved && saved === wallet ? t.payoutSavedNow : ""}
           </p>
           {fromPollar && pollar && (
-            <div className="side-pollar">
-              <p className="side-pollar-actions">
-                <button type="button" className="btn btn-small btn-ghost" onClick={pollar.openSend}>
+            <div className="da-pollar">
+              <p className="da-actions">
+                <button type="button" className="btn q" onClick={pollar.openSend}>
                   {t.pollarSend}
                 </button>
                 {/* Ends only the Pollar session: the user stays signed in to CashDiff, the card
                     falls back to the saved wallet with "Change wallet", and payouts keep going
                     to the saved address until another wallet is saved. */}
-                <button type="button" className="link-button" onClick={pollar.logout}>
+                <button type="button" className="da-textbtn" onClick={pollar.logout}>
                   {t.pollarSignOut}
                 </button>
               </p>
-              <p className="side-note">{t.pollarCashout}</p>
+              <p className="small">{t.pollarCashout}</p>
             </div>
           )}
           {!live && (
-            <button type="button" className="link-button" onClick={() => setChanging(true)}>
+            <button type="button" className="btn q da-change" onClick={() => setChanging(true)}>
               {t.walletChange}
             </button>
           )}
         </>
       )}
       {(saveError ?? error) && (
-        <p className="error" role="alert">
+        <p className="msg bad da-state" role="alert">
           {saveError ?? error}
         </p>
       )}
       {/* The CashDiff account this card belongs to. Signing out of it is in the header. */}
-      <p className="side-account">
+      <p className="small da-account">
         <span>{session.user.email}</span>
       </p>
-    </div>
+    </section>
   );
 }
 
 /** Google's "G", for the wallet opened with Google or email. */
 function GoogleIcon() {
   return (
-    <svg className="wallet-kind-icon" viewBox="0 0 48 48" width="14" height="14" aria-hidden="true">
+    <svg className="da-google" viewBox="0 0 48 48" width="14" height="14" aria-hidden="true">
       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
       <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
       <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />

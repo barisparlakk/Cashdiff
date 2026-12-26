@@ -9,7 +9,7 @@ import { dashCopy } from "./copy";
 // BaseWalletMultiButton is WalletMultiButton without its fixed English labels.
 const BaseButton = dynamic(
   () => import("@solana/wallet-adapter-react-ui").then((m) => m.BaseWalletMultiButton),
-  { ssr: false, loading: () => <span className="wallet-placeholder" /> },
+  { ssr: false, loading: () => <span className="da-wallet-ph" /> },
 );
 
 export default function WalletButton({ lang }: { lang: Lang }) {
