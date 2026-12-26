@@ -17,6 +17,7 @@ export const REPO_URL = "https://github.com/barisparlakk/Cashdiff";
 export const X_URL = "https://x.com/cashdiffapp";
 export const EXTENSION_URL = `${REPO_URL}/tree/main/extension#readme`;
 export const MOBILE_README_URL = `${REPO_URL}/tree/main/mobile#readme`;
+export const APK_URL = `${REPO_URL}/releases/latest`;
 export const COINGECKO_USDC_URL = "https://www.coingecko.com/en/coins/usd-coin";
 
 // ---------------------------------------------------------------------------------------------
@@ -30,6 +31,10 @@ export const EXAMPLE_USD_TRY = 50.75;
 
 /** ₺1.299 headphones with a first qualifying drop to ₺1.149, in kuruş. */
 export const EXAMPLE = { paid: 129_900, qualifying: 114_900 } as const;
+
+/** The chart's two other example prices: a drop that is back by morning, and a later, lower one. */
+export const EXAMPLE_BRIEF_DROP = 122_900;
+export const EXAMPLE_LATER_DROP = 109_900;
 
 /** Rate used for the Turkish payout line until the pool's live rate is known. */
 const FALLBACK_RATE = 5_075;

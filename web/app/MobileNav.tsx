@@ -30,7 +30,7 @@ export default function MobileNav({ menu, children }: { menu: string; children: 
   return (
     <details
       ref={ref}
-      className="home-mobile-nav"
+      className="nav-menu"
       onClick={(e) => {
         if (e.target instanceof Element && e.target.closest("a")) e.currentTarget.open = false;
       }}

@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from "react";
 import { formatPrice, formatUsdCents, formatUsdc, kurusToUsdCents, KURUS_PER_USDC } from "@/lib/money";
 import type { Lang } from "../../i18n-copy";
 import type { DashCopy } from "./copy";
@@ -17,6 +18,7 @@ export default function Ledger({
   note,
   lang,
   t,
+  children,
 }: {
   paid: number; // kuruş
   lowest: number; // kuruş: the payout price, summed
@@ -27,6 +29,7 @@ export default function Ledger({
   note?: string | null;
   lang: Lang;
   t: DashCopy;
+  children: ReactNode; // the heading above the big figure
 }) {
   // On EN, subtract the rounded cents so the three dollar lines add up exactly.
   let paidText: string;
@@ -44,40 +47,45 @@ export default function Ledger({
     diffText = formatUsdCents(Math.max(paidCents - lowestCents, 0));
   }
 
+  const owed = paid > lowest;
+  // The big figure shrinks with its length, so long sums stay inside their column.
+  const size = { "--n": diffText.length } as CSSProperties;
+
   return (
-    <figure className="ledger">
-      <dl>
-        <div className="ledger-row">
-          <dt>{t.paid}</dt>
-          <dd>{paidText}</dd>
-        </div>
-        <div className="ledger-row">
-          <dt>{t.basis}</dt>
-          <dd>
-            <span className="ledger-op" aria-hidden="true">
-              −
-            </span>
-            {lowestText}
-          </dd>
-        </div>
-        <div className="ledger-row ledger-total">
-          <dt>
-            {t.diff}
-            <span className="tri" aria-hidden="true" />
-          </dt>
-          <dd>{diffText}</dd>
-        </div>
-      </dl>
-      <figcaption>
-        {paidOut > 0 && <span className="ledger-usdc">{t.paidOut(formatUsdc(paidOut, lang))}</span>}
-        {(paidOut === 0 || payout > 0) && (
-          <span className={paidOut > 0 ? undefined : "ledger-usdc"}>
-            {t.estimate(formatUsdc(payout, lang))}
-          </span>
-        )}
-        <span>{caption}</span>
-        {note && <span>{note}</span>}
-      </figcaption>
-    </figure>
+    <div className="wrap g da-top">
+      <div className="da-lead">
+        {children}
+        <p className="da-fig" style={size}>
+          {diffText}
+        </p>
+        <p className="da-line">
+          {paidOut > 0 && <span className="da-strong">{t.paidOut(formatUsdc(paidOut, lang))}</span>}
+          {(paidOut === 0 || payout > 0) && (
+            <span className={paidOut > 0 ? undefined : "da-strong"}>{t.estimate(formatUsdc(payout, lang))}</span>
+          )}
+          <span className="da-caption">{caption}</span>
+        </p>
+      </div>
+      <div>
+        <dl className="rows kv">
+          <div>
+            <dt>{t.paid}</dt>
+            <dd>{paidText}</dd>
+          </div>
+          <div>
+            <dt>{t.basis}</dt>
+            <dd>
+              <span aria-hidden="true">− </span>
+              {lowestText}
+            </dd>
+          </div>
+          <div>
+            <dt>{t.diff}</dt>
+            <dd className={owed ? "pay" : undefined}>{diffText}</dd>
+          </div>
+        </dl>
+        {note && <p className="small da-note">{note}</p>}
+      </div>
+    </div>
   );
 }

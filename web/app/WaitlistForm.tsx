@@ -38,16 +38,17 @@ export default function WaitlistForm({ t }: { t: Copy["waitlist"] }) {
   if (status.kind === "done") {
     // Move focus to the confirmation so it's announced and not lost with the form.
     return (
-      <p className="waitlist-done" tabIndex={-1} ref={(el) => { el?.focus(); }}>
+      <p className="hm-wl-done" tabIndex={-1} ref={(el) => { el?.focus(); }}>
         {t.done}
       </p>
     );
   }
 
   return (
-    <form className="waitlist" method="post" action="/api/waitlist" onSubmit={submit}>
-      <div className="waitlist-row">
+    <form className="hm-wl" method="post" action="/api/waitlist" onSubmit={submit}>
+      <div className="hm-wl-row">
         <input
+          className="inp"
           type="email"
           name="email"
           required
@@ -58,13 +59,14 @@ export default function WaitlistForm({ t }: { t: Copy["waitlist"] }) {
           placeholder={t.placeholder}
           aria-label={t.emailLabel}
           value={email}
+          aria-invalid={status.error === "invalid_email" || undefined}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <button type="submit" disabled={!ready || status.kind === "sending"}>
+        <button className="btn" type="submit" disabled={!ready || status.kind === "sending"}>
           {status.kind === "sending" ? t.joining : t.join}
         </button>
       </div>
-      <label className="consent">
+      <label className="hm-wl-consent">
         <input
           type="checkbox"
           required
@@ -74,14 +76,14 @@ export default function WaitlistForm({ t }: { t: Copy["waitlist"] }) {
         <span>{t.consent}</span>
       </label>
       {/* Off-screen and skipped by keyboard and screen readers: only bots fill it in. */}
-      <div className="feedback-trap" aria-hidden="true">
+      <div className="hm-wl-trap" aria-hidden="true">
         <label>
           Website
           <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
         </label>
       </div>
       {status.kind === "error" && status.error && (
-        <p className="error" role="alert">
+        <p className="hm-wl-error" role="alert">
           {t.errors[status.error]}
         </p>
       )}

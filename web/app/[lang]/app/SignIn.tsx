@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Fragment, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DashCopy } from "./copy";
@@ -42,39 +42,51 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
   };
 
   return (
-    <div className="side-box">
-      <h2>{t.signInTitle}</h2>
-      <p aria-live="polite">{sent ? t.codeSent(email) : t.signInBody}</p>
-      <form className="signin" onSubmit={submit}>
+    <>
+      <h1>{t.signInTitle}</h1>
+      <p className="lead" aria-live="polite">
+        {sent ? t.codeSent(email) : t.signInBody}
+      </p>
+      <form className="da-form" onSubmit={submit}>
         {!sent ? (
-          <input
-            key="email"
-            type="email"
-            name="email"
-            spellCheck={false}
-            required
-            autoComplete="email"
-            placeholder={t.emailPlaceholder}
-            aria-label={t.emailLabel}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <Fragment key="email">
+            <label className="lab" htmlFor="da-email">
+              {t.emailLabel}
+            </label>
+            <input
+              id="da-email"
+              className="inp"
+              type="email"
+              name="email"
+              spellCheck={false}
+              required
+              autoComplete="email"
+              placeholder={t.emailPlaceholder}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </Fragment>
         ) : (
-          <input
-            key="code"
-            name="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            spellCheck={false}
-            autoFocus
-            required
-            pattern="[0-9]{6,10}"
-            placeholder={t.codePlaceholder}
-            aria-label={t.codeLabel}
-            value={code}
-            // Digits only, so a pasted code with spaces or dashes still matches the pattern.
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-          />
+          <Fragment key="code">
+            <label className="lab" htmlFor="da-code">
+              {t.codeLabel}
+            </label>
+            <input
+              id="da-code"
+              className="inp"
+              name="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              spellCheck={false}
+              autoFocus
+              required
+              pattern="[0-9]{6,10}"
+              placeholder={t.codePlaceholder}
+              value={code}
+              // Digits only, so a pasted code with spaces or dashes still matches the pattern.
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            />
+          </Fragment>
         )}
         <button type="submit" className="btn" disabled={busy} aria-busy={busy}>
           {busy ? (sent ? t.signingIn : t.sending) : sent ? t.signIn : t.sendCode}
@@ -83,7 +95,7 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
       {sent && (
         <button
           type="button"
-          className="link-button"
+          className="da-textbtn"
           onClick={() => {
             setSent(false);
             setCode("");
@@ -94,13 +106,16 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
         </button>
       )}
       {error && (
-        <p className="error" role="alert">
+        <p className="msg bad da-state" role="alert">
           {error}
         </p>
       )}
-      <p className="side-note">
-        {t.signInMobileNote} <Link href="/start#seeker">{t.signInMobileLink}</Link>
-      </p>
-    </div>
+      <div className="da-more">
+        <p>{t.signInMobileNote}</p>
+        <Link className="link" href="/start#seeker">
+          {t.signInMobileLink}
+        </Link>
+      </div>
+    </>
   );
 }

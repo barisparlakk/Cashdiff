@@ -6,6 +6,7 @@ import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import CallCard from "./CallCard";
 import PhoneIcon from "./PhoneIcon";
 import Purchases from "./Purchases";
+import "./voice.css";
 
 type Props = ComponentProps<typeof Purchases> & {
   db: SupabaseClient;
@@ -42,7 +43,7 @@ export default function AskCashDiff({ db, session, ...props }: Props) {
     <>
       <Purchases {...props} />
       {items && items.length > 0 && (
-        <button ref={buttonRef} type="button" className="voice-fab" hidden={open}
+        <button ref={buttonRef} type="button" className="vo-fab" hidden={open}
           aria-label={t.voiceCallLabel} onClick={() => setOpen(true)}>
           <PhoneIcon />
         </button>

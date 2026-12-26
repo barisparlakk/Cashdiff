@@ -12,7 +12,7 @@ CashDiff received the **Best App Overall on Solana** award at Dev3pack in Novemb
 
 A native Android app, built from the official Solana Mobile template since 6 December. Share a purchase from a store app to CashDiff; if the price drops and stays down, the difference lands in your Seeker wallet as test USDC on devnet, with a push. CoinGecko data sets the payout rate and shows whether the price dropped or only the lira moved.
 
-- **Download:** [the latest APK on GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases/latest) (Android, arm64).
+- **Download:** [the latest APK on GitHub Releases](https://github.com/barisparlakk/Cashdiff/releases/latest) (Android).
 - **Try it in two minutes:** in the app, tap **Buy from the demo store**, place the free demo order, tap **Protect it in the CashDiff app**, then **Protect** and sign in with your wallet. The app follows the phone's language, so a phone set to Turkish shows **Demo mağazadan al**, **CashDiff uygulamasında koru** and **Koru**. About a minute after the purchase is protected, the demo store lowers that product's price by itself (jury mode), and the refund arrives as test USDC with a push. Signing is free and works with an empty wallet: use Solana Mobile's Fake Wallet, or Phantom with Testnet mode on.
 - **How CoinGecko API is used:**
   - The **payout rate**: every 10 minutes the price agent reads CoinGecko's USDC price in lira and writes it to the on-chain pool, checked against Binance and BtcTurk ([`agent/src/rate.ts`](agent/src/rate.ts)). Each refund in USDC is the lira difference at that rate.
@@ -35,7 +35,7 @@ A native Android app, built from the official Solana Mobile template since 6 Dec
 | [![CashDiff landing page](docs/images/landing.png)](https://www.cashdiff.com) | [![Dashboard with a paid-out purchase](docs/images/dashboard.png)](https://www.cashdiff.com/app) | [![Pool page read live from devnet](docs/images/pool.png)](https://www.cashdiff.com/pool) |
 | "Price dropped? Get the diff." | Protected purchases, price charts and payouts | Reserves, rules and payouts, read live from devnet |
 
-We simulated purchases using prices for 79 products at Vatan and MediaMarkt. Prices fell within three days for **23% of simulated purchases**. About half of those price drops reversed within a day. Under the 24-hour rule, **4–5%** of purchases qualified for a payout, with an average payout cost of **0.06–0.10% of the purchase price**. See the [price analysis](docs/DROP_ANALYSIS.md) for the method and limitations.
+We simulated purchases using prices collected at Vatan and MediaMarkt from 14 November to 22 December, replayed through the agent's own payout rules. Within 30 days, about **43% of purchases** (95% interval 34–53%, across 80 products) qualified for a payout under the 24-hour rule. With the 5 USDC cap this costs **0.52% of the purchase price** (0.38–0.72%) but covers only about **9% of the price drop**; without the cap it would cost **3.27%** (2.44–4.41%), above the 1–3% commission we assume. The 30-day figure rests on purchases made 14–22 November, so it includes Black Friday; see the [price analysis](docs/DROP_ANALYSIS.md) for the method and limitations.
 
 Under the proposed business model, store commissions on sales through CashDiff links would fund payouts. Commissions are currently simulated on devnet.
 
@@ -61,7 +61,7 @@ Under the proposed business model, store commissions on sales through CashDiff l
 
 ## Building in public
 
-- **Real store data, not a mockup.** Since Nov 14 the collector has read real product pages three times a day: **3,673 price reads of 96 products** at Vatan, MediaMarkt and Amazon (as of Nov 29). The drop numbers above come from the first pass on the 79-product Vatan and MediaMarkt basket ([`docs/DROP_ANALYSIS.md`](docs/DROP_ANALYSIS.md)).
+- **Real store data, not a mockup.** Since Nov 14 the collector has read real product pages three times a day: **3,673 price reads of 96 products** at Vatan, MediaMarkt and Amazon (as of Nov 29). The drop numbers above come from the 22 December run on the 86-product Vatan and MediaMarkt basket ([`docs/DROP_ANALYSIS.md`](docs/DROP_ANALYSIS.md)).
 - **End to end on devnet.** Policies, attestations and payouts are on-chain and public: see the [program on Solana Explorer](https://explorer.solana.com/address/F4hYmbfuoiiu7JHu5Tn7E3EZyeqUbnFianqK92rRosJb?cluster=devnet) and the live [pool page](https://www.cashdiff.com/pool).
 - **Built in the open.** This repo is public with its full history: [170+ commits](https://github.com/barisparlakk/Cashdiff/commits/main) and [65+ merged pull requests](https://github.com/barisparlakk/Cashdiff/pulls?q=is%3Apr+is%3Amerged) since Nov 14, each skimmed by the other teammate.
 - **Waitlist:** **27 signups** on [cashdiff.com](https://www.cashdiff.com).
@@ -117,7 +117,7 @@ flowchart TB
 - **Why the agent signs policies:** the user could otherwise claim any purchase price. The agent co-signs with the price it observed itself, within ±2% of what the user paid.
 - **Why two attestations:** a flash sale or a page error shouldn't pay out. The drop has to hold across two observations a full gap apart, both inside the 30-day window.
 - **Why a pool with an exposure limit:** every open policy reserves its cap. New policies are refused when open caps would exceed a share of the reserves, so a Black Friday wave of drops can't drain the pool.
-- **Where the money comes from:** affiliate commissions from the stores fund the pool, so protection is free for users. For the hackathon the affiliate network is simulated inside the demo store, and the agent pays each confirmed commission into the pool with `contribute`. The devnet pool was seeded with test USDC.
+- **Where the money comes from:** under the planned model, stores pay a commission on sales made through CashDiff links, and those commissions fund the pool, so protection is free for users. For the hackathon the affiliate network is simulated inside the demo store, and the agent pays each confirmed commission into the pool with `contribute`. The devnet pool was seeded with test USDC.
 
 The contracts between the parts (account layouts, units, the attestation rules, the API) are in [`docs/INTERFACES.md`](docs/INTERFACES.md).
 

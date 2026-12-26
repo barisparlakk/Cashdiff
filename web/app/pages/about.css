@@ -1,0 +1,93 @@
+/* About: the headphone photo, the business model and the program address. */
+.hero.sub.ab-hero {
+  height: min(72svh, 640px);
+  min-height: 520px;
+}
+
+.ab-hero > .wrap {
+  padding-top: 0;
+}
+
+.ab-hero .txt {
+  max-width: min(38vw, 560px);
+}
+
+.hero.sub.ab-hero .txt p {
+  max-width: 24em;
+  font-size: clamp(17px, 1.35vw, 20px);
+}
+
+.ab-hero.cover .bgp img {
+  object-position: 50% 100%;
+}
+
+.ab-copy .big + .body {
+  margin-top: 28px;
+}
+
+.ab-copy .link {
+  margin-top: 32px;
+}
+
+.ab-prog {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  margin-top: 40px;
+  padding: 14px 0;
+  border-block: 1px solid var(--night-line);
+}
+
+.ab-prog span {
+  color: var(--night2);
+}
+
+.ab-prog code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 500 16px/1.5 var(--font-sans);
+}
+
+.ab-prog .link {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+@media (min-width: 521px) and (max-width: 820px) {
+  .hero.sub.ab-hero {
+    height: 540px;
+  }
+
+  .hero.sub.cover.ab-hero > .wrap {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    padding-top: 0;
+  }
+
+  .ab-hero.cover .bgp img {
+    object-position: 42% 100%;
+  }
+}
+
+/* Phone: the section keeps the shape of the photo, so the headphones always clear the text. */
+@media (max-width: 520px) {
+  .hero.sub.ab-hero {
+    height: 160vw;
+    min-height: 0;
+  }
+
+  .hero.sub.cover.ab-hero > .wrap {
+    min-height: 0;
+    padding-top: 32px;
+  }
+
+  .ab-hero .txt {
+    max-width: none;
+  }
+
+  .ab-prog code {
+    flex-basis: 100%;
+  }
+}

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SITE_ROUTES } from "../app/home-config.ts";
+import { APK_URL, MOBILE_README_URL, SITE_ROUTES } from "../app/home-config.ts";
 import { copy } from "../app/i18n-copy.ts";
 import { dashCopy } from "../app/[lang]/app/copy.ts";
 import { keywords, pageMetadata } from "../app/seo.ts";
@@ -69,9 +69,10 @@ for (const lang of ["tr", "en"] as const) {
     assert.match(lead, /5 test USDC/);
     assert.match(lead, /devnet/);
     assert.match(mobile.status, /APK/);
-    assert.match(mobile.note, /APK/);
-    assert.doesNotMatch(mobile.steps.join(" "), /APK/);
-    assert.match(mobile.steps.join(" "), /npm install.*npm run android/);
+    assert.match(mobile.link, /APK/);
+    assert.ok(mobile.sourceLink);
+    assert.match(mobile.steps[0], /\.apk/);
+    assert.doesNotMatch(mobile.steps.join(" "), /npm install|npm run android|\.env\.example/i);
     assert.match(demo.steps.join(" "), /24 (hours|saat).*20 (seconds|saniye)/);
     assert.match(app.steps.join(" "), /Phantom.*Google/);
     assert.match(extension.status, /masaüstü|Desktop/);
@@ -160,12 +161,86 @@ test("hero receipt: English in dollars at the fixed example rate, Turkish in lir
 });
 
 for (const lang of ["tr", "en"] as const) {
-  test(`${lang}: Seeker steps start with the repo and the public Supabase settings; shoppers are not asked to lower prices`, () => {
+  test(`${lang}: Android APK is downloadable from GitHub Releases; no Firebase or outdated APK caveats`, () => {
     const { mobile, demo } = copy[lang].tryIt;
-    assert.match(mobile.steps[0], /GitHub/);
-    assert.match(mobile.steps[0], /\.env\.example/);
-    assert.match(mobile.steps[0], /anon/);
+    const allPublic = JSON.stringify(copy[lang], (_, value) => typeof value === "function" ? value("1") : value);
+    assert.match(APK_URL, /\/releases\/latest$/);
+    assert.match(MOBILE_README_URL, /\/mobile#readme$/);
+    const startPage = source("../app/[lang]/start/page.tsx");
+    assert.ok(startPage.includes("APK_URL"));
+    assert.ok(startPage.includes("MOBILE_README_URL"));
+    assert.doesNotMatch(allPublic, /no current APK|yayımlanmadı/i);
+    assert.doesNotMatch(allPublic, /Firebase/i);
+    assert.doesNotMatch(demo.body, /store operator|mağaza yetkilisi/i);
     assert.doesNotMatch(demo.steps.join(" "), /yönetici panelinden|open the admin/i);
+    assert.doesNotMatch(mobile.steps.join(" "), /npm /i);
     for (const f of copy[lang].seeker.features) assert.ok(f.short);
+  });
+}
+
+test("homepage words: TR and EN have the same shape and typographic apostrophes", async () => {
+  const { homeCopy } = await import("../app/home/home-copy.ts");
+  const shape = (value: unknown): unknown =>
+    value && typeof value === "object"
+      ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)]))
+      : typeof value;
+  assert.deepEqual(shape(homeCopy.tr), shape(homeCopy.en));
+  const strings = JSON.stringify(homeCopy, (_, v) => (typeof v === "function" ? v("1") : v));
+  assert.doesNotMatch(strings, /'/);
+});
+
+test("homepage words say test USDC wherever USDC is promised", async () => {
+  const { homeCopy } = await import("../app/home/home-copy.ts");
+  for (const lang of ["tr", "en"] as const) {
+    const sentences: string[] = [];
+    JSON.stringify(homeCopy[lang], (key, v) => {
+      // The example rate line states a rate, not a payout.
+      if (typeof v === "string" && key !== "rate") sentences.push(v);
+      return v;
+    });
+    for (const s of sentences) if (/USDC/.test(s)) assert.match(s, /test USDC/i, s);
+    // Landing takes the fee and stored-data answers from the FAQ page by position.
+    assert.match(copy[lang].faq.items[2].q, /ücretli|fee/);
+    assert.match(copy[lang].faq.items[10].q, /bilgilerimi|information/);
+  }
+});
+
+test("30-day chart: the payout is the receipt's, after a 24-hour wait", async () => {
+  const { exampleReceipt } = await import("../app/home-config.ts");
+  const { chartAmounts, priceOn, stateOn, FOUND_DAY, PAID_DAY, REST_STEP } = await import("../app/home/day.ts");
+  for (const lang of ["tr", "en"] as const) {
+    const receipt = exampleReceipt(lang);
+    const amounts = chartAmounts(lang);
+    assert.equal(amounts.diff, receipt.diff);
+    assert.equal(amounts.price.paid, receipt.paid);
+    assert.equal(amounts.price.low, receipt.qualifying);
+  }
+  assert.equal(PAID_DAY - FOUND_DAY, 1);
+  assert.deepEqual(
+    [0, 6, 7, 14, 14.5, 15, 22, 30].map((d) => [stateOn(d), priceOn(d)]),
+    [
+      ["watching", "paid"],
+      ["brief", "brief"],
+      ["watching", "paid"],
+      ["found", "low"],
+      ["found", "low"],
+      ["paid", "low"],
+      ["done", "later"],
+      ["done", "later"],
+    ],
+  );
+  assert.equal(stateOn(REST_STEP / 2), "paid");
+});
+
+for (const lang of ["tr", "en"] as const) {
+  test(`${lang}: the cost figures are the 30-day ones, and a cost always names the 5 USDC cap`, () => {
+    const { numbers, judges } = copy[lang];
+    const all = JSON.stringify(numbers) + JSON.stringify(judges.model);
+    assert.match(all, /43/);
+    assert.match(all, /0[.,]52/);
+    assert.doesNotMatch(all, /4–5|0[.,]06|0\.1%|binde bir|79 |14–20|14 to 20/);
+    const cost = numbers.facts.find(([, value]) => /0[.,]52/.test(value));
+    assert.match(cost![0], /5 USDC/);
+    assert.match(judges.model.body, /5 test USDC/);
   });
 }

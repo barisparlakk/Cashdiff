@@ -1,10 +1,13 @@
 import Link from "next/link";
-import type { Lang } from "./i18n-copy";
+import type { ReactNode } from "react";
+import { copy, type Lang } from "./i18n-copy";
 
 const labels = {
-  tr: { nav: "Bölümler", app: "Web paneli", pool: "Havuz", skip: "İçeriğe geçin" },
-  en: { nav: "Sections", app: "Web dashboard", pool: "Pool", skip: "Skip to content" },
+  tr: { nav: "Bölümler", skip: "İçeriğe geçin" },
+  en: { nav: "Sections", skip: "Skip to content" },
 };
+
+type Props = { lang: Lang; current: "app" | "pool"; children?: ReactNode };
 
 /** First tab stop on the page: jumps past the header to <main id="main">. */
 export function SkipLink({ lang, label = labels[lang].skip }: { lang: Lang; label?: string }) {
@@ -15,17 +18,28 @@ export function SkipLink({ lang, label = labels[lang].skip }: { lang: Lang; labe
   );
 }
 
-/** Links between the dashboard and the pool page, in the app header. */
-export default function AppNav({ lang, current }: { lang: Lang; current: "app" | "pool" }) {
-  const l = labels[lang];
+/** The dashboard's links, for its header and its phone menu. `children` (sign out) comes last. */
+export function AppLinks({ lang, current, children }: Props) {
+  const t = copy[lang].nav;
   return (
-    <nav className="app-nav" aria-label={l.nav}>
+    <>
       <Link href="/app" aria-current={current === "app" ? "page" : undefined}>
-        {l.app}
+        {t.app}
       </Link>
       <Link href="/pool" aria-current={current === "pool" ? "page" : undefined}>
-        {l.pool}
+        {t.pool}
       </Link>
+      <Link href="/start">{t.start}</Link>
+      {children}
+    </>
+  );
+}
+
+/** The links in the app header. */
+export default function AppNav(props: Props) {
+  return (
+    <nav className="app-nav" aria-label={labels[props.lang].nav}>
+      <AppLinks {...props} />
     </nav>
   );
 }

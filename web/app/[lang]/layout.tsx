@@ -1,18 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { fontVariables } from "../fonts";
 import { getLang, langParams, type LangParams } from "../i18n";
 import { keywords, pageMetadata, SITE_URL } from "../seo";
-import "../globals.css";
-import "../blocks.css";
-
-// Brand font for the wordmark, headings and the dashboard (docs/PRODUCT.md, "Brand").
-const outfit = Outfit({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-outfit",
-  display: "swap",
-});
+import "../styles/base.css";
 
 // Built once per language at deploy time; any other first segment is a 404.
 export const generateStaticParams = langParams;
@@ -26,12 +17,10 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
   };
 }
 
-// Browser UI colour: brand navy in dark mode, white in light mode.
+// The site is light only.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b1f3a" },
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-  ],
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default async function RootLayout({
@@ -41,7 +30,7 @@ export default async function RootLayout({
   // Screen readers pick their voice from this, so it follows the visitor's language.
   const lang = await getLang({ params });
   return (
-    <html lang={lang} className={outfit.variable}>
+    <html lang={lang} className={fontVariables} data-scroll-behavior="smooth">
       <body>
         {children}
         <Analytics />

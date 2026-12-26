@@ -1,0 +1,314 @@
+/* "How it works" on the homepage (app/home/Steps.tsx): the still layout first, the pinned one and
+   the flying phone at the end, under the same query as app/motion/useScroll.ts. */
+
+.hm-how-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.hm-how ol {
+  list-style: none;
+  margin-top: auto;
+  padding: 48px 0 0;
+}
+
+.hm-how li {
+  border-top: 1px solid var(--line);
+}
+
+.hm-how li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.hm-how h3 {
+  font-size: clamp(21px, 1.75vw, 25px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.hm-how button {
+  display: block;
+  width: 100%;
+  padding: 22px 0;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-wrap: balance;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+
+.hm-how button:hover,
+.hm-how .hm-on button {
+  color: var(--ink);
+}
+
+.hm-how button:focus-visible {
+  outline-offset: 2px;
+}
+
+.hm-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hm-body > div {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0.4s;
+}
+
+.hm-on .hm-body {
+  grid-template-rows: 1fr;
+}
+
+.hm-on .hm-body > div {
+  visibility: visible;
+}
+
+.hm-body > div > p {
+  max-width: 29em;
+  padding-bottom: 26px;
+  color: var(--ink2);
+}
+
+.hm-shot {
+  display: none;
+}
+
+/* The panel: the wall (.hm-pan) and the phone's layer (.hm-lay) in one cell. */
+.hm-view {
+  --z: 0.78;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: 730px;
+}
+
+.hm-pan,
+.hm-lay {
+  grid-area: 1 / 1;
+  min-height: 0;
+  border-radius: var(--r);
+}
+
+.hm-pan {
+  background: #c9cccf var(--hm-wall) center / cover;
+}
+
+.hm-lay {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  clip-path: inset(0 round var(--r));
+}
+
+.hm-slot {
+  flex: none;
+}
+
+/* The drop shadow is a layer of its own, so that the flight can grow it in (--cast). */
+.hm-slot .dev {
+  box-shadow: 0 0 0 calc(2px * var(--z, 1)) #30363f inset;
+}
+
+.hm-slot .dev::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 18px 30px 60px -18px rgba(30, 45, 70, 0.55), 4px 8px 18px -6px rgba(30, 45, 70, 0.35);
+  opacity: var(--cast, 1);
+  pointer-events: none;
+}
+
+@media (max-width: 820px) {
+  .hm-view {
+    display: none;
+  }
+
+  .hm-how ol {
+    padding-top: 12px;
+  }
+
+  .hm-how li,
+  .hm-how li:last-child {
+    border: 0;
+  }
+
+  .hm-how h3 {
+    font-size: 25px;
+  }
+
+  .hm-how button {
+    padding: 28px 0 12px;
+    color: var(--ink);
+    cursor: default;
+  }
+
+  .hm-body {
+    grid-template-rows: 1fr;
+  }
+
+  .hm-body > div {
+    visibility: visible;
+  }
+
+  .hm-body > div > p {
+    padding-bottom: 24px;
+  }
+
+  .hm-shot {
+    display: block;
+    --z: 0.74;
+    height: 440px;
+    padding-top: 36px;
+    border-radius: var(--r);
+    overflow: hidden;
+    background: #c9cccf var(--hm-wall) center / cover;
+  }
+
+  .hm-shot .dev {
+    margin-inline: auto;
+  }
+}
+
+/* ---- pinned, driven by the scroll ---- */
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled) {
+  /* The frame's own centring gives the space around, and /#how lands where it pins. */
+  .hm-how {
+    padding-block: 0;
+  }
+
+  /* A screen to pin, and one stretch of scroll for each step. */
+  .hm-track {
+    height: calc(100svh + 3 * 75svh);
+  }
+
+  .hm-frame {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100svh;
+  }
+
+  .hm-how-grid {
+    grid-template-rows: minmax(0, 1fr);
+    width: 100%;
+    height: min(730px, 100svh - 96px);
+  }
+
+  .hm-view {
+    height: auto;
+    min-height: 0;
+  }
+
+  /* Short windows: everything gives a little. */
+  .hm-how h2 {
+    font-size: min(clamp(34px, 4vw, 56px), 7.6svh);
+  }
+
+  .hm-how ol {
+    padding-top: clamp(16px, 18svh - 85px, 48px);
+  }
+
+  .hm-how button {
+    padding-block: min(22px, 2.5svh);
+  }
+
+  .hm-body > div > p {
+    padding-bottom: min(26px, 3svh);
+    font-size: clamp(15px, min(2.7svh, 1.8vw), 17px);
+  }
+
+  .hm-lay {
+    pointer-events: none;
+  }
+
+  .hm-slot .dev {
+    transform-origin: 0 0;
+  }
+
+  /* The scroll moves the app, so nothing may lag behind it. */
+  .hm-slot .strip {
+    transition: none;
+  }
+
+  @media (max-width: 820px) {
+    .hm-track {
+      height: calc(100svh + 3 * 65svh);
+    }
+
+    .hm-frame {
+      justify-content: flex-start;
+    }
+
+    .hm-how-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      height: 100%;
+      padding-block: min(40px, 4.4svh) 12px;
+    }
+
+    .hm-how h2 {
+      font-size: min(34px, 6svh);
+    }
+
+    /* One place for the three texts: the row is as tall as the longest. --seen: how much of it
+       the flying phone has cleared; the lines come out from behind its top edge. */
+    .hm-how ol {
+      display: grid;
+      margin-top: 0;
+      padding-top: 0;
+      mask-image: linear-gradient(#000 calc(var(--seen, 200vh) - 44px), transparent calc(var(--seen, 200vh) - 6px));
+    }
+
+    .hm-how li {
+      grid-area: 1 / 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s;
+    }
+
+    .hm-how li.hm-on {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 0.15s 0.1s;
+    }
+
+    .hm-how h3 {
+      font-size: min(25px, 4.4svh);
+    }
+
+    .hm-how button {
+      padding: min(20px, 2.6svh) 0 8px;
+    }
+
+    .hm-body > div > p {
+      padding-bottom: 12px;
+      font-size: clamp(15px, 2.7svh, 17px);
+    }
+
+    .hm-shot {
+      display: none;
+    }
+
+    .hm-view {
+      --z: 0.62;
+      display: grid;
+      flex: 1;
+    }
+
+    .hm-lay {
+      align-items: flex-start;
+      padding-top: min(36px, 4.4svh);
+    }
+  }
+}

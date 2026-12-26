@@ -154,7 +154,7 @@ export default function CallCard({ itemsRef, rate, lang, t, db, userId, close }:
     : !connected ? t.voiceConnecting : isSpeaking ? t.voiceSpeaking : t.voiceListening;
 
   return (
-    <section className="voice-card" data-state={state} aria-label={t.voiceCardLabel}
+    <section className="voice-card vo-card dark" data-state={state} aria-label={t.voiceCardLabel}
       onKeyDown={event => {
         if (event.key === "Escape") {
           event.stopPropagation();
@@ -162,23 +162,23 @@ export default function CallCard({ itemsRef, rate, lang, t, db, userId, close }:
         }
       }}>
       <Wordmark />
-      <div className="voice-stage">
+      <div className="vo-stage">
         {/* The volume scales this wrapper. The shader orb draws over the CSS layers, its fallback. */}
-        <div className="voice-orb-scale" ref={orbRef} aria-hidden="true">
-          <div className="voice-orb">
-            <span className="voice-orb-layer" />
-            <span className="voice-orb-layer voice-orb-layer-2" />
+        <div className="vo-orb-scale" ref={orbRef} aria-hidden="true">
+          <div className="vo-orb">
+            <span className="vo-orb-layer" />
+            <span className="vo-orb-layer vo-orb-layer-2" />
             <Orb level={levelRef} />
           </div>
         </div>
-        <button autoFocus type="button" className="voice-hangup" onClick={close}
+        <button autoFocus type="button" className="vo-hangup" onClick={close}
           aria-label={result ? t.voiceClose : t.voiceEnd}>
           <PhoneIcon hangUp />
         </button>
       </div>
       <p role="status">{statusText}</p>
-      {!connected && !result && <p className="voice-hint">{t.voiceMicHint}</p>}
-      {connectedAt !== null && <time className="voice-time">{formatCallTime(seconds)}</time>}
+      {!connected && !result && <p className="vo-hint">{t.voiceMicHint}</p>}
+      {connectedAt !== null && <time className="vo-time">{formatCallTime(seconds)}</time>}
     </section>
   );
 }

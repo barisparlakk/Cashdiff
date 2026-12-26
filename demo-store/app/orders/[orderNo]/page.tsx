@@ -3,7 +3,6 @@ import { PARTNER } from '@/lib/commission';
 import ProductImage from '@/lib/ProductImage';
 import { getLang } from '@/lib/i18n';
 import { copy, productName } from '@/lib/i18n-copy';
-import { CheckIcon, ReturnIcon } from '@/lib/icons';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import { formatTL, jsonLd, schemaPrice } from '@/lib/format';
@@ -51,15 +50,8 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <div className={`confirm-head ${order.status === 'returned' ? 'returned' : 'ok'}`}>
-        <span className="confirm-icon" aria-hidden>
-          {order.status === 'returned' ? <ReturnIcon size={26} /> : <CheckIcon />}
-        </span>
-        <div>
-          <h1>{returned ? t.orderReturned : t.orderPlaced}</h1>
-          <p className="note">
-            {returned ? t.orderReturnedNote : t.orderPlacedNote}
-          </p>
-        </div>
+        <h1>{returned ? t.orderReturned : t.orderPlaced}</h1>
+        <p className="note">{returned ? t.orderReturnedNote : t.orderPlacedNote}</p>
       </div>
       <div className="order-item">
         <ProductImage slug={order.product_slug} name={name} emoji={product?.emoji ?? '📦'} size="small" />
@@ -72,12 +64,18 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
         <span className="price">{formatTL(order.price, lang)}</span>
       </div>
       <dl>
-        <dt>{t.orderNo}</dt>
-        <dd className="mono">{order.order_no}</dd>
-        <dt>{t.date}</dt>
-        <dd>{date}</dd>
-        <dt>{t.paid}</dt>
-        <dd>{formatTL(order.price, lang)}</dd>
+        <div>
+          <dt>{t.orderNo}</dt>
+          <dd className="mono">{order.order_no}</dd>
+        </div>
+        <div>
+          <dt>{t.date}</dt>
+          <dd>{date}</dd>
+        </div>
+        <div>
+          <dt>{t.paid}</dt>
+          <dd>{formatTL(order.price, lang)}</dd>
+        </div>
       </dl>
       {order.affiliate === PARTNER && !returned ? (
         // Back to the CashDiff app with everything filled in, so the buyer types nothing (#127).
@@ -88,7 +86,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
           </a>
         </p>
       ) : null}
-      <Link href="/" className="button-link">
+      <Link href="/" className="button-link secondary">
         {t.continueShopping}
       </Link>
     </section>

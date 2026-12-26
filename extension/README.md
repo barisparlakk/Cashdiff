@@ -30,11 +30,11 @@ After editing files, click the reload ↻ icon on the extension's card in `chrom
 | `lib/order.js` | Reads the order from `data-cashdiff-*` attributes or schema.org `Order` JSON-LD. Only order no, product URL, price, currency and time |
 | `content.js` | The card (shadow DOM): order price, "Korumaya al" button and a sent → price check → protected tracker. Sends nothing until the user clicks |
 | `lib/i18n.js` | Popup and card text in Turkish and English, the language rule and price formatting |
-| `fonts/` | Outfit Bold (SIL OFL, `fonts/OFL.txt`), the brand font for the wordmark and headings. Bundled, so no outside requests; the card loads it through `web_accessible_resources` on the demo store only |
+| `fonts/` | CashDiff Sans (text) and Outfit Bold (wordmark only), both SIL OFL (`fonts/OFL.txt`). Bundled, so no outside requests; the card loads them through `web_accessible_resources` on the demo store only |
 | `background.js` | Service worker. Holds the session and calls the backend for the content script, so the page never sees tokens. Checks for new payouts every 30 s (`alarms`) and shows them (`notifications`) |
 | `lib/handoff.js` | Sign in once: answers cashdiff.com's `cashdiff/status`, `cashdiff/sign-in-code` and `cashdiff/sign-in` messages (only from our site; never replaces a signed-in account) |
 | `lib/payouts.js` | Which payouts are new since the last check, and the notification text |
-| `popup.*` | Signed out: pitch and email-code sign-in. Signed in, like a wallet app: account header (email, short wallet address, click to copy), and three tabs. **Korumalar** (total refunded, quick links to the demo store, dashboard and pool, shadow mode, protections), **Ödemeler** (payouts with explorer links), **Ayarlar** (payout wallet, language, sign out) |
+| `popup.*` | Signed out: pitch and email-code sign-in. Signed in, like the phone app: header (short wallet address, click to copy, and email), and three text tabs. **Korumalar** (total refunded, quick links to the demo store, dashboard and pool, shadow mode, protections), **Ödemeler** (payouts with explorer links), **Ayarlar** (payout wallet, language, sign out) |
 | `lib/api.js` | Supabase Auth + REST + Edge Function client (plain `fetch`, no build step) |
 | `lib/wallet.js` | Solana address check (base58, 32 bytes) |
 | `config.js` | Supabase URL and **anon** key (public values; RLS protects data). Never the service key |

@@ -4,10 +4,9 @@ import { notFound } from 'next/navigation';
 import Price from '@/lib/Price';
 import ProductImage, { productImagePath } from '@/lib/ProductImage';
 import { db } from '@/lib/db';
-import { cleanAffiliate, discountPercent, jsonLd, schemaPrice, withQuery } from '@/lib/format';
+import { cleanAffiliate, jsonLd, schemaPrice, withQuery } from '@/lib/format';
 import { getLang } from '@/lib/i18n';
 import { categoryName, copy, productDescription, productName } from '@/lib/i18n-copy';
-import { ReturnIcon, ShieldIcon, TruckIcon } from '@/lib/icons';
 import { origin } from '@/lib/origin';
 
 // Always render with the current price: the agent reads this page like a real store's.
@@ -38,7 +37,6 @@ export default async function ProductPage({
 
   const base = await origin();
   const url = `${base}/products/${product.slug}`;
-  const off = discountPercent(product.price, product.base_price);
   const image = productImagePath(product.slug);
   // schema.org Product/Offer, the same shape real stores publish (agent/src/jsonld.ts reads it).
   const ld = {
@@ -70,7 +68,6 @@ export default async function ProductPage({
       <div className="product-layout">
         <div className="gallery">
           <ProductImage slug={product.slug} name={name} emoji={product.emoji} size="big" />
-          {off > 0 && <span className="corner-badge big">{t.off(off)}</span>}
         </div>
         <div className="buy-box">
           <Link href={withQuery('/', { aff, q: product.brand })} className="brand">
@@ -89,28 +86,35 @@ export default async function ProductPage({
             </button>
           </form>
           <ul className="perks">
-            {[TruckIcon, ReturnIcon, ShieldIcon].map((Icon, i) => (
-              <li key={i}>
-                <Icon size={20} />
-                {t.perks[i]}
-              </li>
+            {t.perks.map((p) => (
+              <li key={p}>{p}</li>
             ))}
           </ul>
         </div>
       </div>
       <section className="details">
         <h2>{t.description}</h2>
-        <p>{productDescription(lang, product.slug, product.description)}</p>
-        <dl className="specs">
-          <dt>{t.brand}</dt>
-          <dd>{product.brand}</dd>
-          <dt>{t.category}</dt>
-          <dd>{categoryName(lang, product.category)}</dd>
-          <dt>{t.sku}</dt>
-          <dd className="mono">{product.slug}</dd>
-          <dt>{t.seller}</dt>
-          <dd>{t.storeName}</dd>
-        </dl>
+        <div>
+          <p>{productDescription(lang, product.slug, product.description)}</p>
+          <dl className="specs">
+            <div>
+              <dt>{t.brand}</dt>
+              <dd>{product.brand}</dd>
+            </div>
+            <div>
+              <dt>{t.category}</dt>
+              <dd>{categoryName(lang, product.category)}</dd>
+            </div>
+            <div>
+              <dt>{t.sku}</dt>
+              <dd className="mono">{product.slug}</dd>
+            </div>
+            <div>
+              <dt>{t.seller}</dt>
+              <dd>{t.storeName}</dd>
+            </div>
+          </dl>
+        </div>
       </section>
     </article>
   );

@@ -32,40 +32,42 @@ export default function Purchases({
   t: DashCopy;
 }) {
   return (
-    <section className="purchases" aria-labelledby="purchases-title">
-      <h2 id="purchases-title">
-        {t.purchases}
-        {items && items.length > 0 && <span className="count">{items.length}</span>}
-      </h2>
-      {error && (
-        <p className="error" role="alert">
-          {t.loadError}
-        </p>
-      )}
-      {items === null ? (
-        !error && <p className="muted">{t.loading}</p>
-      ) : items.length === 0 ? (
-        <div className="empty">
-          <p className="empty-title">{t.emptyTitle}</p>
-          <p>{t.emptyBody}</p>
-          <a className="btn" href={demoStoreUrl(lang)} target="_blank" rel="noreferrer">
-            {t.openDemo}
-          </a>
-        </div>
-      ) : (
-        <ul className="rows">
-          {items.map((item) => (
-            <Row
-              key={item.key}
-              item={item}
-              justPaid={justPaid.includes(item.key)}
-              rate={rate}
-              lang={lang}
-              t={t}
-            />
-          ))}
-        </ul>
-      )}
+    <section className="sec da-buys" aria-labelledby="purchases-title">
+      <div className="wrap">
+        <h2 id="purchases-title">
+          {t.purchases}
+          {items && items.length > 0 && <span className="da-count">{items.length}</span>}
+        </h2>
+        {error && (
+          <p className="msg bad da-state" role="alert">
+            {t.loadError}
+          </p>
+        )}
+        {items === null ? (
+          !error && <p className="body da-state">{t.loading}</p>
+        ) : items.length === 0 ? (
+          <div className="da-empty">
+            <p className="da-empty-title">{t.emptyTitle}</p>
+            <p className="body">{t.emptyBody}</p>
+            <a className="btn" href={demoStoreUrl(lang)} target="_blank" rel="noreferrer">
+              {t.openDemo}
+            </a>
+          </div>
+        ) : (
+          <ul className="da-list">
+            {items.map((item) => (
+              <Row
+                key={item.key}
+                item={item}
+                justPaid={justPaid.includes(item.key)}
+                rate={rate}
+                lang={lang}
+                t={t}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
@@ -91,6 +93,7 @@ export function Row({
   const cap = item.capUsdc ?? DEFAULT_CAP_USDC;
   const hasChart = !rejected && item.prices.length > 0;
   const shown: Status = item.status === "active" && item.drop ? "confirming" : item.status;
+  const mark = shown === "paid" ? " pd" : shown === "active" || shown === "confirming" ? "" : " off";
 
   let paidText: string;
   let basisText: string;
@@ -107,100 +110,93 @@ export function Row({
     diffText = formatUsdCents(Math.max(paidCents - basisCents, 0));
   }
 
+  // Under the figures: what was paid, what is estimated, or the most that can be paid.
+  const under = item.payout
+    ? t.paidOut(formatUsdc(item.payout.amountUsdc, lang))
+    : item.status === "paid"
+      ? null // paid, but the amount couldn't be read: show none rather than a guess
+      : item.status === "active" && item.drop
+        ? // Only a drop the agent is confirming: a dip that recovered pays nothing.
+          t.estimate(formatUsdc(estimatePayout(item.purchasePrice - item.drop.price, cap, rate), lang))
+        : t.cap(formatUsdc(cap, lang));
+
   return (
-    <li className={`row row-${shown}`}>
-      <div className="row-head">
-        <div className="row-name">
-          <h3>
-            <a href={item.url} target="_blank" rel="noreferrer">
-              {name}
-            </a>
-          </h3>
-          <p className="row-facts">
-            <span>{t.store(item.store)}</span>
-            {/* With a chart, the dates are on its axis. */}
-            {!hasChart && (
-              <span>
-                <span className="muted">{t.bought}</span> {formatDate(item.purchasedAt, lang)}
-              </span>
-            )}
-          </p>
-        </div>
-        <span className={`status status-${shown}`}>{t.status[shown]}</span>
-      </div>
-
-      {rejected ? (
-        <p className="row-note">{item.reason ? t.reason[item.reason as Reason] : null}</p>
-      ) : !hasChart ? (
-        <p className="row-note">{t.noReadings}</p>
-      ) : (
-        <>
-          <PriceChart
-            prices={item.prices}
-            purchasePrice={item.purchasePrice}
-            lowest={lowest}
-            purchasedAt={item.purchasedAt}
-            expiresAt={item.expiresAt}
-            rate={rate}
-            lang={lang}
-            t={t}
-          />
-          <dl className="row-sum">
-            <div>
-              <dt>{t.paid}</dt>
-              <dd>{paidText}</dd>
-            </div>
-            <div>
-              <dt>{t.basis}</dt>
-              <dd>{basisText}</dd>
-            </div>
-            <div className={diff > 0 ? "row-diff has-diff" : "row-diff"}>
-              <dt>
-                {t.diff}
-                {diff > 0 && <span className={justPaid ? "tri tri-drop" : "tri"} aria-hidden="true" />}
-              </dt>
-              <dd>
-                {diffText}
-                <small>
-                  {item.payout
-                    ? t.paidOut(formatUsdc(item.payout.amountUsdc, lang))
-                    : item.status === "paid"
-                      ? null // paid, but the amount couldn't be read: show none rather than a guess
-                      : item.status === "active" && item.drop
-                        ? // Only a drop the agent is confirming: a dip that recovered pays nothing.
-                          t.estimate(
-                            formatUsdc(estimatePayout(item.purchasePrice - item.drop.price, cap, rate), lang),
-                          )
-                        : t.cap(formatUsdc(cap, lang))}
-                </small>
-              </dd>
-            </div>
-          </dl>
-        </>
-      )}
-
-      {shown === "confirming" && item.drop && (
-        <p className="row-progress">{dropNote(item.drop, rate, lang, t)}</p>
-      )}
-
-      {(item.policyPubkey || item.createTx) && (
-        <p className="row-links">
-          {item.policyPubkey && (
-            <a href={explorerUrl("address", item.policyPubkey)} target="_blank" rel="noreferrer">
-              {t.policyLink}
-            </a>
-          )}
-          {item.createTx && (
-            <a href={explorerUrl("tx", item.createTx)} target="_blank" rel="noreferrer">
-              {t.txLink}
-            </a>
-          )}
-          {item.payout?.tx && (
-            <a href={explorerUrl("tx", item.payout.tx)} target="_blank" rel="noreferrer">
-              {t.payoutLink}
-            </a>
+    <li className={justPaid ? "da-row da-justpaid" : "da-row"}>
+      <div className="da-info">
+        <h3>
+          <a href={item.url} target="_blank" rel="noreferrer">
+            {name}
+          </a>
+        </h3>
+        <p className="da-facts">
+          <span>{t.store(item.store)}</span>
+          {/* With a chart, the dates are on its axis. */}
+          {!hasChart && (
+            <span>
+              {t.bought} {formatDate(item.purchasedAt, lang)}
+            </span>
           )}
         </p>
+        <span className={`stat${mark}`}>{t.status[shown]}</span>
+
+        {rejected ? (
+          <p className="body da-why">{item.reason ? t.reason[item.reason as Reason] : null}</p>
+        ) : !hasChart ? (
+          <p className="body da-why">{t.noReadings}</p>
+        ) : (
+          <>
+            <dl className="da-sum">
+              <div>
+                <dt>{t.paid}</dt>
+                <dd>{paidText}</dd>
+              </div>
+              <div>
+                <dt>{t.basis}</dt>
+                <dd>{basisText}</dd>
+              </div>
+              <div>
+                <dt>{t.diff}</dt>
+                <dd className={diff > 0 ? "pay" : undefined}>{diffText}</dd>
+              </div>
+            </dl>
+            {under && <p className="small da-under">{under}</p>}
+          </>
+        )}
+
+        {shown === "confirming" && item.drop && <p className="da-drop">{dropNote(item.drop, rate, lang, t)}</p>}
+
+        {(item.policyPubkey || item.createTx) && (
+          <p className="da-links">
+            {item.policyPubkey && (
+              <a className="link" href={explorerUrl("address", item.policyPubkey)} target="_blank" rel="noreferrer">
+                {t.policyLink}
+              </a>
+            )}
+            {item.createTx && (
+              <a className="link" href={explorerUrl("tx", item.createTx)} target="_blank" rel="noreferrer">
+                {t.txLink}
+              </a>
+            )}
+            {item.payout?.tx && (
+              <a className="link" href={explorerUrl("tx", item.payout.tx)} target="_blank" rel="noreferrer">
+                {t.payoutLink}
+              </a>
+            )}
+          </p>
+        )}
+      </div>
+
+      {hasChart && (
+        <PriceChart
+          prices={item.prices}
+          purchasePrice={item.purchasePrice}
+          lowest={lowest}
+          purchasedAt={item.purchasedAt}
+          expiresAt={item.expiresAt}
+          rate={rate}
+          lang={lang}
+          t={t}
+        />
       )}
     </li>
   );

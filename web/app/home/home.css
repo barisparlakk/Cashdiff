@@ -1,0 +1,343 @@
+/* Homepage only (app/Landing.tsx). Every class carries the hm- prefix. */
+
+/* ---- why 24 hours ---- */
+
+.hm-why-lead {
+  max-width: 25em;
+  font-size: clamp(23px, 2.15vw, 31px);
+  line-height: 1.36;
+  letter-spacing: -0.018em;
+}
+
+.hm-lanes {
+  display: grid;
+  gap: 36px;
+  margin-top: 56px;
+}
+
+.hm-lane {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 24px;
+  align-items: end;
+}
+
+.hm-lane svg {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 84px;
+  overflow: visible;
+}
+
+.hm-lane b {
+  font-weight: 600;
+}
+
+.hm-gap {
+  margin-top: 36px;
+}
+
+/* ---- the lira or the price ---- */
+
+.hm-fx .g {
+  gap: clamp(40px, 6vw, 96px);
+  align-items: end;
+}
+
+.hm-fx .lead,
+.hm-fx .small,
+.hm-fx .hm-cap a {
+  color: var(--night2);
+}
+
+.hm-fx .lead {
+  margin-top: 20px;
+}
+
+.hm-verdict {
+  margin-top: clamp(48px, 7vw, 104px);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.hm-fx svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hm-fx text {
+  font: 500 17px var(--font-sans);
+  fill: #fff;
+}
+
+.hm-fx text.hm-figure {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+
+.hm-fx text.hm-usd {
+  fill: var(--sun);
+}
+
+.hm-fx svg.hm-fx-narrow {
+  display: none;
+}
+
+.hm-cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 20px;
+  margin-top: 8px;
+}
+
+.hm-cap a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+
+/* ---- where it works ---- */
+
+.hm-after {
+  max-width: 36em;
+  margin: 20px 0 4px;
+}
+
+.hm-pilot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  color: var(--ink2);
+}
+
+/* ---- the pool ---- */
+
+.hm-pool-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px 32px;
+}
+
+.hm-pool .lead {
+  margin-top: 18px;
+}
+
+.hm-pool .figs {
+  grid-template-columns: 1.5fr 1.4fr 0.9fr 1.7fr;
+  margin-top: clamp(48px, 6vw, 88px);
+}
+
+.hm-pool-note {
+  margin-top: 40px;
+}
+
+.hm-offline {
+  max-width: 36em;
+  margin-top: clamp(40px, 5vw, 64px);
+  border-top: 1px solid #c3cad3;
+  padding-top: 20px;
+  font-size: 19px;
+}
+
+/* ---- questions ---- */
+
+.hm-faq .link {
+  margin-top: 16px;
+}
+
+/* ---- waitlist, on the evening photo ---- */
+
+.hm-join {
+  height: min(820px, 100svh);
+  min-height: 640px;
+  background: #4c6a94;
+  color: #fff;
+}
+
+.hm-join .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(14, 26, 44, 0.34), rgba(14, 26, 44, 0.2) 34%, transparent 46%);
+  pointer-events: none;
+}
+
+.hm-join .scr {
+  z-index: 1;
+}
+
+.hm-join > .wrap {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.hm-join .txt {
+  width: 100%;
+  max-width: min(36.5vw, 500px);
+}
+
+.hm-join h2 {
+  font-size: clamp(34px, 3.9vw, 54px);
+}
+
+.hm-join-lead {
+  margin: 18px 0 28px;
+  font-size: 18px;
+}
+
+.hm-wl {
+  max-width: 480px;
+}
+
+.hm-wl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hm-wl .inp {
+  flex: 1 1 220px;
+  width: auto;
+  min-width: 0;
+  border-color: #fff;
+}
+
+.hm-wl .inp[aria-invalid="true"] {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 2px var(--bad);
+}
+
+.hm-wl .btn:disabled {
+  opacity: 0.75;
+}
+
+.hm-wl-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 34em;
+  margin: 8px 0 0 -12px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+/* A 20px box inside a 44px target. */
+.hm-wl-consent input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 12px;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.hm-wl-consent span {
+  padding-top: 11px;
+}
+
+/* Red text would be lost on the photo, so errors sit on white. */
+.hm-wl-error {
+  margin-top: 12px;
+  border-radius: var(--r);
+  padding: 11px 16px;
+  background: #fff;
+  color: var(--bad);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.hm-wl-done {
+  max-width: 26em;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+/* Off-screen: only bots fill it in. */
+.hm-wl-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 820px) {
+  .hm-why .g {
+    gap: 24px;
+  }
+
+  .hm-lanes {
+    margin-top: 36px;
+  }
+
+  .hm-fx svg.hm-fx-wide {
+    display: none;
+  }
+
+  .hm-fx svg.hm-fx-narrow {
+    display: block;
+  }
+
+  .hm-fx svg.hm-fx-narrow text {
+    font-size: 16px;
+  }
+
+  .hm-fx svg.hm-fx-narrow text.hm-figure {
+    font-size: 24px;
+  }
+
+  .hm-pool .figs {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 20px;
+  }
+
+  .hm-pool .figs dd {
+    font-size: 23px;
+  }
+
+  .hm-join {
+    height: auto;
+    min-height: 0;
+  }
+
+  .hm-join > .wrap {
+    display: block;
+    height: var(--jh, 900px);
+    padding-top: 72px;
+  }
+
+  .hm-join .txt {
+    max-width: none;
+  }
+
+  .hm-join .stage::after {
+    top: -100%;
+    background: linear-gradient(
+      rgba(14, 26, 44, 0.42),
+      rgba(14, 26, 44, 0.42) 70%,
+      rgba(14, 26, 44, 0.34) 75.5%,
+      transparent 83%
+    );
+  }
+
+  .hm-wl .btn {
+    flex: 1 1 100%;
+  }
+}

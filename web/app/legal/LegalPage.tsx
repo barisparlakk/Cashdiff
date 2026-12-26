@@ -1,11 +1,12 @@
-// Shared layout for /terms and /privacy: the app header, a title, the date, and plain sections.
-// The text lives in each page's copy.ts, in Turkish and English (Turkish is the default).
+// Shared layout for /terms and /privacy: the site header, a title, the date, the contents and
+// plain sections. The text lives in each page's copy.ts, in Turkish and English (Turkish is the
+// default).
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SkipLink } from "../AppNav";
 import type { Lang } from "../i18n-copy";
-import LangSwitch from "../LangSwitch";
-import Wordmark from "../Wordmark";
+import LegalToc from "../pages/LegalToc";
+import SitePage from "../SitePage";
+import "../pages/legal.css";
 
 export type LegalSection = { id: string; title: string; body: ReactNode };
 
@@ -17,57 +18,38 @@ export type LegalCopy = {
 };
 
 const labels = {
-  tr: { lang: "Dil", toc: "Bu sayfada", terms: "Kullanım koşulları", privacy: "Gizlilik", home: "Ana sayfa" },
-  en: { lang: "Language", toc: "On this page", terms: "Terms", privacy: "Privacy", home: "Home" },
+  tr: { toc: "Bu sayfada", home: "Ana sayfa" },
+  en: { toc: "On this page", home: "Home" },
 };
 
-export default function LegalPage({ lang, copy, current }: { lang: Lang; copy: LegalCopy; current: "terms" | "privacy" }) {
+export default function LegalPage({ lang, copy }: { lang: Lang; copy: LegalCopy }) {
   const l = labels[lang];
   return (
-    <div className="app" lang={lang}>
-      <SkipLink lang={lang} />
-      <header className="app-header">
-        <Link href="/" className="wordmark-link" aria-label="CashDiff">
-          <Wordmark />
-        </Link>
-        <nav className="app-nav" aria-label={l.toc}>
-          <Link href="/terms" aria-current={current === "terms" ? "page" : undefined}>
-            {l.terms}
-          </Link>
-          <Link href="/privacy" aria-current={current === "privacy" ? "page" : undefined}>
-            {l.privacy}
-          </Link>
-        </nav>
-        <div className="spacer" />
-        <LangSwitch lang={lang} label={l.lang} />
-      </header>
-
-      <main className="dash legal" id="main">
+    // "home" is not in the header, so no link is marked as the current page.
+    <SitePage lang={lang} current="home">
+      <div className="wrap head lg-head">
         <h1>{copy.title}</h1>
-        <p className="legal-updated">{copy.updated}</p>
-        <div className="legal-intro">{copy.intro}</div>
+        <p className="small">{copy.updated}</p>
+      </div>
 
-        <nav className="legal-toc" aria-label={l.toc}>
-          <ol>
-            {copy.sections.map((s) => (
-              <li key={s.id}>
-                <a href={`#${s.id}`}>{s.title}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+      <div className="wrap lg-body">
+        <LegalToc label={l.toc} items={copy.sections.map(({ id, title }) => ({ id, title }))} />
 
-        {copy.sections.map((s) => (
-          <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
-            <h2 id={`${s.id}-title`}>{s.title}</h2>
-            {s.body}
-          </section>
-        ))}
+        <div className="lg-text">
+          {copy.intro}
 
-        <p className="legal-back">
-          <Link href="/">{l.home}</Link>
-        </p>
-      </main>
-    </div>
+          {copy.sections.map((s) => (
+            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
+              <h2 id={`${s.id}-title`}>{s.title}</h2>
+              {s.body}
+            </section>
+          ))}
+
+          <p className="lg-back">
+            <Link href="/">{l.home}</Link>
+          </p>
+        </div>
+      </div>
+    </SitePage>
   );
 }

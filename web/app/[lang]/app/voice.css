@@ -1,0 +1,282 @@
+/* The voice call: a round ink button, and a night card (a bottom sheet on phones). */
+
+.vo-fab,
+.vo-card {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 50;
+}
+
+.vo-fab {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.12s;
+}
+
+.vo-fab:focus-visible {
+  border-radius: 50%;
+}
+
+.vo-fab[hidden] {
+  display: none;
+}
+
+.vo-fab:hover {
+  background: #22344f;
+}
+
+.vo-fab:active {
+  transform: scale(0.96);
+}
+
+.vo-fab svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* The label as a tooltip, on hover and keyboard focus. Touch screens rely on the aria-label. */
+.vo-fab::after {
+  content: attr(aria-label);
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  width: max-content;
+  max-width: min(18rem, 70vw);
+  padding: 8px 12px;
+  border-radius: var(--r);
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(4px, -50%);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.vo-fab:hover::after,
+.vo-fab:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+@media (hover: none) {
+  .vo-fab::after {
+    display: none;
+  }
+}
+
+.vo-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 320px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 20px 24px 24px;
+  border: 1px solid var(--night-line);
+  border-radius: var(--r);
+  background: var(--night);
+  color: #fff;
+  text-align: center;
+  transform-origin: bottom right;
+  animation: vo-card-in 0.22s ease-out;
+}
+
+@keyframes vo-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.vo-card .mark {
+  font-size: 22px;
+  min-height: 0;
+}
+
+.vo-card [role="status"] {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.vo-hint,
+.vo-time {
+  font-size: 15px;
+  color: var(--night2);
+}
+
+/* The orb. Colours follow the call state: --orb-a dark base, --orb-b mid tone, --orb-c light
+   bands, --orb-d edge glints. The shader (Orb.tsx) and the CSS fallback both read them. */
+@property --orb-a { syntax: "<color>"; inherits: true; initial-value: #0e1a2c; }
+@property --orb-b { syntax: "<color>"; inherits: true; initial-value: #2a3f60; }
+@property --orb-c { syntax: "<color>"; inherits: true; initial-value: #5b7aa6; }
+@property --orb-d { syntax: "<color>"; inherits: true; initial-value: #a9b7ca; }
+
+.vo-card {
+  --orb-a: #0e1a2c;
+  --orb-b: #2a3f60;
+  --orb-c: #5b7aa6;
+  --orb-d: #a9b7ca;
+  transition: --orb-a 0.8s, --orb-b 0.8s, --orb-c 0.8s, --orb-d 0.8s;
+}
+
+.vo-card[data-state="listening"] {
+  --orb-a: #142a4a;
+  --orb-b: #3f6597;
+  --orb-c: #9dbbe0;
+  --orb-d: #a9b7ca;
+}
+
+.vo-card[data-state="speaking"] {
+  --orb-a: #1c2b45;
+  --orb-b: #5b7aa6;
+  --orb-c: #fbe9b7;
+  --orb-d: #f5c242;
+}
+
+.vo-card[data-state="error"],
+.vo-card[data-state="ended"] {
+  --orb-a: #3d4654;
+  --orb-b: #6b7688;
+  --orb-c: #aeb8c4;
+  --orb-d: #6b7688;
+}
+
+.vo-stage {
+  position: relative;
+  margin: 28px 0 36px; /* room for the orb to grow 1.35x */
+}
+
+.vo-orb-scale {
+  width: 176px;
+  aspect-ratio: 1;
+  transition: transform 0.08s linear;
+}
+
+.vo-orb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--orb-a);
+}
+
+/* Two blurred gradient layers turning against each other; they show only without WebGL. */
+.vo-orb-layer {
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(circle at 30% 30%, var(--orb-c), transparent 30%),
+    radial-gradient(circle at 72% 58%, var(--orb-b), transparent 34%),
+    radial-gradient(circle at 38% 82%, var(--orb-c), transparent 26%);
+  filter: blur(10px);
+  animation: vo-orb-drift 14s linear infinite;
+}
+
+.vo-orb-layer-2 {
+  background:
+    radial-gradient(circle at 64% 24%, var(--orb-b), transparent 36%),
+    radial-gradient(circle at 24% 64%, var(--orb-a), transparent 40%),
+    radial-gradient(circle at 78% 80%, var(--orb-c), transparent 30%);
+  opacity: 0.85;
+  animation-duration: 21s;
+  animation-direction: reverse;
+}
+
+.vo-orb-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.vo-orb-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vo-orb:has(canvas) .vo-orb-layer {
+  animation: none;
+}
+
+/* A fine grain on top, like film. */
+.vo-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+}
+
+@keyframes vo-orb-drift {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.12); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.vo-card[data-state="error"] .vo-orb-layer,
+.vo-card[data-state="ended"] .vo-orb-layer {
+  animation-play-state: paused;
+}
+
+/* The hang-up button sits over the bottom of the orb, outside the scaled wrapper. */
+.vo-hangup {
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 3px solid var(--night);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: background-color 0.15s;
+}
+
+.vo-hangup:focus-visible {
+  border-radius: 50%;
+}
+
+.vo-hangup:hover {
+  background: var(--wall);
+}
+
+.vo-hangup svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Under 600px, the card is a bottom sheet. */
+@media (width < 600px) {
+  .vo-card {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--r) var(--r) 0 0;
+    transform-origin: bottom center;
+  }
+}

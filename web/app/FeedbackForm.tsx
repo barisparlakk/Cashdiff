@@ -19,6 +19,8 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const count = charCount(message.trim());
+  const badMessage = status.error === "too_short" || status.error === "too_long";
+  const badEmail = status.error === "invalid_email";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,11 +42,11 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
 
   if (status.kind === "done") {
     return (
-      <div className="feedback-done" tabIndex={-1} ref={(el) => { el?.focus(); }} role="status">
-        <p>{email.trim() ? t.doneWithEmail : t.done}</p>
+      <div className="fq-done" tabIndex={-1} ref={(el) => { el?.focus(); }} role="status">
+        <p className="big">{email.trim() ? t.doneWithEmail : t.done}</p>
         <button
           type="button"
-          className="feedback-again"
+          className="link fq-again"
           onClick={() => {
             setMessage("");
             setStatus({ kind: "idle" });
@@ -57,20 +59,24 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
   }
 
   return (
-    <form className="feedback" method="post" action="/api/feedback" onSubmit={submit} noValidate>
-      <fieldset className="feedback-kinds">
-        <legend>{t.kindLabel}</legend>
-        {FEEDBACK_KINDS.map((k) => (
-          <label key={k} className="feedback-kind">
-            <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} />
-            <span>{t.kinds[k]}</span>
-          </label>
-        ))}
+    <form className="fq-form" method="post" action="/api/feedback" onSubmit={submit} noValidate>
+      <fieldset>
+        <legend className="lab">{t.kindLabel}</legend>
+        <div className="fq-kinds">
+          {FEEDBACK_KINDS.map((k) => (
+            <label key={k}>
+              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} />
+              <span>{t.kinds[k]}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
 
-      <label className="feedback-field">
-        <span>{t.messageLabel}</span>
+      <div className="fq-field">
+        <label className="lab" htmlFor="fq-message">{t.messageLabel}</label>
         <textarea
+          className="inp"
+          id="fq-message"
           name="message"
           required
           rows={4}
@@ -78,18 +84,21 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
           placeholder={t.placeholders[kind]}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          aria-describedby="feedback-count"
+          aria-invalid={badMessage || undefined}
+          aria-describedby={badMessage ? "feedback-count fq-msg" : "feedback-count"}
         />
-        <small id="feedback-count" className={count > MAX_MESSAGE ? "feedback-count over" : "feedback-count"}>
+        <p id="feedback-count" className={count > MAX_MESSAGE ? "small fq-count fq-over" : "small fq-count"}>
           {count} / {MAX_MESSAGE}
-        </small>
-      </label>
+        </p>
+      </div>
 
-      <label className="feedback-field">
-        <span>
-          {t.emailLabel} <em>{t.optional}</em>
-        </span>
+      <div className="fq-field">
+        <label className="lab" htmlFor="fq-email">
+          {t.emailLabel} <i>{t.optional}</i>
+        </label>
         <input
+          className="inp"
+          id="fq-email"
           type="email"
           name="email"
           autoComplete="email"
@@ -99,13 +108,14 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
           placeholder={t.emailPlaceholder}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          aria-describedby="feedback-email-hint"
+          aria-invalid={badEmail || undefined}
+          aria-describedby={badEmail ? "feedback-email-hint fq-msg" : "feedback-email-hint"}
         />
-        <small id="feedback-email-hint">{t.emailHint}</small>
-      </label>
+        <p className="small" id="feedback-email-hint">{t.emailHint}</p>
+      </div>
 
       {/* Off-screen and skipped by keyboard and screen readers: only bots fill it in. */}
-      <div className="feedback-trap" aria-hidden="true">
+      <div className="fq-trap" aria-hidden="true">
         <label>
           Website
           <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
@@ -116,7 +126,7 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
         {status.kind === "sending" ? t.sending : t.send}
       </button>
       {status.kind === "error" && status.error && (
-        <p className="error" role="alert">
+        <p className="msg bad" id="fq-msg" role="alert">
           {t.errors[status.error]}
         </p>
       )}
