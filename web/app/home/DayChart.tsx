@@ -10,7 +10,7 @@ import sun6 from "../photos/sun6.webp";
 import sun7 from "../photos/sun7.webp";
 import type { Lang } from "../i18n-copy";
 import { progress } from "../../lib/motion";
-import { MOTION, useScroll } from "../motion/useScroll";
+import { useScroll } from "../motion/useScroll";
 import {
   chartAmounts,
   chartRate,
@@ -32,22 +32,19 @@ import "./day.css";
 
 // The light moves from morning to evening as the 30 days pass.
 const SUNS = [sun1, sun2, sun3, sun4, sun5, sun6, sun7];
-const PLAY_MS = 5200;
 
 export default function DayChart({ lang }: { lang: Lang }) {
   const t = homeCopy[lang].day;
   const amounts = chartAmounts(lang);
-  const [day, setDay] = useState(0);
+  // Short screens and reduced motion start on a still example. Only the
+  // visitor's scroll or controls advance the timeline.
+  const [day, setDay] = useState(REST_STEP / 2);
+  const [announcement, setAnnouncement] = useState("");
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const chart = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLInputElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const runway = useRef<HTMLDivElement>(null);
-  const touched = useRef(false);
-  const touch = () => {
-    touched.current = true;
-  };
 
   useEffect(() => {
     const el = chart.current!;
@@ -69,39 +66,18 @@ export default function DayChart({ lang }: { lang: Lang }) {
     setDay(Math.round(dayAtProgress(progress(-start, 0, length)) * 100) / 100);
   });
 
-  // Without scroll motion: plays once when the chart comes into view, until the visitor takes over.
-  useEffect(() => {
-    if (window.matchMedia(MOTION).matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      if (!touched.current) setDay(REST_STEP / 2);
-      return;
-    }
-    let frame = 0;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        observer.disconnect();
-        const t0 = performance.now();
-        const run = (now: number) => {
-          if (touched.current) return;
-          const k = Math.max(0, Math.min(1, (now - t0) / PLAY_MS));
-          setDay(Math.round(REST_STEP * (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2)) / 2);
-          if (k < 1) frame = requestAnimationFrame(run);
-        };
-        frame = requestAnimationFrame(run);
-      },
-      { threshold: 0.9 },
-    );
-    observer.observe(input.current!);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [motion]);
+  function describe(d: number) {
+    const state = t.states[stateOn(d)];
+    const summary = `${t.day(Math.floor(d))}, ${amounts.price[priceOn(d)]}, ${state.name}`;
+    return d >= PAID_DAY
+      ? `${summary}, ${t.diffLabel} ${amounts.diff}, ${t.payoutLabel} ${amounts.payout}`
+      : summary;
+  }
 
   // With scroll motion the slider moves the page, so that the two always agree.
-  const choose = (step: number) => {
-    touch();
+  const choose = (step: number, milestone = false) => {
+    // The slider has its own value text. Never announce passive scroll frames.
+    setAnnouncement(milestone ? describe(step / 2) : "");
     setDay(step / 2);
     if (!motion) return;
     const { start, length } = pin();
@@ -115,9 +91,6 @@ export default function DayChart({ lang }: { lang: Lang }) {
   const price = priceOn(day);
   const label = t.day(Math.floor(day));
   const light = (day / DAYS) * (SUNS.length - 1);
-  const valueText = isPaid
-    ? `${label}, ${amounts.price[price]}, ${state.name}, ${t.diffLabel} ${amounts.diff}, ${t.payoutLabel} ${amounts.payout}`
-    : `${label}, ${amounts.price[price]}, ${state.name}`;
 
   return (
     <div className="wrap hm-day-track">
@@ -175,7 +148,6 @@ export default function DayChart({ lang }: { lang: Lang }) {
               />
             )}
             <input
-              ref={input}
               type="range"
               min={0}
               max={STEPS}
@@ -184,9 +156,7 @@ export default function DayChart({ lang }: { lang: Lang }) {
               // The handle only stops on half days; the shift keeps it under the day line between them.
               style={size && motion ? { translate: `${((day - step / 2) / DAYS) * size.w}px` } : undefined}
               aria-label={t.range}
-              aria-valuetext={valueText}
-              onPointerDown={touch}
-              onKeyDown={touch}
+              aria-valuetext={describe(day)}
               onChange={(e) => choose(Number(e.target.value))}
             />
           </div>
@@ -207,7 +177,7 @@ export default function DayChart({ lang }: { lang: Lang }) {
                     type="button"
                     className={cls}
                     aria-pressed={active}
-                    onClick={() => choose(m.step)}
+                    onClick={() => choose(m.step, true)}
                   >
                     <span className="hm-stop-day">{t.day(m.day)}</span>{" "}
                     <span className="hm-stop-name">{t.milestones[m.key]}</span>
@@ -215,6 +185,7 @@ export default function DayChart({ lang }: { lang: Lang }) {
                 );
               })}
             </div>
+            <span className="sr-only" role="status" aria-atomic="true">{announcement}</span>
             <p className="small hm-rate">{t.rate(chartRate(lang))}</p>
           </div>
         </div>

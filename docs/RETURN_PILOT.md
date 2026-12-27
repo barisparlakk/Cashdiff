@@ -6,7 +6,9 @@
 
 The [devnet worker](../agent/src/policy-worker.ts) can check a demo sale and mark an active order cancelled when it sees a reversal. This depends on `PURCHASE_CHECK=1`. Vatan and MediaMarkt purchases are self-declared. A product-page price does not verify the buyer, order line or net amount paid.
 
-The [watcher](../agent/src/watch.ts) skips recorded cancellations but can submit a claim before a reversal arrives. The [program](../program/programs/cashdiff/src/lib.rs) can accept a claim signed by either the agent or the policy wallet. A database change cannot revoke a paid transfer or close an active on-chain policy. Test USDC has no monetary value. Keep the current demo separate from any funded pilot.
+The [watcher](../agent/src/watch.ts) skips recorded cancellations but can submit a claim before a reversal arrives. The [mock commission system](../demo-store/lib/commission.ts) only reverses a pending sale. Once the commission is confirmed, marking the order returned sends no reversal. An active policy can still pay in that case.
+
+The [program](../program/programs/cashdiff/src/lib.rs) can accept a claim signed by either the agent or the policy wallet. A database change cannot revoke a paid transfer or close an active on-chain policy. Test USDC has no monetary value. Keep the current demo separate from any funded pilot.
 
 ## Proposed rule
 
