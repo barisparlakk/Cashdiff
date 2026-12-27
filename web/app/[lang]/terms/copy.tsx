@@ -1,6 +1,6 @@
 // /terms text in Turkish and English. Keep it to what the product really does (docs/PRODUCT.md,
 // docs/INTERFACES.md); change both languages together.
-import Link from "next/link";
+import Link from "@/app/SiteLink";
 import type { Lang } from "../../i18n-copy";
 import { CONTACT_EMAIL, UPDATED } from "../../legal/contact";
 import type { LegalCopy } from "../../legal/LegalPage";

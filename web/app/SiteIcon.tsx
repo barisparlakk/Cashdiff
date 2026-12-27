@@ -8,6 +8,9 @@ const paths = {
   down: "M10 3.5v13m-5-5 5 5 5-5",
   external: "M5 15 15 5M6 5h9v9",
   check: "m4 10.5 4 4L16 6",
+  globe: "M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM2 10h16M10 2c4.4 4 4.4 12 0 16C5.6 14 5.6 6 10 2Z",
+  up: "M10 16.5v-13m-5 5 5-5 5 5",
+  retry: "M3.5 9a6.6 6.6 0 1 1 1.6 5.3M3.5 4.3V9h4.7",
 };
 
 export default function SiteIcon({ name, size = 20, className }: {

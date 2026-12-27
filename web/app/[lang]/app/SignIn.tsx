@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState, type FormEvent } from "react";
-import Link from "next/link";
+import Link from "@/app/SiteLink";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DashCopy } from "./copy";
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
-import { loadPool, type PolicySummary, type PoolState } from "@/lib/pool";
+import type { PolicySummary, PoolState } from "@/lib/pool";
 import type { RatePoint } from "@/lib/rate-chart";
 import { loadRateHistory } from "@/lib/rates";
 import RateHistory from "./RateHistory";
@@ -16,12 +16,14 @@ import { getLang, type LangParams } from "../../i18n";
 import { pageMetadata } from "../../seo";
 import { copy, type Lang } from "../../i18n-copy";
 import { CoverHeader } from "../../photo/PhotoHeader";
+import { formatReadAt, readPool } from "../../pool-stats";
+import Link from "../../SiteLink";
+import SiteIcon from "../../SiteIcon";
 import SitePage from "../../SitePage";
 import { poolCopy, type PoolCopy } from "./copy";
 import "./pool.css";
 
-// Static page, rebuilt in the background at most once a minute: a payout shows up within a
-// minute, and visitors never wait on devnet.
+// Each visit after the minute-long cache window can trigger a background refresh.
 export const revalidate = 60;
 
 export async function generateMetadata(props: LangParams): Promise<Metadata> {
@@ -34,40 +36,29 @@ const MARK = { active: "", paid: " pd", expired: " off" } as const;
 const POOL_TIMEOUT_MS = 8_000; // the public devnet RPC can hang; show the error state instead
 
 export default async function PoolPage(props: LangParams) {
-  const lang = await getLang(props);
+  const [lang, data, history] = await Promise.all([
+    getLang(props),
+    readPool(POOL_TIMEOUT_MS),
+    loadRateHistory(),
+  ]);
   const t = poolCopy[lang];
-
-  let data: Awaited<ReturnType<typeof loadPool>> | null = null;
-  const historyRead = loadRateHistory(); // in parallel; null if it can't be read
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    data = await Promise.race([
-      loadPool(),
-      new Promise<null>((resolve) => {
-        timer = setTimeout(() => {
-          console.error(`pool page: loadPool timed out after ${POOL_TIMEOUT_MS} ms`);
-          resolve(null);
-        }, POOL_TIMEOUT_MS);
-      }),
-    ]);
-  } catch (e) {
-    console.error("pool page:", e);
-  } finally {
-    clearTimeout(timer);
-  }
-  const history = await historyRead;
 
   return (
     <SitePage lang={lang} current="pool" nav="photo">
       {!data ? (
         <CoverHeader photo="pool" alt="" className="po-hero">
           <h1>{t.title}</h1>
-          <p className="msg bad po-error" role="alert">
+          <p className="po-error" role="status">
             {t.error}
           </p>
+          <div className="acts">
+            {/* A document reload bypasses the client router's cached page. */}
+            <a className="btn" href="./pool"><SiteIcon name="retry" />{t.retry}</a>
+            <Link className="btn q" href="/how-it-works#how">{t.rulesLink}</Link>
+          </div>
         </CoverHeader>
       ) : (
-        <Pool pool={data.pool} policies={data.policies} history={history} lang={lang} t={t} />
+        <Pool pool={data.pool} policies={data.policies} history={history} readAt={data.readAt} lang={lang} t={t} />
       )}
     </SitePage>
   );
@@ -77,12 +68,14 @@ function Pool({
   pool,
   policies,
   history,
+  readAt,
   lang,
   t,
 }: {
   pool: PoolState;
   policies: PolicySummary[];
   history: RatePoint[] | null;
+  readAt: string;
   lang: Lang;
   t: PoolCopy;
 }) {
@@ -140,11 +133,7 @@ function Pool({
     [pct, t.rules.ratio],
   ];
 
-  const time = new Date().toLocaleTimeString(lang === "tr" ? "tr-TR" : "en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Istanbul",
-  });
+  const time = formatReadAt(readAt, lang);
 
   const reserves = usdc(pool.reserves);
 
@@ -161,7 +150,7 @@ function Pool({
               <dt>{copy[lang].liveStrip.reserves}</dt>
               <dd>{reserves}</dd>
             </dl>
-            <p className="po-readat">{t.readAt(time)}</p>
+            <p className="po-readat"><time dateTime={readAt}>{t.readAt(time)}</time></p>
           </div>
         }
       >
@@ -346,7 +335,7 @@ function Pool({
                 </div>
               ))}
             </dl>
-            <p className="small po-intro">{t.readAt(time)}</p>
+            <p className="small po-intro"><time dateTime={readAt}>{t.readAt(time)}</time></p>
           </div>
         </div>
       </section>

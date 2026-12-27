@@ -38,14 +38,16 @@
 .po-readat {
   margin-top: 12px;
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Red on the photo needs its own ground. */
 .po-hero .txt .po-error {
-  width: fit-content;
-  padding: 12px 16px;
-  border-radius: var(--r);
-  background: #fff;
+  max-width: 30em;
+  margin-block: 20px 28px;
+}
+
+.po-hero .acts .btn {
+  gap: 9px;
 }
 
 .po-intro {

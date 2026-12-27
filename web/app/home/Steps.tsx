@@ -56,7 +56,8 @@ export default function Steps({
   steps: { title: string; body: string }[];
 }) {
   const [on, setOn] = useState(0);
-  const [stacked, setStacked] = useState(false);
+  // The static HTML has ordinary headings and readable instructions even without script.
+  const [stacked, setStacked] = useState<boolean | null>(null);
   const track = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -168,22 +169,19 @@ export default function Steps({
   }, []);
 
   /** Scrolls to where step i rests: with motion the scroll alone says which step is open. */
-  function go(i: number) {
+  function go(i: number, behavior: ScrollBehavior = "smooth") {
     const box = track.current!.getBoundingClientRect();
     const pin = box.height - frame.current!.offsetHeight;
-    window.scrollTo({ top: window.scrollY + box.top + restOf(i, 3) * pin, behavior: "smooth" });
+    window.scrollTo({ top: window.scrollY + box.top + restOf(i, steps.length) * pin, behavior });
   }
 
-  /** A title reached by Tab while the section isn't pinned, or while another step shows. */
+  /** Tab should immediately reveal the focused control, even mid-flight. */
   function reach(i: number, button: HTMLButtonElement) {
     if (!motion || !button.matches(":focus-visible")) return;
     const box = track.current!.getBoundingClientRect();
     const pinned = box.top <= 1 && box.bottom >= frame.current!.offsetHeight - 1;
-    if (!pinned || (stacked && i !== on)) go(i);
+    if (!pinned) go(i, "instant");
   }
-
-  // Phones without motion show every step, so there is nothing to press.
-  const allOpen = stacked && !motion;
 
   return (
     <div className="hm-track" ref={track}>
@@ -191,20 +189,34 @@ export default function Steps({
         <div className="wrap g hm-how-grid">
           <div className="hm-how-text">
             <h2>{title}</h2>
+            {stacked && motion && (
+              <div className="hm-step-picks" role="group" aria-label={title}>
+                {steps.map((step, i) => (
+                  <button type="button" key={step.title} aria-pressed={i === on}
+                    aria-controls={`hm-step-${i}`} aria-label={`${i + 1}. ${step.title}`}
+                    onClick={() => go(i)} onFocus={(e) => reach(i, e.currentTarget)}>
+                    {String(i + 1).padStart(2, "0")}
+                  </button>
+                ))}
+              </div>
+            )}
             <ol ref={list}>
               {steps.map((step, i) => (
-                <li key={step.title} className={i === on ? "hm-on" : undefined}>
+                <li key={step.title} className={i === on ? "hm-on" : undefined}
+                  aria-hidden={stacked && motion && i !== on ? true : undefined}>
                   <h3>
-                    <button
-                      type="button"
-                      aria-expanded={allOpen || i === on}
-                      aria-controls={`hm-step-${i}`}
-                      tabIndex={allOpen ? -1 : undefined}
-                      onClick={() => (motion ? go(i) : !stacked && setOn(i))}
-                      onFocus={(e) => reach(i, e.currentTarget)}
-                    >
-                      {step.title}
-                    </button>
+                    {stacked !== false ? step.title : (
+                      <button
+                        type="button"
+                        aria-expanded={i === on}
+                        aria-controls={`hm-step-${i}`}
+                        onClick={() => (motion ? go(i) : setOn(i))}
+                        onFocus={(e) => reach(i, e.currentTarget)}
+                      >
+                        <span className="hm-step-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                        {step.title}
+                      </button>
+                    )}
                   </h3>
                   <div className="hm-body" id={`hm-step-${i}`}>
                     <div>

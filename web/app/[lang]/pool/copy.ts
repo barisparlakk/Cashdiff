@@ -73,7 +73,9 @@ export const poolCopy = {
       mint: "Test USDC",
       agent: "Fiyat ajanı",
     },
-    error: "Devnet’e şu an ulaşılamıyor. Birkaç saniye sonra sayfayı yenileyin.",
+    error: "Şu anda devnet’ten güncel havuz verilerini alamıyoruz. Biraz sonra tekrar deneyebilir veya ödeme kurallarını inceleyebilirsiniz.",
+    retry: "Tekrar deneyin",
+    rulesLink: "Ödeme kuralları",
     readAt: (time: string) => `Devnet’ten ${time} itibarıyla okundu.`,
   },
   en: {
@@ -141,8 +143,10 @@ export const poolCopy = {
       mint: "Test USDC",
       agent: "Price agent",
     },
-    error: "Can’t reach devnet right now. Reload the page in a few seconds.",
-    readAt: (time: string) => `Read from devnet at ${time}.`,
+    error: "We couldn’t load the latest pool data from devnet. Try again in a moment or see how payouts work.",
+    retry: "Try again",
+    rulesLink: "How payouts work",
+    readAt: (time: string) => `Devnet data as of ${time}.`,
   },
 };
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/SiteLink";
 import type { ReactNode } from "react";
 import { copy, type Lang } from "./i18n-copy";
 

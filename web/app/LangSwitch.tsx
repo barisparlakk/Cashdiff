@@ -1,6 +1,7 @@
 "use client";
 
 import { switchLang, type Lang } from "./i18n-copy";
+import SiteIcon from "./SiteIcon";
 
 /**
  * One button that shows the other language. By default it saves the cookie and loads this page in
@@ -27,6 +28,7 @@ export default function LangSwitch({
         onSwitch(other);
       }}
     >
+      <SiteIcon name="globe" size={17} />
       {other.toUpperCase()}
     </button>
   );

@@ -27,7 +27,9 @@
 }
 
 .hm-how button {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
   width: 100%;
   padding: 22px 0;
   border: 0;
@@ -48,6 +50,62 @@
 
 .hm-how button:focus-visible {
   outline-offset: 2px;
+}
+
+.hm-step-num {
+  font-size: 14px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink2);
+  min-width: 20px;
+}
+
+.hm-how h3 button::after {
+  content: "";
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  align-self: center;
+  margin-right: 4px;
+  transform: rotate(45deg);
+  transition: transform 200ms;
+}
+
+.hm-how .hm-on h3 button::after {
+  transform: rotate(-135deg);
+}
+
+.hm-step-picks {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.hm-step-picks button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+  padding: 0;
+}
+
+.hm-step-picks button::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--line);
+  transition: background 200ms;
+}
+
+.hm-step-picks button[aria-pressed="true"]::after {
+  background: var(--ink);
 }
 
 .hm-body {
@@ -72,6 +130,7 @@
 
 .hm-body > div > p {
   max-width: 29em;
+  margin-left: 34px;
   padding-bottom: 26px;
   color: var(--ink2);
 }
@@ -141,12 +200,7 @@
 
   .hm-how h3 {
     font-size: 25px;
-  }
-
-  .hm-how button {
     padding: 28px 0 12px;
-    color: var(--ink);
-    cursor: default;
   }
 
   .hm-body {
@@ -158,6 +212,7 @@
   }
 
   .hm-body > div > p {
+    margin-left: 0;
     padding-bottom: 24px;
   }
 
@@ -218,7 +273,7 @@
     padding-top: clamp(16px, 18svh - 85px, 48px);
   }
 
-  .hm-how button {
+  .hm-how h3 button {
     padding-block: min(22px, 2.5svh);
   }
 
@@ -249,9 +304,10 @@
       justify-content: flex-start;
     }
 
-    .hm-how-grid {
-      display: flex;
-      flex-direction: column;
+    /* The generic .g can load later. Reserve the longest step's full height
+       before allocating the remaining space to the animated phone. */
+    .g.hm-how-grid {
+      grid-template-rows: max-content minmax(0, 1fr);
       gap: 0;
       height: 100%;
       padding-block: min(40px, 4.4svh) 12px;
@@ -285,10 +341,7 @@
 
     .hm-how h3 {
       font-size: min(25px, 4.4svh);
-    }
-
-    .hm-how button {
-      padding: min(20px, 2.6svh) 0 8px;
+      padding: 6px 0 8px;
     }
 
     .hm-body > div > p {
@@ -303,12 +356,29 @@
     .hm-view {
       --z: 0.62;
       display: grid;
-      flex: 1;
     }
 
     .hm-lay {
       align-items: flex-start;
       padding-top: min(36px, 4.4svh);
     }
+  }
+}
+
+@media (scripting: none) {
+  .hm-how h3 {
+    padding-block: 22px 12px;
+  }
+
+  .hm-body {
+    grid-template-rows: 1fr;
+  }
+
+  .hm-body > div {
+    visibility: visible;
+  }
+
+  .hm-body > div > p {
+    margin-left: 0;
   }
 }

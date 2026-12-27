@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/SiteLink";
 import type { CSSProperties } from "react";
 import { formatTry, formatUsdc } from "@/lib/money";
 import { demoStoreUrl } from "./[lang]/app/copy";
@@ -12,8 +12,9 @@ import { copy, type Lang } from "./i18n-copy";
 import { PhotoHeader } from "./photo/PhotoHeader";
 import { AppScreen } from "./photo/screens";
 import wall from "./photos/wall.webp";
-import { confirmationGap, type PoolStats } from "./pool-stats";
+import { confirmationGap, formatReadAt, type PoolStats } from "./pool-stats";
 import SitePage from "./SitePage";
+import SiteIcon from "./SiteIcon";
 import WaitlistForm from "./WaitlistForm";
 import "./home/home.css";
 import "./home/how.css";
@@ -36,26 +37,31 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
 
   return (
     <SitePage lang={lang} current="home" nav="photo">
-      <PhotoHeader photo="hero" empty alt={h.heroAlt} screen={<AppScreen screen="hero" lang={lang} live />}>
+      <PhotoHeader photo="hero" className="hm-hero" empty alt={h.heroAlt} screen={<AppScreen screen="hero" lang={lang} live />}>
         <h1>
           {t.hero.title.slice(0, cut)}
           <br />
           {t.hero.title.slice(cut).trim()}
         </h1>
-        <p>{t.hero.lead}</p>
+        <p className="hm-intro">{t.hero.lead}</p>
         <div className="acts">
           <Link className="btn" href="/start#seeker">
+            <SiteIcon name="seeker" size={21} />
             {t.hero.androidCta}
           </Link>
           <a className="btn q" href={demoStoreUrl(lang)} target="_blank" rel="noreferrer">
             {t.hero.tryDemo}
+            <SiteIcon name="external" size={18} />
           </a>
         </div>
-        <p className="note">{t.hero.devnet}</p>
+        <p className="note">
+          <span>{t.hero.devnet}</span>
+          <Link href="/start#demo">{t.hero.setup}</Link>
+        </p>
       </PhotoHeader>
 
       <section className="sec hm-how" id="how" style={{ "--hm-wall": `url(${wall.src})` } as CSSProperties}>
-        <Steps lang={lang} title={t.how.title} steps={t.how.steps.map(({ title, body }) => ({ title, body }))} />
+        <Steps lang={lang} title={t.how.title} steps={t.how.steps.map(({ title }, i) => ({ title, body: h.stepSummary[i] }))} />
       </section>
 
       <section className="sec hm-day">
@@ -182,7 +188,10 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
                   <dd>{t.numbers.ratePerUsdc(formatTry(stats.kurusPerUsdc, lang))}</dd>
                 </div>
               </dl>
-              <p className="small hm-pool-note">{h.pool.note}</p>
+              <p className="small hm-pool-note">
+                {h.pool.note} {t.numbers.readAt}{" "}
+                <time dateTime={stats.readAt}>{formatReadAt(stats.readAt, lang)}</time>
+              </p>
             </>
           ) : (
             <p className="hm-offline">{t.liveStrip.offline}</p>
