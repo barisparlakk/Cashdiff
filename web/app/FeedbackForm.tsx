@@ -8,9 +8,17 @@ type Status = { kind: "idle" | "sending" | "done" | "error"; error?: FeedbackSen
 
 const KNOWN: FeedbackSendError[] = ["invalid_request", "bad_kind", "too_short", "too_long", "invalid_email", "not_open", "server_error"];
 
-/** "Didn't find it? Write to us": an idea, a bug or a question, with an email only for an answer. */
-export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: Lang }) {
-  const [kind, setKind] = useState<FeedbackKind>("idea");
+/** "Didn't find it? Write to us": an idea, a bug, a question or a store pilot, with an email only for an answer. */
+export default function FeedbackForm({
+  t,
+  lang,
+  pilotOnly = false,
+}: {
+  t: Copy["feedback"];
+  lang: Lang;
+  pilotOnly?: boolean;
+}) {
+  const [kind, setKind] = useState<FeedbackKind>(pilotOnly ? "pilot" : "idea");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState(""); // hidden from people; bots fill it in
@@ -18,19 +26,29 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
   // Before hydration the form would submit as a plain request and put the message in the URL.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  const activeKind: FeedbackKind = pilotOnly ? "pilot" : kind;
+  const isPilot = activeKind === "pilot";
   const count = charCount(message.trim());
   const badMessage = status.error === "too_short" || status.error === "too_long";
   const badEmail = status.error === "invalid_email";
+  const messageDescribedBy = [
+    isPilot ? "feedback-pilot-hint" : null,
+    "feedback-count",
+    badMessage ? "fq-msg" : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (count < MIN_MESSAGE) return setStatus({ kind: "error", error: "too_short" });
+    if (count > MAX_MESSAGE) return setStatus({ kind: "error", error: "too_long" });
     setStatus({ kind: "sending" });
     try {
       const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, message, email, lang, website }),
+        body: JSON.stringify({ kind: activeKind, message, email, lang, website }),
       });
       if (res.ok) return setStatus({ kind: "done" });
       const data = await res.json().catch(() => ({}));
@@ -49,6 +67,7 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
           className="link fq-again"
           onClick={() => {
             setMessage("");
+            if (pilotOnly) setKind("pilot");
             setStatus({ kind: "idle" });
           }}
         >
@@ -60,17 +79,19 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
 
   return (
     <form className="fq-form" method="post" action="/api/feedback" onSubmit={submit} noValidate>
-      <fieldset>
-        <legend className="lab">{t.kindLabel}</legend>
-        <div className="fq-kinds">
-          {FEEDBACK_KINDS.map((k) => (
-            <label key={k}>
-              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} />
-              <span>{t.kinds[k]}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {!pilotOnly && (
+        <fieldset>
+          <legend className="lab">{t.kindLabel}</legend>
+          <div className="fq-kinds">
+            {FEEDBACK_KINDS.map((k) => (
+              <label key={k}>
+                <input type="radio" name="kind" value={k} checked={activeKind === k} onChange={() => setKind(k)} />
+                <span>{t.kinds[k]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <div className="fq-field">
         <label className="lab" htmlFor="fq-message">{t.messageLabel}</label>
@@ -81,15 +102,22 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
           required
           rows={4}
           maxLength={MAX_MESSAGE * 2}
-          placeholder={t.placeholders[kind]}
+          placeholder={t.placeholders[activeKind]}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           aria-invalid={badMessage || undefined}
-          aria-describedby={badMessage ? "feedback-count fq-msg" : "feedback-count"}
+          aria-describedby={messageDescribedBy}
         />
-        <p id="feedback-count" className={count > MAX_MESSAGE ? "small fq-count fq-over" : "small fq-count"}>
-          {count} / {MAX_MESSAGE}
-        </p>
+        <div className="fq-meta">
+          {isPilot && (
+            <p id="feedback-pilot-hint" className="small fq-pilot-hint">
+              {t.pilotHint}
+            </p>
+          )}
+          <p id="feedback-count" className={count > MAX_MESSAGE ? "small fq-count fq-over" : "small fq-count"}>
+            {count} / {MAX_MESSAGE}
+          </p>
+        </div>
       </div>
 
       <div className="fq-field">
@@ -113,6 +141,8 @@ export default function FeedbackForm({ t, lang }: { t: Copy["feedback"]; lang: L
         />
         <p className="small" id="feedback-email-hint">{t.emailHint}</p>
       </div>
+
+      {pilotOnly && <input type="hidden" name="kind" value="pilot" />}
 
       {/* Off-screen and skipped by keyboard and screen readers: only bots fill it in. */}
       <div className="fq-trap" aria-hidden="true">

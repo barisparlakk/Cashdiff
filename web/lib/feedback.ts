@@ -1,8 +1,8 @@
 // The front page's feedback form (docs/INTERFACES.md §6, `feedback` table): what a visitor sends,
 // checked before it's stored. Pure, tested.
 
-export type FeedbackKind = "idea" | "bug" | "question";
-export const FEEDBACK_KINDS: FeedbackKind[] = ["idea", "bug", "question"];
+export type FeedbackKind = "idea" | "bug" | "question" | "pilot";
+export const FEEDBACK_KINDS: FeedbackKind[] = ["idea", "bug", "question", "pilot"];
 
 export const MIN_MESSAGE = 5;
 export const MAX_MESSAGE = 2000;

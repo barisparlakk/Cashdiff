@@ -103,7 +103,7 @@ for (const lang of ["tr", "en"] as const) {
   });
 
   test(`${lang}: public pages have localized metadata and matching canonical paths`, () => {
-    for (const key of ["home", "start", "how-it-works", "faq", "about"] as const) {
+    for (const key of ["home", "start", "how-it-works", "faq", "about", "stores"] as const) {
       const metadata = pageMetadata(key, lang);
       const other = pageMetadata(key, lang === "en" ? "tr" : "en");
       const path = key === "home" ? "/" : `/${key}`;
@@ -134,14 +134,14 @@ test("public copy and metadata use typographic apostrophes", () => {
   assert.doesNotMatch(strings, /'/);
   assert.doesNotMatch(keywords, /'/);
   for (const lang of ["tr", "en"] as const) {
-    for (const key of ["home", "start", "how-it-works", "faq", "about", "app", "pool", "privacy", "terms"] as const) {
+    for (const key of ["home", "start", "how-it-works", "faq", "about", "stores", "app", "pool", "privacy", "terms"] as const) {
       assert.doesNotMatch(JSON.stringify(pageMetadata(key, lang)), /'/);
     }
   }
 });
 
 test("each navigation route has a page and internal fragments resolve on the target page", () => {
-  assert.deepEqual(Object.values(SITE_ROUTES), ["/", "/start", "/how-it-works", "/faq", "/about"]);
+  assert.deepEqual(Object.values(SITE_ROUTES), ["/", "/start", "/how-it-works", "/faq", "/about", "/stores"]);
   const shell = source("../app/SitePage.tsx") + source("../app/AppNav.tsx");
   const pages = new Map<string, string>();
   for (const [key, path] of Object.entries(SITE_ROUTES)) {
@@ -225,6 +225,8 @@ test("homepage words say test USDC wherever USDC is promised", async () => {
     // Landing takes the fee and stored-data answers from the FAQ page by position.
     assert.match(copy[lang].faq.items[2].q, /ücretli|fee/);
     assert.match(copy[lang].faq.items[10].q, /bilgilerimi|information/);
+    assert.match(copy[lang].faq.items[11].q, /iade|return/);
+    assert.match(copy[lang].faq.items[11].a, /geri alınmaz|won’t reverse/);
   }
 });
 

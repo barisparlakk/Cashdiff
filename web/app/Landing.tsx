@@ -32,8 +32,8 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
     ["MediaMarkt", stores.protects, stores.records],
     ["Hepsiburada", stores.unsupported, stores.records],
   ];
-  // The fee and stored-data answers are the FAQ page's own.
-  const questions = [h.faq.real, t.faq.items[2], h.faq.amount, h.faq.later, t.faq.items[10]];
+  // Use the same fee, returns and privacy answers as the FAQ.
+  const questions = [h.faq.real, t.faq.items[2], h.faq.amount, h.faq.later, t.faq.items[11], t.faq.items[10]];
 
   return (
     <SitePage lang={lang} current="home" nav="photo">
@@ -147,13 +147,14 @@ export default function Landing({ lang, stats }: { lang: Lang; stats: PoolStats 
             <Link className="link" href="/start">
               {t.teasers.guide}
             </Link>
-            <p className="hm-pilot">
-              {t.teasers.stores}
-              <Link className="link" href="/faq#feedback">
-                {t.teasers.storesLink}
-              </Link>
-            </p>
           </div>
+        </div>
+        <div className="wrap">
+          <Link href="/stores" className="hm-pilot">
+            <span className="hm-for"><SiteIcon name="store" size={23} />{t.nav.stores}</span>
+            <span className="hm-question">{t.teasers.stores}</span>
+            <span className="hm-invite">{t.teasers.storesLink}<SiteIcon name="right" /></span>
+          </Link>
         </div>
       </section>
 

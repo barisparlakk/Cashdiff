@@ -31,6 +31,10 @@ const pages = {
       title: "CashDiff hakkında",
       description: "CashDiff’in Solana ve Seeker altyapısı, planlanan mağaza komisyon modeli ve pilot uygulama olanakları hakkında bilgi alın.",
     },
+    stores: {
+      title: "Mağazalar için fiyat koruması pilotu — CashDiff",
+      description: "Fiyat düşüşü sonrası iade ve yeniden satın alma süreçlerini birlikte inceleyelim. Örnek siparişte kısmi iadenin fiyat farkını nasıl değiştirdiğini görün.",
+    },
     app: {
       title: "Web paneli — CashDiff",
       description: "Koruma altındaki alışverişlerinizi, fiyat grafiklerini ve tahmini ödemelerinizi inceleyin.",
@@ -70,6 +74,10 @@ const pages = {
     about: {
       title: "About CashDiff",
       description: "Learn about CashDiff’s Solana and Seeker integration, the proposed store commission model and opportunities for a pilot.",
+    },
+    stores: {
+      title: "Price protection pilot for stores — CashDiff",
+      description: "Explore how returns could affect a price adjustment on a sample order. Tell us how your team handles returns and repeat purchases after a price drop.",
     },
     app: {
       title: "Web dashboard — CashDiff",

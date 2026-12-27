@@ -18,7 +18,7 @@ type Props = {
 };
 
 const ROUTES: Record<Route, string> = { ...SITE_ROUTES, pool: "/pool", app: "/app" };
-const HEADER: Route[] = ["how", "start", "faq", "pool", "app"];
+const HEADER: Route[] = ["how", "start", "stores", "faq", "pool", "app"];
 
 const AWARD = {
   tr: "Dev3pack “Best App Overall on Solana” ödülü, Kasım 2026.",
@@ -75,6 +75,7 @@ export default function SitePage({ lang, current, nav = "solid", children }: Pro
             <ul>
               <li className="foot-heading">CashDiff</li>
               <li><Link href="/about">{t.nav.about}</Link></li>
+              <li><Link href="/stores">{t.nav.stores}</Link></li>
               <li><Link href="/faq">{t.nav.faq}</Link></li>
               <li><Link href="/faq#feedback">{t.footer.feedback}</Link></li>
             </ul>

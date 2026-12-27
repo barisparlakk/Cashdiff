@@ -55,15 +55,18 @@ export const termsCopy: Record<Lang, LegalCopy> = {
           <>
             <ul>
               <li>
-                Desteklenen bir mağazadan aldığınız ürünü CashDiff’e eklersiniz (eklenti, uygulamadan paylaşma ya da ürün bağlantısı).
-                Şu an desteklenen mağazalar Vatan, MediaMarkt ve CashDiff demo mağazasıdır. Yalnızca son 7 gün içinde yaptığınız alışverişler eklenebilir. Demo mağazada yalnızca CashDiff bağlantısıyla yapılan ve iade edilmemiş siparişler korunur.
+                Son 7 gün içindeki alışverişlerinizi ekleyebilirsiniz. Android uygulaması Vatan, MediaMarkt ve demo mağazayı destekler.
+                Chrome eklentisi yalnızca demo mağazada koruma sağlar. Vatan ve MediaMarkt siparişlerinizi mağaza kayıtlarından
+                doğrulamıyoruz. Demo mağazada sipariş kontrolü açıksa CashDiff bağlantısıyla yapılmış ve iade kaydı olmayan bir sipariş gerekir.
               </li>
               <li>
                 Fiyat ajanımız ürün sayfasını kendisi okur ve koruma kaydını kendi gördüğü fiyatla imzalar. Girdiğiniz fiyat ile sayfadaki güncel fiyat arasındaki fark yaklaşık %2’yi aşarsa kayıt reddedilir. Koruma, ajanın gördüğü fiyatla açılır.
               </li>
               <li>
-                Koruma, kaydın açıldığı andan itibaren 30 gün sürer. Bu sürede fiyat düşer ve en az 24 saat düşük kalırsa (ajan düşük fiyatı en az 24 saat
-                arayla iki kez görürse), aradaki fark ödeme anındaki kurla test USDC’ye çevrilip cüzdanınıza gönderilir. Devnet demosunda bu süre 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. Alışveriş başına tek ödeme yapılır: ilk geçerli düşüşte ödenir, sonraki daha büyük düşüşler ödenmez.
+                Koruma açıldığında 30 günlük süre başlar. Bu sürede fiyatın başlangıç fiyatından düşük olduğunu iki kez görmemiz
+                gerekir. Kontroller arasında normalde en az 24 saat geçer. Devnet’te süre kısaltılabilir. İki düşük fiyatın yüksek
+                olanını başlangıç fiyatından çıkarır ve farkı ödeme anındaki kurla test USDC’ye çeviririz. Yalnızca ilk onaylanan
+                düşüş için ödeme yapılır.
               </li>
               <li>Alışveriş başına ödenebilecek bir üst sınır vardır (şu an 5 test USDC). Ödeme bu sınırı geçmez.</li>
               <li>
@@ -94,7 +97,11 @@ export const termsCopy: Record<Lang, LegalCopy> = {
         body: (
           <ul>
             <li>Yalnızca gerçekten satın aldığınız ürünleri ekleyin ve ödediğiniz fiyatı doğru girin.</li>
-            <li>Ürünü iade ederseniz ya da sipariş iptal olursa korumayı kullanmayın. Demo mağazada iade süresi içinde iade edilen siparişlerde ajanımız ödeme yapmaz.</li>
+            <li>
+              İade ettiğiniz veya iptal edilen sipariş için korumayı kullanmayın. Sipariş kontrolü açıksa demo mağazadan gelen
+              iade kaydı otomatik ödemeyi durdurabilir. Test ödemesi iade süresinin sonunu beklemez ve ürünü iade etmeniz
+              daha önce yapılmış bir test ödemesini geri almaz.
+            </li>
             <li>Aynı alışverişi birden fazla kez ya da birden fazla hesapla eklemeyin.</li>
             <li>Hizmeti, ajanı, programı ya da havuzu kötüye kullanmayın, otomatik araçlarla zorlamayın.</li>
           </ul>
@@ -207,16 +214,18 @@ export const termsCopy: Record<Lang, LegalCopy> = {
           <>
             <ul>
               <li>
-                You add a product you bought from a supported store (with the extension, by sharing from the app, or with a
-                product link). Supported stores are currently Vatan, MediaMarkt and the CashDiff demo store. Only purchases from the last 7 days can be added. On the demo store, only orders placed through CashDiff’s link and not returned can be protected.
+                You can add purchases from the past 7 days. The Android app supports Vatan, MediaMarkt and the demo store.
+                The Chrome extension protects demo orders only. We don’t verify Vatan or MediaMarkt orders against the store’s
+                records. When demo order checks are enabled, an order must come through CashDiff’s link and have no recorded return.
               </li>
               <li>
                 Our price agent reads the product page itself and signs the protection with the price it saw. If your price differs from the page’s current price by more than about 2%, the request is rejected. Protection opens at the agent’s price.
               </li>
               <li>
-                Protection lasts 30 days from when it opens. If the price drops and stays down for at least 24 hours (the agent sees the lower
-                price twice, at least 24 hours apart), the difference is converted to test USDC at the payout rate and sent
-                to your wallet. The devnet demo uses a 20-second interval; the live value is on the Pool page. Each purchase pays out once, on the first drop that holds; later, bigger drops aren’t paid.
+                Protection lasts 30 days from activation. Both lower prices must be observed during those 30 days, normally
+                at least 24 hours apart. The interval can be shorter on devnet. We subtract the higher of the two lower prices
+                from the starting price and convert the difference to test USDC at the payout rate. Only the first confirmed
+                drop pays out.
               </li>
               <li>There is a cap per purchase (currently 5 test USDC). A payout never exceeds it.</li>
               <li>
@@ -247,7 +256,11 @@ export const termsCopy: Record<Lang, LegalCopy> = {
         body: (
           <ul>
             <li>Only add products you really bought, and enter the price you paid correctly.</li>
-            <li>If you return the product or the order is cancelled, don’t use the protection. For demo-store orders returned within the store’s return window, our agent won’t pay out.</li>
+            <li>
+              Don’t use protection for a returned or cancelled order. When demo order checks are enabled, a recorded return
+              can stop an automatic payout. Test payouts don’t wait for the return window to close. Returning an item won’t
+              reverse a test payout already made.
+            </li>
             <li>Don’t add the same purchase more than once or from several accounts.</li>
             <li>Don’t abuse or overload the service, the agent, the program or the pool, including with automated tools.</li>
           </ul>
