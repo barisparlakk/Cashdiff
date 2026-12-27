@@ -70,6 +70,13 @@ for (const lang of ["tr", "en"] as const) {
     assert.match(lead, /devnet/);
     assert.match(mobile.status, /APK/);
     assert.match(mobile.link, /APK/);
+    assert.match(mobile.link, /GitHub/);
+    assert.match(mobile.steps[0], /Assets/);
+    const guide = [...demo.steps, ...mobile.steps, demo.body, mobile.body];
+    const timed = guide.filter((line) => /a minute|bir dakika/i.test(line));
+    assert.equal(timed.length, 1, "describe the automatic demo only once");
+    assert.match(timed[0], lang === "tr" ? /otomatik demo açıksa/i : /if automatic demo pricing is enabled/i);
+    assert.match(demo.result, lang === "tr" ? /Alışverişler.*İadeler/ : /Purchases.*Refunds/);
     assert.ok(mobile.sourceLink);
     assert.match(mobile.steps[0], /\.apk/);
     assert.doesNotMatch(mobile.steps.join(" "), /npm install|npm run android|\.env\.example/i);
@@ -77,6 +84,22 @@ for (const lang of ["tr", "en"] as const) {
     assert.match(app.steps.join(" "), /Phantom.*Google/);
     assert.match(extension.status, /masaüstü|Desktop/);
     assert.match(extension.steps.join(" "), /chrome:\/\/extensions.*extension\//);
+  });
+
+  test(`${lang}: payout rules and simulated results agree with the 30-day study`, () => {
+    const { faq, numbers, judges } = copy[lang];
+    const tr = lang === "tr";
+    const answers = faq.items.map(({ a }) => a).join(" ");
+    assert.match(answers, tr ? /İki düşük fiyatın da 30 günlük/ : /Both lower prices.*within the 30 days/);
+    assert.match(answers, tr ? /Başlangıç fiyatı.*ürün sayfasında/ : /price on the store’s product page when/);
+    assert.match(numbers.dataTitle, tr ? /simülasyon/ : /simulation/);
+    assert.match(numbers.dataNote, tr ? /80’i.*1\.842 örnek/ : /80 had.*1,842 simulated/);
+    for (const figure of [tr ? "42,6" : "42.6", tr ? "0,52" : "0.52", tr ? "8,6" : "8.6"]) {
+      assert.ok(numbers.facts.some(([, value]) => value.includes(figure)));
+    }
+    for (const section of [numbers.dataNote, judges.model.body]) {
+      assert.match(section, tr ? /%3,27/ : /3\.27%/);
+    }
   });
 
   test(`${lang}: public pages have localized metadata and matching canonical paths`, () => {
@@ -236,7 +259,7 @@ for (const lang of ["tr", "en"] as const) {
   test(`${lang}: the cost figures are the 30-day ones, and a cost always names the 5 USDC cap`, () => {
     const { numbers, judges } = copy[lang];
     const all = JSON.stringify(numbers) + JSON.stringify(judges.model);
-    assert.match(all, /43/);
+    assert.match(all, /42[.,]6/);
     assert.match(all, /0[.,]52/);
     assert.doesNotMatch(all, /4–5|0[.,]06|0\.1%|binde bir|79 |14–20|14 to 20/);
     const cost = numbers.facts.find(([, value]) => /0[.,]52/.test(value));

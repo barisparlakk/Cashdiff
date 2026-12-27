@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatTry, formatUsdc } from "@/lib/money";
 import DropRuleChart from "../../DropRuleChart";
-import { TESTER_COUNT } from "../../home-config";
+import { REPO_URL, TESTER_COUNT } from "../../home-config";
 import { confirmationGap, poolStats } from "../../pool-stats";
 import { getLang, type LangParams } from "../../i18n";
 import { copy } from "../../i18n-copy";
@@ -106,6 +106,9 @@ export default async function HowItWorks(props: LangParams) {
           <h2 id="numbers-title">{t.numbers.dataTitle}</h2>
           <Figures rows={[...t.numbers.facts]} />
           <p className="small hw-note">{t.numbers.dataNote}</p>
+          <a className="link" href={`${REPO_URL}/blob/main/docs/DROP_ANALYSIS.md`} target="_blank" rel="noreferrer">
+            {lang === "tr" ? "Yöntemi ve sonuçları inceleyin" : "Read the method and results"}
+          </a>
         </div>
       </section>
 

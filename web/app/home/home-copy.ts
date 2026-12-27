@@ -62,7 +62,7 @@ const tr = {
     },
     amount: {
       q: "Ödeme tutarı nasıl hesaplanır?",
-      a: "İki kontrolde de fiyat, doğrulanmış alışveriş fiyatınızın altında olmalıdır. CashDiff iki fiyattan yüksek olanı ödediğiniz tutardan çıkarır ve farkı test USDC’ye çevirir. Alışveriş başına bir kez ödeme yapılır.",
+      a: "Koruma başladığında mağazada görülen fiyattan iki düşük fiyatın yüksek olanını çıkarırız. İlk onaylanan düşüş için en fazla 5 test USDC ödenir.",
     },
     later: {
       q: "Aldıktan sonra ne kadar süre içinde ekleyebilirim?",
@@ -134,7 +134,7 @@ const en: HomeCopy = {
     },
     amount: {
       q: "How is the payout calculated?",
-      a: "Both price checks must be below your verified purchase price. CashDiff subtracts the higher of the two from what you paid, then converts the difference to test USDC. Each purchase qualifies for one payout.",
+      a: "We subtract the higher of the two lower prices from the store price recorded when protection began. The first confirmed drop pays up to 5 test USDC.",
     },
     later: {
       q: "How long after buying can I add a purchase?",

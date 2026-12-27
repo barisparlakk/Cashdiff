@@ -109,7 +109,7 @@ export const copy = {
         },
         {
           title: "Ödeme bildirimleri",
-          short: "Bildirimlere izin verirseniz fark ödendiğinde telefonunuza haber gelir.",
+          short: "Bildirim destekli sürümlerde izin verirseniz ödeme bildirimi alabilirsiniz.",
         },
       ],
       coingeckoCredit: "Kur verisi: CoinGecko",
@@ -129,15 +129,15 @@ export const copy = {
       steps: [
         {
           title: "Alışverişinizi paylaşın",
-          body: "Seeker veya başka bir Android cihazda ürünü Vatan veya MediaMarkt uygulamasından CashDiff ile paylaşın. Demo mağazada sipariş sayfasındaki “CashDiff uygulamasında koru” düğmesine dokunun. Bilgisayarda yalnızca demo mağazada Chrome eklentisinin “Korumaya al” düğmesine tıklayın. CashDiff mağazadaki fiyatı doğrular ve korumayı Solana’ya kaydeder.",
+          body: "Android’de ürünü Vatan veya MediaMarkt uygulamasından CashDiff ile paylaşın. Demo mağazada “CashDiff uygulamasında koru” düğmesine dokunun. Bilgisayarda Chrome eklentisinin “Korumaya al” düğmesi yalnızca demo mağazada çalışır.",
         },
         {
           title: "CashDiff fiyatı 30 gün izler",
-          body: "Fiyat düştüğünde CashDiff, normalde 24 saat sonra fiyatı yeniden kontrol eder. Fiyat hâlâ düşükse düşüş onaylanır. Ödeme tutarını ilk onaylanan düşüş belirler.",
+          body: "Koruma başladığında mağazada görülen fiyatı esas alırız. Düşüşü doğrulamak için fiyatı normalde en az 24 saat arayla iki kez kontrol ederiz. İki kontrol de 30 günlük süre içinde yapılmalıdır.",
         },
         {
           title: "Fark cüzdanınıza ödenir",
-          body: "CashDiff farkı ödeme anındaki kurla test USDC’ye çevirir ve Solana cüzdanınıza gönderir. Devnet’te her alışveriş için en fazla 5 test USDC ödenir. Ödemelerinizi İadeler sekmesinde görebilirsiniz. Bildirimlere izin verdiyseniz telefonunuza da haber gelir.",
+          body: "İki düşük fiyattan yüksek olanını başlangıç fiyatından çıkarırız. İlk onaylanan düşüş için cüzdanınıza en fazla 5 test USDC gönderilir. Android’de ödemeyi İadeler sekmesinde görebilirsiniz.",
         },
       ],
       chart: {
@@ -156,29 +156,29 @@ export const copy = {
           `Devnet demosunda testleri hızlandırmak için iki fiyat kontrolü arasındaki süre ${gap} olarak ayarlanmıştır. Normal onay süresi 24 saattir.`,
         normalGap: (gap: string) => `Devnet havuzunda iki kontrol arasındaki güncel süre ${gap}.`,
         offlineGap:
-          "Devnet demosunda iki kontrol arasında 20 saniye beklenir. Güncel süreyi havuz sayfasında görebilirsiniz.",
+          "Devnet’te kontrol aralığı daha kısa olabilir. Güncel süre için havuz sayfasına bakın.",
         poolLink: "Havuz kurallarını inceleyin",
       },
     },
     tryIt: {
       title: "CashDiff’e başlangıç",
-      lead: "İlk denemeniz için demo mağazayı kullanın. Fiyat koruma başladıktan sonraki 30 gün içinde düşer ve düşük kalırsa CashDiff, Solana devnet’te alışveriş başına en fazla 5 test USDC öder.",
+      lead: "Telefonunuzda uygulamayı, bilgisayarda Chrome eklentisini kurun. Demo mağazada ücretsiz bir siparişle deneyin. Solana devnet’te her alışveriş için en fazla 5 test USDC ödenir.",
       needsLabel: "Gerekenler",
       result: "Sonuç",
       demo: {
         name: "Demo mağaza",
         needs: "CashDiff uygulaması veya Chrome eklentisi",
         status: "Kullanıma açık",
-        body: "Gerçek ödeme yapmadan bir siparişi korumaya alın. Yaklaşık bir dakika sonra demo mağaza o ürünün fiyatını kendisi düşürür, siz de ödemenin geldiğini görürsünüz.",
+        body: "Kart bilgisi vermeden bir deneme siparişi oluşturun ve fiyatını takip edin.",
         steps: [
-          "Uygulamada “Demo mağazadan al” düğmesine dokunun veya bilgisayarda aşağıdaki bağlantıdan mağazayı açın.",
+          "Uygulamada “Demo mağazadan al” düğmesine dokunun veya bilgisayarda demo mağazayı açın.",
           "Bir ürün seçin.",
           "Demo siparişinizi tamamlayın.",
           "Sipariş sayfasında “CashDiff uygulamasında koru” düğmesine dokunun veya bilgisayarda “Korumaya al” düğmesine tıklayın.",
           "Mobil cihazda “Alışverişi koru” ekranındaki bilgileri onaylayın.",
-          "Demo mağaza yaklaşık bir dakika sonra fiyatı düşürür. İki kontrol arasında normalde 24 saat, devnet demosunda 20 saniye geçer. Ardından fark ödenir.",
+          "Otomatik demo açıksa koruma başladıktan yaklaşık bir dakika sonra fiyat düşebilir. İki kontrol arasındaki süre normalde en az 24 saat, devnet demosunda ise 20 saniye kadar kısa olabilir.",
         ],
-        result: "Android’deki cüzdan hesabınız ile web’deki e-posta hesabınız ayrıdır. Uygulamada koruduğunuz siparişi Alışverişler sekmesinde görebilirsiniz. Eklentiyi kullandıysanız web paneline aynı e-posta adresiyle giriş yapın.",
+        result: "Fiyat değişmediyse korumanın etkin olduğunu kontrol edin. Android’de siparişiniz Alışverişler, ödemeniz İadeler sekmesindedir. Web hesabınız ayrıdır. Eklentiyi kullandıysanız panele aynı e-posta adresiyle girin.",
         link: "Demo mağazayı açın",
       },
       app: {
@@ -219,32 +219,32 @@ export const copy = {
         name: "Seeker ve Android",
         needs: "Android telefon ve bir Solana cüzdan uygulaması (Seeker Wallet, Phantom veya Solflare)",
         status: "Kullanıma açık · APK",
-        body: "Uygulama henüz Google Play’de değil. Kurulum dosyasını (APK) GitHub’dan indirip Android telefonunuza kurabilirsiniz.",
+        body: "Uygulama henüz Google Play’de değil. Android kurulum dosyasını CashDiff’in GitHub sayfasında bulabilirsiniz.",
         steps: [
-          "Telefonunuzda aşağıdaki indirme bağlantısını açın ve .apk dosyasını indirin (yaklaşık 150 MB).",
-          "İndirilen dosyayı açın. Android sorarsa tarayıcınızın uygulama yüklemesine izin verin.",
+          "Telefonunuzda CashDiff’in GitHub sürüm sayfasını açın. “Assets” bölümündeki .apk dosyasını indirin (yaklaşık 150 MB).",
+          "İndirdiğiniz dosyayı açın. Android tarayıcıya yükleme izni vermenizi isterse kurulumdan sonra bu izni kapatın.",
           "Phantom kullanıyorsanız Phantom’da “Ayarlar > Geliştirici Ayarları” altından Testnet modunu açın.",
           "CashDiff’i açın, Alışverişler sekmesinde “Demo mağazadan al” düğmesine dokunun ve demo siparişinizi verin. Gerçek ödeme alınmaz.",
           "Sipariş sayfasında “CashDiff uygulamasında koru” düğmesine dokunun, bilgileri kontrol edip “Koru” düğmesine dokunun.",
           "Uygulama isterse “Cüzdanla giriş yap” düğmesine dokunun. Cüzdanınızda SOL olması gerekmez.",
-          "“Korunuyor” yazısını gördükten yaklaşık bir dakika sonra demo mağaza fiyatı kendisi düşürür. İki kontrolün ardından fark İadeler sekmesinde görünür.",
+          "Alışverişler sekmesinde “Korunuyor” yazısını kontrol edin. Fiyat düşüşü iki kez doğrulanırsa test ödemesi İadeler sekmesinde görünür.",
         ],
         result: "Vatan ve MediaMarkt uygulamalarından da ürün paylaşabilirsiniz. Girdiğiniz fiyat ile mağaza fiyatı arasındaki fark yaklaşık %2’yi aşmamalıdır.",
-        link: "APK’yı indirin",
+        link: "GitHub’dan APK’yı alın",
         sourceLink: "Kaynak koddan kurulum rehberi",
       },
     },
     numbers: {
       title: "Fiyat ve ödeme verileri",
-      dataTitle: "Mağaza fiyatlarının analizi",
+      dataTitle: "Fiyat koruması simülasyonu",
       facts: [
-        ["İlk 3 günde ödeme alan alışverişler", "%6"],
-        ["30 gün içinde ödeme alan alışverişler", "%43"],
-        ["30 günlük ödeme maliyeti (5 USDC üst sınırıyla)", "fiyatın %0,52’si"],
-        ["Üst sınırın karşıladığı fiyat düşüşü", "yaklaşık %9"],
+        ["3 günde koşulları sağlayan örnek alışverişler", "%6,2"],
+        ["30 günde koşulları sağlayan örnek alışverişler", "%42,6"],
+        ["30 günlük maliyet (5 USDC üst sınırıyla)", "fiyatın %0,52’si"],
+        ["Onaylanan düşüşlerin karşılanan payı", "%8,6"],
       ],
       dataNote:
-        "Vatan ve MediaMarkt’ta 86 ürünün 14 Kasım–22 Aralık arasındaki fiyatlarını inceledik ve ödeme kurallarını örnek alışverişlere uyguladık. 30 günlük sonuçlar yalnızca 14–22 Kasım arasında yapılan alışverişleri kapsadığı için Black Friday dönemini de içerir. Ürün sepetini elle seçtik; çoğunluğu elektronik ürünler. Üst sınır olmasaydı maliyet fiyatın yaklaşık %3,3’ü olurdu; bu, varsaydığımız %1–3 komisyonun üzerindedir.",
+        "Vatan ve MediaMarkt’ta 14 Kasım–22 Aralık 2026 arasında izlediğimiz 86 üründen 80’i için 30 günlük veri vardı. 1.842 örnek alışverişte ürün bazında ortalama uygunluk %42,6 idi (%95 güven aralığı %34,0–53,5). Ödeme almayanlar da hesaba katıldığında üst sınır olmadan ortalama maliyet fiyatın %3,27’sine çıkardı. Örneklem ağırlıklı olarak elektronikten oluşuyor ve Black Friday’i kapsıyor. Gerçek sipariş verisi kullanmadık.",
       liveTitle: "Güncel havuz verileri",
       live: {
         reserves: "Rezerv",
@@ -270,12 +270,12 @@ export const copy = {
       title: "CashDiff hakkında",
       model: {
         title: "İş modeli",
-        body: "CashDiff alışveriş yapanlar için ücretsizdir. Planlanan modelde mağazalar, CashDiff bağlantısı üzerinden yapılan satışlar için komisyon öder. Bu komisyonlar havuza aktarılır ve fiyat farkı ödemelerini karşılar. 30 günlük fiyat analizimizde, 5 test USDC üst sınırıyla ortalama ödeme maliyeti satış fiyatının yaklaşık %0,5’i oldu. Şu anda komisyonlar yalnızca devnet’te simüle edilmektedir.",
+        body: "CashDiff alışveriş yapanlar için ücretsizdir. Mağazaların CashDiff bağlantısı üzerinden yapılan satışlardan ödeyeceği komisyonlarla bir havuz oluşturmayı değerlendiriyoruz. Şimdilik komisyonları ve ödemeleri yalnızca test ortamında simüle ediyoruz. 30 günlük simülasyonda alışveriş başına ortalama ödeme maliyeti 5 test USDC üst sınırıyla fiyatın %0,52’si, üst sınır olmadan %3,27’siydi.",
         pilot: "Mağazanızda pilot uygulama başlatmak için bizimle iletişime geçin.",
       },
       solana: {
         title: "Solana ve Seeker altyapısı",
-        body: "Mobil uygulamada Mobile Wallet Adapter ve Sign In With Solana ile cüzdanınız üzerinden giriş yapabilirsiniz. CoinGecko verileriyle fiyatları lira ve dolar cinsinden karşılaştırabilirsiniz. CashDiff’in fiyat takip sistemi imzalı fiyat kayıtlarını Solana’ya gönderir. İlk düşüş onaylandığında devnet’te çalışan Anchor programı havuzdan cüzdanınıza en fazla 5 test USDC aktarır. Onay süresi normalde 24 saat, devnet demosunda 20 saniyedir.",
+        body: "Mobil uygulamada Mobile Wallet Adapter ve Sign In With Solana ile cüzdanınız üzerinden giriş yapabilirsiniz. CoinGecko verileriyle fiyatları lira ve dolar cinsinden karşılaştırabilirsiniz. CashDiff’in fiyat takip sistemi imzalı fiyat kayıtlarını Solana’ya gönderir. İlk düşüş onaylandığında devnet’te çalışan Anchor programı havuzdan cüzdanınıza en fazla 5 test USDC aktarır. İki kontrol arasında normalde en az 24 saat geçer. Devnet’te bu süre daha kısa olabilir.",
         program: "Program",
         explorer: "Solana Explorer’da görüntüleyin",
       },
@@ -286,7 +286,7 @@ export const copy = {
         {
           q: "CashDiff’i Seeker veya başka bir Android cihazda nasıl deneyebilirim?",
           a: "Kurulum dosyasını (APK) GitHub Releases sayfasından indirip telefonunuza kurabilirsiniz. Adımlar başlangıç rehberindedir. Uygulama henüz Google Play’de değil. Kaynak koddan kurmak isterseniz GitHub’daki mobil kurulum rehberini izleyebilirsiniz.",
-          link: { href: APK_URL, label: "APK’yı indirin" },
+          link: { href: APK_URL, label: "GitHub’dan APK’yı alın" },
         },
         {
           q: "Android uygulamasında demo mağazayı nasıl denerim?",
@@ -294,7 +294,7 @@ export const copy = {
         },
         {
           q: "CashDiff ücretli mi?",
-          a: "CashDiff alışveriş yapanlar için ücretsizdir. Planlanan modelde mağazaların CashDiff üzerinden yapılan satışlar için ödeyeceği komisyonlar havuza aktarılacak ve fiyat farkı ödemelerini karşılayacaktır. Şu anda komisyonlar devnet’te simüle edilmektedir.",
+          a: "Alışveriş yapanlar için ücretsizdir. Mağaza komisyonlarıyla finanse edilen bir ödeme havuzunu değerlendiriyoruz. Bugün yalnızca test ortamında komisyonları simüle ediyoruz.",
         },
         {
           q: "CashDiff gerçek para ile ödeme yapıyor mu?",
@@ -306,11 +306,11 @@ export const copy = {
         },
         {
           q: "Fiyat düştüğünde ödeme ne zaman yapılır?",
-          a: "Son 7 gün içinde yaptığınız alışverişleri ekleyebilirsiniz. Fiyatın korumayı etkinleştirdiğiniz andan itibaren 30 gün içinde düşmesi ve normalde en az 24 saat düşük kalması gerekir. Devnet demosunda onay süresi 20 saniyedir. Güncel süreyi havuz sayfasında görebilirsiniz. İkinci kontrol düşüşü doğruladığında CashDiff farkı cüzdanınıza test USDC olarak gönderir. Ödemelerinizi İadeler sekmesinde görebilirsiniz. Bildirimlere izin verdiyseniz telefonunuza da haber gelir.",
+          a: "Son 7 gün içinde yaptığınız alışverişleri ekleyebilirsiniz. İki düşük fiyatın da 30 günlük koruma süresi içinde görülmesi gerekir. Kontroller arasında normalde en az 24 saat geçer. Devnet’te güncel süreyi Havuz sayfasında görebilirsiniz. Ödeme için Android’de İadeler sekmesine bakın. Bildirimler yalnızca desteklenen sürümlerde, izin verirseniz çalışır.",
         },
         {
           q: "Ödeme tutarı nasıl hesaplanır?",
-          a: "İki kontrolde de fiyat, doğrulanmış alışveriş fiyatınızın altında olmalıdır. CashDiff iki fiyattan yüksek olanı alışveriş fiyatınızdan çıkarır. Böylece yalnızca iki kontrolde de görülen düşüş için ödeme alırsınız. CashDiff farkı ödeme anındaki havuz kuruyla test USDC’ye çevirir. Devnet’te alışveriş başına bir kez, en fazla 5 test USDC ödenir. 30 günlük süre içinde fiyat daha da düşerse ek ödeme yapılmaz.",
+          a: "Başlangıç fiyatı, koruma açılırken mağazanın ürün sayfasında gördüğümüz fiyattır. İki düşük fiyattan yüksek olanını bu tutardan çıkarırız. Farkı ödeme anındaki havuz kuruyla test USDC’ye çeviririz. Yalnızca ilk onaylanan düşüş için en fazla 5 test USDC ödenir.",
         },
         {
           q: "Mobil uygulamaya ve web paneline nasıl giriş yapabilirim?",
@@ -322,7 +322,7 @@ export const copy = {
         },
         {
           q: "Alışveriş fiyatı nasıl doğrulanır?",
-          a: "CashDiff girdiğiniz fiyatı mağazanın ürün sayfasındaki fiyatla karşılaştırır. Aradaki fark yaklaşık %2’yi aşarsa koruma başlatılmaz. Ödeme için fiyat düşüşünün belirlenen aralıkla iki kez doğrulanması gerekir.",
+          a: "Girdiğiniz fiyat ile mağazanın ürün sayfasındaki güncel fiyat arasındaki fark yaklaşık %2’yi aşarsa koruma başlamaz. Bu kontrol ürünün fiyatını doğrular. CashDiff, Vatan ve MediaMarkt siparişlerinizi mağazanın kayıtlarından doğrulamaz.",
         },
         {
           q: "Hangi bilgilerimi saklıyorsunuz?",
@@ -451,7 +451,7 @@ export const copy = {
         },
         {
           title: "Payout notifications",
-          short: "Allow notifications and your phone tells you when the difference is paid.",
+          short: "In builds that support notifications, you can opt in to payout alerts.",
         },
       ],
       coingeckoCredit: "Data provided by CoinGecko",
@@ -471,15 +471,15 @@ export const copy = {
       steps: [
         {
           title: "Share your purchase",
-          body: "On Seeker or another Android device, share the product with CashDiff from the Vatan or MediaMarkt app. In the demo store, tap “Protect it in the CashDiff app” on the order page. On desktop, use the Chrome extension’s “Protect” button in the demo store only. CashDiff verifies the store price and records the protection on Solana.",
+          body: "On Android, share a product from Vatan or MediaMarkt with CashDiff. In the demo store, tap “Protect it in the CashDiff app”. On desktop, the Chrome extension’s “Protect” button works in the demo store only.",
         },
         {
           title: "CashDiff tracks the price for 30 days",
-          body: "CashDiff checks the price again after the confirmation interval, normally 24 hours. If the price remains lower, the drop is confirmed. The first confirmed drop determines the payout.",
+          body: "The store’s listed price when protection starts sets the baseline. We check a lower price twice, normally at least 24 hours apart. Both checks must fall within the 30 days.",
         },
         {
           title: "Receive the difference in your wallet",
-          body: "CashDiff converts the difference to test USDC at the current exchange rate and sends it to your Solana wallet. The devnet limit is 5 test USDC per purchase. You can see payouts in the Refunds tab. Your phone also notifies you if you allow notifications.",
+          body: "We subtract the higher of the two lower prices from the starting price. The first confirmed drop pays up to 5 test USDC to your wallet. On Android, check the Refunds tab.",
         },
       ],
       chart: {
@@ -498,29 +498,29 @@ export const copy = {
           `The devnet demo uses a shorter interval of ${gap} for testing. The standard interval is 24 hours.`,
         normalGap: (gap: string) => `Current devnet pool confirmation interval: ${gap}.`,
         offlineGap:
-          "The devnet demo uses a 20-second interval. Check the pool page for the live setting.",
+          "The interval can be shorter on devnet. Check the pool page for the current setting.",
         poolLink: "See pool rules",
       },
     },
     tryIt: {
       title: "Get started with CashDiff",
-      lead: "Try the demo store first. If the price drops within 30 days of activation and stays lower, CashDiff pays up to 5 test USDC per purchase on Solana devnet.",
+      lead: "Install the Android app or the desktop Chrome extension, then try a free demo order. Payouts on Solana devnet are capped at 5 test USDC per purchase.",
       needsLabel: "What you need",
       result: "What you’ll see",
       demo: {
         name: "Demo store",
         needs: "CashDiff app or Chrome extension",
         status: "Available",
-        body: "Protect an order without making a payment. About a minute later, the demo store lowers that product’s price by itself, so you can see a payout arrive.",
+        body: "Place a free test order and follow its price. You won’t need a payment card.",
         steps: [
-          "In the app, tap “Buy from the demo store” or, on desktop, open the store using the link below.",
+          "In the app, tap “Buy from the demo store”. On desktop, open the demo store in Chrome.",
           "Select a product.",
           "Complete the demo checkout.",
           "On the order page, tap “Protect it in the CashDiff app” or click “Protect” on desktop.",
           "On mobile, confirm the details on the “Protect a purchase” screen.",
-          "The demo store lowers the price after about a minute. The two checks are normally 24 hours apart, or 20 seconds apart in the devnet demo. Then the difference is paid.",
+          "If automatic demo pricing is enabled, the price may drop about a minute after protection starts. The two checks are normally at least 24 hours apart. On devnet the minimum can be as short as 20 seconds.",
         ],
-        result: "Your Android wallet account and web email account are separate. For orders protected in the app, check the Purchases tab. If you used the extension, sign in to the web dashboard with the same email address.",
+        result: "If the price hasn’t changed, check that protection is active. On Android, look in Purchases for the order and Refunds for the payout. Web accounts are separate. If you used the extension, sign in to the dashboard with the same email address.",
         link: "Open the demo store",
       },
       app: {
@@ -561,32 +561,32 @@ export const copy = {
         name: "Seeker & Android",
         needs: "An Android phone and a Solana wallet app (Seeker Wallet, Phantom or Solflare)",
         status: "Available · APK",
-        body: "The app isn’t on Google Play yet. Download the install file (APK) from GitHub and install it on your Android phone.",
+        body: "The app isn’t on Google Play yet. The Android installer is on CashDiff’s GitHub releases page.",
         steps: [
-          "On your phone, open the download link below and download the .apk file (about 150 MB).",
-          "Open the file. If Android asks, allow your browser to install apps.",
+          "On your phone, open the CashDiff release on GitHub. Under “Assets”, download the .apk file (about 150 MB).",
+          "Open the downloaded file. If Android asks for permission to install apps from your browser, turn it off again after installation.",
           "If you use Phantom, turn on Testnet mode under “Settings > Developer Settings” in Phantom.",
           "Open CashDiff, tap “Buy from the demo store” in the Purchases tab and place a demo order. No real payment is taken.",
           "On the order page, tap “Protect it in the CashDiff app”, check the details and tap “Protect”.",
           "If the app asks, tap “Sign in with wallet”. Your wallet doesn’t need any SOL.",
-          "About a minute after you see “Protected”, the demo store lowers the price by itself. After two checks, the difference appears in the Refunds tab.",
+          "Look for “Protected” in Purchases. If two price checks confirm the drop, the test payout appears in Refunds.",
         ],
         result: "You can also share products from the Vatan and MediaMarkt apps. The price you enter must be within about 2% of the store price.",
-        link: "Download the APK",
+        link: "Get the APK on GitHub",
         sourceLink: "Build from source",
       },
     },
     numbers: {
       title: "Price and payout data",
-      dataTitle: "Store price analysis",
+      dataTitle: "Price protection simulation",
       facts: [
-        ["Purchases paid within 3 days", "6%"],
-        ["Purchases paid within 30 days", "43%"],
-        ["30-day payout cost (5 USDC cap)", "0.52% of the price"],
-        ["Share of the price drop the cap covers", "about 9%"],
+        ["Simulated purchases qualifying in 3 days", "6.2%"],
+        ["Simulated purchases qualifying in 30 days", "42.6%"],
+        ["30-day payout cost (5 USDC cap)", "0.52% of price"],
+        ["Share of total qualifying price drops covered", "8.6%"],
       ],
       dataNote:
-        "We applied CashDiff’s payout rules to simulated purchases, using prices for 86 products at Vatan and MediaMarkt from 14 November to 22 December. The 30-day results cover only purchases made 14–22 November, so they include Black Friday. The basket is hand-picked and mostly electronics. Without the cap, the cost would be about 3.3% of the price, above the 1–3% commission we assume.",
+        "Of 86 products tracked at Vatan and MediaMarkt from 14 November to 22 December 2026, 80 had 30 days of data. Across 1,842 simulated purchases, the average qualifying share per product was 42.6% (95% confidence interval 34.0–53.5%). Including purchases with no payout, the average cost without a cap would have been 3.27% of the price. The sample was mostly electronics and included Black Friday. We used no real orders.",
       liveTitle: "Current pool data",
       live: {
         reserves: "Reserves",
@@ -613,12 +613,12 @@ export const copy = {
       title: "About CashDiff",
       model: {
         title: "Business model",
-        body: "CashDiff is free for shoppers. Under the proposed model, stores would pay a commission on sales through CashDiff links. These commissions would fund the pool that covers price differences. With the 5 test USDC cap, our 30-day price analysis puts the average payout cost at about 0.5% of the purchase price. CashDiff currently simulates commissions on devnet.",
+        body: "CashDiff is free for shoppers. We’re exploring a pool funded by store commissions on purchases through CashDiff links. Today we only simulate commissions and payouts in a test environment. In our 30-day simulation, the average payout cost per purchase was 0.52% of the price with a 5 test USDC cap and 3.27% without a cap.",
         pilot: "Contact us to discuss a pilot for your store.",
       },
       solana: {
         title: "Solana and Seeker",
-        body: "The mobile app uses Mobile Wallet Adapter and Sign In With Solana for wallet sign-in. CoinGecko data lets shoppers compare prices in lira and dollars. CashDiff records signed price observations on Solana. Once the first price drop is confirmed, the Anchor program transfers up to 5 test USDC from the pool to the shopper’s wallet. Confirmation normally takes 24 hours, or 20 seconds in the devnet demo.",
+        body: "The mobile app uses Mobile Wallet Adapter and Sign In With Solana for wallet sign-in. CoinGecko data lets shoppers compare prices in lira and dollars. CashDiff records signed price observations on Solana. Once the first price drop is confirmed, the Anchor program transfers up to 5 test USDC from the pool to the shopper’s wallet. The checks are normally at least 24 hours apart. The devnet interval can be shorter.",
         program: "Program",
         explorer: "View in Solana Explorer",
       },
@@ -629,7 +629,7 @@ export const copy = {
         {
           q: "How can I try CashDiff on Seeker or another Android device?",
           a: "Download the install file (APK) from our GitHub Releases page and install it on your phone. The setup guide lists the steps. The app isn’t on Google Play yet. To build it from source, follow the mobile README on GitHub.",
-          link: { href: APK_URL, label: "Download the APK" },
+          link: { href: APK_URL, label: "Get the APK on GitHub" },
         },
         {
           q: "How do I try the demo store in the Android app?",
@@ -637,7 +637,7 @@ export const copy = {
         },
         {
           q: "Is there a fee for using CashDiff?",
-          a: "CashDiff is free for shoppers. Under the proposed model, stores would pay commissions on sales through CashDiff. These commissions would fund the payout pool. CashDiff currently simulates commissions on devnet.",
+          a: "CashDiff is free for shoppers. We’re exploring a payout pool funded by store commissions. Today, commissions are simulated in a test environment.",
         },
         {
           q: "Does CashDiff pay real money?",
@@ -649,11 +649,11 @@ export const copy = {
         },
         {
           q: "When will I receive a payout after a price drop?",
-          a: "You can add purchases made in the last 7 days. The price must drop within 30 days of activating protection and normally remain lower for at least 24 hours. The devnet demo uses a 20-second interval. The pool page shows the current setting. Once the second check confirms the drop, CashDiff sends test USDC to your wallet. You can see payouts in the Refunds tab. Your phone also notifies you if you allow notifications.",
+          a: "Add your purchase within 7 days of buying it. Both lower prices must be observed within the 30 days after activation, normally at least 24 hours apart. See the Pool page for the current devnet interval. On Android, check Refunds for the payout. Notifications require a supported build and your permission.",
         },
         {
           q: "How is the payout calculated?",
-          a: "Both price checks must be below your verified purchase price. CashDiff subtracts the higher of the two prices from your verified purchase price, so you receive only the drop that held across both checks. It converts the difference to test USDC at the pool’s rate at payment. Each purchase qualifies for one payout of up to 5 test USDC on devnet. Further price drops during the 30 days do not increase the payout.",
+          a: "We start with the price on the store’s product page when protection opens. We subtract the higher of the two lower prices, then convert the difference to test USDC at the pool’s rate at payment. Only the first confirmed drop pays, up to 5 test USDC per purchase.",
         },
         {
           q: "How do I sign in to the mobile app or web dashboard?",
@@ -665,7 +665,7 @@ export const copy = {
         },
         {
           q: "How does CashDiff verify the purchase price?",
-          a: "CashDiff compares the price you enter with the price on the store’s product page. If the difference exceeds about 2%, the purchase is ineligible for protection. A payout also requires two checks confirming the price drop at the specified interval.",
+          a: "We compare the price you entered with the current price on the product page. If they differ by more than about 2%, protection won’t start. This checks the listed price. CashDiff does not verify your order against Vatan’s or MediaMarkt’s sales records.",
         },
         {
           q: "What information does CashDiff store?",
