@@ -17,7 +17,7 @@ type Lang = "tr" | "en";
 export const DAYS = 30;
 /** The range input counts half days. */
 export const STEPS = DAYS * 2;
-/** Where the chart stops after playing once: day 18, a few days after the payout. */
+/** The still chart opens at day 18, a few days after the payout. */
 export const REST_STEP = 36;
 
 /** The brief overnight drop, the first lasting drop, and the second check that confirms it. */
