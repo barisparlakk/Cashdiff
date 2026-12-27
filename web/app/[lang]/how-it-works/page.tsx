@@ -1,8 +1,8 @@
-import Link from "next/link";
+import Link from "@/app/SiteLink";
 import { formatTry, formatUsdc } from "@/lib/money";
 import DropRuleChart from "../../DropRuleChart";
 import { REPO_URL, TESTER_COUNT } from "../../home-config";
-import { confirmationGap, poolStats } from "../../pool-stats";
+import { confirmationGap, formatReadAt, poolStats } from "../../pool-stats";
 import { getLang, type LangParams } from "../../i18n";
 import { copy } from "../../i18n-copy";
 import PhonePanel from "../../pages/PhonePanel";
@@ -116,7 +116,12 @@ export default async function HowItWorks(props: LangParams) {
         <div className="wrap">
           <h2 id="live-title">{t.numbers.liveTitle}</h2>
           <Figures rows={stats ? live : [...t.numbers.offlineRules]} />
-          <p className="small hw-note">{stats ? t.numbers.liveNote : t.numbers.offlineBody}</p>
+          <p className="small hw-note">
+            {stats ? <>
+              {t.numbers.liveNote} {t.numbers.readAt}{" "}
+              <time dateTime={stats.readAt}>{formatReadAt(stats.readAt, lang)}</time>
+            </> : t.numbers.offlineBody}
+          </p>
           <Link className="link" href="/pool">{t.numbers.poolLink}</Link>
         </div>
       </section>

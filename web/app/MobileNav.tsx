@@ -19,10 +19,17 @@ export default function MobileNav({ menu, children }: { menu: string; children: 
         details.open = false;
       }
     }
+    function onFocus(event: FocusEvent) {
+      if (details.open && event.target instanceof Node && !details.contains(event.target)) {
+        details.open = false;
+      }
+    }
+    document.addEventListener("focusin", onFocus);
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("click", onClick, true);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", onFocus);
       document.removeEventListener("click", onClick, true);
     };
   }, []);
@@ -35,7 +42,10 @@ export default function MobileNav({ menu, children }: { menu: string; children: 
         if (e.target instanceof Element && e.target.closest("a")) e.currentTarget.open = false;
       }}
     >
-      <summary ref={button}>{menu}</summary>
+      <summary ref={button}>
+        {menu}
+        <span className="menu-lines" aria-hidden="true" />
+      </summary>
       {children}
     </details>
   );

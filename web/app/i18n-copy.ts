@@ -8,6 +8,13 @@ import { APK_URL } from "./home-config.ts";
 export type Lang = "tr" | "en";
 export const LANG_COOKIE = "lang";
 
+/** A visitor following an /en or /tr link keeps that language even if their cookie differs. */
+export function siteHref(pathname: string, href: string) {
+  const prefix = pathname.match(/^\/(?:tr|en)(?=\/|$)/)?.[0];
+  if (!prefix || !href.startsWith("/") || /^\/(?:\/|(?:tr|en)(?=\/|[?#]|$))/.test(href)) return href;
+  return prefix + href.replace(/^\/(?=[?#]|$)/, "");
+}
+
 /**
  * Saves the visitor's language and reloads the page in it (browser only). Pages are static per
  * language and next.config.ts picks /tr or /en from this cookie. A full reload, not
@@ -68,11 +75,12 @@ export const copy = {
     },
     hero: {
       title: "Fiyat düşerse, farkı cebine.",
-      lead: "CashDiff, korumayı etkinleştirdiğiniz andan itibaren ürünün fiyatını 30 gün izler. Fiyat düşer ve düşük kalırsa farkı Solana cüzdanınıza test USDC olarak gönderir. Başvuru yapmanız gerekmez.",
-      androidCta: "Seeker ve Android",
-      tryDemo: "Demo mağazayı deneyin",
+      lead: "Alışverişinizi ekleyin. Fiyatı 30 gün izleyelim. İlk onaylanan düşüşte farkı otomatik olarak test USDC ile alın.",
+      androidCta: "Android’e kurun",
+      tryDemo: "Demo mağaza",
+      setup: "Kurulum rehberi",
       openApp: "Web panelini açın",
-      devnet: "Solana devnet’te ödeme sınırı alışveriş başına 5 test USDC’dir.",
+      devnet: "Gerçek para kullanılmaz. Üst sınır 5 test USDC.",
       receipt: {
         paid: "Ödediğiniz tutar",
         qualifying: "Onaylanan fiyat",
@@ -258,6 +266,7 @@ export const copy = {
       capValue: "5 test USDC",
       ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
       liveNote: "Veriler Solana devnet’ten alınır.",
+      readAt: "Son okuma",
       offlineBody: "Devnet verilerine şu anda ulaşılamıyor. Güncel rezervi ve kuru havuz sayfasında inceleyebilirsiniz.",
       offlineRules: [
         ["İzleme süresi", "30 gün"],
@@ -409,11 +418,12 @@ export const copy = {
     },
     hero: {
       title: "Price dropped? Get the diff.",
-      lead: "CashDiff tracks the price for 30 days from the moment you activate protection. If the price drops and stays lower, CashDiff sends the difference to your Solana wallet in test USDC. No claim is required.",
-      androidCta: "Seeker & Android",
-      tryDemo: "Try the demo store",
+      lead: "Add a purchase. We’ll track its price for 30 days and automatically pay the first confirmed drop in test USDC.",
+      androidCta: "Get the app",
+      tryDemo: "Demo store",
+      setup: "Setup guide",
       openApp: "Open the web dashboard",
-      devnet: "Payouts on Solana devnet are limited to 5 test USDC per purchase.",
+      devnet: "No real money. Up to 5 test USDC per purchase.",
       receipt: {
         paid: "Purchase price",
         qualifying: "Confirmed lower price",
@@ -600,6 +610,7 @@ export const copy = {
       capValue: "5 test USDC",
       ratePerUsdc: (tl: string) => `${tl} = 1 USDC`,
       liveNote: "Read from Solana devnet.",
+      readAt: "Last checked",
       offlineBody:
         "Live devnet data is temporarily unavailable. Check the pool page for current reserves and rates.",
       offlineRules: [

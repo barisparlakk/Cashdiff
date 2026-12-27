@@ -2,25 +2,42 @@
 
 const tr = {
   heroAlt: "Güneş alan bir rafta lacivert kulaklık ve CashDiff açık bir telefon",
+  stepSummary: [
+    "Vatan veya MediaMarkt uygulamasından ürünü CashDiff ile paylaşın. Demo mağazada sipariş ekranından da ekleyebilirsiniz.",
+    "Başlangıçta mağazadaki fiyatı kaydederiz. Fiyat düşerse 30 gün içinde iki ayrı kontrolle doğrularız.",
+    "İlk doğrulanan düşüşte en fazla 5 test USDC alırsınız. Android’de ödemeyi İadeler sekmesinden takip edin.",
+  ],
   day: {
-    title: "Bir alışverişi 30 gün boyunca izleyin",
-    lead: "Grafik üzerinde sürükleyin. Bu bir örnektir, ödeme kuralları gerçektir.",
+    title: "30 günlük fiyat takibi",
+    lead: "Örneği incelemek için grafiği sürükleyin veya bir gün seçin.",
     leadScroll:
-      "Sayfayı kaydırdıkça günler ilerler; grafiği de sürükleyebilirsiniz. Bu bir örnektir, ödeme kuralları gerçektir.",
+      "Örnekteki fiyatı izlemek için kaydırın veya bir gün seçin.",
     day: (n: number) => `${n}. gün`,
     range: "Koruma günü",
-    paid: "Ödediğiniz tutar",
+    paid: "Başlangıç fiyatı",
     start: "Koruma başlangıcı",
     end: "30. gün",
     rate: (rate: string) => `Örnek kur: ${rate} = 1 USDC.`,
+    diffLabel: "Fiyat farkı",
+    payoutLabel: "Ödeme",
+    milestonesLabel: "Örnek günler",
+    milestones: {
+      brief: "Geçici",
+      found: "Düşüş",
+      paid: "Ödendi",
+      done: "Bitiş",
+    },
     states: {
       watching: { name: "Korunuyor", text: "Fiyat değişmedi. CashDiff kontrol etmeye devam ediyor." },
-      brief: { name: "Kısa düşüş ödenmez", text: "Fiyat gece düştü, sabah eski düzeyine döndü. Bu düşüş sayılmaz." },
-      found: { name: "Düşük fiyat görüldü", text: "Yeni fiyat {low}. CashDiff 24 saat sonra yeniden kontrol eder." },
-      paid: { name: "Ödendi", text: "İkinci kontrolde fiyat hâlâ düşüktü. Fark cüzdana gönderildi: {diff}." },
+      brief: { name: "Kısa düşüş ödenmez", text: "Fiyat gece düştü, sabah eski düzeyine döndü." },
+      found: { name: "Düşük fiyat görüldü", text: "Yeni fiyat {low}. İkinci kontrol 24 saat sonra." },
+      paid: {
+        name: "Ödendi",
+        text: "Fiyat hâlâ düşük. Fark test USDC olarak cüzdana yattı.",
+      },
       done: {
         name: "Ödeme tamamlandı",
-        text: "Fiyat yeniden düştü. Her alışveriş için bir kez ödeme yapılır; tutarı ilk onaylanan düşüş belirler.",
+        text: "Fiyat tekrar düştü. İlk ödeme değişmez, ikinci ödeme yapılmaz.",
       },
     },
   },
@@ -75,24 +92,42 @@ export type HomeCopy = typeof tr;
 
 const en: HomeCopy = {
   heroAlt: "Navy headphones on a sunlit shelf next to a phone running CashDiff",
+  stepSummary: [
+    "Share a product from the Vatan or MediaMarkt app with CashDiff. In the demo store, you can start from the order screen.",
+    "We record the store’s price when protection starts. A lower price must be seen twice within those 30 days.",
+    "The first confirmed drop pays up to 5 test USDC. On Android, check Refunds for the payment.",
+  ],
   day: {
-    title: "Follow one purchase for 30 days",
-    lead: "Drag along the chart. This is an example, using the real payout rules.",
-    leadScroll: "Scroll to move through the days, or drag along the chart. This is an example; the payout rules are real.",
+    title: "30 days of price tracking",
+    lead: "Drag the chart or choose a day to explore the example.",
+    leadScroll:
+      "Scroll or choose a day to see when a drop qualifies in this example.",
     day: (n: number) => `Day ${n}`,
     range: "Day of protection",
-    paid: "Purchase price",
+    paid: "Starting price",
     start: "Protection starts",
     end: "Day 30",
     rate: (rate: string) => `Example rate: ${rate} = $1.`,
+    diffLabel: "Price difference",
+    payoutLabel: "Payout",
+    milestonesLabel: "Key days",
+    milestones: {
+      brief: "Brief",
+      found: "Drop",
+      paid: "Paid",
+      done: "End",
+    },
     states: {
       watching: { name: "Protected", text: "The price is unchanged. CashDiff keeps checking." },
-      brief: { name: "Brief drop, no payout", text: "The price fell overnight and was back by morning, so it doesn’t count." },
-      found: { name: "Lower price found", text: "It has dropped to {low}. CashDiff checks again after 24 hours." },
-      paid: { name: "Paid", text: "The price was still lower at the second check, so {diff} went to the wallet." },
+      brief: { name: "Brief drop, no payout", text: "The price fell overnight and bounced back by morning." },
+      found: { name: "Lower price found", text: "Now {low}. CashDiff checks again in 24 hours." },
+      paid: {
+        name: "Paid",
+        text: "The price stayed low. The wallet received test USDC.",
+      },
       done: {
         name: "Already paid",
-        text: "The price fell again. Each purchase gets one payout, set by the first confirmed drop.",
+        text: "The price fell again. The first payout stands. There’s no second payment.",
       },
     },
   },

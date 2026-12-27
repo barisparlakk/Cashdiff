@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/SiteLink";
 import { explorerUrl, PROGRAM_ID } from "@/lib/solana";
 import { getLang, type LangParams } from "../../i18n";
 import { copy } from "../../i18n-copy";

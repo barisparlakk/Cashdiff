@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/SiteLink";
 import { demoStoreUrl } from "../app/copy";
 import { APK_URL, EXTENSION_URL, MOBILE_README_URL } from "../../home-config";
 import { getLang, type LangParams } from "../../i18n";

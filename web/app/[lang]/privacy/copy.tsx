@@ -1,7 +1,7 @@
 // /privacy text (KVKK aydınlatma metni and privacy notice) in Turkish and English.
 // Every line must match what the code does; check web/, extension/, mobile/, supabase/, agent/
 // and program/ before changing it, and change both languages together.
-import Link from "next/link";
+import Link from "@/app/SiteLink";
 import type { Lang } from "../../i18n-copy";
 import { CONTACT_EMAIL, UPDATED } from "../../legal/contact";
 import type { LegalCopy } from "../../legal/LegalPage";

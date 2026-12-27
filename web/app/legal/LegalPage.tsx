@@ -1,7 +1,7 @@
 // Shared layout for /terms and /privacy: the site header, a title, the date, the contents and
 // plain sections. The text lives in each page's copy.ts, in Turkish and English (Turkish is the
 // default).
-import Link from "next/link";
+import Link from "@/app/SiteLink";
 import type { ReactNode } from "react";
 import type { Lang } from "../i18n-copy";
 import LegalToc from "../pages/LegalToc";

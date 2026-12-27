@@ -1,7 +1,7 @@
 // The example purchase behind the 30-day chart. Time moves in half days; the prices are the
 // site's example amounts, and the states follow the payout rules.
 
-import { formatTry } from "../../lib/money.ts";
+import { formatTry, formatUsdc } from "../../lib/money.ts";
 import { clamp01 } from "../../lib/motion.ts";
 import {
   EXAMPLE,
@@ -17,10 +17,11 @@ type Lang = "tr" | "en";
 export const DAYS = 30;
 /** The range input counts half days. */
 export const STEPS = DAYS * 2;
-/** Where the chart stops after playing once: day 18, a few days after the payout. */
+/** The still chart opens at day 18, a few days after the payout. */
 export const REST_STEP = 36;
 
-/** The day the first lasting drop is seen, and the day of the second check that confirms it. */
+/** The brief overnight drop, the first lasting drop, and the second check that confirms it. */
+export const BRIEF_DAY = 6;
 export const FOUND_DAY = 14;
 export const PAID_DAY = 15;
 
@@ -67,6 +68,22 @@ export const scrollAtStep = (step: number, start: number, pin: number) =>
 
 export type DayState = "watching" | "brief" | "found" | "paid" | "done";
 
+export type MilestoneKey = "brief" | "found" | "paid" | "done";
+
+export type Milestone = {
+  key: MilestoneKey;
+  day: number;
+  step: number;
+};
+
+/** Interactive jump points along the 30-day timeline. */
+export const MILESTONES: readonly Milestone[] = [
+  { key: "brief", day: BRIEF_DAY, step: stepAt(BRIEF_DAY) },
+  { key: "found", day: FOUND_DAY, step: stepAt(FOUND_DAY) },
+  { key: "paid", day: PAID_DAY, step: stepAt(PAID_DAY) },
+  { key: "done", day: DAYS, step: stepAt(DAYS) },
+];
+
 export type Price = "paid" | "brief" | "low" | "later";
 
 /** Heights on the chart, in kuruş. */
@@ -78,19 +95,23 @@ export const PRICE_KURUS: Record<Price, number> = {
 };
 
 export function priceOn(day: number): Price {
-  if (day >= 6 && day < 6.5) return "brief";
+  if (day >= BRIEF_DAY && day < BRIEF_DAY + 0.5) return "brief";
   if (day < FOUND_DAY) return "paid";
   return day < 22 ? "low" : "later";
 }
 
 export function stateOn(day: number): DayState {
-  if (day >= 6 && day < 7) return "brief";
+  if (day >= BRIEF_DAY && day < BRIEF_DAY + 1) return "brief";
   if (day < FOUND_DAY) return "watching";
   if (day < PAID_DAY) return "found";
   return day < 22 ? "paid" : "done";
 }
 
-/** The amounts as the chart prints them: lira in Turkish, dollars in English. */
+/** micro-USDC → "2,96 test USDC" (tr) or "2.96 test USDC" (en) */
+export const formatTestUsdc = (micro: number, lang: Lang) =>
+  formatUsdc(micro, lang).replace(/ USDC$/, " test USDC");
+
+/** The amounts as the chart prints them: lira in Turkish, dollars in English, payout in test USDC. */
 export function chartAmounts(lang: Lang) {
   const receipt = exampleReceipt(lang);
   const other = (kurus: number) =>
@@ -103,6 +124,8 @@ export function chartAmounts(lang: Lang) {
       later: other(EXAMPLE_LATER_DROP),
     } satisfies Record<Price, string>,
     diff: receipt.diff,
+    payout: formatTestUsdc(receipt.payout, lang),
+    payoutMicro: receipt.payout,
   };
 }
 

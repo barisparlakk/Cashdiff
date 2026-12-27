@@ -10,13 +10,14 @@ import sun6 from "../photos/sun6.webp";
 import sun7 from "../photos/sun7.webp";
 import type { Lang } from "../i18n-copy";
 import { progress } from "../../lib/motion";
-import { MOTION, useScroll } from "../motion/useScroll";
+import { useScroll } from "../motion/useScroll";
 import {
   chartAmounts,
   chartRate,
   dayAtProgress,
   DAYS,
   FOUND_DAY,
+  MILESTONES,
   PAID_DAY,
   PRICE_KURUS,
   priceOn,
@@ -31,22 +32,19 @@ import "./day.css";
 
 // The light moves from morning to evening as the 30 days pass.
 const SUNS = [sun1, sun2, sun3, sun4, sun5, sun6, sun7];
-const PLAY_MS = 5200;
 
 export default function DayChart({ lang }: { lang: Lang }) {
   const t = homeCopy[lang].day;
   const amounts = chartAmounts(lang);
-  const [day, setDay] = useState(0);
+  // Short screens and reduced motion start on a still example. Only the
+  // visitor's scroll or controls advance the timeline.
+  const [day, setDay] = useState(REST_STEP / 2);
+  const [announcement, setAnnouncement] = useState("");
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const chart = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLInputElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const runway = useRef<HTMLDivElement>(null);
-  const touched = useRef(false);
-  const touch = () => {
-    touched.current = true;
-  };
 
   useEffect(() => {
     const el = chart.current!;
@@ -68,39 +66,18 @@ export default function DayChart({ lang }: { lang: Lang }) {
     setDay(Math.round(dayAtProgress(progress(-start, 0, length)) * 100) / 100);
   });
 
-  // Without scroll motion: plays once when the chart comes into view, until the visitor takes over.
-  useEffect(() => {
-    if (window.matchMedia(MOTION).matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      if (!touched.current) setDay(REST_STEP / 2);
-      return;
-    }
-    let frame = 0;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        observer.disconnect();
-        const t0 = performance.now();
-        const run = (now: number) => {
-          if (touched.current) return;
-          const k = Math.max(0, Math.min(1, (now - t0) / PLAY_MS));
-          setDay(Math.round(REST_STEP * (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2)) / 2);
-          if (k < 1) frame = requestAnimationFrame(run);
-        };
-        frame = requestAnimationFrame(run);
-      },
-      { threshold: 0.9 },
-    );
-    observer.observe(input.current!);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [motion]);
+  function describe(d: number) {
+    const state = t.states[stateOn(d)];
+    const summary = `${t.day(Math.floor(d))}, ${amounts.price[priceOn(d)]}, ${state.name}`;
+    return d >= PAID_DAY
+      ? `${summary}, ${t.diffLabel} ${amounts.diff}, ${t.payoutLabel} ${amounts.payout}`
+      : summary;
+  }
 
   // With scroll motion the slider moves the page, so that the two always agree.
-  const choose = (step: number) => {
-    touch();
+  const choose = (step: number, milestone = false) => {
+    // The slider has its own value text. Never announce passive scroll frames.
+    setAnnouncement(milestone ? describe(step / 2) : "");
     setDay(step / 2);
     if (!motion) return;
     const { start, length } = pin();
@@ -108,7 +85,9 @@ export default function DayChart({ lang }: { lang: Lang }) {
   };
 
   const step = stepAt(day);
-  const state = t.states[stateOn(day)];
+  const stateKey = stateOn(day);
+  const state = t.states[stateKey];
+  const isPaid = day >= PAID_DAY;
   const price = priceOn(day);
   const label = t.day(Math.floor(day));
   const light = (day / DAYS) * (SUNS.length - 1);
@@ -128,6 +107,19 @@ export default function DayChart({ lang }: { lang: Lang }) {
             <p className="hm-read-text">
               {state.text.replace("{low}", amounts.price.low).replace("{diff}", amounts.diff)}
             </p>
+            <dl
+              className={isPaid ? "hm-read-pay hm-read-pay-on" : "hm-read-pay"}
+              aria-hidden={isPaid ? undefined : true}
+            >
+              <div>
+                <dt>{t.diffLabel}</dt>
+                <dd>{amounts.diff}</dd>
+              </div>
+              <div className="hm-read-payout">
+                <dt>{t.payoutLabel}</dt>
+                <dd className="pay">{amounts.payout}</dd>
+              </div>
+            </dl>
           </div>
           <div className="hm-sun" aria-hidden="true">
             {SUNS.map((sun, i) => (
@@ -156,7 +148,6 @@ export default function DayChart({ lang }: { lang: Lang }) {
               />
             )}
             <input
-              ref={input}
               type="range"
               min={0}
               max={STEPS}
@@ -165,13 +156,38 @@ export default function DayChart({ lang }: { lang: Lang }) {
               // The handle only stops on half days; the shift keeps it under the day line between them.
               style={size && motion ? { translate: `${((day - step / 2) / DAYS) * size.w}px` } : undefined}
               aria-label={t.range}
-              aria-valuetext={`${label}, ${amounts.price[price]}, ${state.name}`}
-              onPointerDown={touch}
-              onKeyDown={touch}
+              aria-valuetext={describe(day)}
               onChange={(e) => choose(Number(e.target.value))}
             />
           </div>
-          <p className="small hm-rate">{t.rate(chartRate(lang))}</p>
+          <div className="hm-day-bar">
+            <div className="hm-stops" role="group" aria-label={t.milestonesLabel}>
+              {MILESTONES.map((m) => {
+                const active = step === m.step;
+                const cls = [
+                  "hm-stop",
+                  active && "hm-stop-on",
+                  m.key === "paid" && "hm-stop-pay",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    className={cls}
+                    aria-pressed={active}
+                    onClick={() => choose(m.step, true)}
+                  >
+                    <span className="hm-stop-day">{t.day(m.day)}</span>{" "}
+                    <span className="hm-stop-name">{t.milestones[m.key]}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <span className="sr-only" role="status" aria-atomic="true">{announcement}</span>
+            <p className="small hm-rate">{t.rate(chartRate(lang))}</p>
+          </div>
         </div>
       </div>
       <div className="hm-day-run" ref={runway} aria-hidden="true" />
@@ -198,7 +214,7 @@ function Plot({ day, w, h, paidLabel, priceLabel, diff, start, end }: PlotProps)
   const x = (d: number) => (d / DAYS) * w;
   const { paid, low, later } = PRICE_KURUS;
   const y = (kurus: number) => top + ((paid - kurus) / (paid - later)) * (bottom - top);
-  const narrow = w < 600;
+  const narrow = w < 600 || h < 195;
 
   let line = `M0 ${y(paid)}`;
   let last = paid;
@@ -228,7 +244,7 @@ function Plot({ day, w, h, paidLabel, priceLabel, diff, start, end }: PlotProps)
       <text x="0" y="18">{paidLabel}</text>
       {confirmed && band > (narrow ? 84 : 150) && (
         <text
-          className="hm-diff"
+          className={narrow ? "hm-diff hm-diff-small" : "hm-diff"}
           x={x(FOUND_DAY) + 16}
           y={(y(paid) + y(low)) / 2 + (narrow ? 6 : 12)}
         >
@@ -243,6 +259,22 @@ function Plot({ day, w, h, paidLabel, priceLabel, diff, start, end }: PlotProps)
         </text>
       )}
       <path d={`M0 ${h - 38}H${w}`} stroke="#d6dbe1" />
+      {MILESTONES.map((m) => {
+        const mx = x(m.day);
+        const isPaidTick = m.key === "paid" && confirmed;
+        const reached = day >= m.day;
+        return (
+          <line
+            key={m.key}
+            x1={mx}
+            x2={mx}
+            y1={h - 43}
+            y2={h - 33}
+            stroke={isPaidTick ? "#e0a400" : reached ? "#0f1b2d" : "#b8c1cc"}
+            strokeWidth={isPaidTick ? 2.5 : reached ? 1.5 : 1}
+          />
+        );
+      })}
       <text className="hm-end" x="0" y={h - 2}>{start}</text>
       <text className="hm-end" x={w} y={h - 2} textAnchor="end">{end}</text>
     </svg>
