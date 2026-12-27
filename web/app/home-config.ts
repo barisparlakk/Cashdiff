@@ -11,6 +11,7 @@ export const SITE_ROUTES = {
   how: "/how-it-works",
   faq: "/faq",
   about: "/about",
+  stores: "/stores",
 } as const;
 
 export const REPO_URL = "https://github.com/barisparlakk/Cashdiff";

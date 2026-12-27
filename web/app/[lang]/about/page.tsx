@@ -49,7 +49,7 @@ export default async function About(props: LangParams) {
           <div className="ab-copy">
             <p className="big">{model}</p>
             <p className="body">{modelMore}</p>
-            <Link className="link" href="/faq#feedback">{t.judges.model.pilot}</Link>
+            <Link className="link" href="/stores">{t.judges.model.pilot}</Link>
           </div>
         </div>
       </section>

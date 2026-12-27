@@ -86,7 +86,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
             <h3>Bekleme listesi ve geri bildirim</h3>
             <ul>
               <li>Bekleme listesine katılırsanız e-posta adresiniz.</li>
-              <li>Geri bildirim formunda: mesajınız, türü, dil ve cevap isterseniz e-posta adresiniz.</li>
+              <li>Geri bildirim ve mağaza pilotu formlarında mesajınızı, konuyu, dili ve yanıt isterseniz e-posta adresinizi kaydederiz. Müşteri bilgisi veya sipariş numarası paylaşmayın.</li>
             </ul>
 
             <h3>Sesli asistan (Ask CashDiff)</h3>
@@ -358,7 +358,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
             <h3>Waitlist and feedback</h3>
             <ul>
               <li>If you join the waitlist, your email address.</li>
-              <li>In the feedback form: your message, its type, the language and, if you want a reply, your email address.</li>
+              <li>For feedback and store pilot inquiries, we record your message, topic, language and, if you want a reply, email address. Please leave out customer details and order numbers.</li>
             </ul>
 
             <h3>Voice assistant (Ask CashDiff)</h3>

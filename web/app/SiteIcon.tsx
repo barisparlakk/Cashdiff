@@ -11,6 +11,7 @@ const paths = {
   globe: "M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM2 10h16M10 2c4.4 4 4.4 12 0 16C5.6 14 5.6 6 10 2Z",
   up: "M10 16.5v-13m-5 5 5-5 5 5",
   retry: "M3.5 9a6.6 6.6 0 1 1 1.6 5.3M3.5 4.3V9h4.7",
+  store: "M3.5 10v7h13v-7M2 8l2-5h12l2 5a2.66 2.66 0 0 1-5.33 0 2.67 2.67 0 0 1-5.34 0A2.66 2.66 0 0 1 2 8ZM8 17v-4.5h4V17",
 };
 
 export default function SiteIcon({ name, size = 20, className }: {

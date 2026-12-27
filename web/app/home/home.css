@@ -213,14 +213,55 @@
 }
 
 .hm-pilot {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 28px;
   align-items: center;
-  column-gap: 8px;
-  margin-top: 28px;
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
+  margin-top: clamp(36px, 5vw, 76px);
+  padding: clamp(24px, 3vw, 40px);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  transition: background-color 180ms;
+}
+
+.hm-pilot:hover {
+  background: #f4f6f8;
+}
+
+.hm-for,
+.hm-invite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 550;
+  font-size: 16px;
+}
+
+.hm-for {
   color: var(--ink2);
+}
+
+.hm-question {
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.hm-invite svg {
+  transition: transform 180ms;
+}
+
+.hm-pilot:hover .hm-invite svg {
+  transform: translateX(4px);
+}
+
+@media (max-width: 930px) {
+  .hm-pilot {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
 }
 
 /* ---- the pool ---- */
