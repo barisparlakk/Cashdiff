@@ -91,6 +91,13 @@
   outline-offset: 3px;
 }
 
+/* Windows contrast themes drop the background, so the chosen option needs a border. */
+@media (forced-colors: active) {
+  .fq-kinds input:checked + span {
+    border: 2px solid Highlight;
+  }
+}
+
 .fq-field {
   margin-top: 28px;
 }

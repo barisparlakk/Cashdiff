@@ -22,7 +22,7 @@ export default function LangSwitch({
       type="button"
       className="lng"
       lang={other}
-      aria-label={other === "tr" ? "Türkçe" : "English"}
+      aria-label={other === "tr" ? "TR, Türkçe" : "EN, English"}
       title={label}
       onClick={() => {
         onSwitch(other);

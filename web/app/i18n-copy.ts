@@ -151,7 +151,7 @@ export const copy = {
       ],
       chart: {
         label: "30 günlük fiyat grafiğinde birkaç saatlik düşüş için ödeme yapılmaz. 24 saat süren ilk düşüş için ödeme yapılır.",
-        paid: "Ödediğiniz fiyat",
+        paid: "Başlangıç fiyatı",
         shortDip: "Kısa düşüş ödenmez",
         held: "24 saat",
         payout: "Ödenir",
@@ -250,7 +250,7 @@ export const copy = {
         ["3 günde koşulları sağlayan örnek alışverişler", "%6,2"],
         ["30 günde koşulları sağlayan örnek alışverişler", "%42,6"],
         ["30 günlük maliyet (5 USDC üst sınırıyla)", "fiyatın %0,52’si"],
-        ["Onaylanan düşüşlerin karşılanan payı", "%8,6"],
+        ["Onaylanan toplam düşüş tutarının karşılanan payı (5 USDC üst sınırıyla)", "%8,6"],
       ],
       dataNote:
         "Vatan ve MediaMarkt’ta 14 Kasım–22 Aralık 2026 arasında izlediğimiz 86 üründen 80’i için 30 günlük veri vardı. 1.842 örnek alışverişte ürün bazında ortalama uygunluk %42,6 idi (%95 güven aralığı %34,0–53,5). Ödeme almayanlar da hesaba katıldığında üst sınır olmadan ortalama maliyet fiyatın %3,27’sine çıkardı. Örneklem ağırlıklı olarak elektronikten oluşuyor ve Black Friday’i kapsıyor. Gerçek sipariş verisi kullanmadık.",
@@ -502,7 +502,7 @@ export const copy = {
       ],
       chart: {
         label: "Over 30 days, a brief price drop earns no payout. The first drop that lasts 24 hours qualifies.",
-        paid: "Purchase price",
+        paid: "Starting price",
         shortDip: "Brief drop, no payout",
         held: "24 hours",
         payout: "Paid",
@@ -601,7 +601,7 @@ export const copy = {
         ["Simulated purchases qualifying in 3 days", "6.2%"],
         ["Simulated purchases qualifying in 30 days", "42.6%"],
         ["30-day payout cost (5 USDC cap)", "0.52% of price"],
-        ["Share of total qualifying price drops covered", "8.6%"],
+        ["Share of the total qualifying drop amount covered (5 USDC cap)", "8.6%"],
       ],
       dataNote:
         "Of 86 products tracked at Vatan and MediaMarkt from 14 November to 22 December 2026, 80 had 30 days of data. Across 1,842 simulated purchases, the average qualifying share per product was 42.6% (95% confidence interval 34.0–53.5%). Including purchases with no payout, the average cost without a cap would have been 3.27% of the price. The sample was mostly electronics and included Black Friday. We used no real orders.",
