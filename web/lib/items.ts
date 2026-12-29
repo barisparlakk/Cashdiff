@@ -207,8 +207,9 @@ async function attachProgress(db: SupabaseClient, items: Item[]): Promise<void> 
     item.payout = findPayout(claims.get(item.key), onChain);
     item.paidOnPrice = item.payout ? (paidOn.get(item.key) ?? null) : null;
     if (onChain?.status === "paid") item.status = "paid"; // paid on-chain before Supabase caught up
-    item.drop = findDrop(item, atts, onChain?.gapSecs ?? null);
-    if (hasEnded(item)) item.status = "expired";
+    item.drop = findDrop(item, atts ?? [], onChain?.gapSecs ?? null);
+    // Without the sightings we can't tell whether a drop is still waiting to be paid.
+    if (atts && hasEnded(item)) item.status = "expired";
   }
 }
 
@@ -261,7 +262,7 @@ async function readClaims(
 }
 
 /** Attestations still open on-chain for these products (the agent closes them when the price recovers). */
-async function readOpenAttestations(db: SupabaseClient, productIds: string[]): Promise<OpenAttestation[]> {
+async function readOpenAttestations(db: SupabaseClient, productIds: string[]): Promise<OpenAttestation[] | null> {
   if (productIds.length === 0) return [];
   try {
     const { data, error } = await db
@@ -274,7 +275,7 @@ async function readOpenAttestations(db: SupabaseClient, productIds: string[]): P
     return data.map((a) => ({ productId: a.product_id, price: a.price, observedAt: a.observed_at }));
   } catch (e) {
     console.warn("attestations", e);
-    return [];
+    return null;
   }
 }
 

@@ -52,13 +52,18 @@ export function findDrop(
 }
 
 /**
- * Whether an active purchase is over: past its end date with no drop left to confirm. The agent
- * marks the policy expired only after the claim grace, a day later.
+ * Whether an active purchase is over: past its end date, not paid, and with no drop left to
+ * confirm. The agent marks the policy expired only after the claim grace, a day later.
  */
 export const hasEnded = (
-  p: { status: string; expiresAt: string | null; drop: Drop | null },
+  p: { status: string; expiresAt: string | null; drop: Drop | null; payout: Payout | null },
   now = Date.now(),
-): boolean => p.status === "active" && !p.drop && p.expiresAt !== null && now > Date.parse(p.expiresAt);
+): boolean =>
+  p.status === "active" &&
+  !p.drop &&
+  !p.payout &&
+  p.expiresAt !== null &&
+  now > Date.parse(p.expiresAt);
 
 /** What was paid: a confirmed claim row, else the policy's payout if the chain says it's paid. */
 export function findPayout(claim: ClaimRow | undefined, chain: ChainPolicy | undefined): Payout | null {

@@ -87,13 +87,14 @@ test("past the end date a drop counts only if its second sighting is already the
   assert.equal(findDrop(policy, pair, null, after)?.price, 299_900);
 });
 
-test("hasEnded is true only for an active purchase past its end date with no drop left", () => {
+test("hasEnded is true only for an unpaid active purchase past its end date with no drop left", () => {
   const drop = { price: 299_900, seenAt: "2026-12-19T09:30:00.000Z", payableAt: null };
-  const active = { status: "active", expiresAt: policy.expiresAt, drop: null };
+  const active = { status: "active", expiresAt: policy.expiresAt, drop: null, payout: null };
   assert.equal(hasEnded(active, after), true);
   assert.equal(hasEnded(active, during), false);
   assert.equal(hasEnded(active, Date.parse(policy.expiresAt)), false); // the end itself still counts
   assert.equal(hasEnded({ ...active, drop }, after), false);
+  assert.equal(hasEnded({ ...active, payout: { amountUsdc: 1, tx: null, paidAt: null } }, after), false);
   assert.equal(hasEnded({ ...active, expiresAt: null }, after), false);
   assert.equal(hasEnded({ ...active, status: "paid" }, after), false);
 });
