@@ -95,7 +95,6 @@ export function NotificationsCard() {
   return (
     <SettingsListCard>
       <SettingsRow
-        icon="bell"
         label={t.settings.notificationsTitle}
         right={<Pill label={t.settings.notificationsStatus[status]} tone={permissionTone[status]} />}
       />
@@ -144,7 +143,7 @@ export function HelpPrivacyCard() {
           </View>
         ))}
       </SettingsListCard>
-      <Text style={[ui.small, { marginTop: 4, textAlign: 'center' }]}>
+      <Text style={[ui.small, { marginTop: 12 }]}>
         {t.settings.versionLabel.replace('{version}', version).replace('{network}', t.brand.network)}
       </Text>
     </>

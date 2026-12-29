@@ -6,7 +6,7 @@ import { useTheme } from '@/features/theme/theme-provider'
 export function EmptyState({ title, hint }: { title: string; hint: string }) {
   const { ui } = useTheme()
   return (
-    <View style={[ui.card, { alignItems: 'flex-start' }]}>
+    <View style={[ui.card, { gap: 8 }]}>
       <SectionTitle>{title}</SectionTitle>
       <Text style={ui.muted}>{hint}</Text>
     </View>

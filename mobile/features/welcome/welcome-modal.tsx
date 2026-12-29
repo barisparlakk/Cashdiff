@@ -13,14 +13,11 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AppButton } from '@/components/app-button'
-import { AppIcon, type AppIconName } from '@/components/app-icon'
 import { NetworkTag, Wordmark } from '@/components/wordmark'
 import { t } from '@/constants/copy'
 import { useTheme } from '@/features/theme/theme-provider'
 import { WALLET_STORE_URL } from '@/features/wallet/wallet-logic'
 import { clampWelcomeStep } from './welcome-logic'
-
-const CARD_ICONS: readonly AppIconName[] = ['tag', 'wallet', 'shield']
 
 export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; visible: boolean }) {
   const { colors, ui } = useTheme()
@@ -61,7 +58,7 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
             ui.row,
             {
               paddingBottom: 8,
-              paddingHorizontal: 20,
+              paddingHorizontal: 24,
               paddingTop: 12,
             },
           ]}
@@ -77,7 +74,8 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
             onPress={onDismiss}
             style={({ pressed }) => ({
               justifyContent: 'center',
-              minHeight: 44,
+              minHeight: 48,
+              minWidth: 48,
               opacity: pressed ? 0.65 : 1,
               paddingHorizontal: 8,
             })}
@@ -100,7 +98,7 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
               contentContainerStyle={{
                 flexGrow: 1,
                 justifyContent: 'center',
-                paddingHorizontal: 16,
+                paddingHorizontal: 24,
                 paddingVertical: 8,
               }}
               key={card.title}
@@ -109,30 +107,13 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
               style={{ width: pageWidth }}
               testID={`welcome-page-${idx}`}
             >
-              <View style={[ui.hero, { gap: 16, paddingVertical: 24 }]}>
-                <View style={ui.row}>
-                  <View
-                    style={{
-                      alignItems: 'center',
-                      backgroundColor: colors.navy,
-                      borderRadius: 28,
-                      height: 56,
-                      justifyContent: 'center',
-                      width: 56,
-                    }}
-                  >
-                    <AppIcon color={colors.yellow} name={CARD_ICONS[idx] ?? 'shield'} size={28} />
-                  </View>
-                  <Text style={ui.heroLabel}>
-                    {t.welcome.stepOf.replace('{current}', String(idx + 1)).replace('{total}', String(cards.length))}
-                  </Text>
-                </View>
-
-                <Text style={ui.heroTitle}>{card.title}</Text>
-                <Text style={[ui.text, { color: colors.navy, lineHeight: 23 }]}>{card.body}</Text>
-                {idx === 0 ? (
-                  <Text style={[ui.text, { color: colors.navy, lineHeight: 23 }]}>{t.promise.network}</Text>
-                ) : null}
+              <View style={{ gap: 18 }}>
+                <Text style={ui.heroLabel}>
+                  {t.welcome.stepOf.replace('{current}', String(idx + 1)).replace('{total}', String(cards.length))}
+                </Text>
+                <Text style={[ui.heroTitle, { fontSize: 40, letterSpacing: -1.6, lineHeight: 50 }]}>{card.title}</Text>
+                <Text style={[ui.text, { color: colors.muted, fontSize: 17, lineHeight: 26 }]}>{card.body}</Text>
+                {idx === 0 ? <Text style={ui.small}>{t.promise.network}</Text> : null}
 
                 {idx === cards.length - 1 ? (
                   <Pressable
@@ -140,29 +121,13 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
                     accessibilityRole="link"
                     onPress={() => void Linking.openURL(WALLET_STORE_URL)}
                     style={({ pressed }) => ({
-                      alignItems: 'center',
                       alignSelf: 'flex-start',
-                      flexDirection: 'row',
-                      gap: 6,
-                      minHeight: 44,
+                      justifyContent: 'center',
+                      minHeight: 48,
                       opacity: pressed ? 0.65 : 1,
-                      paddingVertical: 4,
                     })}
                   >
-                    <Text
-                      style={[
-                        ui.link,
-                        {
-                          color: colors.navy,
-                          textDecorationColor: colors.navy,
-                          textDecorationLine: 'underline',
-                          flexShrink: 1,
-                        },
-                      ]}
-                    >
-                      {t.welcome.getWallet}
-                    </Text>
-                    <AppIcon color={colors.navy} name="externalLink" size={14} />
+                    <Text style={ui.link}>{t.welcome.getWallet}</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -170,22 +135,18 @@ export function WelcomeModal({ onDismiss, visible }: { onDismiss: () => void; vi
           ))}
         </ScrollView>
 
-        <View style={{ gap: 18, paddingBottom: 24, paddingHorizontal: 20, paddingTop: 8 }}>
-          <View accessibilityRole="adjustable" style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
-            {cards.map((card, idx) => {
-              const active = idx === step
-              return (
-                <View
-                  key={card.title}
-                  style={{
-                    backgroundColor: active ? colors.accent : colors.lineStrong,
-                    borderRadius: 99,
-                    height: 8,
-                    width: active ? 24 : 8,
-                  }}
-                />
-              )
-            })}
+        <View style={{ gap: 18, paddingBottom: 24, paddingHorizontal: 24, paddingTop: 8 }}>
+          <View accessibilityRole="adjustable" style={{ flexDirection: 'row', gap: 6 }}>
+            {cards.map((card, idx) => (
+              <View
+                key={card.title}
+                style={{
+                  backgroundColor: idx === step ? colors.accent : colors.line,
+                  flex: 1,
+                  height: 3,
+                }}
+              />
+            ))}
           </View>
           <AppButton onPress={handleNext} title={isLast ? t.welcome.start : t.welcome.next} />
         </View>

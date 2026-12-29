@@ -1,15 +1,14 @@
-// The Purchases tab (Home): yellow total-saved hero with CoinGecko TRY conversion, clear primary
-// actions, polished purchase rows with a 30-day countdown bar, and public watched prices for guests.
+// The Purchases tab (Home): the total saved with CoinGecko's TRY conversion, purchase rows, the two
+// actions, and public watched prices for guests.
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
-import { AppIcon, type AppIconName } from '@/components/app-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { Pill, PillTone } from '@/components/pill'
 import { SectionTitle } from '@/components/section-title'
 import { t } from '@/constants/copy'
-import { brandFont, radii } from '@/constants/theme'
+import { fonts } from '@/constants/theme'
 import { formatUsdc, usdcToKurus } from '@/features/refunds/refunds-logic'
 import { useMarket } from '@/features/refunds/use-refunds'
 import { useTheme } from '@/features/theme/theme-provider'
@@ -77,33 +76,19 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
     >
       {purchases.isPending ? (
         <>
-          <ActionButtons onProtect={() => router.push('/track')} />
-          <View style={[ui.card, { alignItems: 'center', flexDirection: 'row', gap: 12, paddingVertical: 18 }]}>
+          <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
             <ActivityIndicator color={colors.accent} />
             <Text style={[ui.muted, { flex: 1 }]}>{t.purchases.loading}</Text>
           </View>
+          <ActionButtons onProtect={() => router.push('/track')} />
         </>
       ) : purchases.isError ? (
         <>
-          <ActionButtons onProtect={() => router.push('/track')} />
           <View style={ui.card}>
-            <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
-              <View
-                style={{
-                  alignItems: 'center',
-                  backgroundColor: colors.downSoft,
-                  borderRadius: 12,
-                  height: 36,
-                  justifyContent: 'center',
-                  width: 36,
-                }}
-              >
-                <AppIcon color={colors.down} name="alert" size={18} />
-              </View>
-              <Text style={[ui.danger, { flex: 1 }]}>{t.purchases.readFailed}</Text>
-            </View>
+            <Text style={ui.danger}>{t.purchases.readFailed}</Text>
             <AppButton compact kind="secondary" onPress={() => void refetch()} title={t.product.retry} />
           </View>
+          <ActionButtons onProtect={() => router.push('/track')} />
         </>
       ) : list.length === 0 ? (
         <>
@@ -119,30 +104,22 @@ export function PurchasesFeature({ userId }: { userId: string | null }) {
             totalPaidUsdc={totalPaidUsdc}
           />
 
+          <View style={{ gap: 12 }}>
+            <SectionTitle>{t.purchases.sectionTitle}</SectionTitle>
+            <View style={ui.list}>
+              {list.map((p) => (
+                <PurchaseRow
+                  key={p.policyId}
+                  onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.policyId } })}
+                  purchase={p}
+                />
+              ))}
+            </View>
+          </View>
+
           <ActionButtons onProtect={() => router.push('/track')} />
 
-          <View style={[ui.sectionRow, { marginTop: 2 }]}>
-            <SectionTitle>{t.purchases.sectionTitle}</SectionTitle>
-            <View style={ui.countBadge}>
-              <Text style={ui.countText}>{list.length}</Text>
-            </View>
-          </View>
-
-          <View style={{ gap: 12 }}>
-            {list.map((p) => (
-              <PurchaseRow
-                key={p.policyId}
-                onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.policyId } })}
-                purchase={p}
-              />
-            ))}
-          </View>
-
-          {market.data ? (
-            <View style={{ alignItems: 'flex-end', marginTop: 2 }}>
-              <CoinGeckoAttribution attribution={market.data.attribution} />
-            </View>
-          ) : null}
+          {market.data ? <CoinGeckoAttribution attribution={market.data.attribution} /> : null}
         </>
       )}
     </ScrollView>
@@ -170,25 +147,16 @@ function SavedHero({
 
   return (
     <View style={ui.hero}>
-      <View style={ui.row}>
-        <Text style={ui.heroLabel}>{t.purchases.heroLabel}</Text>
-        <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.accentChip,
-            borderRadius: 10,
-            height: 30,
-            justifyContent: 'center',
-            width: 30,
-          }}
-        >
-          <AppIcon color={colors.accentText} name="shield" size={16} />
-        </View>
-      </View>
-      <Text adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={ui.heroValue}>
+      <Text style={ui.heroLabel}>{t.purchases.heroLabel}</Text>
+      <Text
+        adjustsFontSizeToFit
+        maxFontSizeMultiplier={1.1}
+        minimumFontScale={0.6}
+        numberOfLines={1}
+        style={ui.heroValue}
+      >
         {primaryValue}
       </Text>
-      <View style={{ backgroundColor: colors.accentLine, height: 1, marginVertical: 2 }} />
       <Text style={ui.heroNote}>{summary}</Text>
     </View>
   )
@@ -198,9 +166,9 @@ function ActionButtons({ onProtect }: { onProtect: () => void }) {
   const { ui } = useTheme()
   return (
     <View style={{ gap: 10 }}>
-      <AppButton icon="store" onPress={() => void Linking.openURL(DEMO_STORE_URL)} title={t.track.buyDemo} />
-      <Text style={[ui.small, { paddingHorizontal: 8, textAlign: 'center' }]}>{t.purchases.demoHint}</Text>
-      <AppButton icon="plus" kind="secondary" onPress={onProtect} title={t.track.openTrack} />
+      <AppButton onPress={() => void Linking.openURL(DEMO_STORE_URL)} title={t.track.buyDemo} />
+      <AppButton kind="secondary" onPress={onProtect} title={t.track.openTrack} />
+      <Text style={ui.small}>{t.purchases.demoHint}</Text>
     </View>
   )
 }
@@ -218,102 +186,31 @@ function HomeGuideCard({
 }) {
   const { colors, ui } = useTheme()
   return (
-    <View style={[ui.hero, { gap: 16 }]}>
+    <View style={{ gap: 20 }}>
       <View style={{ gap: 10 }}>
-        <View
-          style={{
-            alignItems: 'center',
-            alignSelf: 'flex-start',
-            backgroundColor: colors.accentChip,
-            borderRadius: 999,
-            flexDirection: 'row',
-            gap: 6,
-            paddingHorizontal: 10,
-            paddingVertical: 5,
-          }}
-        >
-          <AppIcon color={colors.navy} name="shield" size={14} />
-          <Text style={{ color: colors.navy, fontSize: 12, fontWeight: '700' }}>{t.track.protectionWindow}</Text>
-        </View>
         <Text style={ui.heroTitle}>{t.purchases.homeTitle}</Text>
-        {emptyLabel ? (
-          <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: colors.accentChip,
-              borderRadius: radii.inner,
-              flexDirection: 'row',
-              gap: 10,
-              paddingHorizontal: 12,
-              paddingVertical: 10,
-            }}
-          >
-            <AppIcon color={colors.navy} name="bag" size={16} />
-            <Text style={[ui.heroNote, { flex: 1 }]}>{emptyLabel}</Text>
-          </View>
-        ) : null}
-      </View>
-
-      <View
-        style={{
-          backgroundColor: colors.onHeroPanel,
-          borderRadius: radii.inner,
-          gap: 10,
-          padding: 14,
-        }}
-      >
-        <Text style={[ui.h3, { color: colors.navy }]}>{t.purchases.guideTitle}</Text>
-        {t.purchases.steps.map((step, idx) => (
-          <View key={step} style={{ alignItems: 'flex-start', flexDirection: 'row', gap: 10 }}>
-            <View
-              style={{
-                alignItems: 'center',
-                backgroundColor: colors.navy,
-                borderRadius: 12,
-                height: 24,
-                justifyContent: 'center',
-                width: 24,
-              }}
-            >
-              <Text
-                style={{
-                  color: colors.yellow,
-                  fontFamily: brandFont,
-                  fontSize: 14,
-                  fontVariant: ['tabular-nums'],
-                }}
-              >
-                {idx + 1}
-              </Text>
-            </View>
-            <Text style={[ui.text, { color: colors.navy, flex: 1, paddingTop: 1 }]}>{step}</Text>
-          </View>
-        ))}
+        <Text style={ui.muted}>{t.track.protectionWindow}</Text>
+        {emptyLabel ? <Text style={ui.strong}>{emptyLabel}</Text> : null}
       </View>
 
       <View style={{ gap: 10 }}>
-        <AppButton icon="store" onYellow onPress={() => void Linking.openURL(DEMO_STORE_URL)} title={t.track.buyDemo} />
-        <Text style={[ui.heroNote, { textAlign: 'center' }]}>{t.purchases.demoFirstHint}</Text>
-        <AppButton
-          compact
-          icon="plus"
-          kind="secondary"
-          onYellow
-          onPress={onProtect}
-          title={t.purchases.protectByLink}
-        />
+        <Text style={ui.h3}>{t.purchases.guideTitle}</Text>
+        <View style={ui.list}>
+          {t.purchases.steps.map((step, idx) => (
+            <View key={step} style={[ui.rule, { flexDirection: 'row', gap: 14 }]}>
+              <Text style={[ui.text, { color: colors.muted }]}>{idx + 1}</Text>
+              <Text style={[ui.text, { flex: 1 }]}>{step}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <View style={{ gap: 10 }}>
+        <AppButton onPress={() => void Linking.openURL(DEMO_STORE_URL)} title={t.track.buyDemo} />
+        <AppButton kind="secondary" onPress={onProtect} title={t.purchases.protectByLink} />
+        <Text style={ui.small}>{t.purchases.demoFirstHint}</Text>
         {showSignIn && onSignIn ? (
-          <>
-            <View style={[ui.divider, { backgroundColor: colors.accentLine }]} />
-            <AppButton
-              compact
-              icon="wallet"
-              kind="secondary"
-              onYellow
-              onPress={onSignIn}
-              title={t.purchases.signInCta}
-            />
-          </>
+          <AppButton compact kind="secondary" onPress={onSignIn} title={t.purchases.signInCta} />
         ) : null}
       </View>
     </View>
@@ -333,115 +230,35 @@ function PurchaseRow({ onPress, purchase: p }: { onPress: () => void; purchase: 
   const storeName =
     p.store === 'demo' ? t.purchases.storeDemo : (t.watched.store[p.store as keyof typeof t.watched.store] ?? p.store)
   const progress = p.status === 'active' && p.expiresAt ? protectionProgress(p.expiresAt) : null
-  const iconStyle: { bg: string; color: string; name: AppIconName } =
-    p.status === 'paid'
-      ? { bg: colors.accentSoft, color: colors.accentEmphasis, name: 'check' }
-      : p.status === 'active'
-        ? { bg: colors.upSoft, color: colors.up, name: 'shield' }
-        : p.status === 'pending'
-          ? { bg: colors.surfaceRaised, color: colors.muted, name: 'clock' }
-          : { bg: colors.surfaceRaised, color: colors.muted, name: p.store === 'demo' ? 'store' : 'bag' }
 
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [ui.card, { gap: 12, padding: 15 }, pressed && { backgroundColor: colors.surfaceRaised }]}
+      style={({ pressed }) => [ui.rule, { gap: 6 }, pressed && { backgroundColor: colors.surfaceSubtle }]}
     >
-      <View style={{ alignItems: 'flex-start', flexDirection: 'row', gap: 12 }}>
-        <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: iconStyle.bg,
-            borderRadius: 12,
-            height: 40,
-            justifyContent: 'center',
-            marginTop: 1,
-            width: 40,
-          }}
-        >
-          <AppIcon color={iconStyle.color} name={iconStyle.name} size={19} />
-        </View>
-        <View style={{ flex: 1, gap: 3 }}>
-          <Text numberOfLines={2} style={ui.strong}>
-            {p.title ?? t.product.title}
-          </Text>
-          <Text numberOfLines={1} style={ui.small}>
-            {storeName}
-          </Text>
-        </View>
-        <View style={{ paddingTop: 4 }}>
-          <AppIcon color={colors.faint} name="chevronRight" size={16} />
-        </View>
+      <Text numberOfLines={2} style={ui.strong}>
+        {p.title ?? t.product.title}
+      </Text>
+      <View style={[ui.row, { flexWrap: 'wrap', gap: 8 }]}>
+        <Text numberOfLines={1} style={[ui.small, { flexShrink: 1 }]}>
+          {storeName}
+        </Text>
+        <Text style={ui.small}>{t.purchases.paidPrice.replace('{price}', formatKurus(p.purchasePrice))}</Text>
       </View>
-
-      <View
-        style={{
-          alignItems: 'center',
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: 8,
-          justifyContent: 'space-between',
-        }}
-      >
-        <Text style={ui.amount}>{t.purchases.paidPrice.replace('{price}', formatKurus(p.purchasePrice))}</Text>
+      <View style={[ui.row, { flexWrap: 'wrap', gap: 8 }]}>
         <Pill label={t.purchases.status[p.status]} tone={tone[p.status]} />
-      </View>
-
-      {progress ? (
-        <View style={{ borderTopColor: colors.line, borderTopWidth: 1, gap: 6, paddingTop: 10 }}>
-          <View style={{ backgroundColor: colors.surfaceRaised, borderRadius: 99, height: 6, overflow: 'hidden' }}>
-            <View
-              style={{
-                backgroundColor: colors.accent,
-                borderRadius: 99,
-                height: '100%',
-                width: `${Math.max(progress.daysLeft > 0 ? 4 : 0, Math.round(progress.ratio * 100))}%`,
-              }}
-            />
-          </View>
-          <View style={[ui.row, { flexWrap: 'wrap', gap: 6 }]}>
-            <Text style={[ui.small, { color: colors.text, fontVariant: ['tabular-nums'], fontWeight: '600' }]}>
-              {t.purchases.daysLeft.replace('{days}', String(progress.daysLeft))}
-            </Text>
-            {p.expiresAt ? (
-              <Text style={ui.small}>{t.purchases.until.replace('{date}', localDate(p.expiresAt))}</Text>
-            ) : null}
-          </View>
-        </View>
-      ) : p.paidUsdc !== null ? (
-        <View
-          style={[
-            ui.row,
-            {
-              backgroundColor: colors.accentSoft,
-              borderRadius: 12,
-              flexWrap: 'wrap',
-              gap: 6,
-              paddingHorizontal: 12,
-              paddingVertical: 9,
-            },
-          ]}
-        >
-          <Text
-            style={{
-              color: colors.accentEmphasis,
-              fontFamily: brandFont,
-              fontSize: 15,
-              fontVariant: ['tabular-nums'],
-            }}
-          >
-            {t.purchases.paidUsdc.replace('{amount}', formatUsdc(p.paidUsdc))}
+        {progress ? (
+          <Text style={[ui.small, { color: colors.text, fontFamily: fonts.semibold }]}>
+            {t.purchases.daysLeft.replace('{days}', String(progress.daysLeft))}
           </Text>
-          {p.expiresAt ? (
-            <Text style={ui.small}>{t.purchases.until.replace('{date}', localDate(p.expiresAt))}</Text>
-          ) : null}
-        </View>
-      ) : p.expiresAt ? (
-        <View style={{ borderTopColor: colors.line, borderTopWidth: 1, paddingTop: 8 }}>
-          <Text style={ui.small}>{t.purchases.until.replace('{date}', localDate(p.expiresAt))}</Text>
-        </View>
-      ) : null}
+        ) : p.paidUsdc !== null ? (
+          <View style={[ui.money, { paddingHorizontal: 10, paddingVertical: 4 }]}>
+            <Text style={ui.amount}>{t.purchases.paidUsdc.replace('{amount}', formatUsdc(p.paidUsdc))}</Text>
+          </View>
+        ) : null}
+      </View>
+      {p.expiresAt ? <Text style={ui.small}>{t.purchases.until.replace('{date}', localDate(p.expiresAt))}</Text> : null}
     </Pressable>
   )
 }

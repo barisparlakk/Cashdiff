@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native'
-import { brandFont } from '@/constants/theme'
+import { brandFont, fonts } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 
 /**
@@ -21,7 +21,7 @@ export function Wordmark({ size = 22 }: { size?: number }) {
             borderLeftWidth: 0.085 * size,
             borderRightColor: 'transparent',
             borderRightWidth: 0.085 * size,
-            borderTopColor: colors.accent,
+            borderTopColor: colors.paid,
             borderTopWidth: 0.13 * size,
             position: 'absolute',
             top: 0.3 * size,
@@ -33,12 +33,8 @@ export function Wordmark({ size = 22 }: { size?: number }) {
   )
 }
 
-/** The small yellow "Devnet" tag next to the wordmark, as on the web header. */
+/** "Devnet" next to the wordmark, as on the web header. */
 export function NetworkTag({ label }: { label: string }) {
   const { colors } = useTheme()
-  return (
-    <View style={{ backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
-      <Text style={{ color: colors.accentText, fontSize: 11, fontWeight: '700' }}>{label}</Text>
-    </View>
-  )
+  return <Text style={{ color: colors.muted, fontFamily: fonts.regular, fontSize: 14 }}>{label}</Text>
 }

@@ -8,10 +8,8 @@ import { Linking, Modal, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AppButton } from '@/components/app-button'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
-import { AppIcon } from '@/components/app-icon'
 import { Wordmark } from '@/components/wordmark'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
 import { isRefundPush, refundPushPolicyId } from '@/features/push/push-logic'
 import { useTheme } from '@/features/theme/theme-provider'
 import { formatKurus } from '@/features/track/track-url'
@@ -55,7 +53,7 @@ export function PayoutCelebrationModal({
   payout?: Payout | null
   preview?: boolean
 }) {
-  const { colors, ui } = useTheme()
+  const { ui } = useTheme()
   const shown = preview ? previewPayout() : (payout ?? null)
   const payoutId = preview ? null : (shown?.policyId ?? null)
 
@@ -69,121 +67,70 @@ export function PayoutCelebrationModal({
   const kurus = preview ? PREVIEW_REFUND.diffKurus : payoutTlKurus(shown, market)
   const usdcText = formatUsdc(shown.amountUsdc)
   const headlineAmount = kurus !== null ? formatKurus(kurus) : usdcText
-  const headline = (preview ? t.celebration.previewHeadline : t.celebration.headline).replace(
+  // The amount gets its own very large line, wherever the language puts it in the sentence.
+  const [beforeAmount, afterAmount] = (preview ? t.celebration.previewHeadline : t.celebration.headline).split(
     '{amount}',
-    headlineAmount,
   )
+  const explorer = !preview && shown.tx
 
   return (
     <Modal animationType="fade" onRequestClose={onDismiss} statusBarTranslucent visible>
       <SafeAreaView style={ui.screen}>
         <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: 'space-between',
-            paddingHorizontal: 16,
-            paddingVertical: 20,
-            gap: 24,
-          }}
+          contentContainerStyle={[ui.content, { flexGrow: 1, justifyContent: 'space-between', paddingBottom: 20 }]}
         >
-          <View style={{ alignItems: 'center', paddingTop: 8 }}>
-            <Wordmark size={20} />
-          </View>
+          <View style={{ gap: 24 }}>
+            <View style={{ alignItems: 'flex-start' }}>
+              <Wordmark size={22} />
+            </View>
 
-          <View style={{ alignItems: 'center', gap: 18 }}>
-            <View style={[ui.hero, { alignItems: 'center', alignSelf: 'stretch', gap: 14, paddingVertical: 24 }]}>
-              <View
-                style={{
-                  alignItems: 'center',
-                  backgroundColor: colors.accentChip,
-                  borderRadius: 52,
-                  height: 104,
-                  justifyContent: 'center',
-                  width: 104,
-                }}
-              >
-                <View
-                  style={{
-                    alignItems: 'center',
-                    backgroundColor: colors.navy,
-                    borderRadius: 36,
-                    height: 72,
-                    justifyContent: 'center',
-                    width: 72,
-                  }}
-                >
-                  <AppIcon color={colors.yellow} name="check" size={36} />
-                </View>
-              </View>
-
-              <Text style={[ui.heroLabel, { textAlign: 'center' }]}>
-                {preview ? t.celebration.previewTitle : t.celebration.eyebrow}
+            <View style={{ gap: 12, marginTop: 16 }}>
+              <Text style={ui.h3}>{preview ? t.celebration.previewTitle : t.celebration.eyebrow}</Text>
+              <Text style={ui.h2}>
+                {beforeAmount.trim() ? `${beforeAmount.trim()}\n` : null}
+                <Text style={[ui.heroValue, { fontSize: 60, lineHeight: 76 }]}>{headlineAmount}</Text>
+                {afterAmount.trim() ? `\n${afterAmount.trim()}` : null}
               </Text>
+              {shown.title ? (
+                <Text numberOfLines={2} style={ui.strong}>
+                  {shown.title}
+                </Text>
+              ) : null}
+              {preview ? null : <Text style={ui.muted}>{t.celebration.subtitle}</Text>}
+            </View>
 
-              <Text
-                style={{
-                  color: colors.navy,
-                  fontFamily: brandFont,
-                  fontSize: 36,
-                  fontVariant: ['tabular-nums'],
-                  letterSpacing: -1,
-                  lineHeight: 42,
-                  textAlign: 'center',
-                }}
-              >
-                {headline}
-              </Text>
-
-              {kurus !== null ? (
-                <View
-                  style={{
-                    backgroundColor: colors.navy,
-                    borderRadius: 999,
-                    paddingHorizontal: 16,
-                    paddingVertical: 7,
-                  }}
-                >
-                  <Text style={[ui.amount, { color: colors.yellow }]}>
+            {kurus !== null || preview ? (
+              <View style={{ gap: 4 }}>
+                {preview ? (
+                  <View style={ui.rule}>
+                    <Text style={ui.muted}>
+                      {t.celebration.previewPaid} {formatKurus(PREVIEW_REFUND.paidKurus)} · {t.celebration.previewNow}{' '}
+                      {formatKurus(PREVIEW_REFUND.nowKurus)}
+                    </Text>
+                  </View>
+                ) : null}
+                <View style={ui.money}>
+                  <Text style={ui.amount}>
                     {preview ? t.celebration.previewUsdc.replace('{usdc}', usdcText.replace(' USDC', '')) : usdcText}
                   </Text>
                 </View>
-              ) : null}
-            </View>
+              </View>
+            ) : null}
 
+            {preview ? <Text style={ui.strong}>{t.celebration.previewNote}</Text> : null}
             {!preview && kurus !== null && market?.attribution ? (
               <CoinGeckoAttribution attribution={market.attribution} />
             ) : null}
-            {shown.title ? (
-              <Text numberOfLines={2} style={[ui.strong, { textAlign: 'center' }]}>
-                {shown.title}
-              </Text>
-            ) : null}
-
-            {preview ? (
-              <>
-                <Text style={[ui.text, { textAlign: 'center' }]}>
-                  {t.celebration.previewPaid} {formatKurus(PREVIEW_REFUND.paidKurus)} · {t.celebration.previewNow}{' '}
-                  {formatKurus(PREVIEW_REFUND.nowKurus)}
-                </Text>
-                <View style={{ backgroundColor: colors.surfaceRaised, borderRadius: 14, padding: 12 }}>
-                  <Text style={[ui.strong, { maxWidth: 320, textAlign: 'center' }]}>{t.celebration.previewNote}</Text>
-                </View>
-              </>
-            ) : (
-              <Text style={[ui.muted, { maxWidth: 320, textAlign: 'center' }]}>{t.celebration.subtitle}</Text>
-            )}
           </View>
 
-          <View style={{ gap: 10, paddingBottom: 8 }}>
-            {!preview && shown.tx ? (
+          <View style={{ gap: 10 }}>
+            {explorer ? (
               <AppButton
-                icon="externalLink"
-                kind="secondary"
                 onPress={() => void Linking.openURL(explorerTx(shown.tx!))}
                 title={t.celebration.viewExplorer}
               />
             ) : null}
-            <AppButton onPress={onDismiss} title={t.celebration.done} />
+            <AppButton kind={explorer ? 'secondary' : 'primary'} onPress={onDismiss} title={t.celebration.done} />
           </View>
         </ScrollView>
       </SafeAreaView>

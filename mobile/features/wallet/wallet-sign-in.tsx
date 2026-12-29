@@ -4,7 +4,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 import { AppButton } from '@/components/app-button'
-import { AppIcon } from '@/components/app-icon'
 import { NetworkTag } from '@/components/wordmark'
 import { t } from '@/constants/copy'
 import { signOutAndForgetPush } from '@/features/push/push-feature'
@@ -31,7 +30,7 @@ export function WalletAccount({
   onSignedIn?: (accessToken: string) => void
   userId: string | null
 }) {
-  const { colors, ui } = useTheme()
+  const { ui } = useTheme()
   const prove = useWalletProof()
   const { saved, save } = useSavedWallet(userId)
   const [busy, setBusy] = useState(false)
@@ -88,29 +87,22 @@ export function WalletAccount({
   if (!userId) {
     return (
       <View style={ui.card}>
-        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
-          <View style={[ui.iconTile, { backgroundColor: colors.yellow, borderRadius: 21 }]}>
-            <AppIcon color={colors.navy} name="wallet" size={20} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <View style={[ui.row, { flexWrap: 'wrap' }]}>
-              <Text style={ui.h2}>{t.settings.signInTitle}</Text>
-              <NetworkTag label={t.brand.network} />
-            </View>
-          </View>
-        </View>
-        <Text style={ui.muted}>{hint ?? t.settings.signInHint}</Text>
         <View style={{ gap: 8 }}>
+          <View style={[ui.row, { flexWrap: 'wrap' }]}>
+            <Text style={ui.h1}>{t.settings.signInTitle}</Text>
+            <NetworkTag label={t.brand.network} />
+          </View>
+          <Text style={ui.muted}>{hint ?? t.settings.signInHint}</Text>
+        </View>
+        <View style={ui.list}>
           {t.settings.walletTips.map((tip) => (
-            <View key={tip} style={{ alignItems: 'flex-start', flexDirection: 'row', gap: 8 }}>
-              <AppIcon color={colors.accentEmphasis} name="check" size={16} />
-              <Text style={[ui.small, { flex: 1 }]}>{tip}</Text>
+            <View key={tip} style={ui.rule}>
+              <Text style={ui.small}>{tip}</Text>
             </View>
           ))}
         </View>
         <AppButton
           disabled={busy}
-          icon="wallet"
           onPress={() => void signIn()}
           title={busy ? t.settings.walletWorking : t.settings.walletConnect}
         />

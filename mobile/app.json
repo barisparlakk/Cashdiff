@@ -36,7 +36,12 @@
       [
         "expo-font",
         {
-          "fonts": ["./assets/fonts/Outfit-Bold.ttf"]
+          "fonts": [
+            "./assets/fonts/Outfit-Bold.ttf",
+            "./assets/fonts/CashDiffSans-Regular.ttf",
+            "./assets/fonts/CashDiffSans-Medium.ttf",
+            "./assets/fonts/CashDiffSans-SemiBold.ttf"
+          ]
         }
       ],
       "expo-router",

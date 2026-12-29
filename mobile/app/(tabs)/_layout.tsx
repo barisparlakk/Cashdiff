@@ -1,9 +1,8 @@
 import { Tabs } from 'expo-router'
 import { View } from 'react-native'
-import { TabIcon } from '@/components/tab-icon'
 import { NetworkTag, Wordmark } from '@/components/wordmark'
 import { t } from '@/constants/copy'
-import { brandFont } from '@/constants/theme'
+import { fonts } from '@/constants/theme'
 import { useTheme } from '@/features/theme/theme-provider'
 
 export default function TabsLayout() {
@@ -14,11 +13,15 @@ export default function TabsLayout() {
         headerShadowVisible: false,
         headerStyle: { backgroundColor: colors.headerBg },
         headerTintColor: colors.text,
-        headerTitleStyle: { fontFamily: brandFont, fontSize: 22 },
+        headerTitleStyle: { fontFamily: fonts.medium, fontSize: 22 },
         sceneStyle: { backgroundColor: colors.bg },
         tabBarActiveTintColor: colors.tabActive,
         tabBarInactiveTintColor: colors.tabInactive,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        // Text tabs: no icons, the current one is ink.
+        tabBarIcon: () => null,
+        tabBarIconStyle: { display: 'none' },
+        tabBarItemStyle: { justifyContent: 'center', minHeight: 48 },
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20 },
         tabBarStyle: { backgroundColor: colors.tabBarBg, borderTopColor: colors.line },
       }}
     >
@@ -31,18 +34,11 @@ export default function TabsLayout() {
               <NetworkTag label={t.brand.network} />
             </View>
           ),
-          tabBarIcon: ({ color }) => <TabIcon color={color} name="purchases" />,
           title: t.tabs.purchases,
         }}
       />
-      <Tabs.Screen
-        name="refunds"
-        options={{ tabBarIcon: ({ color }) => <TabIcon color={color} name="refunds" />, title: t.tabs.refunds }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{ tabBarIcon: ({ color }) => <TabIcon color={color} name="settings" />, title: t.tabs.settings }}
-      />
+      <Tabs.Screen name="refunds" options={{ title: t.tabs.refunds }} />
+      <Tabs.Screen name="settings" options={{ title: t.tabs.settings }} />
     </Tabs>
   )
 }

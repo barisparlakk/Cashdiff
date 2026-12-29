@@ -5,7 +5,11 @@ import { useTheme } from '@/features/theme/theme-provider'
 export function CoinGeckoAttribution({ attribution }: { attribution: { text: string; url: string } }) {
   const { ui } = useTheme()
   return (
-    <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(attribution.url)}>
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => void Linking.openURL(attribution.url)}
+      style={{ justifyContent: 'center', minHeight: 48 }}
+    >
       <Text style={[ui.small, { textDecorationLine: 'underline' }]}>{attribution.text}</Text>
     </Pressable>
   )
