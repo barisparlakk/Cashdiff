@@ -97,7 +97,6 @@ export const dashCopy = {
     pollarRetry: "Tekrar deneyin",
     pollarSend: "Test USDC gönderin",
     pollarSignOut: "Pollar’dan çıkış yapın",
-    pollarCashout: "Yakında banka hesabınıza TL olarak para çekebileceksiniz.",
     balancesError: "Bakiyeler yüklenemedi.",
     // List
     purchases: "Alışverişleriniz",
@@ -234,7 +233,6 @@ export const dashCopy = {
     pollarRetry: "Try again",
     pollarSend: "Send test USDC",
     pollarSignOut: "Sign out of Pollar",
-    pollarCashout: "Cash-out to a Turkish bank account is coming soon.",
     balancesError: "Couldn’t load balances.",
     purchases: "Your purchases",
     loading: "Loading…",

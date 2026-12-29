@@ -258,7 +258,6 @@ export default function WalletBox({
                   {t.pollarSignOut}
                 </button>
               </p>
-              <p className="small">{t.pollarCashout}</p>
             </div>
           )}
           {!live && (
