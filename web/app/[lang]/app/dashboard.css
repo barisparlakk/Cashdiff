@@ -761,7 +761,8 @@ body .wallet-adapter-modal button:focus-visible {
   outline-offset: -3px;
 }
 
-/* ---- Pollar dialogs (its own classes) ---- */
+/* ---- Pollar dialogs (its own classes) ----
+   Pollar's stylesheet loads after this one, so rules here must win by specificity, not order. */
 
 .pollar-modal-card {
   --pollar-accent: var(--ink);
@@ -787,7 +788,7 @@ body .wallet-adapter-modal button:focus-visible {
   --pollar-overlay-bg: rgba(15, 27, 45, 0.55);
 }
 
-.pollar-modal-card :focus-visible {
+.pollar-modal-card.pollar-modal-card :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

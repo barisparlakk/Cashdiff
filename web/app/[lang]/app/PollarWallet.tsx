@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { PollarProvider, usePollar } from "@pollar/react";
-import "@pollar/react/styles.css";
 
 // A payout wallet for shoppers without Phantom or Solflare (docs/INTERFACES.md §13): they sign
 // in with Google or email through Pollar and get a Solana wallet. It only receives USDC (the
@@ -13,6 +12,10 @@ const API_KEY = process.env.NEXT_PUBLIC_POLLAR_API_KEY || null;
 
 // Module level: the provider locks its client on the first render and keys it on this object.
 const CLIENT = API_KEY ? { apiKey: API_KEY } : null;
+
+// Pollar's stylesheet (100 KB) only styles its dialogs, so it loads after the page instead of
+// blocking the first paint. If it can't be loaded, the dialogs still open, just unstyled.
+const loadStyles = () => import("./pollar-styles").catch((e) => console.warn("pollar styles", e));
 
 export type PollarWallet = {
   /** The user's Solana address, once signed in and the wallet exists. */
@@ -68,17 +71,23 @@ function Bridge({ children }: { children: React.ReactNode }) {
     create();
   }, [isAuthenticated, verified, hasWallet, create]);
 
+  // On every visit, not only on a click: Pollar can also open a dialog itself, after a redirect.
+  useEffect(() => {
+    loadStyles();
+  }, []);
+
+  const { openLoginModal, openSendModal } = p;
   const value = useMemo<PollarWallet>(
     () => ({
       address,
       signedIn: p.isAuthenticated,
       failed,
       retry: create,
-      openLogin: p.openLoginModal,
-      openSend: p.openSendModal,
+      openLogin: () => loadStyles().then(() => openLoginModal()),
+      openSend: () => loadStyles().then(() => openSendModal()),
       logout: p.logout,
     }),
-    [address, p.isAuthenticated, failed, create, p.openLoginModal, p.openSendModal, p.logout],
+    [address, p.isAuthenticated, failed, create, openLoginModal, openSendModal, p.logout],
   );
   return <PollarContext.Provider value={value}>{children}</PollarContext.Provider>;
 }
