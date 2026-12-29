@@ -22,7 +22,15 @@ const labels = {
   en: { toc: "On this page", home: "Home" },
 };
 
-export default function LegalPage({ lang, copy }: { lang: Lang; copy: LegalCopy }) {
+export default function LegalPage({
+  lang,
+  copy,
+  aliasIds,
+}: {
+  lang: Lang;
+  copy: LegalCopy;
+  aliasIds: string[];
+}) {
   const l = labels[lang];
   return (
     // "home" is not in the header, so no link is marked as the current page.
@@ -38,12 +46,17 @@ export default function LegalPage({ lang, copy }: { lang: Lang; copy: LegalCopy 
         <div className="lg-text">
           {copy.intro}
 
-          {copy.sections.map((s) => (
-            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
-              <h2 id={`${s.id}-title`}>{s.title}</h2>
-              {s.body}
-            </section>
-          ))}
+          {copy.sections.map((s, i) => {
+            const alias = aliasIds[i];
+            return (
+              <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
+                {/* Keep #hash links working after a language switch without client JS. */}
+                {alias && alias !== s.id && <span id={alias} className="lg-alias" />}
+                <h2 id={`${s.id}-title`}>{s.title}</h2>
+                {s.body}
+              </section>
+            );
+          })}
 
           <p className="lg-back">
             <Link href="/">{l.home}</Link>

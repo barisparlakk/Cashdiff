@@ -55,6 +55,7 @@ export const dashCopy = {
     sendFailed: "Kod gönderilemedi. Tekrar deneyin.",
     signInFailed: "Giriş yapılamadı. Tekrar deneyin.",
     saveWalletFailed: "Cüzdan kaydedilemedi. Tekrar deneyin.",
+    walletTaken: "Bu cüzdan başka bir CashDiff hesabına bağlı. Başka bir cüzdan bağlayın.",
     walletLabels: {
       "no-wallet": "Cüzdan seçin",
       "has-wallet": "Bağlanın",
@@ -96,7 +97,6 @@ export const dashCopy = {
     pollarRetry: "Tekrar deneyin",
     pollarSend: "Test USDC gönderin",
     pollarSignOut: "Pollar’dan çıkış yapın",
-    pollarCashout: "Yakında banka hesabınıza TL olarak para çekebileceksiniz.",
     balancesError: "Bakiyeler yüklenemedi.",
     // List
     purchases: "Alışverişleriniz",
@@ -133,7 +133,7 @@ export const dashCopy = {
       `Daha düşük bir fiyat gördük: ${price} (${seen}). Fiyat düşük kalırsa ödeme zamanı: ${due}.`,
     dropSeenNoGap: (price: string, seen: string) =>
       `Daha düşük bir fiyat gördük: ${price} (${seen}). Fiyat düşük kalırsa ödeme yapılır.`,
-    dropHeld: "Düşüş sürdü, ödeme yapılıyor…",
+    dropHeld: "Fiyatı yeniden kontrol ediyoruz. Hâlâ düşükse ödeme yapılır.",
     paidOut: (usdc: string) => `${usdc} ödendi`,
     payoutsTitle: "Ödemeleriniz",
     payoutAnnounce: (name: string, usdc: string) => `${name} için ${usdc} ödendi.`,
@@ -194,6 +194,7 @@ export const dashCopy = {
     sendFailed: "Couldn’t send the code. Try again.",
     signInFailed: "Couldn’t sign you in. Try again.",
     saveWalletFailed: "Couldn’t save your wallet. Try again.",
+    walletTaken: "This wallet is linked to another CashDiff account. Connect a different wallet.",
     walletLabels: {
       "no-wallet": "Select wallet",
       "has-wallet": "Connect",
@@ -232,7 +233,6 @@ export const dashCopy = {
     pollarRetry: "Try again",
     pollarSend: "Send test USDC",
     pollarSignOut: "Sign out of Pollar",
-    pollarCashout: "Cash-out to a Turkish bank account is coming soon.",
     balancesError: "Couldn’t load balances.",
     purchases: "Your purchases",
     loading: "Loading…",
@@ -267,7 +267,7 @@ export const dashCopy = {
       `We saw a lower price: ${price} (${seen}). If it stays low, you’re paid at ${due}.`,
     dropSeenNoGap: (price: string, seen: string) =>
       `We saw a lower price: ${price} (${seen}). If it stays low, you’ll be paid.`,
-    dropHeld: "The drop held. Paying out…",
+    dropHeld: "We’re checking the price again. If it’s still low, you’ll be paid.",
     paidOut: (usdc: string) => `${usdc} paid`,
     payoutsTitle: "Your payouts",
     payoutAnnounce: (name: string, usdc: string) => `${usdc} paid for ${name}.`,

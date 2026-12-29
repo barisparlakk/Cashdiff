@@ -3,7 +3,7 @@
 // and program/ before changing it, and change both languages together.
 import Link from "@/app/SiteLink";
 import type { Lang } from "../../i18n-copy";
-import { CONTACT_EMAIL, UPDATED } from "../../legal/contact";
+import { CONTACT_EMAIL, PRIVACY_UPDATED } from "../../legal/contact";
 import type { LegalCopy } from "../../legal/LegalPage";
 
 const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
@@ -11,7 +11,7 @@ const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 export const privacyCopy: Record<Lang, LegalCopy> = {
   tr: {
     title: "Gizlilik ve KVKK aydınlatma metni",
-    updated: UPDATED.tr,
+    updated: PRIVACY_UPDATED.tr,
     intro: (
       <>
         <p>
@@ -229,7 +229,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
           <ul>
             <li>Hesap, e-posta, cüzdan bağlantısı ve alışveriş kayıtları: hesabınız açık olduğu sürece; talep ettiğinizde sileriz. Ödeme yapılmış korumaların kayıtları (tutar, işlem numarası, sipariş özeti) ödemenin kanıtı olarak saklanır; bir kopyası Solana’da da kalıcıdır.</li>
             <li>Bildirim anahtarı: uygulamada çıkış yaptığınızda silinir. Bu başarısız olursa ya da çıkış yapmadan uygulamayı silerseniz o telefona giden bir sonraki bildirim başarısız olduğunda ya da talep ettiğinizde silinir.</li>
-            <li>Bekleme listesi e-postası: CashDiff açıldığında haber verene kadar ya da silinmesini talep edene kadar.</li>
+            <li>Bekleme listesi e-postası: gerçek parayla ödemeler başladığında haber verene kadar ya da silinmesini talep edene kadar.</li>
             <li>Geri bildirim: mesaja cevap verene ve ondan ders çıkarana kadar; isterseniz sileriz.</li>
             <li>Solana’daki kayıtlar: kalıcıdır, silinemez (yukarıya bakın).</li>
             <li>
@@ -282,7 +282,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
   },
   en: {
     title: "Privacy notice",
-    updated: UPDATED.en,
+    updated: PRIVACY_UPDATED.en,
     intro: (
       <>
         <p>
@@ -503,7 +503,7 @@ export const privacyCopy: Record<Lang, LegalCopy> = {
           <ul>
             <li>Account, email, wallet link and purchase records: while your account is open; we delete them when you ask. Records of protections that paid out (amount, transaction ID, order hash) are kept as proof of payment; a copy is also permanent on Solana.</li>
             <li>The notification token: deleted when you sign out in the app. If that fails, or you uninstall without signing out, it’s deleted the next time a notification to that phone fails, or when you ask.</li>
-            <li>Waitlist email: until we tell you CashDiff has launched, or until you ask us to delete it.</li>
+            <li>Waitlist email: until we tell you real-money payouts are available, or until you ask us to delete it.</li>
             <li>Feedback: until we’ve replied and learned from it; we delete it if you ask.</li>
             <li>Records on Solana: permanent, can’t be deleted (see above).</li>
             <li>

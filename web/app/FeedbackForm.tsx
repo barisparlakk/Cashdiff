@@ -69,6 +69,8 @@ export default function FeedbackForm({
             setMessage("");
             if (pilotOnly) setKind("pilot");
             setStatus({ kind: "idle" });
+            // This button goes away with the panel: hand focus to the form that replaces it.
+            requestAnimationFrame(() => document.getElementById("fq-message")?.focus());
           }}
         >
           {t.again}

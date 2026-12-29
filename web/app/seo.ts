@@ -1,5 +1,6 @@
-// Page titles and descriptions for search and link previews, in Turkish and English
-// (docs/PRODUCT.md, "SEO"). Crawlers send no cookie, so they get Turkish, the default.
+// Page titles, descriptions, canonicals and hreflang links for search and link previews, in
+// Turkish and English (docs/PRODUCT.md, "SEO"). Crawlers send no cookie or Accept-Language, so
+// Turkish keeps the short URLs and English lives under /en.
 import type { Metadata } from "next";
 import type { Lang } from "./i18n-copy";
 
@@ -109,10 +110,28 @@ const PREVIEW_IMAGE = {
   type: "image/jpeg",
   width: 1200,
   height: 630,
-  alt: "CashDiff: fiyat düşerse, farkı cebine.",
+};
+
+const PREVIEW_ALT: Record<Lang, string> = {
+  tr: "CashDiff: fiyat düşerse, farkı cebine.",
+  en: "CashDiff: price dropped? Get the diff.",
 };
 
 export type PageKey = keyof (typeof pages)["tr"];
+
+export const PAGE_KEYS = Object.keys(pages.tr) as PageKey[];
+
+/** Canonical path for a page: Turkish keeps the short URL, English lives under /en. */
+export function pagePath(page: PageKey, lang: Lang): string {
+  if (lang === "en") return page === "home" ? "/en" : `/en/${page}`;
+  return page === "home" ? "/" : `/${page}`;
+}
+
+/** Language alternates for hreflang; x-default points to English for other visitors. */
+export function pageLanguages(page: PageKey): { tr: string; en: string; "x-default": string } {
+  const en = pagePath(page, "en");
+  return { tr: pagePath(page, "tr"), en, "x-default": en };
+}
 
 /** Document title for one page in the given language (also used on client language switches). */
 export function pageTitle(page: PageKey, lang: Lang): string {
@@ -122,11 +141,11 @@ export function pageTitle(page: PageKey, lang: Lang): string {
 /** Title, description and link-preview text for one page. */
 export function pageMetadata(page: PageKey, lang: Lang): Metadata {
   const { title, description } = pages[lang][page];
-  const path = page === "home" ? "/" : `/${page}`;
+  const path = pagePath(page, lang);
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: pageLanguages(page) },
     openGraph: {
       title,
       description,
@@ -134,7 +153,7 @@ export function pageMetadata(page: PageKey, lang: Lang): Metadata {
       siteName: "CashDiff",
       locale: lang === "tr" ? "tr_TR" : "en_GB",
       type: "website",
-      images: [PREVIEW_IMAGE],
+      images: [{ ...PREVIEW_IMAGE, alt: PREVIEW_ALT[lang] }],
     },
     twitter: { card: "summary_large_image", title, description, images: [PREVIEW_IMAGE.url] },
   };

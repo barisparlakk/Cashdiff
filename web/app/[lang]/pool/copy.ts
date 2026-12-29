@@ -35,7 +35,7 @@ export const poolCopy = {
     rules: {
       rate: { label: "Güncel kur", body: "Fiyat farkı bu kurla test USDC’ye çevrilir." },
       cap: { label: "Alışveriş başına tavan", body: "Bir alışverişe ödenebilecek en yüksek tutar." },
-      duration: { label: "Koruma süresi", body: "Alışverişinizden sonra fiyatı bu süre boyunca izleriz." },
+      duration: { label: "Koruma süresi", body: "Koruma başladıktan sonra fiyatı bu süre boyunca izleriz." },
       gap: {
         label: "Düşüş en az bu kadar sürmeli",
         body: "Ödeme için düşük fiyatı en az bu kadar arayla iki kez görmemiz gerekir.",
@@ -60,12 +60,12 @@ export const poolCopy = {
     // Policies table
     recentTitle: "Son korumalar",
     noPolicies: "Henüz koruma yok. İlk alışveriş korunduğunda burada görünür.",
-    col: { date: "Alış", price: "Alış fiyatı", cap: "Tavan", status: "Durum", payout: "Ödeme", link: "Hesap" },
+    col: { date: "Başlangıç", price: "Başlangıç fiyatı", cap: "Tavan", status: "Durum", payout: "Ödeme", link: "Hesap" },
     status: { active: "Korunuyor", paid: "Ödendi", expired: "Süresi doldu" },
     explorer: "Explorer",
     // On-chain
     chainTitle: "Zincirde kontrol edin",
-    chainBody: "Bu sayfadaki her sayı aşağıdaki hesaplardan okunur.",
+    chainBody: "Kur geçmişi dışında bu sayfadaki her sayı aşağıdaki hesaplardan okunur.",
     accounts: {
       program: "Program",
       pool: "Havuz hesabı",
@@ -108,7 +108,7 @@ export const poolCopy = {
     rules: {
       rate: { label: "Live rate", body: "Price differences are converted to test USDC at this rate." },
       cap: { label: "Cap per purchase", body: "The most that can be paid out on a single purchase." },
-      duration: { label: "Protection period", body: "How long we watch the price after you buy." },
+      duration: { label: "Protection period", body: "How long we watch the price once protection starts." },
       gap: {
         label: "Minimum duration of a price drop",
         body: "We need to see the lower price twice, at least this far apart, before paying.",
@@ -131,11 +131,11 @@ export const poolCopy = {
     dropRateNote: "Among protections that were paid or expired. Includes demo-store orders, where we lower the price ourselves, so it isn’t a real-world rate.",
     recentTitle: "Recent protections",
     noPolicies: "No protections yet. The first protected purchase shows up here.",
-    col: { date: "Bought", price: "Price paid", cap: "Cap", status: "Status", payout: "Payout", link: "Account" },
+    col: { date: "Started", price: "Starting price", cap: "Cap", status: "Status", payout: "Payout", link: "Account" },
     status: { active: "Protected", paid: "Paid out", expired: "Expired" },
     explorer: "Explorer",
     chainTitle: "Check it on-chain",
-    chainBody: "Every number on this page is read from these accounts.",
+    chainBody: "Apart from the rate history, every number on this page is read from these accounts.",
     accounts: {
       program: "Program",
       pool: "Pool account",

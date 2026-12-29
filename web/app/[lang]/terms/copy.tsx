@@ -2,7 +2,7 @@
 // docs/INTERFACES.md); change both languages together.
 import Link from "@/app/SiteLink";
 import type { Lang } from "../../i18n-copy";
-import { CONTACT_EMAIL, UPDATED } from "../../legal/contact";
+import { CONTACT_EMAIL, TERMS_UPDATED } from "../../legal/contact";
 import type { LegalCopy } from "../../legal/LegalPage";
 
 const mail = (
@@ -12,7 +12,7 @@ const mail = (
 export const termsCopy: Record<Lang, LegalCopy> = {
   tr: {
     title: "Kullanım koşulları",
-    updated: UPDATED.tr,
+    updated: TERMS_UPDATED.tr,
     intro: (
       <p>
         Bu koşullar CashDiff’in web sitesi, web paneli, Chrome eklentisi ve Android uygulaması için geçerlidir. CashDiff’i
@@ -173,7 +173,7 @@ export const termsCopy: Record<Lang, LegalCopy> = {
   },
   en: {
     title: "Terms of use",
-    updated: UPDATED.en,
+    updated: TERMS_UPDATED.en,
     intro: (
       <p>
         These terms apply to the CashDiff website, web dashboard, Chrome extension and Android app. By using CashDiff you

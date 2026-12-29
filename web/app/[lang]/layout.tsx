@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@vercel/analytics/next";
 import { fontVariables } from "../fonts";
 import { getLang, langParams, type LangParams } from "../i18n";
 import { keywords, pageMetadata, SITE_URL } from "../seo";
@@ -10,10 +9,11 @@ export const generateStaticParams = langParams;
 export const dynamicParams = false;
 
 export async function generateMetadata(props: LangParams): Promise<Metadata> {
+  const lang = await getLang(props);
   return {
     metadataBase: new URL(SITE_URL),
-    keywords,
-    ...pageMetadata("home", await getLang(props)),
+    ...(lang === "tr" ? { keywords } : {}),
+    ...pageMetadata("home", lang),
   };
 }
 
@@ -33,7 +33,6 @@ export default async function RootLayout({
     <html lang={lang} className={fontVariables} data-scroll-behavior="smooth">
       <body>
         {children}
-        <Analytics />
       </body>
     </html>
   );

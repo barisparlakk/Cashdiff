@@ -111,7 +111,7 @@ export default function PriceChart({
           {t.bought} {formatDate(purchasedAt, lang)}
         </span>
         {/* Only when it has room between the two end labels. */}
-        {w > 0 && x(now) > 90 && x(now) < w - 110 && (
+        {w > 0 && x(now) > 130 && x(now) < w - 110 && (
           <span className="da-axis-now" style={{ left: `${nowPct}%` }}>
             {t.today}
           </span>

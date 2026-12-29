@@ -10,5 +10,12 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 
 export default async function PrivacyPage(props: LangParams) {
   const lang = await getLang(props);
-  return <LegalPage lang={lang} copy={privacyCopy[lang]} />;
+  const other = lang === "tr" ? "en" : "tr";
+  return (
+    <LegalPage
+      lang={lang}
+      copy={privacyCopy[lang]}
+      aliasIds={privacyCopy[other].sections.map((s) => s.id)}
+    />
+  );
 }

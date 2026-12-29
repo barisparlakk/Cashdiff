@@ -55,7 +55,7 @@ const tr = {
     dollar: "Dolarda",
     liraChange: "+%8,0",
     dollarChange: "−%0,4",
-    example: "Örnek ürün, son 30 gün",
+    example: "Temsili örnek, gerçek fiyat değildir",
   },
   stores: {
     title: "Şu anda nerede çalışıyor?",
@@ -145,7 +145,7 @@ const en: HomeCopy = {
     dollar: "In dollars",
     liraChange: "+8.0%",
     dollarChange: "−0.4%",
-    example: "Example product, last 30 days",
+    example: "Illustrative example, not real prices",
   },
   stores: {
     title: "Where it works today",

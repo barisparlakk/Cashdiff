@@ -46,7 +46,8 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
 
   useEffect(() => {
     if (!db) return;
-    db.auth.getSession().then(({ data }) => setSession(data.session));
+    // If the check fails, treat the visitor as signed out: the form must never stay locked.
+    db.auth.getSession().then(({ data }) => setSession(data.session), () => setSession(null));
     const { data } = db.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, [db]);
@@ -143,12 +144,14 @@ export default function Dashboard({ initialLang, voiceEnabled }: { initialLang: 
         {!db || !session ? (
           <div className="wrap da-out">
             <div className="da-side">
-              {db && session === null ? (
-                <SignIn db={db} t={t} />
+              {db ? (
+                // Shown from the first paint and locked until the session is known: swapping it in
+                // later pushed the photo down by the height of the form.
+                <SignIn db={db} t={t} waiting={session === undefined} />
               ) : (
                 <>
                   <h1>{t.signInTitle}</h1>
-                  {!db ? <p className="msg bad da-state">{t.noSupabase}</p> : <p className="lead">{t.loading}</p>}
+                  <p className="msg bad da-state">{t.noSupabase}</p>
                 </>
               )}
             </div>

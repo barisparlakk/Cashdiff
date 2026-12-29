@@ -5,8 +5,11 @@ import Link from "@/app/SiteLink";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DashCopy } from "./copy";
 
-/** Email one-time code, the same flow as the extension (docs/INTERFACES.md §7). */
-export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
+/**
+ * Email one-time code, the same flow as the extension (docs/INTERFACES.md §7). While `waiting` (the
+ * page is loading or still checking for a session) the form keeps its place but can't be used.
+ */
+export default function SignIn({ db, t, waiting }: { db: SupabaseClient; t: DashCopy; waiting: boolean }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -47,7 +50,7 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
       <p className="lead" aria-live="polite">
         {sent ? t.codeSent(email) : t.signInBody}
       </p>
-      <form className="da-form" onSubmit={submit}>
+      <form className="da-form" onSubmit={submit} inert={waiting}>
         {!sent ? (
           <Fragment key="email">
             <label className="lab" htmlFor="da-email">
@@ -88,8 +91,8 @@ export default function SignIn({ db, t }: { db: SupabaseClient; t: DashCopy }) {
             />
           </Fragment>
         )}
-        <button type="submit" className="btn" disabled={busy} aria-busy={busy}>
-          {busy ? (sent ? t.signingIn : t.sending) : sent ? t.signIn : t.sendCode}
+        <button type="submit" className="btn" disabled={waiting || busy} aria-busy={waiting || busy}>
+          {waiting ? t.loading : busy ? (sent ? t.signingIn : t.sending) : sent ? t.signIn : t.sendCode}
         </button>
       </form>
       {sent && (

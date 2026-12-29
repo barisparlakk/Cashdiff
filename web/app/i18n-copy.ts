@@ -151,7 +151,7 @@ export const copy = {
       ],
       chart: {
         label: "30 günlük fiyat grafiğinde birkaç saatlik düşüş için ödeme yapılmaz. 24 saat süren ilk düşüş için ödeme yapılır.",
-        paid: "Ödediğiniz fiyat",
+        paid: "Başlangıç fiyatı",
         shortDip: "Kısa düşüş ödenmez",
         held: "24 saat",
         payout: "Ödenir",
@@ -250,7 +250,7 @@ export const copy = {
         ["3 günde koşulları sağlayan örnek alışverişler", "%6,2"],
         ["30 günde koşulları sağlayan örnek alışverişler", "%42,6"],
         ["30 günlük maliyet (5 USDC üst sınırıyla)", "fiyatın %0,52’si"],
-        ["Onaylanan düşüşlerin karşılanan payı", "%8,6"],
+        ["Onaylanan toplam düşüş tutarının karşılanan payı (5 USDC üst sınırıyla)", "%8,6"],
       ],
       dataNote:
         "Vatan ve MediaMarkt’ta 14 Kasım–22 Aralık 2026 arasında izlediğimiz 86 üründen 80’i için 30 günlük veri vardı. 1.842 örnek alışverişte ürün bazında ortalama uygunluk %42,6 idi (%95 güven aralığı %34,0–53,5). Ödeme almayanlar da hesaba katıldığında üst sınır olmadan ortalama maliyet fiyatın %3,27’sine çıkardı. Örneklem ağırlıklı olarak elektronikten oluşuyor ve Black Friday’i kapsıyor. Gerçek sipariş verisi kullanmadık.",
@@ -308,7 +308,7 @@ export const copy = {
         },
         {
           q: "CashDiff gerçek para ile ödeme yapıyor mu?",
-          a: "Hayır. CashDiff şu anda Solana devnet’te alışveriş başına en fazla 5 test USDC öder. Tüm adımları demo mağazada deneyebilirsiniz. Gerçek mağazalarda ödeme başladığında bekleme listesine kaydolanlara haber vereceğiz.",
+          a: "Hayır. CashDiff şu anda Solana devnet’te alışveriş başına en fazla 5 test USDC öder. Tüm adımları demo mağazada deneyebilirsiniz. Gerçek parayla ödeme başladığında bekleme listesine kaydolanlara haber vereceğiz.",
         },
         {
           q: "Hangi mağazalar destekleniyor?",
@@ -379,7 +379,7 @@ export const copy = {
     },
     join: {
       title: "Gelişmelerden haberdar olun",
-      body: "Gerçek mağazalarda ödemeler başladığında size e-posta ile haber verelim.",
+      body: "Gerçek parayla ödemeler başladığında size e-posta ile haber verelim.",
     },
     footer: {
       made: "Solana devnet’te fiyat düşüşü koruması. CashDiff, Kasım 2026’da Dev3pack’te “Best App Overall on Solana” ödülünü kazandı.",
@@ -396,8 +396,8 @@ export const copy = {
       placeholder: "E-posta adresiniz",
       join: "Bekleme listesine katılın",
       joining: "Ekleniyor…",
-      consent: "E-posta adresinizi yalnızca CashDiff kullanıma açıldığında size haber vermek için kullanırız. Adresinizin silinmesini dilediğiniz zaman talep edebilirsiniz.",
-      done: "Bekleme listesine kaydoldunuz. CashDiff kullanıma açıldığında size e-posta göndereceğiz.",
+      consent: "E-posta adresinizi yalnızca gerçek parayla ödemeler başladığında size haber vermek için kullanırız. Adresinizin silinmesini dilediğiniz zaman talep edebilirsiniz.",
+      done: "Bekleme listesine kaydoldunuz. Gerçek parayla ödemeler başladığında size e-posta göndereceğiz.",
       errors: {
         invalid_request: "Geçersiz istek.",
         invalid_email: "Lütfen geçerli bir e-posta adresi girin.",
@@ -502,7 +502,7 @@ export const copy = {
       ],
       chart: {
         label: "Over 30 days, a brief price drop earns no payout. The first drop that lasts 24 hours qualifies.",
-        paid: "Purchase price",
+        paid: "Starting price",
         shortDip: "Brief drop, no payout",
         held: "24 hours",
         payout: "Paid",
@@ -601,7 +601,7 @@ export const copy = {
         ["Simulated purchases qualifying in 3 days", "6.2%"],
         ["Simulated purchases qualifying in 30 days", "42.6%"],
         ["30-day payout cost (5 USDC cap)", "0.52% of price"],
-        ["Share of total qualifying price drops covered", "8.6%"],
+        ["Share of the total qualifying drop amount covered (5 USDC cap)", "8.6%"],
       ],
       dataNote:
         "Of 86 products tracked at Vatan and MediaMarkt from 14 November to 22 December 2026, 80 had 30 days of data. Across 1,842 simulated purchases, the average qualifying share per product was 42.6% (95% confidence interval 34.0–53.5%). Including purchases with no payout, the average cost without a cap would have been 3.27% of the price. The sample was mostly electronics and included Black Friday. We used no real orders.",
@@ -660,7 +660,7 @@ export const copy = {
         },
         {
           q: "Does CashDiff pay real money?",
-          a: "No. CashDiff currently pays up to 5 test USDC per purchase on Solana devnet. You can try the full process in the demo store. We will notify people on the waitlist when payouts become available at retail stores.",
+          a: "No. CashDiff currently pays up to 5 test USDC per purchase on Solana devnet. You can try the full process in the demo store. We will notify people on the waitlist when real-money payouts become available.",
         },
         {
           q: "Which stores does CashDiff support?",
@@ -731,7 +731,7 @@ export const copy = {
     },
     join: {
       title: "Launch updates",
-      body: "Join the waitlist to receive an email when payouts become available at retail stores.",
+      body: "Join the waitlist to receive an email when real-money payouts become available.",
     },
     footer: {
       made: "Price-drop protection on Solana devnet. Best App Overall on Solana at Dev3pack, November 2026.",
@@ -748,8 +748,8 @@ export const copy = {
       placeholder: "Your email address",
       join: "Join the waitlist",
       joining: "Joining…",
-      consent: "We use your email address only to notify you when CashDiff launches. You may request its deletion at any time.",
-      done: "You have joined the waitlist. We will email you when CashDiff launches.",
+      consent: "We use your email address only to notify you when real-money payouts become available. You may request its deletion at any time.",
+      done: "You have joined the waitlist. We will email you when real-money payouts become available.",
       errors: {
         invalid_request: "Invalid request.",
         invalid_email: "Please enter a valid email address.",

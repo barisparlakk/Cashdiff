@@ -335,7 +335,7 @@ A payout wallet for shoppers who don't have a Solana wallet: they sign in with G
 - **Key:** a publishable `pub_testnet_…` key (test mode = Solana devnet), `NEXT_PUBLIC_POLLAR_API_KEY` in Vercel and `web/.env.local`. Publishable keys are meant for the browser, but keep it out of issues and the repo: the repo goes public.
 - **Pollar app (set up Nov 26, test mode):** Wallets feature on, Solana the only chain, wallet created at login, Pollar custody. Allowed origins and OAuth redirect URIs (exact hosts, no wildcards): `https://www.cashdiff.com`, `https://cashdiff.com`, `https://cashdiff.vercel.app`, `http://localhost:3000`, with `/app` as the redirect path. A new Vercel host must be added there before Pollar login works on it.
 - **USDC:** our test mint `71bjK78E…7Lf6Y` is enabled as a custom Solana token (decimals read from chain: 6), with transfer sponsorship on, so `sendPayment` needs no SOL. The app is on Pollar credits (1,000 free = $10): Pollar pays fees from its own wallets, so there's no GAS wallet to fund. New wallets get 0 SOL: receiving a refund needs none, because the agent's `claim` creates the token account.
-- **Cash-out:** Pollar lists no TRY ramp, and no Solana ramp works on devnet. The UI shows it as "coming", never as live.
+- **Cash-out:** Pollar lists no TRY ramp, and no Solana ramp works on devnet. The UI doesn't mention it.
 
 ## 14. Ask CashDiff voice agent — *Proposed (Barış, Nov 28; list of purchases Nov 29); web by Barış, Selim skims*
 

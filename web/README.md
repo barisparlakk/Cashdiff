@@ -14,7 +14,7 @@ CashDiff's Next.js app (App Router, TypeScript), deployed on Vercel. Owner: Seli
 | `POST /api/waitlist` | Saves `{ email, consent }` to the Supabase `waitlist` table |
 | `POST /api/voice/session` | Checks the shopper's Supabase access token and returns a private ElevenLabs conversation token |
 
-Pages are static, built once per language under `app/[lang]` (`/tr/...`, `/en/...`). The rewrites in `next.config.ts` keep the URLs language-free: they serve `/pool` from `/en/pool` when the `lang` cookie says `en` (with no cookie, when the browser asks for English first) and from `/tr/pool` otherwise. So page views run no server function. `/`, `/how-it-works` and `/pool` revalidate every 60 s for the live pool numbers. Don't read `cookies()` or `headers()` in a page or layout: it makes every page server-rendered on every request again.
+Pages are static, built once per language under `app/[lang]` (`/tr/...`, `/en/...`). The rewrites in `next.config.ts` keep the URLs language-free: they serve `/pool` from `/en/pool` when the `lang` cookie says `en` (with no cookie, when the browser asks for English first) and from `/tr/pool` otherwise. The rules for `/` sit in `beforeFiles`, because Vercel renames the router's requests for `/` before the other rules run. For search engines, Turkish is canonical at the short URLs and English at `/en/...` (`app/seo.ts`, `app/sitemap.ts`). So page views run no server function. `/`, `/how-it-works` and `/pool` revalidate every 60 s for the live pool numbers. Don't read `cookies()` or `headers()` in a page or layout: it makes every page server-rendered on every request again.
 
 ## Run
 
