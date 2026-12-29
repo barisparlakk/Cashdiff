@@ -10,10 +10,11 @@ export const generateStaticParams = langParams;
 export const dynamicParams = false;
 
 export async function generateMetadata(props: LangParams): Promise<Metadata> {
+  const lang = await getLang(props);
   return {
     metadataBase: new URL(SITE_URL),
-    keywords,
-    ...pageMetadata("home", await getLang(props)),
+    ...(lang === "tr" ? { keywords } : {}),
+    ...pageMetadata("home", lang),
   };
 }
 

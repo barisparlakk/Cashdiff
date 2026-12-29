@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { APK_URL, MOBILE_README_URL, SITE_ROUTES } from "../app/home-config.ts";
 import { copy } from "../app/i18n-copy.ts";
 import { dashCopy } from "../app/[lang]/app/copy.ts";
-import { keywords, pageMetadata } from "../app/seo.ts";
+import { keywords, pageMetadata, pagePath } from "../app/seo.ts";
 
 test("dashboard describes estimated dollar amounts until the pool rate is live", () => {
   assert.match(dashCopy.en.rateNote(false), /estimates.*approximate/);
@@ -106,7 +106,7 @@ for (const lang of ["tr", "en"] as const) {
     for (const key of ["home", "start", "how-it-works", "faq", "about", "stores"] as const) {
       const metadata = pageMetadata(key, lang);
       const other = pageMetadata(key, lang === "en" ? "tr" : "en");
-      const path = key === "home" ? "/" : `/${key}`;
+      const path = pagePath(key, lang);
       assert.equal(metadata.alternates?.canonical, path);
       assert.equal(metadata.openGraph?.url, path);
       assert.ok(metadata.title && metadata.description);
