@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   findDrop,
   findPayout,
+  hasEnded,
   lowestSince,
   refreshDelay,
   type ClaimRow,
@@ -18,12 +19,15 @@ const policy = {
   expiresAt: "2026-12-19T10:00:00.000Z",
 };
 const att = (price: number, observedAt: string, productId = "p1"): OpenAttestation => ({ productId, price, observedAt });
+const during = Date.parse("2026-11-20T00:00:00.000Z"); // inside the 30 days
+const after = Date.parse("2026-12-19T10:30:00.000Z"); // half an hour past the end
 
 test("findDrop picks the earliest low attestation since the policy started", () => {
   const drop = findDrop(
     policy,
     [att(299_900, "2026-11-19T10:05:00.000Z"), att(289_900, "2026-11-19T10:02:00.000Z")],
     60,
+    during,
   );
   assert.deepEqual(drop, {
     price: 289_900,
@@ -43,27 +47,55 @@ test("findDrop ignores prices at the purchase price, other products and times ou
       att(199_900, "2026-11-19T10:01:00.000Z", "p2"), // another product
     ],
     60,
+    during,
   );
   assert.equal(drop, null);
 });
 
 test("findDrop compares times, not strings", () => {
-  const drop = findDrop(policy, [att(299_900, "2026-11-19T10:00:01+00:00")], 60);
+  const drop = findDrop(policy, [att(299_900, "2026-11-19T10:00:01+00:00")], 60, during);
   assert.equal(drop?.seenAt, "2026-11-19T10:00:01+00:00");
   assert.equal(drop?.payableAt, "2026-11-19T10:01:01.000Z");
 });
 
 test("findDrop only applies to active policies with a product and a start", () => {
   const atts = [att(299_900, "2026-11-19T10:05:00.000Z")];
-  assert.equal(findDrop({ ...policy, status: "paid" }, atts, 60), null);
-  assert.equal(findDrop({ ...policy, productId: null }, atts, 60), null);
-  assert.equal(findDrop({ ...policy, startsAt: null }, atts, 60), null);
+  assert.ok(findDrop(policy, atts, 60, during));
+  assert.equal(findDrop({ ...policy, status: "paid" }, atts, 60, during), null);
+  assert.equal(findDrop({ ...policy, productId: null }, atts, 60, during), null);
+  assert.equal(findDrop({ ...policy, startsAt: null }, atts, 60, during), null);
 });
 
 test("findDrop leaves the due time empty when the gap is unknown", () => {
-  const drop = findDrop(policy, [att(299_900, "2026-11-19T10:05:00.000Z")], null);
+  const drop = findDrop(policy, [att(299_900, "2026-11-19T10:05:00.000Z")], null, during);
   assert.equal(drop?.payableAt, null);
   assert.equal(drop?.price, 299_900);
+});
+
+test("past the end date a drop counts only if its second sighting is already there", () => {
+  const lone = [att(299_900, "2026-12-19T09:30:00.000Z")];
+  assert.equal(findDrop(policy, lone, 60, during)?.price, 299_900);
+  assert.equal(findDrop(policy, lone, 60, after), null);
+  // A second sighting closer than the gap, or after the end, doesn't make a pair.
+  assert.equal(findDrop(policy, [...lone, att(299_900, "2026-12-19T09:30:30.000Z")], 60, after), null);
+  assert.equal(findDrop(policy, [...lone, att(299_900, "2026-12-19T10:00:01.000Z")], 60, after), null);
+  // A pair inside the window can still be paid during the claim grace.
+  const pair = [...lone, att(289_900, "2026-12-19T09:31:00.000Z")];
+  assert.equal(findDrop(policy, pair, 60, after)?.price, 299_900);
+  // With the gap unknown, one sighting still can't be a pair; two might be.
+  assert.equal(findDrop(policy, lone, null, after), null);
+  assert.equal(findDrop(policy, pair, null, after)?.price, 299_900);
+});
+
+test("hasEnded is true only for an active purchase past its end date with no drop left", () => {
+  const drop = { price: 299_900, seenAt: "2026-12-19T09:30:00.000Z", payableAt: null };
+  const active = { status: "active", expiresAt: policy.expiresAt, drop: null };
+  assert.equal(hasEnded(active, after), true);
+  assert.equal(hasEnded(active, during), false);
+  assert.equal(hasEnded(active, Date.parse(policy.expiresAt)), false); // the end itself still counts
+  assert.equal(hasEnded({ ...active, drop }, after), false);
+  assert.equal(hasEnded({ ...active, expiresAt: null }, after), false);
+  assert.equal(hasEnded({ ...active, status: "paid" }, after), false);
 });
 
 const claim = (status: string): ClaimRow => ({

@@ -24,22 +24,41 @@ export type DropSubject = {
 const POLL_MS = 30_000;
 const POLL_CONFIRMING_MS = 10_000;
 
-/** The earliest open attestation that could start a claim for this policy, or null. */
-export function findDrop(p: DropSubject, atts: OpenAttestation[], gapSecs: number | null): Drop | null {
+/**
+ * The earliest open attestation that could start a claim for this policy, or null. Past the end
+ * date no new sighting counts, so a drop is left only if its second sighting is already there.
+ */
+export function findDrop(
+  p: DropSubject,
+  atts: OpenAttestation[],
+  gapSecs: number | null,
+  now = Date.now(),
+): Drop | null {
   if (p.status !== "active" || !p.productId || !p.startsAt) return null;
   const start = Date.parse(p.startsAt);
   const end = p.expiresAt ? Date.parse(p.expiresAt) : Infinity;
-  const first = atts
+  const seen = atts
     .filter((a) => {
       const t = Date.parse(a.observedAt);
       return a.productId === p.productId && a.price < p.purchasePrice && t > start && t <= end;
     })
-    .sort((a, b) => Date.parse(a.observedAt) - Date.parse(b.observedAt))[0];
+    .sort((a, b) => Date.parse(a.observedAt) - Date.parse(b.observedAt));
+  const first = seen[0];
   if (!first) return null;
-  const payableAt =
-    gapSecs === null ? null : new Date(Date.parse(first.observedAt) + gapSecs * 1000).toISOString();
+  const due = Date.parse(first.observedAt) + (gapSecs ?? 0) * 1000;
+  if (now > end && !seen.some((a) => a !== first && Date.parse(a.observedAt) >= due)) return null;
+  const payableAt = gapSecs === null ? null : new Date(due).toISOString();
   return { price: first.price, seenAt: first.observedAt, payableAt };
 }
+
+/**
+ * Whether an active purchase is over: past its end date with no drop left to confirm. The agent
+ * marks the policy expired only after the claim grace, a day later.
+ */
+export const hasEnded = (
+  p: { status: string; expiresAt: string | null; drop: Drop | null },
+  now = Date.now(),
+): boolean => p.status === "active" && !p.drop && p.expiresAt !== null && now > Date.parse(p.expiresAt);
 
 /** What was paid: a confirmed claim row, else the policy's payout if the chain says it's paid. */
 export function findPayout(claim: ClaimRow | undefined, chain: ChainPolicy | undefined): Payout | null {

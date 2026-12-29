@@ -56,18 +56,29 @@ export default function WalletBox({
 
   // The payout wallet saved on the user row (the extension writes the same column).
   useEffect(() => {
-    db.from("users")
-      .select("wallet_address")
-      .eq("id", session.user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (error) {
-          // Leave `saved` unknown: no false "not saved" notice, and no Save that could overwrite.
-          console.warn("users row", error);
-          return;
-        }
-        setSaved(data?.wallet_address ?? null);
-      });
+    let cancelled = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const load = async () => {
+      const { data, error } = await db
+        .from("users")
+        .select("wallet_address")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) {
+        // Leave `saved` unknown and try again: no false "not saved" notice, and no Save that
+        // could overwrite.
+        console.warn("users row", error);
+        retry = setTimeout(load, REFRESH_MS);
+        return;
+      }
+      setSaved(data?.wallet_address ?? null);
+    };
+    load();
+    return () => {
+      cancelled = true;
+      clearTimeout(retry);
+    };
   }, [db, session.user.id]);
 
   // Balances, polled so a payout shows up without a reload.
@@ -112,7 +123,8 @@ export default function WalletBox({
       .eq("id", session.user.id);
     if (error) {
       console.error("save wallet", error);
-      setSaveError(t.saveWalletFailed);
+      // 23505: the wallet is already on another account (unique column, INTERFACES §6).
+      setSaveError(error.code === "23505" ? t.walletTaken : t.saveWalletFailed);
     } else {
       setSaveError(null);
       setSaved(address);

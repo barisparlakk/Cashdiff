@@ -4,6 +4,7 @@ import { decodePolicy } from "./pool";
 import {
   findDrop,
   findPayout,
+  hasEnded,
   type ChainPolicy,
   type ClaimRow,
   type Drop,
@@ -207,6 +208,7 @@ async function attachProgress(db: SupabaseClient, items: Item[]): Promise<void> 
     item.paidOnPrice = item.payout ? (paidOn.get(item.key) ?? null) : null;
     if (onChain?.status === "paid") item.status = "paid"; // paid on-chain before Supabase caught up
     item.drop = findDrop(item, atts, onChain?.gapSecs ?? null);
+    if (hasEnded(item)) item.status = "expired";
   }
 }
 
