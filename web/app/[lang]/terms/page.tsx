@@ -10,5 +10,12 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 
 export default async function TermsPage(props: LangParams) {
   const lang = await getLang(props);
-  return <LegalPage lang={lang} copy={termsCopy[lang]} />;
+  const other = lang === "tr" ? "en" : "tr";
+  return (
+    <LegalPage
+      lang={lang}
+      copy={termsCopy[lang]}
+      aliasIds={termsCopy[other].sections.map((s) => s.id)}
+    />
+  );
 }
