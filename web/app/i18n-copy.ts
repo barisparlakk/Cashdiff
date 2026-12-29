@@ -308,7 +308,7 @@ export const copy = {
         },
         {
           q: "CashDiff gerçek para ile ödeme yapıyor mu?",
-          a: "Hayır. CashDiff şu anda Solana devnet’te alışveriş başına en fazla 5 test USDC öder. Tüm adımları demo mağazada deneyebilirsiniz. Gerçek mağazalarda ödeme başladığında bekleme listesine kaydolanlara haber vereceğiz.",
+          a: "Hayır. CashDiff şu anda Solana devnet’te alışveriş başına en fazla 5 test USDC öder. Tüm adımları demo mağazada deneyebilirsiniz. Gerçek parayla ödeme başladığında bekleme listesine kaydolanlara haber vereceğiz.",
         },
         {
           q: "Hangi mağazalar destekleniyor?",
@@ -379,7 +379,7 @@ export const copy = {
     },
     join: {
       title: "Gelişmelerden haberdar olun",
-      body: "Gerçek mağazalarda ödemeler başladığında size e-posta ile haber verelim.",
+      body: "Gerçek parayla ödemeler başladığında size e-posta ile haber verelim.",
     },
     footer: {
       made: "Solana devnet’te fiyat düşüşü koruması. CashDiff, Kasım 2026’da Dev3pack’te “Best App Overall on Solana” ödülünü kazandı.",
@@ -396,8 +396,8 @@ export const copy = {
       placeholder: "E-posta adresiniz",
       join: "Bekleme listesine katılın",
       joining: "Ekleniyor…",
-      consent: "E-posta adresinizi yalnızca CashDiff kullanıma açıldığında size haber vermek için kullanırız. Adresinizin silinmesini dilediğiniz zaman talep edebilirsiniz.",
-      done: "Bekleme listesine kaydoldunuz. CashDiff kullanıma açıldığında size e-posta göndereceğiz.",
+      consent: "E-posta adresinizi yalnızca gerçek parayla ödemeler başladığında size haber vermek için kullanırız. Adresinizin silinmesini dilediğiniz zaman talep edebilirsiniz.",
+      done: "Bekleme listesine kaydoldunuz. Gerçek parayla ödemeler başladığında size e-posta göndereceğiz.",
       errors: {
         invalid_request: "Geçersiz istek.",
         invalid_email: "Lütfen geçerli bir e-posta adresi girin.",
@@ -660,7 +660,7 @@ export const copy = {
         },
         {
           q: "Does CashDiff pay real money?",
-          a: "No. CashDiff currently pays up to 5 test USDC per purchase on Solana devnet. You can try the full process in the demo store. We will notify people on the waitlist when payouts become available at retail stores.",
+          a: "No. CashDiff currently pays up to 5 test USDC per purchase on Solana devnet. You can try the full process in the demo store. We will notify people on the waitlist when real-money payouts become available.",
         },
         {
           q: "Which stores does CashDiff support?",
@@ -731,7 +731,7 @@ export const copy = {
     },
     join: {
       title: "Launch updates",
-      body: "Join the waitlist to receive an email when payouts become available at retail stores.",
+      body: "Join the waitlist to receive an email when real-money payouts become available.",
     },
     footer: {
       made: "Price-drop protection on Solana devnet. Best App Overall on Solana at Dev3pack, November 2026.",
@@ -748,8 +748,8 @@ export const copy = {
       placeholder: "Your email address",
       join: "Join the waitlist",
       joining: "Joining…",
-      consent: "We use your email address only to notify you when CashDiff launches. You may request its deletion at any time.",
-      done: "You have joined the waitlist. We will email you when CashDiff launches.",
+      consent: "We use your email address only to notify you when real-money payouts become available. You may request its deletion at any time.",
+      done: "You have joined the waitlist. We will email you when real-money payouts become available.",
       errors: {
         invalid_request: "Invalid request.",
         invalid_email: "Please enter a valid email address.",
